@@ -17,6 +17,7 @@
     - in mute and unmute DMs
     - in the `%ban.mod%` placeholders of `.banmessage` / `.banmsg`
 - The word filter does not affect members with Manage Messages in the channel.
+- Page buttons stay active for 10 minutes after the last click, for at most 1 hour.
 
 ### Fixed
 
