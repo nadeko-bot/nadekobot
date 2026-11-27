@@ -106,13 +106,12 @@ public sealed class MuteService : INService, IReadyExecutor
         if (string.IsNullOrWhiteSpace(reason))
             return;
 
-        _ = Task.Run(() => _sender.Response(user)
-            .Embed(_sender.CreateEmbed(user.GuildId)
-                .WithDescription($"You've been muted in {user.Guild} server")
-                .AddField("Mute Type", type.ToString())
-                .AddField("Moderator", mod.ToString())
-                .AddField("Reason", reason))
-            .SendAsync());
+        _ = Task.Run(() => SendMuteDmAsync(user,
+            mod,
+            $"You've been muted in {user.Guild} server",
+            "Mute Type",
+            type,
+            reason));
     }
 
     private void OnUserUnmuted(IGuildUser user, IUser mod, MuteType type, string reason)
@@ -120,13 +119,52 @@ public sealed class MuteService : INService, IReadyExecutor
         if (string.IsNullOrWhiteSpace(reason))
             return;
 
-        _ = Task.Run(() => _sender.Response(user)
-            .Embed(_sender.CreateEmbed(user.GuildId)
-                .WithDescription($"You've been unmuted in {user.Guild} server")
-                .AddField("Unmute Type", type.ToString())
-                .AddField("Moderator", mod.ToString())
-                .AddField("Reason", reason))
-            .SendAsync());
+        _ = Task.Run(() => SendMuteDmAsync(user,
+            mod,
+            $"You've been unmuted in {user.Guild} server",
+            "Unmute Type",
+            type,
+            reason));
+    }
+
+    private async Task SendMuteDmAsync(
+        IGuildUser user,
+        IUser mod,
+        string description,
+        string typeLabel,
+        MuteType type,
+        string reason)
+    {
+        try
+        {
+            bool hideMod;
+            await using (var uow = _db.GetDbContext())
+            {
+                hideMod = await uow.GetTable<HiddenWarnModGuild>().IsModHiddenAsync(user.GuildId);
+            }
+
+            var embed = _sender.CreateEmbed(user.GuildId)
+                .WithDescription(description)
+                .AddField(typeLabel, type.ToString());
+
+            if (!hideMod)
+                embed.AddField("Moderator", mod.ToString());
+
+            embed.AddField("Reason", reason);
+
+            await _sender.Response(user).Embed(embed).SendAsync();
+        }
+        catch (HttpException ex) when (ex.DiscordCode == DiscordErrorCode.CannotSendMessageToUser)
+        {
+            // the member has closed DMs
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex,
+                "Unable to send the mute or unmute DM to user {UserId} in guild {GuildId}",
+                user.Id,
+                user.GuildId);
+        }
     }
 
     private Task Client_UserJoined(IGuildUser usr)

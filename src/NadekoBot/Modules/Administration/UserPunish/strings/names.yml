@@ -52,7 +52,8 @@ warnmessage:
   - warnmsg
   - warntemplate
   - warntemp
-warnhidemod:
+hidemod:
+  - hidemod
   - warnhidemod
   - whm
 warnmessagetest:

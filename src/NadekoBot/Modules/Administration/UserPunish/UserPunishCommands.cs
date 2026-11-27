@@ -72,7 +72,7 @@ public partial class Administration
                         GetText(strs.warned_on(ctx.Guild.ToString())),
                         GetText(strs.moderator),
                         GetText(strs.reason),
-                        GetText(strs.warn_mod_hidden),
+                        GetText(strs.mod_hidden),
                         reason,
                         weight,
                         totalCount);
@@ -218,8 +218,8 @@ public partial class Administration
 
             var allWarnings = _service.UserWarnings(ctx.Guild.Id, userId);
             var hiddenMod = !((IGuildUser)ctx.User).GuildPermissions.BanMembers
-                            && await _service.IsWarnModHiddenAsync(ctx.Guild.Id)
-                ? GetText(strs.warn_mod_hidden)
+                            && await _service.IsModHiddenAsync(ctx.Guild.Id)
+                ? GetText(strs.mod_hidden)
                 : null;
 
             await Response()
@@ -540,8 +540,12 @@ public partial class Administration
                 try
                 {
                     var defaultMessage = GetText(strs.bandm(Format.Bold(ctx.Guild.Name), msg));
-                    var smartText =
-                        await _service.GetBanUserDmEmbed(Context, guildUser, defaultMessage, msg, timespan.Time);
+                    var smartText = await _service.GetBanUserDmEmbed(Context,
+                        guildUser,
+                        defaultMessage,
+                        GetText(strs.mod_hidden),
+                        msg,
+                        timespan.Time);
                     if (smartText is not null)
                         await Response().User(guildUser).Text(smartText).SendAsync();
                 }
@@ -608,7 +612,12 @@ public partial class Administration
             try
             {
                 var defaultMessage = GetText(strs.bandm(Format.Bold(ctx.Guild.Name), msg));
-                var embed = await _service.GetBanUserDmEmbed(Context, user, defaultMessage, msg, null);
+                var embed = await _service.GetBanUserDmEmbed(Context,
+                    user,
+                    defaultMessage,
+                    GetText(strs.mod_hidden),
+                    msg,
+                    null);
                 if (embed is not null)
                     await Response().User(user).Text(embed).SendAsync();
             }
@@ -707,6 +716,7 @@ public partial class Administration
             var smartText = await _service.GetBanUserDmEmbed(Context,
                 (IGuildUser)ctx.User,
                 defaultMessage,
+                GetText(strs.mod_hidden),
                 reason,
                 duration);
 
@@ -762,13 +772,13 @@ public partial class Administration
         [Cmd]
         [RequireContext(ContextType.Guild)]
         [UserPerm(GuildPerm.Administrator)]
-        public async Task WarnHideMod()
+        public async Task HideMod()
         {
-            var hidden = await _service.ToggleHideWarnModAsync(ctx.Guild.Id);
+            var hidden = await _service.ToggleHideModAsync(ctx.Guild.Id);
             if (hidden)
-                await Response().Confirm(strs.warn_mod_hidden_on).SendAsync();
+                await Response().Confirm(strs.hide_mod_on).SendAsync();
             else
-                await Response().Confirm(strs.warn_mod_hidden_off).SendAsync();
+                await Response().Confirm(strs.hide_mod_off).SendAsync();
         }
 
         [Cmd]
@@ -784,7 +794,7 @@ public partial class Administration
                 GetText(strs.warned_on(ctx.Guild.ToString())),
                 GetText(strs.moderator),
                 GetText(strs.reason),
-                GetText(strs.warn_mod_hidden),
+                GetText(strs.mod_hidden),
                 reason,
                 1,
                 totalCount);

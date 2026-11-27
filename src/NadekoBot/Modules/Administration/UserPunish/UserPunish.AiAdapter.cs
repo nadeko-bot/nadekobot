@@ -6,6 +6,8 @@ namespace NadekoBot.Modules.Administration.UserPunish;
 
 public sealed class WarningsAiAdapter(UserPunishService ups) : IAiToolGroup, INService
 {
+    private const string HIDDEN_MOD = "hidden";
+
     public string GroupName => "warnings";
     public string GroupDescription => "Moderation warnings: list, count, and punishment configuration.";
 
@@ -19,15 +21,22 @@ public sealed class WarningsAiAdapter(UserPunishService ups) : IAiToolGroup, INS
         page = Math.Max(1, page);
         var (latest, total) = await ups.GetUserWarnings(ctx.Guild.Id, userId, page);
 
+        // same rule as .warnlog: only members with Ban Members see a hidden moderator
+        var hideMod = !ctx.User.GuildPermissions.BanMembers && await ups.IsModHiddenAsync(ctx.Guild.Id);
+
         var entries = new List<UserWarningDto>(latest.Count);
         foreach (var w in latest)
         {
+            var forgivenBy = hideMod && w.ForgivenBy is not null && w.ForgivenBy != UserPunishService.EXPIRY_FORGIVER
+                ? HIDDEN_MOD
+                : w.ForgivenBy;
+
             entries.Add(new(
                 w.Id,
                 w.Reason,
-                w.Moderator,
+                hideMod ? HIDDEN_MOD : w.Moderator,
                 w.Forgiven,
-                w.ForgivenBy,
+                forgivenBy,
                 w.Weight,
                 w.DateAdded));
         }

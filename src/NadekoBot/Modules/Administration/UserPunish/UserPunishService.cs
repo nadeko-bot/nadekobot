@@ -554,6 +554,7 @@ public class UserPunishService : INService, IReadyExecutor
         ICommandContext context,
         IGuildUser target,
         string defaultMessage,
+        string localizedHiddenMod,
         string banReason,
         TimeSpan? duration)
         => GetBanUserDmEmbed((DiscordSocketClient)context.Client,
@@ -561,6 +562,7 @@ public class UserPunishService : INService, IReadyExecutor
             (IGuildUser)context.User,
             target,
             defaultMessage,
+            localizedHiddenMod,
             banReason,
             duration);
 
@@ -570,18 +572,21 @@ public class UserPunishService : INService, IReadyExecutor
         IGuildUser moderator,
         IGuildUser target,
         string defaultMessage,
+        string localizedHiddenMod,
         string banReason,
         TimeSpan? duration)
     {
         var template = GetBanTemplate(guild.Id);
+        var hideMod = await IsModHiddenAsync(guild.Id);
+        var modFullName = hideMod ? localizedHiddenMod : moderator.ToString();
 
         banReason = string.IsNullOrWhiteSpace(banReason) ? "-" : banReason;
 
         var repCtx = new ReplacementContext(client, guild)
-                     .WithOverride("%ban.mod%", () => moderator.ToString())
-                     .WithOverride("%ban.mod.fullname%", () => moderator.ToString())
-                     .WithOverride("%ban.mod.name%", () => moderator.Username)
-                     .WithOverride("%ban.mod.discrim%", () => moderator.Discriminator)
+                     .WithOverride("%ban.mod%", () => modFullName)
+                     .WithOverride("%ban.mod.fullname%", () => modFullName)
+                     .WithOverride("%ban.mod.name%", () => hideMod ? localizedHiddenMod : moderator.Username)
+                     .WithOverride("%ban.mod.discrim%", () => hideMod ? string.Empty : moderator.Discriminator)
                      .WithOverride("%ban.user%", () => target.ToString())
                      .WithOverride("%ban.user.fullname%", () => target.ToString())
                      .WithOverride("%ban.user.name%", () => target.Username)
@@ -734,7 +739,7 @@ public class UserPunishService : INService, IReadyExecutor
         return (latest, totalCount);
     }
 
-    public async Task<bool> ToggleHideWarnModAsync(ulong guildId)
+    public async Task<bool> ToggleHideModAsync(ulong guildId)
     {
         await using var uow = _db.GetDbContext();
 
@@ -760,11 +765,10 @@ public class UserPunishService : INService, IReadyExecutor
         return true;
     }
 
-    public async Task<bool> IsWarnModHiddenAsync(ulong guildId)
+    public async Task<bool> IsModHiddenAsync(ulong guildId)
     {
         await using var uow = _db.GetDbContext();
-        return await uow.GetTable<HiddenWarnModGuild>()
-                        .AnyAsyncLinqToDB(x => x.GuildId == guildId);
+        return await uow.GetTable<HiddenWarnModGuild>().IsModHiddenAsync(guildId);
     }
 
     public async Task<string> GetWarnTemplateAsync(ulong guildId)
@@ -821,7 +825,7 @@ public class UserPunishService : INService, IReadyExecutor
         long totalCount)
     {
         var template = await GetWarnTemplateAsync(guild.Id);
-        var hideMod = await IsWarnModHiddenAsync(guild.Id);
+        var hideMod = await IsModHiddenAsync(guild.Id);
         var modFullName = hideMod ? localizedHiddenMod : moderator.ToString();
 
         warnReason = string.IsNullOrWhiteSpace(warnReason) ? "-" : warnReason;

@@ -2,6 +2,14 @@
 
 *a,c,f,r,o,d*
 
+## [7.11.1] - TBD
+
+### Changed
+
+- `.hidemod` / `.warnhidemod` / `.whm` hides the moderator from all punished members
+    - in mute and unmute DMs
+    - in the `%ban.mod%` placeholders of `.banmessage` / `.banmsg`
+
 ## [7.11.0] - 22.11.2026
 
 ### Added
