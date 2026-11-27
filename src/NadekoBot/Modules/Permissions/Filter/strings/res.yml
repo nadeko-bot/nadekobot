@@ -1,6 +1,10 @@
 filter_word_add: Added word {0} to the list of filtered words.
 filter_word_list: List of filtered words
 filter_word_remove: Removed word {0} from the list of filtered words.
+filter_word_none: This server has no filtered words.
+filter_word_too_long: A filtered word can have at most {0} characters.
+filter_word_wildcard_invalid: "A wildcard word has `*` only at its start or end, at least {0} other characters and no spaces. Example: `bad*`"
+filter_word_wildcard_limit: This server already has {0} wildcard words. Remove one before you add another.
 fw_cleared: Removed all filtered words and filtered words channel settings.
 invite_filter_channel_off: Invite filtering disabled on this channel.
 invite_filter_channel_on: Invite filtering enabled on this channel.

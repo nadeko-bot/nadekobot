@@ -8089,7 +8089,7 @@
         ".srvrfilterwords",
         ".sfw"
       ],
-      "Description": "Toggles automatic deletion of messages containing filtered words on the server. Does not affect users with the Administrator permission.",
+      "Description": "Toggles automatic deletion of messages containing filtered words on the server. Does not affect users with the Administrator permission or with Manage Messages in the channel.",
       "Usage": [
         ".srvrfilterwords"
       ],
@@ -8106,7 +8106,7 @@
         ".chnlfilterwords",
         ".cfw"
       ],
-      "Description": "Toggles automatic deletion of messages containing filtered words on the channel. Does not negate the `.srvrfilterwords` enabled setting. Does not affect users with the Administrator permission.",
+      "Description": "Toggles automatic deletion of messages containing filtered words on the channel. Does not negate the `.srvrfilterwords` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.",
       "Usage": [
         ".chnlfilterwords"
       ],
@@ -8123,13 +8123,13 @@
         ".filterword",
         ".fw"
       ],
-      "Description": "Adds or removes (if it exists) a word from the list of filtered words. Use `.sfw` or `.cfw` to toggle filtering.",
+      "Description": "Adds or removes (if it exists) a word from the list of filtered words. Use `.sfw` or `.cfw` to toggle filtering.\nA `*` at the start or the end of the word is a wildcard:\n`bad*` filters each word which starts with \"bad\".\n`*bad` filters each word which ends with \"bad\".\n`*bad*` filters each message which contains \"bad\".\nA wildcard word needs at least 3 characters besides the `*` and no spaces. A server can have 50 wildcard words. A filtered word can have at most 64 characters.",
       "Usage": [
-        ".filterword poop"
+        ".filterword bad*"
       ],
       "Params": [
         {
-          "word": "The word to be added or removed from the list of filtered words."
+          "word": "The word to add or remove. A `*` at its start or end is a wildcard."
         }
       ],
       "Submodule": "FilterCommands",

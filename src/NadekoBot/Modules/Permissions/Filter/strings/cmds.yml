@@ -15,7 +15,7 @@ chnlfilterlin:
     - {}
 chnlfilterwords:
   desc: |-
-    Toggles automatic deletion of messages containing filtered words on the channel. Does not negate the `{0}srvrfilterwords` enabled setting. Does not affect users with the Administrator permission.
+    Toggles automatic deletion of messages containing filtered words on the channel. Does not negate the `{0}srvrfilterwords` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.
   ex:
     - ''
   params:
@@ -29,11 +29,16 @@ filterlist:
 filterword:
   desc: |-
     Adds or removes (if it exists) a word from the list of filtered words. Use `{0}sfw` or `{0}cfw` to toggle filtering.
+    A `*` at the start or the end of the word is a wildcard:
+    `bad*` filters each word which starts with "bad".
+    `*bad` filters each word which ends with "bad".
+    `*bad*` filters each message which contains "bad".
+    A wildcard word needs at least 3 characters besides the `*` and no spaces. A server can have 50 wildcard words. A filtered word can have at most 64 characters.
   ex:
-    - poop
+    - bad*
   params:
     - word:
-        desc: The word to be added or removed from the list of filtered words.
+        desc: The word to add or remove. A `*` at its start or end is a wildcard.
 fwclear:
   desc: Deletes all filtered words on this server.
   ex:
@@ -88,7 +93,7 @@ srvrfilterlin:
     - {}
 srvrfilterwords:
   desc: |-
-    Toggles automatic deletion of messages containing filtered words on the server. Does not affect users with the Administrator permission.
+    Toggles automatic deletion of messages containing filtered words on the server. Does not affect users with the Administrator permission or with Manage Messages in the channel.
   ex:
     - ''
   params:

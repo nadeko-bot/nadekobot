@@ -4,11 +4,24 @@
 
 ## [7.11.1] - TBD
 
+### Added
+
+- `.filterword` / `.fw` takes a `*` wildcard at the start or the end of a word
+    - `bad*` filters words which start with "bad"
+    - `*bad` filters words which end with "bad", and `*bad*` filters messages which contain "bad"
+    - a server can have 50 wildcard words
+
 ### Changed
 
 - `.hidemod` / `.warnhidemod` / `.whm` hides the moderator from all punished members
     - in mute and unmute DMs
     - in the `%ban.mod%` placeholders of `.banmessage` / `.banmsg`
+- The word filter does not affect members with Manage Messages in the channel.
+
+### Fixed
+
+- The word filter finds a filtered word at the start of a new line.
+- `.lstfilterwords` / `.lfw` works when only the channel word filter is on.
 
 ## [7.11.0] - 22.11.2026
 

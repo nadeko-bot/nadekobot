@@ -88,7 +88,7 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
             if (conf.FilteredWords.Count > 0)
             {
                 var fws = _serverFilteredWords.GetOrAdd(conf.GuildId, static _ => new());
-                fws.Bulk(conf.FilteredWords.Select(static x => x.Word));
+                fws.Load(conf.FilteredWords.Select(static x => x.Word));
             }
         }
 
@@ -103,15 +103,6 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
             StoreAllowedDomainsInternal(group.Key,
                 new(version, group.Select(static x => x.Domain).ToFrozenSet(StringComparer.OrdinalIgnoreCase)));
         }
-    }
-
-    public HashSet<string> FilteredWordsForChannel(ulong channelId, ulong guildId)
-    {
-        if (WordFilteringChannels.Contains(channelId)
-            && _serverFilteredWords.TryGetValue(guildId, out var fws))
-            return fws.Snapshot;
-
-        return null;
     }
 
     public async Task ClearFilteredWords(ulong guildId)
@@ -134,14 +125,8 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
         await uow.SaveChangesAsync();
     }
 
-    public HashSet<string> FilteredWordsForServer(ulong guildId)
-    {
-        if (WordFilteringServers.Contains(guildId)
-            && _serverFilteredWords.TryGetValue(guildId, out var fws))
-            return fws.Snapshot;
-
-        return null;
-    }
+    public FilteredWords GetFilteredWords(ulong guildId)
+        => _serverFilteredWords.TryGetValue(guildId, out var fws) ? fws.Snapshot : FilteredWords.Empty;
 
 #nullable enable
     public async ValueTask<bool> ExecOnMessageAsync(IGuild? guild, IUserMessage msg)
@@ -155,7 +140,7 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
             return false;
 
         var invites = FilterInvites(guild, msg);
-        var words = FilterWords(guild, msg);
+        var words = FilterWords(guild, msg, gu);
         var links = FilterLinks(guild, msg);
 
         if (invites || words || links)
@@ -182,59 +167,43 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
            || WordFilteringChannels.Contains(channelId)
            || LinkFilteringChannels.Contains(channelId);
 
-    private bool FilterWords(IGuild guild, IUserMessage usrMsg)
+    private bool FilterWords(IGuild guild, IUserMessage usrMsg, IGuildUser gu)
     {
-        if (guild is null || usrMsg is null)
+        if (!WordFilteringServers.Contains(guild.Id) && !WordFilteringChannels.Contains(usrMsg.Channel.Id))
             return false;
 
-        var filteredChannelWords = FilteredWordsForChannel(usrMsg.Channel.Id, guild.Id);
-        var filteredServerWords = FilteredWordsForServer(guild.Id);
-
-        if ((filteredChannelWords is null || filteredChannelWords.Count == 0)
-            && (filteredServerWords is null || filteredServerWords.Count == 0))
+        if (!_serverFilteredWords.TryGetValue(guild.Id, out var fws))
             return false;
 
-        if (ContainsFilteredWord(usrMsg.Content, filteredChannelWords, filteredServerWords))
-            return true;
+        var words = fws.Snapshot;
+        if (words.IsEmpty)
+            return false;
 
-        var forwardedContent = usrMsg.ForwardedMessages.FirstOrDefault().Message?.Content;
-        if (forwardedContent is not null
-            && ContainsFilteredWord(forwardedContent, filteredChannelWords, filteredServerWords))
+        if (usrMsg.Channel is ITextChannel ch && gu.GetPermissions(ch).ManageMessages)
+            return false;
+
+        if (words.Matches(usrMsg.Content) || ForwardedHasFilteredWord(usrMsg.ForwardedMessages, words))
+        {
+            Log.Information("User {UserName} [{UserId}] used a filtered word in {ChannelId} channel",
+                usrMsg.Author.ToString(),
+                usrMsg.Author.Id,
+                usrMsg.Channel.Id);
+
             return true;
+        }
 
         return false;
+    }
 
-        bool ContainsFilteredWord(
-            string content,
-            HashSet<string> channelWords,
-            HashSet<string> serverWords)
+    private static bool ForwardedHasFilteredWord(IReadOnlyCollection<MessageSnapshot> forwards, FilteredWords words)
+    {
+        foreach (var f in forwards)
         {
-            var hasChannelWords = channelWords is { Count: > 0 };
-            var hasServerWords = serverWords is { Count: > 0 };
-            var channelLookup = hasChannelWords ? channelWords.GetAlternateLookup<ReadOnlySpan<char>>() : default;
-            var serverLookup = hasServerWords ? serverWords.GetAlternateLookup<ReadOnlySpan<char>>() : default;
-
-            var span = content.AsSpan();
-            foreach (var range in span.Split(' '))
-            {
-                var word = span[range];
-                if (word.IsEmpty)
-                    continue;
-
-                if ((hasChannelWords && channelLookup.Contains(word))
-                    || (hasServerWords && serverLookup.Contains(word)))
-                {
-                    Log.Information("User {UserName} [{UserId}] used a filtered word in {ChannelId} channel",
-                        usrMsg.Author.ToString(),
-                        usrMsg.Author.Id,
-                        usrMsg.Channel.Id);
-
-                    return true;
-                }
-            }
-
-            return false;
+            if (f.Message?.Content is { } content && words.Matches(content))
+                return true;
         }
+
+        return false;
     }
 
     private bool FilterInvites(IGuild guild, IUserMessage usrMsg)
@@ -535,75 +504,58 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
         return false;
     }
 
-    public async Task<bool> ToggleFilteredWordAsync(ulong guildId, string word)
+    public async Task<FilterWordResult> ToggleFilteredWordAsync(ulong guildId, string word)
     {
-        word = word?.Trim();
+        word = word.Trim();
 
-        await using var uow = _db.GetDbContext();
-        var fc = uow.FilterConfigForId(guildId, set => set.Include(x => x.FilteredWords));
         var sfw = _serverFilteredWords.GetOrAdd(guildId, static _ => new());
-        if (sfw.Add(word))
+
+        // the database waits up to 30 s for a busy write lock
+        if (!await sfw.WriteLock.WaitAsync(TimeSpan.FromSeconds(35)))
+            throw new TimeoutException("Another filtered word change of this server did not end.");
+
+        try
         {
-            fc.FilteredWords.Add(new FilteredWord()
+            await using var uow = _db.GetDbContext();
+            var fc = uow.FilterConfigForId(guildId, set => set.Include(x => x.FilteredWords));
+
+            // a command can come before OnReadyAsync loaded the words of this server
+            sfw.Load(fc.FilteredWords.Select(static x => x.Word));
+
+            var result = sfw.Toggle(word);
+            if (result == FilterWordResult.Added)
             {
-                Word = word
-            });
-
-            await uow.SaveChangesAsync();
-            return true;
-        }
-
-        sfw.Remove(word);
-        fc.FilteredWords.RemoveWhere(x => string.Equals(x.Word, word, StringComparison.InvariantCultureIgnoreCase));
-        await uow.SaveChangesAsync();
-
-        return false;
-    }
-
-    private sealed class FilteredWordSet
-    {
-        private readonly Lock _lock = new();
-        private HashSet<string> _writeSet = new(StringComparer.InvariantCultureIgnoreCase);
-        private volatile HashSet<string> _readSnapshot = new(StringComparer.InvariantCultureIgnoreCase);
-
-        public HashSet<string> Snapshot => _readSnapshot;
-
-        public bool Add(string word)
-        {
-            lock (_lock)
-            {
-                if (!_writeSet.Add(word)) return false;
-                _readSnapshot = new HashSet<string>(_writeSet, StringComparer.InvariantCultureIgnoreCase);
-                return true;
+                fc.FilteredWords.Add(new FilteredWord()
+                {
+                    Word = word
+                });
             }
-        }
-
-        public bool Remove(string word)
-        {
-            lock (_lock)
+            else if (result == FilterWordResult.Removed)
             {
-                if (!_writeSet.Remove(word)) return false;
-                _readSnapshot = new HashSet<string>(_writeSet, StringComparer.InvariantCultureIgnoreCase);
-                return true;
+                fc.FilteredWords.RemoveWhere(x => string.Equals(x.Word,
+                    word,
+                    StringComparison.InvariantCultureIgnoreCase));
             }
-        }
-
-        public void Clear()
-        {
-            lock (_lock)
+            else
             {
-                _writeSet = new(StringComparer.InvariantCultureIgnoreCase);
-                _readSnapshot = new(StringComparer.InvariantCultureIgnoreCase);
+                return result;
             }
-        }
 
-        public void Bulk(IEnumerable<string> words)
-        {
-            lock (_lock)
+            try
             {
-                foreach (var w in words) _writeSet.Add(w);
-                _readSnapshot = new HashSet<string>(_writeSet, StringComparer.InvariantCultureIgnoreCase);
+                await uow.SaveChangesAsync();
             }
+            catch
+            {
+                sfw.Revert(word, result);
+                throw;
+            }
+
+            return result;
+        }
+        finally
+        {
+            sfw.WriteLock.Release();
         }
     }
 }

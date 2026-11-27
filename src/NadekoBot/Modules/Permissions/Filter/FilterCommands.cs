@@ -246,15 +246,27 @@ public partial class Permissions
             if (string.IsNullOrWhiteSpace(word))
                 return;
 
-            var enabled = await _service.ToggleFilteredWordAsync(ctx.Guild.Id, word);
+            word = word.Trim();
+            var result = await _service.ToggleFilteredWordAsync(ctx.Guild.Id, word);
 
-            if (enabled)
+            switch (result)
             {
-                await Response().Confirm(strs.filter_word_add(Format.Code(word))).SendAsync();
-            }
-            else
-            {
-                await Response().Confirm(strs.filter_word_remove(Format.Code(word))).SendAsync();
+                case FilterWordResult.Added:
+                    await Response().Confirm(strs.filter_word_add(Format.Code(word))).SendAsync();
+                    break;
+                case FilterWordResult.Removed:
+                    await Response().Confirm(strs.filter_word_remove(Format.Code(word))).SendAsync();
+                    break;
+                case FilterWordResult.TooLong:
+                    await Response().Error(strs.filter_word_too_long(FilteredWords.MAX_WORD_LENGTH)).SendAsync();
+                    break;
+                case FilterWordResult.InvalidWildcard:
+                    await Response().Error(strs.filter_word_wildcard_invalid(FilteredWords.MIN_WILDCARD_LENGTH))
+                        .SendAsync();
+                    break;
+                default:
+                    await Response().Error(strs.filter_word_wildcard_limit(FilteredWords.MAX_WILDCARDS)).SendAsync();
+                    break;
             }
         }
 
@@ -266,16 +278,21 @@ public partial class Permissions
             if (page < 0)
                 return;
 
-            var fws = _service.FilteredWordsForServer(ctx.Guild.Id);
+            var words = _service.GetFilteredWords(ctx.Guild.Id).All;
+            if (words.Count == 0)
+            {
+                await Response().Confirm(strs.filter_word_none).SendAsync();
+                return;
+            }
 
             await Response()
                   .Paginated()
-                  .Items(fws)
+                  .Items(words)
                   .PageSize(10)
                   .CurrentPage(page)
                   .Page((items, _) => CreateEmbed()
                                       .WithTitle(GetText(strs.filter_word_list))
-                                      .WithDescription(string.Join("\n", items))
+                                      .WithDescription(string.Join("\n", items.Select(static w => Format.Code(w))))
                                       .WithOkColor())
                   .SendAsync();
         }

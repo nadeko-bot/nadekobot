@@ -2,6 +2,10 @@ ar:
   filter_word_add: 'تمت إضافة الكلمة {0} إلى قائمة الكلمات المفلترة.'
   filter_word_list: قائمة الكلمات المفلترة
   filter_word_remove: 'تمت إزالة الكلمة {0} من قائمة الكلمات المفلترة.'
+  filter_word_none: 'هذا الخادم لا يحتوي على كلمات مفلترة.'
+  filter_word_too_long: 'يمكن أن تحتوي الكلمة المفلترة على {0} حرفًا كحد أقصى.'
+  filter_word_wildcard_invalid: 'الكلمة ذات حرف البدل تحتوي على `*` فقط في بدايتها أو نهايتها، و{0} أحرف أخرى على الأقل، ولا تحتوي على مسافات. مثال: `bad*`'
+  filter_word_wildcard_limit: 'يحتوي هذا الخادم بالفعل على {0} كلمةً ذات حرف البدل. احذف واحدة قبل أن تضيف أخرى.'
   fw_cleared: تمت إزالة جميع الكلمات المفلترة وإعدادات قنوات الكلمات المفلترة.
   invite_filter_channel_off: تم تعطيل تصفية الدعوات في هذه القناة.
   invite_filter_channel_on: تم تفعيل تصفية الدعوات في هذه القناة.
@@ -27,6 +31,10 @@ de-DE:
   filter_word_add: 'Das Wort {0} wurde zu der Liste an gefilterten Wörtern hinzugefügt.'
   filter_word_list: Liste der gefilterten Wörter
   filter_word_remove: 'Wort {0} wurde von der Liste der gefilterten Wörter entfernt.'
+  filter_word_none: 'Dieser Server hat keine gefilterten Wörter.'
+  filter_word_too_long: 'Ein gefiltertes Wort darf höchstens {0} Zeichen haben.'
+  filter_word_wildcard_invalid: 'Ein Wort mit Platzhalter darf `*` nur am Anfang oder am Ende haben, braucht mindestens {0} weitere Zeichen und darf keine Leerzeichen enthalten. Beispiel: `bad*`'
+  filter_word_wildcard_limit: 'Dieser Server hat bereits {0} Wörter mit Platzhalter. Entferne eines, bevor du ein neues hinzufügst.'
   fw_cleared: Alle gefiltereten Wörter und Kanaleinstellungen gelöscht.
   invite_filter_channel_off: Einladungsfilterung wurde in diesem Kanal deaktiviert.
   invite_filter_channel_on: Einladungsfilterung wurde in diesem Kanalaktiviert.
@@ -52,6 +60,10 @@ es-ES:
   filter_word_add: 'Se ha añadido la palabra {0} a la lista de palabras filtradas.'
   filter_word_list: Lista de palabras filtradas
   filter_word_remove: 'Removida la palabra {0} de la lista de palabras filtradas.'
+  filter_word_none: 'Este servidor no tiene palabras filtradas.'
+  filter_word_too_long: 'Una palabra filtrada puede tener como máximo {0} caracteres.'
+  filter_word_wildcard_invalid: 'Una palabra comodín tiene `*` solo al principio o al final, al menos {0} caracteres más y ningún espacio. Ejemplo: `bad*`'
+  filter_word_wildcard_limit: 'Este servidor ya tiene {0} palabras comodín. Quita una antes de añadir otra.'
   fw_cleared: Se han eliminado todas las palabras filtradas y la configuración del canal de palabras filtradas.
   invite_filter_channel_off: Filtro de invitaciones desactivado en este canal.
   invite_filter_channel_on: Filtro de invitaciones activado en este canal.
@@ -77,6 +89,10 @@ fr-FR:
   filter_word_add: 'Le mot {0} a été ajouté à la liste des mots filtrés.'
   filter_word_list: Liste des mots filtrés
   filter_word_remove: 'Le mot {0} a été retiré de la liste des mots filtrés.'
+  filter_word_none: 'Ce serveur n''a aucun mot filtré.'
+  filter_word_too_long: 'Un mot filtré peut avoir au maximum {0} caractères.'
+  filter_word_wildcard_invalid: 'Un mot avec joker a `*` uniquement au début ou à la fin, au moins {0} autres caractères et aucun espace. Exemple : `bad*`'
+  filter_word_wildcard_limit: 'Ce serveur a déjà {0} mots avec joker. Supprime-en un avant d''en ajouter un autre.'
   fw_cleared: Suppression de tous les mots filtrés et des réglages de mots filtrés du salon.
   invite_filter_channel_off: Le filtre d'invitation est désactivé sur ce salon.
   invite_filter_channel_on: Filtre d'invitation activé sur ce salon.
@@ -102,6 +118,10 @@ id-ID:
   filter_word_add: 'Kata {0} ditambahkan ke daftar kata yang difilter.'
   filter_word_list: Daftar kata yang difilter
   filter_word_remove: 'Kata {0} dihapus dari daftar kata yang difilter.'
+  filter_word_none: 'Server ini tidak memiliki kata yang difilter.'
+  filter_word_too_long: 'Kata yang difilter boleh memiliki paling banyak {0} karakter.'
+  filter_word_wildcard_invalid: 'Kata wildcard memiliki `*` hanya di awal atau akhirnya, minimal {0} karakter lain dan tanpa spasi. Contoh: `bad*`'
+  filter_word_wildcard_limit: 'Server ini sudah memiliki {0} kata wildcard. Hapus satu sebelum menambah yang lain.'
   fw_cleared: Semua kata yang difilter dan pengaturan channel filter kata sudah dihapus.
   invite_filter_channel_off: Filter undangan dinonaktifkan di channel ini.
   invite_filter_channel_on: Filter undangan diaktifkan di channel ini.
@@ -127,6 +147,10 @@ ja-JP:
   filter_word_add: 'フィルター対象語句一覧に「{0}」を追加しました。'
   filter_word_list: フィルター対象語句一覧
   filter_word_remove: 'フィルター対象語句一覧から「{0}」を削除しました。'
+  filter_word_none: 'このサーバーにはフィルター対象語句がありません。'
+  filter_word_too_long: 'フィルター対象語句は最大{0}文字までです。'
+  filter_word_wildcard_invalid: 'ワイルドカード語句では、`*`は先頭または末尾にのみ置けます。他に{0}文字以上が必要で、空白は使えません。例: `bad*`'
+  filter_word_wildcard_limit: 'このサーバーには既に{0}個のワイルドカード語句があります。追加する前に1つ削除してください。'
   fw_cleared: すべてのフィルター単語とフィルター単語のチャンネル設定が削除されました。
   invite_filter_channel_off: このチャンネルでは、招待のフィルタリングが無効になりました。
   invite_filter_channel_on: このチャンネルでは、招待のフィルタリングが有効になりました。
@@ -152,6 +176,10 @@ ko-KR:
   filter_word_add: '필터링 단어 목록에 {0} 단어를 추가했어요.'
   filter_word_list: 필터링 단어 목록
   filter_word_remove: '필터링 단어 목록에서 {0} 단어를 제거했어요.'
+  filter_word_none: '이 서버에는 필터링 단어가 없어요.'
+  filter_word_too_long: '필터링 단어는 최대 {0}자까지 가능해요.'
+  filter_word_wildcard_invalid: '와일드카드 단어는 `*`를 시작이나 끝에만 두고, 다른 문자가 최소 {0}개 있어야 하며 공백이 없어야 해요. 예시: `bad*`'
+  filter_word_wildcard_limit: '이 서버에는 이미 {0}개의 와일드카드 단어가 있어요. 추가하기 전에 하나를 제거하세요.'
   fw_cleared: 모든 필터링 단어와 필터링 단어 채널 설정을 제거했어요.
   invite_filter_channel_off: 이 채널에서 초대 링크 필터링이 비활성화되었어요.
   invite_filter_channel_on: 이 채널에서 초대 링크 필터링이 활성화되었어요.
@@ -177,6 +205,10 @@ pl-PL:
   filter_word_add: 'Dodano słowo {0} do listy filtrowanych słów.'
   filter_word_list: Lista filtrowanych słów
   filter_word_remove: 'Usunięto słowo {0} z listy filtrowanych słów.'
+  filter_word_none: 'Ten serwer nie ma filtrowanych słów.'
+  filter_word_too_long: 'Filtrowane słowo może mieć najwyżej {0} znaków.'
+  filter_word_wildcard_invalid: 'Słowo z symbolem wieloznacznym ma `*` tylko na początku lub na końcu, co najmniej {0} innych znaków i żadnych spacji. Przykład: `bad*`'
+  filter_word_wildcard_limit: 'Ten serwer ma już {0} słów z symbolem wieloznacznym. Usuń jedno, zanim dodasz kolejne.'
   fw_cleared: Usunięto wszystkie filtrowane słowa i ustawienia kanałów filtrowania słów.
   invite_filter_channel_off: Filtrowanie zaproszeń wyłączone na tym kanale.
   invite_filter_channel_on: Filtrowanie zaproszeń włączone na tym kanale.
@@ -202,6 +234,10 @@ pt-BR:
   filter_word_add: 'A palavra {0} foi adicionada à lista de palavras filtradas.'
   filter_word_list: Lista de Palavras Filtradas
   filter_word_remove: 'A palavra {0} foi removida da lista de palavras filtradas.'
+  filter_word_none: 'Este servidor não tem palavras filtradas.'
+  filter_word_too_long: 'Uma palavra filtrada pode ter no máximo {0} caracteres.'
+  filter_word_wildcard_invalid: 'Uma palavra curinga tem `*` apenas no início ou no fim, pelo menos {0} outros caracteres e nenhum espaço. Exemplo: `bad*`'
+  filter_word_wildcard_limit: 'Este servidor já tem {0} palavras curinga. Remova uma antes de adicionar outra.'
   fw_cleared: Removido todos os filtros e configurações de filtros de palavras do canal.
   invite_filter_channel_off: O filtro de convites foi desativado nesse canal.
   invite_filter_channel_on: O filtro de convites foi ativado nesse canal.
@@ -227,6 +263,10 @@ ru-RU:
   filter_word_add: 'Слово {0} было добавлено в список фильтрующихся слов.'
   filter_word_list: Список слов в фильтре
   filter_word_remove: 'Слово {0} было удалено из списка фильтрующихся слов.'
+  filter_word_none: 'На этом сервере нет фильтрующихся слов.'
+  filter_word_too_long: 'Фильтрующееся слово может содержать не более {0} символов.'
+  filter_word_wildcard_invalid: 'Слово с подстановочным знаком может иметь `*` только в начале или в конце, должно содержать не менее {0} других символов и не может содержать пробелов. Пример: `bad*`'
+  filter_word_wildcard_limit: 'На этом сервере уже {0} слов с подстановочным знаком. Удали одно, прежде чем добавить другое.'
   fw_cleared: Удалены все отфильтрованные слова и настройки фильтров каналов.
   invite_filter_channel_off: Фильтрация приглашений была отключена в этом канале.
   invite_filter_channel_on: Фильтрация приглашений была включена в этом канале.
@@ -252,6 +292,10 @@ sr-Cyrl-RS:
   filter_word_add: 'Реч {0} додата на листу филтрираних речи.'
   filter_word_list: Листа филтрираних речи
   filter_word_remove: 'Реч {0} уклоњена са листе филтрираних речи.'
+  filter_word_none: 'Овај сервер нема филтрираних речи.'
+  filter_word_too_long: 'Филтрирана реч може имати највише {0} карактера.'
+  filter_word_wildcard_invalid: 'Џокер реч има `*` само на почетку или на крају, најмање {0} других карактера и без размака. Пример: `bad*`'
+  filter_word_wildcard_limit: 'Овај сервер већ има {0} џокер речи. Уклони једну пре него што додаш другу.'
   fw_cleared: Уклоњене све филтриране речи и подешавања филтрираних речи по каналима.
   invite_filter_channel_off: Филтрирање позивница искључено на овом каналу.
   invite_filter_channel_on: Филтрирање позивница укључено на овом каналу.
@@ -277,6 +321,10 @@ tr-TR:
   filter_word_add: '{0} kelimesi filtrelenen kelimeler listesine eklendi.'
   filter_word_list: Filtrelenen kelimeler listesi
   filter_word_remove: '{0} kelimesi filtrelenen kelimeler listesinden kaldırıldı.'
+  filter_word_none: 'Bu sunucuda filtrelenen kelime yok.'
+  filter_word_too_long: 'Filtrelenen bir kelime en fazla {0} karakter olabilir.'
+  filter_word_wildcard_invalid: 'Joker kelimede `*` yalnızca başta veya sonda olabilir. Kelime, `*` dışında en az {0} karakter içermeli ve boşluk içermemeli. Örnek: `bad*`'
+  filter_word_wildcard_limit: 'Bu sunucuda zaten {0} joker kelime var. Yenisini eklemeden önce birini kaldır.'
   fw_cleared: Tüm filtrelenen kelimeler ve filtrelenen kelime kanal ayarları kaldırıldı.
   invite_filter_channel_off: Bu kanalda davet filtreleme devre dışı bırakıldı.
   invite_filter_channel_on: Bu kanalda davet filtreleme etkinleştirildi.
@@ -302,6 +350,10 @@ ts-TS:
   filter_word_add: 'Added word {0} to the filtered words list.'
   filter_word_list: List of filtered words
   filter_word_remove: 'Removed word {0} from the filtered words list.'
+  filter_word_none: 'This server has no filtered words. N-not that I was looking for any.'
+  filter_word_too_long: 'A filtered word can have at most {0} characters. Keep it short, baka.'
+  filter_word_wildcard_invalid: 'Hmph. A wildcard word has `*` only at its start or end, at least {0} other characters and no spaces. Look properly. Example: `bad*`'
+  filter_word_wildcard_limit: 'This server already has {0} wildcard words. Remove one before you add another, baka.'
   fw_cleared: Removed all filtered words and channel settings. Clean slate.
   invite_filter_channel_off: Invite filtering disabled on this channel.
   invite_filter_channel_on: Invite filtering enabled on this channel.
@@ -327,6 +379,10 @@ uk-UA:
   filter_word_add: 'Слово {0} додано до списку відфільтрованих слів.'
   filter_word_list: Список відфільтрованих слів
   filter_word_remove: 'Слово {0} видалено зі списку відфільтрованих слів.'
+  filter_word_none: 'На цьому сервері немає відфільтрованих слів.'
+  filter_word_too_long: 'Відфільтроване слово може містити не більше {0} символів.'
+  filter_word_wildcard_invalid: 'Слово з символом підстановки може мати `*` лише на початку або в кінці, має містити щонайменше {0} інших символів і не може містити пробілів. Приклад: `bad*`'
+  filter_word_wildcard_limit: 'На цьому сервері вже {0} слів із символом підстановки. Видали одне, перш ніж додати інше.'
   fw_cleared: Видалено всі відфільтровані слова та налаштування фільтрації каналів.
   invite_filter_channel_off: Фільтрацію запрошень на цьому каналі вимкнено.
   invite_filter_channel_on: Фільтрацію запрошень на цьому каналі увімкнено.
@@ -352,6 +408,10 @@ vi-VN:
   filter_word_add: 'Đã thêm từ {0} vào danh sách từ bị lọc.'
   filter_word_list: Danh sách từ bị lọc
   filter_word_remove: 'Đã xóa từ {0} khỏi danh sách từ bị lọc.'
+  filter_word_none: 'Máy chủ này không có từ bị lọc nào.'
+  filter_word_too_long: 'Một từ bị lọc chỉ có thể có tối đa {0} ký tự.'
+  filter_word_wildcard_invalid: 'Từ có ký tự đại diện chỉ có `*` ở đầu hoặc cuối, có ít nhất {0} ký tự khác và không có khoảng trắng. Ví dụ: `bad*`'
+  filter_word_wildcard_limit: 'Máy chủ này đã có {0} từ có ký tự đại diện. Hãy xóa một từ trước khi thêm từ khác.'
   fw_cleared: Đã xóa tất cả từ bị lọc và cài đặt lọc từ theo kênh.
   invite_filter_channel_off: Đã tắt lọc lời mời trên kênh này.
   invite_filter_channel_on: Đã bật lọc lời mời trên kênh này.
@@ -377,6 +437,10 @@ zh-CN:
   filter_word_add: '{0} 已加入過濾詞彙列表'
   filter_word_list: 過濾詞彙列表
   filter_word_remove: '{0} 已被從過濾詞彙列表中移除'
+  filter_word_none: '此服务器没有过滤词汇。'
+  filter_word_too_long: '过滤词汇最多可以有 {0} 个字符。'
+  filter_word_wildcard_invalid: '带通配符的词汇只能在开头或结尾使用 `*`，至少要有 {0} 个其他字符，且不能包含空格。示例：`bad*`'
+  filter_word_wildcard_limit: '此服务器已经有 {0} 个带通配符的词汇。请先删除一个再添加。'
   fw_cleared: 已移除所有過濾字元及過濾設定
   invite_filter_channel_off: 邀請過濾已在這個頻道上停用
   invite_filter_channel_on: 邀請過濾已在這個頻道上啟用
