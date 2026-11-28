@@ -18,11 +18,29 @@
     - in the `%ban.mod%` placeholders of `.banmessage` / `.banmsg`
 - The word filter does not affect members with Manage Messages in the channel.
 - Page buttons stay active for 10 minutes after the last click, for at most 1 hour.
+- `.calculate` / `.calc` has a new math engine
+    - `^` is the power, and `mod`, `!`, hex and binary numbers and bit operators work
+    - shows how the bot read the input, and a fraction or hex form of the result
+    - marks the place of an error in the input
+- `.calcops` shows the operators, constants and functions of `.calculate` / `.calc`.
+- Amounts take `k`, `kk`, `m` and `b`, and math such as `min(all,10k)`.
+- `.give` takes the same amounts for a role as for a member.
 
 ### Fixed
 
 - The word filter finds a filtered word at the start of a new line.
 - `.lstfilterwords` / `.lfw` works when only the channel word filter is on.
+- `1.5k` is 1,500, not 1.
+- A percent amount is exact for a large balance.
+- The AI agent takes an amount such as `max(all,half)` only from the member's words.
+
+### Removed
+
+- Amounts do not take `max`.
+
+### Dev
+
+- The bot does not use the NCalc library.
 
 ## [7.11.0] - 22.11.2026
 

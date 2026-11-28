@@ -1,6 +1,5 @@
 ﻿#nullable disable
 using NadekoBot.Modules.Gambling.Bank;
-using NadekoBot.Modules.Gambling.Services;
 
 namespace NadekoBot.Common.TypeReaders;
 
@@ -8,9 +7,9 @@ public sealed class BalanceTypeReader : TypeReader
 {
     private readonly BaseShmartInputAmountReader _tr;
 
-    public BalanceTypeReader(DbService db, GamblingConfigService gambling)
+    public BalanceTypeReader(DbService db, IBotStrings strings)
     {
-        _tr = new BaseShmartInputAmountReader(db, gambling); 
+        _tr = new BaseShmartInputAmountReader(db, strings);
     }
     
     public override async Task<Discord.Commands.TypeReaderResult> ReadAsync(
@@ -34,9 +33,9 @@ public sealed class BankBalanceTypeReader : TypeReader
 {
     private readonly ShmartBankInputAmountReader _tr;
 
-    public BankBalanceTypeReader(IBankService bank, DbService db, GamblingConfigService gambling)
+    public BankBalanceTypeReader(IBankService bank, DbService db, IBotStrings strings)
     {
-        _tr = new ShmartBankInputAmountReader(bank, db, gambling);
+        _tr = new ShmartBankInputAmountReader(bank, db, strings);
     }
     
     public override async Task<Discord.Commands.TypeReaderResult> ReadAsync(

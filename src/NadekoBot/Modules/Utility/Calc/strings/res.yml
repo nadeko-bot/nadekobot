@@ -1,3 +1,14 @@
-calc_no_result: "The expression has an unknown name or gives no result."
-calcops: List of functions in {0}calc command
+calc_err_arg_count: "{0} has a wrong number of values. Use {1}."
+calc_err_div_zero: "The expression divides by zero."
+calc_err_domain: "{0} is not defined for this value."
+calc_err_not_integer: "{0} needs whole numbers."
+calc_err_syntax: "The bot cannot read the expression at the marked place."
+calc_err_too_large: "The value is too large."
+calc_err_too_long: "The expression is too long or has too many nested parentheses. The limit is {0} characters and {1} levels."
+calc_err_unknown_name: "{0} is not a known function or constant. See {1}."
+calc_input: Input
+calcops: Operators, constants and functions of the {0}calc command
+calcops_constants: Constants
+calcops_functions: Functions
+calcops_operators: Operators
 result: Result

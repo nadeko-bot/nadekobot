@@ -3905,7 +3905,7 @@
         ".betroll",
         ".br"
       ],
-      "Description": "Bets the specified amount of currency and rolls a dice.\nRolling over 65 yields x2 of your currency, over 90 - x4 and 100 x10.\nYou can specify 'all', 'half' or 'X%' instead of the amount to bet that part of your current balance.",
+      "Description": "Bets the specified amount of currency and rolls a dice.\nRolling over 65 yields x2 of your currency, over 90 - x4 and 100 x10.\nThe amount can be a number (`1500`, `1.5k`, `2kk`, `2m`, `1b`), `all`, `half`, `X%` of your cash, or math such as `all-1k` or `min(all,10k)`.",
       "Usage": [
         ".betroll 5"
       ],
@@ -3949,7 +3949,7 @@
       "Aliases": [
         ".rps"
       ],
-      "Description": "Play a game of Rocket-Paperclip-Scissors with Nadeko.\nYou can bet on it. Winning awards you 1.95x of the bet.\nYou can specify 'all', 'half' or 'X%' instead of the amount to bet that part of your current balance.",
+      "Description": "Play a game of Rocket-Paperclip-Scissors with Nadeko.\nYou can bet on it. Winning awards you 1.95x of the bet.\nThe amount can be a number (`1500`, `1.5k`, `2kk`, `2m`, `1b`), `all`, `half`, `X%` of your cash, or math such as `all-1k` or `min(all,10k)`.",
       "Usage": [
         ".rps r 100",
         ".rps scissors"
@@ -3972,7 +3972,7 @@
         ".wheel",
         ".wof"
       ],
-      "Description": "Bets the specified amount of currency on the lucky ladder. You can stop on one of many different multipliers. The won amount is rounded down to the nearest whole number. You can specify 'all', 'half' or 'X%' instead of the amount to bet that part of your current balance.",
+      "Description": "Bets the specified amount of currency on the lucky ladder. You can stop on one of many different multipliers. The won amount is rounded down to the nearest whole number. The amount can be a number (`1500`, `1.5k`, `2kk`, `2m`, `1b`), `all`, `half`, `X%` of your cash, or math such as `all-1k` or `min(all,10k)`.",
       "Usage": [
         ".luckyladder 10"
       ],
@@ -4450,7 +4450,7 @@
         ".betdraw",
         ".bd"
       ],
-      "Description": "Bet on the card value and/or color. Specify the amount followed by your guess.\nYou can specify `r` or `b` for red or black, and `h` or `l` for high or low.\nYou can specify only h/l or only r/b or both.\nReturns are high but **7 always loses**.\nYou can specify 'all', 'half' or 'X%' instead of the amount to bet that part of your current balance.",
+      "Description": "Bet on the card value and/or color. Specify the amount followed by your guess.\nYou can specify `r` or `b` for red or black, and `h` or `l` for high or low.\nYou can specify only h/l or only r/b or both.\nReturns are high but **7 always loses**.\nThe amount can be a number (`1500`, `1.5k`, `2kk`, `2m`, `1b`), `all`, `half`, `X%` of your cash, or math such as `all-1k` or `min(all,10k)`.",
       "Usage": [
         ".betdraw 50 r",
         ".betdraw 200 b l",
@@ -4524,7 +4524,7 @@
         ".betflip",
         ".bf"
       ],
-      "Description": "Bet on the coin flip.\nThe result can be heads or tails.\nGuessing correctly rewards you with 1.95x of the currency you've bet (rounded up).\nMultiplier can be changed by the bot owner.\nYou can specify 'all', 'half' or 'X%' instead of the amount to bet that part of your current balance.",
+      "Description": "Bet on the coin flip.\nThe result can be heads or tails.\nGuessing correctly rewards you with 1.95x of the currency you've bet (rounded up).\nMultiplier can be changed by the bot owner.\nThe amount can be a number (`1500`, `1.5k`, `2kk`, `2m`, `1b`), `all`, `half`, `X%` of your cash, or math such as `all-1k` or `min(all,10k)`.",
       "Usage": [
         ".betflip 5 heads",
         ".betflip 3 t"
@@ -4844,7 +4844,7 @@
         ".slot",
         ".slots"
       ],
-      "Description": "Play Nadeko slots by placing your bet.\nYou can specify 'all', 'half' or 'X%' instead of the amount to bet that part of your current balance.",
+      "Description": "Play Nadeko slots by placing your bet.\nThe amount can be a number (`1500`, `1.5k`, `2kk`, `2m`, `1b`), `all`, `half`, `X%` of your cash, or math such as `all-1k` or `min(all,10k)`.",
       "Usage": [
         ".slot 5",
         ".slot all"
@@ -10388,13 +10388,13 @@
         ".calculate",
         ".calc"
       ],
-      "Description": "Evaluate a mathematical expression.",
+      "Description": "Calculates a math expression and shows how the bot read it.\nOperators: `+ - * /`, `^` (power), `mod`, `!` (factorial), `°` (degrees) and the bit operators `& | xor ~ << >>`.\nNumbers can look like `0xff`, `0b1010` or `1e5`. You can leave out `*` in `2pi` and `3(4+5)`.\nPercent: `50%` is 0.5, `230 + 15%` is 264.5, `15% of 230` is 34.5.\nUse `.calcops` to see all operators, constants and functions.",
       "Usage": [
-        ".calculate 1+1"
+        ".calculate 2^10 + sqrt(16)"
       ],
       "Params": [
         {
-          "expression": "The input string represents the mathematical formula to be evaluated."
+          "expression": "The math expression, for example `2pi * 3^2`, `sin(30°)` or `0xff xor 0b1010`."
         }
       ],
       "Submodule": "CalcCommands",
@@ -10406,7 +10406,7 @@
       "Aliases": [
         ".calcops"
       ],
-      "Description": "Shows all available operations in the `.calc` command",
+      "Description": "Shows the operators, constants and functions of the `.calc` command.",
       "Usage": [
         ".calcops"
       ],

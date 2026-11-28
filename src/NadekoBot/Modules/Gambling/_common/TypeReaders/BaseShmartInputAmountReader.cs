@@ -1,77 +1,35 @@
-﻿using System.Text.RegularExpressions;
+﻿using NadekoBot.Common.Calc;
 using NadekoBot.Db.Models;
-using NadekoBot.Modules.Gambling.Services;
-using NCalc;
 using OneOf;
 
 namespace NadekoBot.Common.TypeReaders;
 
 public class BaseShmartInputAmountReader
 {
-    private static readonly Regex _percentRegex = new(@"^((?<num>100|\d{1,2})%)$", RegexOptions.Compiled);
     protected readonly DbService _db;
-    protected readonly GamblingConfigService _gambling;
+    private readonly IBotStrings _strings;
 
-    public BaseShmartInputAmountReader(DbService db, GamblingConfigService gambling)
+    public BaseShmartInputAmountReader(DbService db, IBotStrings strings)
     {
         _db = db;
-        _gambling = gambling;
+        _strings = strings;
     }
 
+    // A constant amount needs no balance, and input which is no amount (a mention) makes no balance query.
     public async ValueTask<OneOf<long, OneOf.Types.Error<string>>> ReadAsync(ICommandContext context, string input)
     {
-        var i = input.Trim().ToUpperInvariant();
+        var kind = AmountExpression.TryRead(input, out var amount);
+        if (kind == AmountKind.Invalid)
+            return Invalid(context, input);
 
-        i = i.Replace("K", "000");
+        if (kind == AmountKind.Constant)
+            return amount;
 
-        //can't add m because it will conflict with max atm
+        var balance = await Cur(context);
+        if (!AmountExpression.TryEvaluate(input, balance, out amount))
+            return Invalid(context, input);
 
-        if (await TryHandlePercentage(context, i) is long num)
-        {
-            return num;
-        }
-
-        try
-        {
-            var expr = new Expression(i, EvaluateOptions.IgnoreCase);
-
-            var needsCur = i.Contains("ALL", StringComparison.Ordinal)
-                           || i.Contains("HALF", StringComparison.Ordinal);
-            var needsMax = i.Contains("MAX", StringComparison.Ordinal);
-
-            if (needsCur || needsMax)
-            {
-                var cur = await Cur(context);
-                expr.Parameters["ALL"] = (double)cur;
-                expr.Parameters["ALLIN"] = (double)cur;
-                expr.Parameters["HALF"] = (double)(cur / 2);
-            }
-
-            if (needsMax)
-            {
-                var max = await Max(context);
-                expr.Parameters["MAX"] = (double)max;
-            }
-
-            expr.EvaluateParameter += static (str, ev) =>
-            {
-                switch (str.ToUpperInvariant())
-                {
-                    case "PI":
-                        ev.Result = Math.PI;
-                        break;
-                    case "E":
-                        ev.Result = Math.E;
-                        break;
-                }
-            };
-
-            return (long)decimal.Parse(expr.Evaluate().ToString()!);
-        }
-        catch (Exception)
-        {
-            return new OneOf.Types.Error<string>($"Invalid input: {input}");
-        }
+        return amount;
     }
 
     protected virtual async Task<long> Cur(ICommandContext ctx)
@@ -80,23 +38,20 @@ public class BaseShmartInputAmountReader
         return await uow.Set<DiscordUser>().GetUserCurrencyAsync(ctx.User.Id);
     }
 
-    protected virtual async Task<long> Max(ICommandContext ctx)
+    private OneOf.Types.Error<string> Invalid(ICommandContext ctx, string input)
     {
-        var settings = _gambling.Data;
-        var max = settings.MaxBet;
-        return max == 0 ? await Cur(ctx) : max;
-    }
+        var shown = input;
+        if (input.Length > AmountExpression.MAX_LENGTH)
+        {
+            // do not cut an emoji in half
+            var cut = char.IsHighSurrogate(input[AmountExpression.MAX_LENGTH - 1])
+                ? AmountExpression.MAX_LENGTH - 1
+                : AmountExpression.MAX_LENGTH;
+            shown = input[..cut] + "...";
+        }
 
-    private async Task<long?> TryHandlePercentage(ICommandContext ctx, string input)
-    {
-        var m = _percentRegex.Match(input);
-        
-        if (m.Captures.Count == 0)
-            return null;
-        
-        if (!long.TryParse(m.Groups["num"].ToString(), out var percent))
-            return null;
-
-        return (long)(await Cur(ctx) * (percent / 100.0f));
+        // a backtick would end the code span
+        shown = shown.Replace('`', '\'');
+        return new(_strings.GetText(strs.amount_invalid(Format.Code(shown)), ctx.Guild?.Id));
     }
 }

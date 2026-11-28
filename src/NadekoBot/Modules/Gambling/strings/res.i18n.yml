@@ -1,4 +1,5 @@
 ar:
+  amount_invalid: '{0} ليس مبلغاً صالحاً. أمثلة: `1500`، `1.5k`، `all`، `half`، `50%`، `all-1k`، `min(all,10k)`'
   available_tests: الاختبارات المتاحة
   awarded: '{2} منح {0} لـ {1}'
   bank_balance: 'لديك {0} في حسابك البنكي.'
@@ -52,6 +53,7 @@ ar:
   won: فاز
 
 de-DE:
+  amount_invalid: '{0} ist kein gültiger Betrag. Beispiele: `1500`, `1.5k`, `all`, `half`, `50%`, `all-1k`, `min(all,10k)`'
   available_tests: Verfügbare Tests
   awarded: '{2} hat {1} mit {0} belohnt'
   bank_balance: 'Du hast {0} auf deinem Bankkonto.'
@@ -105,6 +107,7 @@ de-DE:
   won: Gewonnen
 
 es-ES:
+  amount_invalid: '{0} no es un importe válido. Ejemplos: `1500`, `1.5k`, `all`, `half`, `50%`, `all-1k`, `min(all,10k)`'
   available_tests: Pruebas disponibles
   awarded: '{2} le otorgó {0} a {1}'
   bank_balance: 'Tienes {0} en tu cuenta del banco.'
@@ -158,6 +161,7 @@ es-ES:
   won: Ganó
 
 fr-FR:
+  amount_invalid: '{0} n''est pas un montant valide. Exemples : `1500`, `1.5k`, `all`, `half`, `50%`, `all-1k`, `min(all,10k)`'
   available_tests: Tests disponibles
   awarded: '{2} a attribué {0} à {1}'
   bank_balance: 'Vous disposez de {0} sur votre compte bancaire.'
@@ -211,6 +215,7 @@ fr-FR:
   won: Gagné
 
 id-ID:
+  amount_invalid: '{0} bukan jumlah yang valid. Contoh: `1500`, `1.5k`, `all`, `half`, `50%`, `all-1k`, `min(all,10k)`'
   available_tests: Tes yang Tersedia
   awarded: '{2} telah memberikan {0} kepada {1}'
   bank_balance: 'Kamu memiliki {0} di rekening bankmu.'
@@ -264,6 +269,7 @@ id-ID:
   won: Menang
 
 ja-JP:
+  amount_invalid: '{0} は有効な金額ではありません。例: `1500`、`1.5k`、`all`、`half`、`50%`、`all-1k`、`min(all,10k)`'
   available_tests: 利用可能なテスト
   awarded: '{2}は{1}に{0}を授与しました'
   bank_balance: '銀行口座に{0}あります。'
@@ -317,6 +323,7 @@ ja-JP:
   won: 勝利
 
 ko-KR:
+  amount_invalid: '{0}은(는) 올바른 금액이 아니에요. 예: `1500`, `1.5k`, `all`, `half`, `50%`, `all-1k`, `min(all,10k)`'
   available_tests: 사용 가능한 테스트
   awarded: '{2}님이 {1}에게 {0}을(를) 지급했어요'
   bank_balance: '은행 계좌에 {0}이(가) 있어요.'
@@ -370,6 +377,7 @@ ko-KR:
   won: 승리
 
 pl-PL:
+  amount_invalid: '{0} to nieprawidłowa kwota. Przykłady: `1500`, `1.5k`, `all`, `half`, `50%`, `all-1k`, `min(all,10k)`'
   available_tests: Dostępne testy
   awarded: '{2} przyznał/a {0} dla {1}'
   bank_balance: 'Masz {0} na koncie bankowym.'
@@ -423,6 +431,7 @@ pl-PL:
   won: Wygrana
 
 pt-BR:
+  amount_invalid: '{0} não é uma quantia válida. Exemplos: `1500`, `1.5k`, `all`, `half`, `50%`, `all-1k`, `min(all,10k)`'
   available_tests: Testes Disponiveis
   awarded: '{2} premiou {0} para {1}'
   bank_balance: 'Voce tem {0} na sua conta bancaria.'
@@ -476,6 +485,7 @@ pt-BR:
   won: Ganhou
 
 ru-RU:
+  amount_invalid: '{0} - это недопустимая сумма. Примеры: `1500`, `1.5k`, `all`, `half`, `50%`, `all-1k`, `min(all,10k)`'
   available_tests: Доступные тесты
   awarded: '{2} наградил {1} суммой {0}'
   bank_balance: 'У вас {0} на банковском счете.'
@@ -529,6 +539,7 @@ ru-RU:
   won: Выиграл
 
 sr-Cyrl-RS:
+  amount_invalid: '{0} није исправан износ. Примери: `1500`, `1.5k`, `all`, `half`, `50%`, `all-1k`, `min(all,10k)`'
   available_tests: Доступни тестови
   awarded: '{2} је доделио/ла {0} кориснику {1}'
   bank_balance: 'Имаш {0} на свом банковном рачуну.'
@@ -582,6 +593,7 @@ sr-Cyrl-RS:
   won: Добитак
 
 tr-TR:
+  amount_invalid: '{0} geçerli bir miktar değil. Örnekler: `1500`, `1.5k`, `all`, `half`, `50%`, `all-1k`, `min(all,10k)`'
   available_tests: Mevcut Testler
   awarded: '{2}, {1} kullanıcısına {0} ödüllendirdi'
   bank_balance: 'Banka hesabında {0} var.'
@@ -635,6 +647,7 @@ tr-TR:
   won: Kazandı
 
 ts-TS:
+  amount_invalid: '{0} isn''t a valid amount, obviously. Try `1500`, `1.5k`, `all`, `half`, `50%`, `all-1k`, `min(all,10k)`'
   available_tests: Available Tests
   awarded: '{2} has awarded {0} to {1}'
   bank_balance: 'You have {0} in your bank account.'
@@ -688,6 +701,7 @@ ts-TS:
   won: Won
 
 uk-UA:
+  amount_invalid: '{0} - це недійсна сума. Приклади: `1500`, `1.5k`, `all`, `half`, `50%`, `all-1k`, `min(all,10k)`'
   available_tests: Доступні тести
   awarded: '{2} нагородив {1} сумою {0}'
   bank_balance: 'У тебе {0} на банківському рахунку.'
@@ -741,6 +755,7 @@ uk-UA:
   won: Виграв
 
 vi-VN:
+  amount_invalid: '{0} không phải là số tiền hợp lệ. Ví dụ: `1500`, `1.5k`, `all`, `half`, `50%`, `all-1k`, `min(all,10k)`'
   available_tests: Các bài kiểm tra có sẵn
   awarded: '{2} đã thưởng {0} cho {1}'
   bank_balance: 'Bạn có {0} trong tài khoản ngân hàng.'
@@ -794,6 +809,7 @@ vi-VN:
   won: Thắng
 
 zh-CN:
+  amount_invalid: '{0} 不是有效的金额。示例：`1500`、`1.5k`、`all`、`half`、`50%`、`all-1k`、`min(all,10k)`'
   available_tests: 可用测试
   awarded: '{2} 已将 {0} 授予 {1}'
   bank_balance: '你的银行账户中有 {0}。'

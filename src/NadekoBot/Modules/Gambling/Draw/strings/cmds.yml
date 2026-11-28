@@ -4,7 +4,7 @@ betdraw:
     You can specify `r` or `b` for red or black, and `h` or `l` for high or low.
     You can specify only h/l or only r/b or both.
     Returns are high but **7 always loses**.
-    You can specify 'all', 'half' or 'X%' instead of the amount to bet that part of your current balance.
+    The amount can be a number (`1500`, `1.5k`, `2kk`, `2m`, `1b`), `all`, `half`, `X%` of your cash, or math such as `all-1k` or `min(all,10k)`.
   ex:
     - 50 r
     - 200 b l

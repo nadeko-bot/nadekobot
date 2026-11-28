@@ -4,7 +4,7 @@ betflip:
     The result can be heads or tails.
     Guessing correctly rewards you with 1.95x of the currency you've bet (rounded up).
     Multiplier can be changed by the bot owner.
-    You can specify 'all', 'half' or 'X%' instead of the amount to bet that part of your current balance.
+    The amount can be a number (`1500`, `1.5k`, `2kk`, `2m`, `1b`), `all`, `half`, `X%` of your cash, or math such as `all-1k` or `min(all,10k)`.
   ex:
     - 5 heads
     - 3 t

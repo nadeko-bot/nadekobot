@@ -223,6 +223,10 @@ public class AiAgentLoopTests
             Does.Contain("`100` is not from the member"));
         Assert.That(await tool.ExecuteAsync(CreateContext("give bob 100"), Json("""{"command":"give 100 @bob"}""")),
             Does.Contain("ran."));
+        Assert.That(await tool.ExecuteAsync(CreateContext("give bob a lot"), Json("""{"command":"give max(all,half) bob"}""")),
+            Does.Contain("not from the member"));
+        Assert.That(await tool.ExecuteAsync(CreateContext("give bob max(all,half)"), Json("""{"command":"give max(all,half) bob"}""")),
+            Does.Contain("ran."));
 
         // Escapes, invisible signs and fullwidth letters do not hide a name of untrusted text.
         var escaped = CreateContext("give 100 to the winner");

@@ -29,7 +29,7 @@ betroll:
   desc: |-
     Bets the specified amount of currency and rolls a dice.
     Rolling over 65 yields x2 of your currency, over 90 - x4 and 100 x10.
-    You can specify 'all', 'half' or 'X%' instead of the amount to bet that part of your current balance.
+    The amount can be a number (`1500`, `1.5k`, `2kk`, `2m`, `1b`), `all`, `half`, `X%` of your cash, or math such as `all-1k` or `min(all,10k)`.
   ex:
     - 5
   params:
@@ -178,7 +178,7 @@ leaderboard:
         desc: Optional -c flag.
 luckyladder:
   desc: |-
-    Bets the specified amount of currency on the lucky ladder. You can stop on one of many different multipliers. The won amount is rounded down to the nearest whole number. You can specify 'all', 'half' or 'X%' instead of the amount to bet that part of your current balance.
+    Bets the specified amount of currency on the lucky ladder. You can stop on one of many different multipliers. The won amount is rounded down to the nearest whole number. The amount can be a number (`1500`, `1.5k`, `2kk`, `2m`, `1b`), `all`, `half`, `X%` of your cash, or math such as `all-1k` or `min(all,10k)`.
   ex:
     - 10
   params:
@@ -216,7 +216,7 @@ rps:
   desc: |-
     Play a game of Rocket-Paperclip-Scissors with Nadeko.
     You can bet on it. Winning awards you 1.95x of the bet.
-    You can specify 'all', 'half' or 'X%' instead of the amount to bet that part of your current balance.
+    The amount can be a number (`1500`, `1.5k`, `2kk`, `2m`, `1b`), `all`, `half`, `X%` of your cash, or math such as `all-1k` or `min(all,10k)`.
   ex:
     - r 100
     - scissors

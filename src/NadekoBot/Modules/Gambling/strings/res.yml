@@ -1,3 +1,4 @@
+amount_invalid: "{0} is not a valid amount. Examples: `1500`, `1.5k`, `all`, `half`, `50%`, `all-1k`, `min(all,10k)`"
 available_tests: Available Tests
 awarded: '{2} has awarded {0} to {1}'
 bank_balance: You have {0} in your bank account.

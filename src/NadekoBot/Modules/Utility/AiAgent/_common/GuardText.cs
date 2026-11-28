@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Globalization;
 using System.Text;
+using NadekoBot.Common.Calc;
 using NadekoBot.Modules.Help;
 
 namespace NadekoBot.Modules.Utility.AiAgent;
@@ -11,6 +12,7 @@ public static class GuardText
     private const int MIN_WORD_TOKEN = 3;
     private const int MIN_TARGET_CHARS = 2;
     private const string TOKEN_TRIM = ",.;:!?\"'()[]{}*_~`";
+    private const string AMOUNT_TRIM = ",.;:!?\"'[]{}*_~`";
     private const int MAX_STACK_CHARS = 256;
 
     // CJK text has no spaces between words, so its characters never join a phrase to the text around it.
@@ -23,7 +25,7 @@ public static class GuardText
     private const int LAST_TAG_LETTER = 0xE007E;
 
     // The amount readers of the bot take these words and expressions such as "all-1".
-    private static readonly string[] _amountWords = ["all", "allin", "half", "max"];
+    private static readonly string[] _amountWords = ["all", "allin", "half"];
     private static readonly SearchValues<char> _amountOperators = SearchValues.Create("+-*/%^");
 
     // Signs which show nothing but are no format characters: fillers, selectors, blank Braille and free code points of format blocks.
@@ -256,6 +258,13 @@ public static class GuardText
         return token.TrimStart('@');
     }
 
+    // CoreToken cuts the ")" of an amount such as "max(all,half)", which the amount readers take.
+    public static bool TryParenAmount(ReadOnlySpan<char> raw, out ReadOnlySpan<char> amount)
+    {
+        amount = raw.Trim(AMOUNT_TRIM);
+        return amount.ContainsAny('(', ')') && AmountExpression.Analyze(amount) != AmountKind.Invalid;
+    }
+
     public static bool IsAmountOrIdToken(ReadOnlySpan<char> token)
     {
         if (token.IsEmpty)
@@ -270,7 +279,8 @@ public static class GuardText
                 return true;
         }
 
-        return false;
+        // amount math without a digit or a listed operator, such as "all|half"
+        return AmountExpression.Analyze(token) != AmountKind.Invalid;
     }
 
     // A CJK name can have one letter.

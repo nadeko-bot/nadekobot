@@ -173,8 +173,15 @@ public sealed class CommandsAiAdapter(
         var span = normalizedArgs.AsSpan();
         foreach (var range in span.Split(' '))
         {
-            var token = GuardText.CoreToken(span[range]);
+            var raw = span[range];
+            var token = GuardText.CoreToken(raw);
             var amount = GuardText.IsAmountOrIdToken(token);
+            if (!amount && GuardText.TryParenAmount(raw, out var withParens))
+            {
+                token = withParens;
+                amount = true;
+            }
+
             if (!amount && !GuardText.IsWordToken(token))
                 continue;
 

@@ -1,13 +1,18 @@
 calcops:
-  desc: Shows all available operations in the `{0}calc` command
+  desc: Shows the operators, constants and functions of the `{0}calc` command.
   ex:
     - ''
   params:
     - {}
 calculate:
-  desc: Evaluate a mathematical expression.
+  desc: |-
+    Calculates a math expression and shows how the bot read it.
+    Operators: `+ - * /`, `^` (power), `mod`, `!` (factorial), `°` (degrees) and the bit operators `& | xor ~ << >>`.
+    Numbers can look like `0xff`, `0b1010` or `1e5`. You can leave out `*` in `2pi` and `3(4+5)`.
+    Percent: `50%` is 0.5, `230 + 15%` is 264.5, `15% of 230` is 34.5.
+    Use `{0}calcops` to see all operators, constants and functions.
   ex:
-    - 1+1
+    - 2^10 + sqrt(16)
   params:
     - expression:
-        desc: The input string represents the mathematical formula to be evaluated.
+        desc: "The math expression, for example `2pi * 3^2`, `sin(30°)` or `0xff xor 0b1010`."

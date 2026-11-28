@@ -727,7 +727,11 @@ public partial class Gambling : GamblingModule<GamblingService>
     [RequireContext(ContextType.Guild)]
     [BotPerm(ChannelPerm.EmbedLinks)]
     [Priority(-2)]
-    public async Task Give(long amount, IRole role, [Leftover] string msg)
+    public async Task Give(
+        [OverrideTypeReader(typeof(BalanceTypeReader))]
+        long amount,
+        IRole role,
+        [Leftover] string msg)
     {
         if (amount <= 0 || role is not SocketRole sr)
             return;
@@ -822,7 +826,7 @@ public partial class Gambling : GamblingModule<GamblingService>
     [RequireContext(ContextType.Guild)]
     [BotPerm(ChannelPerm.EmbedLinks)]
     [Priority(-1)]
-    public Task Give(long amount, [Leftover] IRole role)
+    public Task Give([OverrideTypeReader(typeof(BalanceTypeReader))] long amount, [Leftover] IRole role)
         => Give(amount, role, null);
 
     // Stops after one member over the limit, which is enough to refuse.

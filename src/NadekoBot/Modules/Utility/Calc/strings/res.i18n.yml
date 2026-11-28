@@ -1,79 +1,255 @@
 ar:
-  calc_no_result: التعبير يحتوي على اسم غير معروف أو لا يعطي نتيجة.
-  calcops: 'قائمة الدوال في أمر {0}calc'
+  calc_err_arg_count: '{0} عدد القيم فيه غير صحيح. استخدم {1}.'
+  calc_err_div_zero: التعبير يقسم على صفر.
+  calc_err_domain: '{0} غير معرّف لهذه القيمة.'
+  calc_err_not_integer: '{0} يحتاج إلى أعداد صحيحة.'
+  calc_err_syntax: لا يستطيع البوت قراءة التعبير عند الموضع المحدد.
+  calc_err_too_large: القيمة كبيرة جداً.
+  calc_err_too_long: 'التعبير طويل جداً أو يحتوي على عدد كبير جداً من الأقواس المتداخلة. الحد هو {0} حرف و{1} مستوى.'
+  calc_err_unknown_name: '{0} ليس دالة أو ثابتاً معروفاً. انظر {1}.'
+  calc_input: المدخل
+  calcops: 'عوامل التشغيل والثوابت والدوال في أمر {0}calc'
+  calcops_constants: الثوابت
+  calcops_functions: الدوال
+  calcops_operators: عوامل التشغيل
   result: النتيجة
 
 de-DE:
-  calc_no_result: Der Ausdruck enthält einen unbekannten Namen oder ergibt kein Ergebnis.
-  calcops: 'Liste der Funktionen im {0}calc Befehl'
+  calc_err_arg_count: '{0} hat die falsche Anzahl an Werten. Nutze {1}.'
+  calc_err_div_zero: Der Ausdruck teilt durch null.
+  calc_err_domain: '{0} ist für diesen Wert nicht definiert.'
+  calc_err_not_integer: '{0} braucht ganze Zahlen.'
+  calc_err_syntax: Der Bot kann den Ausdruck an der markierten Stelle nicht lesen.
+  calc_err_too_large: Der Wert ist zu groß.
+  calc_err_too_long: 'Der Ausdruck ist zu lang oder hat zu viele verschachtelte Klammern. Das Limit liegt bei {0} Zeichen und {1} Ebenen.'
+  calc_err_unknown_name: '{0} ist keine bekannte Funktion oder Konstante. Siehe {1}.'
+  calc_input: Eingabe
+  calcops: 'Operatoren, Konstanten und Funktionen des Befehls {0}calc'
+  calcops_constants: Konstanten
+  calcops_functions: Funktionen
+  calcops_operators: Operatoren
   result: Ergebnis
 
 es-ES:
-  calc_no_result: La expresión tiene un nombre desconocido o no da resultado.
-  calcops: 'Lista de funciones en el comando {0}calc'
+  calc_err_arg_count: '{0} tiene un número incorrecto de valores. Usa {1}.'
+  calc_err_div_zero: La expresión divide entre cero.
+  calc_err_domain: '{0} no está definido para este valor.'
+  calc_err_not_integer: '{0} necesita números enteros.'
+  calc_err_syntax: El bot no puede leer la expresión en el lugar marcado.
+  calc_err_too_large: El valor es demasiado grande.
+  calc_err_too_long: 'La expresión es demasiado larga o tiene demasiados paréntesis anidados. El límite es {0} caracteres y {1} niveles.'
+  calc_err_unknown_name: '{0} no es una función o constante conocida. Mira {1}.'
+  calc_input: Entrada
+  calcops: 'Operadores, constantes y funciones del comando {0}calc'
+  calcops_constants: Constantes
+  calcops_functions: Funciones
+  calcops_operators: Operadores
   result: Resultado
 
 fr-FR:
-  calc_no_result: L'expression contient un nom inconnu ou ne donne aucun résultat.
-  calcops: 'Liste des fonctions dans {0} commande calc'
+  calc_err_arg_count: '{0} a un nombre de valeurs incorrect. Utilise {1}.'
+  calc_err_div_zero: L'expression divise par zéro.
+  calc_err_domain: '{0} n''est pas défini pour cette valeur.'
+  calc_err_not_integer: '{0} a besoin de nombres entiers.'
+  calc_err_syntax: Le bot ne peut pas lire l'expression à l'endroit marqué.
+  calc_err_too_large: La valeur est trop grande.
+  calc_err_too_long: 'L''expression est trop longue ou a trop de parenthèses imbriquées. La limite est de {0} caractères et {1} niveaux.'
+  calc_err_unknown_name: '{0} n''est pas une fonction ou une constante connue. Voir {1}.'
+  calc_input: Entrée
+  calcops: 'Opérateurs, constantes et fonctions de la commande {0}calc'
+  calcops_constants: Constantes
+  calcops_functions: Fonctions
+  calcops_operators: Opérateurs
   result: Résultat
 
 id-ID:
-  calc_no_result: Ekspresinya berisi nama yang tidak dikenal atau tidak menghasilkan nilai.
-  calcops: 'Daftar fungsi di perintah {0}calc'
+  calc_err_arg_count: '{0} punya jumlah nilai yang salah. Pakai {1}.'
+  calc_err_div_zero: Ekspresi ini membagi dengan nol.
+  calc_err_domain: '{0} tidak terdefinisi untuk nilai ini.'
+  calc_err_not_integer: '{0} butuh bilangan bulat.'
+  calc_err_syntax: Bot tidak bisa membaca ekspresi di bagian yang ditandai.
+  calc_err_too_large: Nilainya terlalu besar.
+  calc_err_too_long: 'Ekspresinya terlalu panjang atau punya terlalu banyak kurung bersarang. Batasnya {0} karakter dan {1} tingkat.'
+  calc_err_unknown_name: '{0} bukan fungsi atau konstanta yang dikenal. Lihat {1}.'
+  calc_input: Masukan
+  calcops: 'Operator, konstanta, dan fungsi perintah {0}calc'
+  calcops_constants: Konstanta
+  calcops_functions: Fungsi
+  calcops_operators: Operator
   result: Hasil
 
 ja-JP:
-  calc_no_result: 式に不明な名前が含まれているか、結果が出ません。
-  calcops: '{0}calcコマンド用の関数一覧'
+  calc_err_arg_count: '{0} の引数の数が正しくありません。{1} の形式で使ってください。'
+  calc_err_div_zero: 式がゼロで割っています。
+  calc_err_domain: '{0} はこの値では定義されていません。'
+  calc_err_not_integer: '{0} には整数が必要です。'
+  calc_err_syntax: マークされた位置の式を読み取れません。
+  calc_err_too_large: 値が大きすぎます。
+  calc_err_too_long: '式が長すぎるか、入れ子の括弧が多すぎます。上限は {0} 文字、{1} 階層です。'
+  calc_err_unknown_name: '{0} は既知の関数や定数ではありません。{1} を見てください。'
+  calc_input: 入力
+  calcops: '{0}calc コマンドの演算子・定数・関数'
+  calcops_constants: 定数
+  calcops_functions: 関数
+  calcops_operators: 演算子
   result: 結果
 
 ko-KR:
-  calc_no_result: 식에 알 수 없는 이름이 있거나 결과가 나오지 않아요.
-  calcops: '{0}calc 명령어에서 사용 가능한 함수 목록'
+  calc_err_arg_count: '{0}의 값 개수가 올바르지 않아요. {1} 형식으로 사용해 주세요.'
+  calc_err_div_zero: 식이 0으로 나누고 있어요.
+  calc_err_domain: '{0}은(는) 이 값에 대해 정의되지 않았어요.'
+  calc_err_not_integer: '{0}에는 정수가 필요해요.'
+  calc_err_syntax: 표시된 위치의 식을 읽을 수 없어요.
+  calc_err_too_large: 값이 너무 커요.
+  calc_err_too_long: '식이 너무 길거나 중첩된 괄호가 너무 많아요. 최대 {0}자, {1}단계까지예요.'
+  calc_err_unknown_name: '{0}은(는) 알려진 함수나 상수가 아니에요. {1}을(를) 확인해 주세요.'
+  calc_input: 입력
+  calcops: '{0}calc 명령어의 연산자, 상수, 함수'
+  calcops_constants: 상수
+  calcops_functions: 함수
+  calcops_operators: 연산자
   result: 결과
 
 pl-PL:
-  calc_no_result: Wyrażenie zawiera nieznaną nazwę albo nie daje wyniku.
-  calcops: 'Lista funkcji w komendzie {0}calc'
+  calc_err_arg_count: '{0} ma nieprawidłową liczbę wartości. Użyj {1}.'
+  calc_err_div_zero: Wyrażenie dzieli przez zero.
+  calc_err_domain: '{0} nie jest zdefiniowane dla tej wartości.'
+  calc_err_not_integer: '{0} wymaga liczb całkowitych.'
+  calc_err_syntax: Bot nie może odczytać wyrażenia w oznaczonym miejscu.
+  calc_err_too_large: Wartość jest za duża.
+  calc_err_too_long: 'Wyrażenie jest za długie lub ma za dużo zagnieżdżonych nawiasów. Limit znaków: {0}, poziomów zagnieżdżenia: {1}.'
+  calc_err_unknown_name: '{0} nie jest znaną funkcją ani stałą. Zobacz {1}.'
+  calc_input: Wejście
+  calcops: 'Operatory, stałe i funkcje komendy {0}calc'
+  calcops_constants: Stałe
+  calcops_functions: Funkcje
+  calcops_operators: Operatory
   result: Wynik
 
 pt-BR:
-  calc_no_result: A expressão tem um nome desconhecido ou não dá resultado.
-  calcops: 'Lista de funções em {0}calc comando'
+  calc_err_arg_count: '{0} recebeu uma quantidade errada de valores. Use {1}.'
+  calc_err_div_zero: A expressão divide por zero.
+  calc_err_domain: '{0} não está definido para este valor.'
+  calc_err_not_integer: '{0} precisa de números inteiros.'
+  calc_err_syntax: O bot não consegue ler a expressão no lugar marcado.
+  calc_err_too_large: O valor é grande demais.
+  calc_err_too_long: 'A expressão é longa demais ou tem parênteses aninhados demais. O limite é {0} caracteres e {1} níveis.'
+  calc_err_unknown_name: '{0} não é uma função ou constante conhecida. Veja {1}.'
+  calc_input: Entrada
+  calcops: 'Operadores, constantes e funções do comando {0}calc'
+  calcops_constants: Constantes
+  calcops_functions: Funções
+  calcops_operators: Operadores
   result: Resultado
 
 ru-RU:
-  calc_no_result: В выражении неизвестное имя или оно не даёт результата.
-  calcops: 'Список функций в команде {0}calc'
+  calc_err_arg_count: '{0} получила неверное количество значений. Используйте {1}.'
+  calc_err_div_zero: Выражение делит на ноль.
+  calc_err_domain: '{0} не определено для этого значения.'
+  calc_err_not_integer: '{0} требует целых чисел.'
+  calc_err_syntax: Бот не может прочитать выражение в отмеченном месте.
+  calc_err_too_large: Значение слишком большое.
+  calc_err_too_long: 'Выражение слишком длинное или содержит слишком много вложенных скобок. Предел символов: {0}, уровней вложенности: {1}.'
+  calc_err_unknown_name: '{0} - неизвестная функция или константа. Смотрите {1}.'
+  calc_input: Ввод
+  calcops: 'Операторы, константы и функции команды {0}calc'
+  calcops_constants: Константы
+  calcops_functions: Функции
+  calcops_operators: Операторы
   result: Результат
 
 sr-Cyrl-RS:
-  calc_no_result: Израз има непознато име или не даје резултат.
-  calcops: 'Листа функција у команди {0}calc'
+  calc_err_arg_count: 'Погрешан број вредности за {0}. Користите {1}.'
+  calc_err_div_zero: Израз дели нулом.
+  calc_err_domain: '{0} није дефинисано за ову вредност.'
+  calc_err_not_integer: '{0} захтева целе бројеве.'
+  calc_err_syntax: Бот не може да прочита израз на означеном месту.
+  calc_err_too_large: Вредност је превелика.
+  calc_err_too_long: 'Израз је предуг или има превише угнежђених заграда. Ограничење је {0} знакова и {1} нивоа.'
+  calc_err_unknown_name: '{0} није позната функција или константа. Погледајте {1}.'
+  calc_input: Унос
+  calcops: 'Оператори, константе и функције команде {0}calc'
+  calcops_constants: Константе
+  calcops_functions: Функције
+  calcops_operators: Оператори
   result: Резултат
 
 tr-TR:
-  calc_no_result: İfadede tanınmayan bir isim var ya da ifade bir sonuç vermiyor.
-  calcops: '{0}calc komutundaki fonksiyonların listesi'
+  calc_err_arg_count: '{0} yanlış sayıda değer aldı. Bunu kullan: {1}.'
+  calc_err_div_zero: İfade sıfıra bölüyor.
+  calc_err_domain: '{0} bu değer için tanımlı değil.'
+  calc_err_not_integer: '{0} tam sayı gerektirir.'
+  calc_err_syntax: Bot işaretli yerdeki ifadeyi okuyamıyor.
+  calc_err_too_large: Değer çok büyük.
+  calc_err_too_long: 'İfade çok uzun veya çok fazla iç içe parantez var. Sınır {0} karakter ve {1} seviye.'
+  calc_err_unknown_name: '{0} bilinen bir fonksiyon veya sabit değil. Bak: {1}.'
+  calc_input: Girdi
+  calcops: '{0}calc komutunun operatörleri, sabitleri ve fonksiyonları'
+  calcops_constants: Sabitler
+  calcops_functions: Fonksiyonlar
+  calcops_operators: Operatörler
   result: Sonuç
 
 ts-TS:
-  calc_no_result: The expression has an unknown name or gives no result. Type it properly.
-  calcops: 'Here are the functions for the {0}calc command. D-don''t say I never help you.'
+  calc_err_arg_count: '{0} got the wrong number of values. Use {1}.'
+  calc_err_div_zero: The expression divides by zero. Basic math, come on.
+  calc_err_domain: '{0} isn''t defined for this value.'
+  calc_err_not_integer: '{0} needs whole numbers.'
+  calc_err_syntax: The bot can't read the expression at the marked place. Fix it.
+  calc_err_too_large: The value is too large. Hmph.
+  calc_err_too_long: 'The expression is too long or has too many nested parentheses. The limit is {0} characters and {1} levels.'
+  calc_err_unknown_name: '{0} isn''t a known function or constant. Check {1}.'
+  calc_input: Input
+  calcops: 'Operators, constants and functions of {0}calc. D-don''t say I never help you.'
+  calcops_constants: Constants
+  calcops_functions: Functions
+  calcops_operators: Operators
   result: Result
 
 uk-UA:
-  calc_no_result: У виразі є невідоме ім'я, або він не дає результату.
-  calcops: 'Список функцій команди {0}calc'
+  calc_err_arg_count: '{0} отримала неправильну кількість значень. Використовуйте {1}.'
+  calc_err_div_zero: Вираз ділить на нуль.
+  calc_err_domain: '{0} не визначено для цього значення.'
+  calc_err_not_integer: '{0} потребує цілих чисел.'
+  calc_err_syntax: Бот не може прочитати вираз у позначеному місці.
+  calc_err_too_large: Значення занадто велике.
+  calc_err_too_long: 'Вираз занадто довгий або має забагато вкладених дужок. Ліміт символів: {0}, рівнів вкладеності: {1}.'
+  calc_err_unknown_name: '{0} - це невідома функція або константа. Дивіться {1}.'
+  calc_input: Введення
+  calcops: 'Оператори, константи та функції команди {0}calc'
+  calcops_constants: Константи
+  calcops_functions: Функції
+  calcops_operators: Оператори
   result: Результат
 
 vi-VN:
-  calc_no_result: Biểu thức có tên không xác định hoặc không cho ra kết quả.
-  calcops: 'Danh sách hàm trong lệnh {0}calc'
+  calc_err_arg_count: '{0} nhận sai số lượng giá trị. Dùng {1}.'
+  calc_err_div_zero: Biểu thức chia cho không.
+  calc_err_domain: '{0} không xác định với giá trị này.'
+  calc_err_not_integer: '{0} cần số nguyên.'
+  calc_err_syntax: Bot không đọc được biểu thức ở chỗ được đánh dấu.
+  calc_err_too_large: Giá trị quá lớn.
+  calc_err_too_long: 'Biểu thức quá dài hoặc có quá nhiều dấu ngoặc lồng nhau. Giới hạn là {0} ký tự và {1} cấp.'
+  calc_err_unknown_name: '{0} không phải là hàm hoặc hằng số đã biết. Xem {1}.'
+  calc_input: Đầu vào
+  calcops: 'Toán tử, hằng số và hàm của lệnh {0}calc'
+  calcops_constants: Hằng số
+  calcops_functions: Hàm
+  calcops_operators: Toán tử
   result: Kết quả
 
 zh-CN:
-  calc_no_result: 表达式包含未知的名称，或者没有结果。
-  calcops: '{0}calc 命令中的函數列表'
-  result: 結果
+  calc_err_arg_count: '{0} 的参数数量不对。请使用 {1}。'
+  calc_err_div_zero: 表达式除以零。
+  calc_err_domain: '{0} 在此值下无定义。'
+  calc_err_not_integer: '{0} 需要整数。'
+  calc_err_syntax: Bot 无法读取标记位置的表达式。
+  calc_err_too_large: 数值太大。
+  calc_err_too_long: '表达式过长或嵌套括号过多。限制为 {0} 个字符和 {1} 层。'
+  calc_err_unknown_name: '{0} 不是已知的函数或常量。请查看 {1}。'
+  calc_input: 输入
+  calcops: '{0}calc 命令的运算符、常量和函数'
+  calcops_constants: 常量
+  calcops_functions: 函数
+  calcops_operators: 运算符
+  result: 结果

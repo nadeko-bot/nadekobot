@@ -1,7 +1,7 @@
 slot:
   desc: |-
     Play Nadeko slots by placing your bet.
-    You can specify 'all', 'half' or 'X%' instead of the amount to bet that part of your current balance.
+    The amount can be a number (`1500`, `1.5k`, `2kk`, `2m`, `1b`), `all`, `half`, `X%` of your cash, or math such as `all-1k` or `min(all,10k)`.
   ex:
     - 5
     - all
