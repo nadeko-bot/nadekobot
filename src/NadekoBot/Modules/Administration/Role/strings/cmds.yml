@@ -194,7 +194,7 @@ reroemote:
         desc: The role whose emote you want to change.
 rerotransfer:
   desc: |-
-    Transfers reaction roles from one message to another by specifying their ids. If the target message has reaction roles specified already, the reaction roles will be MERGED, not overwritten.
+    Transfers reaction roles from one message to another by specifying their ids. If the target message has reaction roles specified already, the reaction roles will be MERGED, not overwritten. An emote which the target message already has stays on the original message.
   ex:
     - 971276352684691466 971427748448964628
   params:

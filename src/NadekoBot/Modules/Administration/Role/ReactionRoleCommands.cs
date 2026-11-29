@@ -258,7 +258,10 @@ public partial class Administration
                 return;
             }
 
-            var reactions = await _rero.TransferReactionRolesAsync(ctx.Guild.Id, fromMessageId, toMessageId);
+            var reactions = await _rero.TransferReactionRolesAsync(ctx.Guild.Id,
+                fromMessageId,
+                toChannelId: ctx.Channel.Id,
+                toMessageId: toMessageId);
 
             if (reactions.Count == 0)
             {

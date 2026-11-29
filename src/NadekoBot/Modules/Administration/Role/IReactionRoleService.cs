@@ -20,7 +20,11 @@ public interface IReactionRoleService
 
     Task<int> RemoveAllReactionRoles(ulong guildId);
 
-    Task<IReadOnlyCollection<IEmote>> TransferReactionRolesAsync(ulong guildId, ulong fromMessageId, ulong toMessageId);
+    Task<IReadOnlyCollection<IEmote>> TransferReactionRolesAsync(
+        ulong guildId,
+        ulong fromMessageId,
+        ulong toChannelId,
+        ulong toMessageId);
 
     Task<IReadOnlyCollection<ReactionRoleV2>> GetReactionRolesForRoleAsync(ulong guildId, ulong messageId, ulong roleId);
 

@@ -35,6 +35,13 @@
 - The AI agent takes an amount such as `max(all,half)` only from the member's words.
 - `.rerolist` / `.reroli` shows group 0 as "Not Exclusive".
 - When a member picks a reaction role, the bot removes only roles and reactions of the same group.
+- When a member removes a reaction, the bot removes the reaction role
+    - also without the Server Members intent
+    - also for a custom emote when the bot lacks Read Message History
+- `.rerotransfer` / `.rerot` works when both messages have the same emote
+    - moves only the emotes which the target message does not have
+    - the other emotes stay on the original message
+- `.rerolist` / `.reroli` links to the right channel after `.rerotransfer` / `.rerot`.
 
 ### Removed
 
@@ -44,6 +51,8 @@
 
 - The bot does not use the NCalc library.
 - Reaction roles handle reactions in bounded queues, in order for each member.
+- Reaction roles check the bot's role permissions before each call.
+- Reaction roles skip a role for 10 minutes after a 403 answer for that role.
 
 ## [7.11.0] - 22.11.2026
 
