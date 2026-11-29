@@ -33,6 +33,8 @@
 - `1.5k` is 1,500, not 1.
 - A percent amount is exact for a large balance.
 - The AI agent takes an amount such as `max(all,half)` only from the member's words.
+- `.rerolist` / `.reroli` shows group 0 as "Not Exclusive".
+- When a member picks a reaction role, the bot removes only roles and reactions of the same group.
 
 ### Removed
 

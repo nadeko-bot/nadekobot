@@ -96,7 +96,7 @@ public partial class Administration
 
                           foreach (var ggs in groupGroups)
                           {
-                              content += $"`< {(g.Key == 0 ? ("Not Exclusive (Group 0)") : ($"Group {ggs.Key}"))} >`\n";
+                              content += $"`< {(ggs.Key == 0 ? ("Not Exclusive (Group 0)") : ($"Group {ggs.Key}"))} >`\n";
 
                               foreach (var rero in ggs)
                               {

@@ -165,50 +165,10 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
                             return;
                     }
 
-                    // remove all other roles from the same group from the user
-                    // execept in group 0, which is a special, non-exclusive group
-                    if (rero.Group != 0)
-                    {
-                        var exclusive = reros
-                                        .Where(x => x.Group == rero.Group && x.RoleId != role.Id)
-                                        .Select(x => x.RoleId)
-                                        .Distinct()
-                                        .ToArray();
-
-
-                        if (exclusive.Any())
-                        {
-                            try
-                            {
-                                await user.RemoveRolesAsync(exclusive,
-                                    new RequestOptions()
-                                    {
-                                        AuditLogReason = "Reaction role exclusive group"
-                                    });
-                            }
-                            catch { }
-                        }
-
-                        // remove user's previous reaction
-                        try
-                        {
-                            var m = await msg.GetOrDownloadAsync();
-                            if (m is not null)
-                            {
-                                var reactToRemove = m.Reactions
-                                                     .FirstOrDefault(x => x.Key.ToString() != r.Emote.ToString())
-                                                     .Key;
-
-                                if (reactToRemove is not null)
-                                {
-                                    await m.RemoveReactionAsync(reactToRemove, user);
-                                }
-                            }
-                        }
-                        catch
-                        {
-                        }
-                    }
+                    // group 0 is not exclusive
+                    if (rero.Group != 0
+                        && !await RemoveSameGroupPicksAsync(msg, ch.Id, user, rero.Group, role.Id, reros))
+                        return;
 
                     await user.AddRoleAsync(role.Id,
                         new()
@@ -224,6 +184,85 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
         });
 
         return Task.CompletedTask;
+    }
+
+    // false when the member can still hold another role of the group, so the new role must not be added
+    private async Task<bool> RemoveSameGroupPicksAsync(
+        Cacheable<IUserMessage, ulong> msg,
+        ulong channelId,
+        IGuildUser user,
+        int group,
+        ulong newRoleId,
+        List<ReactionRoleV2> reros)
+    {
+        IGuildUser? member;
+        try
+        {
+            // the cached roles can miss a role which the previous click gave a moment ago
+            member = await _client.Rest.GetGuildUserAsync(user.GuildId, user.Id);
+        }
+        catch (Exception ex) when (ex is HttpException or RateLimitedException or TimeoutException)
+        {
+            Log.Warning(ex,
+                "Unable to get member {UserId} in {GuildId} for an exclusive reaction role",
+                user.Id,
+                user.GuildId);
+            return false;
+        }
+
+        if (member is null)
+            return false;
+
+        var held = reros
+                   .Where(x => x.Group == group
+                               && x.RoleId != newRoleId
+                               && member.RoleIds.Contains(x.RoleId))
+                   .ToArray();
+
+        if (held.Length == 0)
+            return true;
+
+        try
+        {
+            await member.RemoveRolesAsync(held.Select(x => x.RoleId).Distinct(),
+                new RequestOptions()
+                {
+                    AuditLogReason = "Reaction role exclusive group"
+                });
+        }
+        catch (Exception ex) when (ex is HttpException or RateLimitedException or TimeoutException)
+        {
+            Log.Warning(ex,
+                "Unable to remove exclusive reaction roles from {UserId} in {GuildId}",
+                user.Id,
+                user.GuildId);
+            return false;
+        }
+
+        // a 403 counts toward the ip block, so check the permissions of the message fetch and the reaction removal
+        if (_client.GetGuild(user.GuildId) is not { } guild
+            || guild.GetChannel(channelId) is not { } channel
+            || guild.CurrentUser.GetPermissions(channel) is not { ManageMessages: true, ReadMessageHistory: true })
+            return true;
+
+        try
+        {
+            var m = await msg.GetOrDownloadAsync();
+            if (m is null)
+                return true;
+
+            foreach (var other in held)
+                await m.RemoveReactionAsync(other.Emote.ToIEmote(), member);
+        }
+        catch (Exception ex) when (ex is HttpException or RateLimitedException or TimeoutException)
+        {
+            Log.Warning(ex,
+                "Unable to remove exclusive reaction from {UserId} in {GuildId}",
+                user.Id,
+                user.GuildId);
+        }
+
+        return true;
     }
 
     /// <summary>
