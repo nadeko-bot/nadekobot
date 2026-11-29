@@ -43,6 +43,7 @@
 ### Dev
 
 - The bot does not use the NCalc library.
+- Reaction roles handle reactions in bounded queues, in order for each member.
 
 ## [7.11.0] - 22.11.2026
 
