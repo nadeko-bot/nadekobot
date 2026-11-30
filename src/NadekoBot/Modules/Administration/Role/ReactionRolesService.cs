@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using System.Threading.Channels;
+using Discord.Rest;
 using LinqToDB;
 using LinqToDB.Data;
 using LinqToDB.EntityFrameworkCore;
@@ -272,6 +273,13 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
                     return rero;
             }
 
+            // older versions could save a custom emote as its name only
+            foreach (var rero in reros)
+            {
+                if (rero.Emote == custom.Name)
+                    return rero;
+            }
+
             return null;
         }
 
@@ -376,7 +384,7 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
         }
     }
 
-    // false when the new role must not be added: the member has it, or can still hold another role of the group
+    // false when the bot must not add the new role: the member is gone or has it already
     private async Task<bool> RemoveSameGroupPicksAsync(
         Cacheable<IUserMessage, ulong> msg,
         ulong channelId,
@@ -388,43 +396,46 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
         if (_client.GetGuild(user.GuildId) is not { } guild)
             return false;
 
-        IGuildUser? member;
-        try
+        // the cached roles can miss a role which the previous click gave a moment ago
+        IGuildUser? member = user;
+        var fresh = user is RestGuildUser;
+        if (!fresh)
         {
-            // the cached roles can miss a role which the previous click gave a moment ago
-            member = await _client.Rest.GetGuildUserAsync(user.GuildId, user.Id);
-        }
-        catch (Exception ex) when (ex is HttpException or RateLimitedException or TimeoutException)
-        {
-            Log.Warning(ex,
-                "Unable to get member {UserId} in {GuildId} for an exclusive reaction role",
-                user.Id,
-                user.GuildId);
-            return false;
+            try
+            {
+                member = await _client.Rest.GetGuildUserAsync(user.GuildId, user.Id);
+                fresh = true;
+            }
+            catch (Exception ex) when (ex is HttpException or RateLimitedException or TimeoutException)
+            {
+                Log.Warning(ex,
+                    "Unable to get member {UserId} in {GuildId} for an exclusive reaction role, the bot removes each other role of the group",
+                    user.Id,
+                    user.GuildId);
+            }
         }
 
-        if (member is null || member.RoleIds.Contains(newRoleId))
+        if (member is null || (fresh && member.RoleIds.Contains(newRoleId)))
             return false;
 
+        // without fresh roles, the bot removes each other role of the group: a removal of a missing role changes nothing
         var held = reros
                    .Where(x => x.Group == group
                                && x.RoleId != newRoleId
-                               && member.RoleIds.Contains(x.RoleId))
+                               && (!fresh || member.RoleIds.Contains(x.RoleId)))
                    .ToArray();
 
         if (held.Length == 0)
             return true;
 
-        var heldRoleIds = held.Select(x => x.RoleId).Distinct().ToArray();
-        foreach (var roleId in heldRoleIds)
+        // a role which the bot cannot remove stays, so it does not block the new pick
+        var removed = new List<ulong>();
+        foreach (var roleId in held.Select(x => x.RoleId).Distinct())
         {
             if (guild.GetRole(roleId) is not { } heldRole || !CanAssign(guild, heldRole))
-                return false;
-        }
+                continue;
 
-        // one call for each role, as RemoveRolesAsync makes, so a 403 names its role
-        foreach (var roleId in heldRoleIds)
-        {
+            // one call for each role, as RemoveRolesAsync makes, so a 403 names its role
             try
             {
                 await member.RemoveRoleAsync(roleId,
@@ -432,47 +443,80 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
                     {
                         AuditLogReason = "Reaction role exclusive group"
                     });
+                removed.Add(roleId);
             }
             catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.Forbidden)
             {
                 BlockRole(guild.Id, roleId, ex);
-                return false;
             }
             catch (Exception ex) when (ex is HttpException or RateLimitedException or TimeoutException)
             {
                 Log.Warning(ex,
-                    "Unable to remove exclusive reaction roles from {UserId} in {GuildId}",
+                    "Unable to remove exclusive reaction role {RoleId} from {UserId} in {GuildId}",
+                    roleId,
                     user.Id,
                     user.GuildId);
-                return false;
             }
         }
+
+        if (removed.Count == 0)
+            return true;
 
         // a 403 counts toward the ip block, so check the permissions of the message fetch and the reaction removal
         if (guild.GetChannel(channelId) is not { } channel
             || guild.CurrentUser.GetPermissions(channel) is not { ManageMessages: true, ReadMessageHistory: true })
             return true;
 
+        IUserMessage? m;
         try
         {
-            var m = await msg.GetOrDownloadAsync();
-            if (m is null)
-                return true;
-
-            foreach (var other in held)
-                await m.RemoveReactionAsync(other.Emote.ToIEmote(), member);
+            m = await msg.GetOrDownloadAsync();
         }
         catch (Exception ex) when (ex is HttpException or RateLimitedException or TimeoutException)
         {
             Log.Warning(ex,
-                "Unable to remove exclusive reaction from {UserId} in {GuildId}",
-                user.Id,
+                "Unable to get message {MessageId} in {GuildId} for an exclusive reaction role",
+                msg.Id,
                 user.GuildId);
+            return true;
+        }
+
+        if (m is null)
+            return true;
+
+        foreach (var other in held)
+        {
+            if (!removed.Contains(other.RoleId))
+                continue;
+
+            // the reaction of the message has the exact emote, also for a row which holds only a name
+            var reaction = m.Reactions.Keys.FirstOrDefault(k => FindReactionRole([other], k) is not null);
+            if (reaction is null)
+                continue;
+
+            try
+            {
+                await m.RemoveReactionAsync(reaction, member);
+            }
+            catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.Forbidden)
+            {
+                Log.Warning(ex,
+                    "Discord refused to remove an exclusive reaction of {UserId} in {GuildId}",
+                    user.Id,
+                    user.GuildId);
+                break;
+            }
+            catch (Exception ex) when (ex is HttpException or RateLimitedException or TimeoutException)
+            {
+                Log.Warning(ex,
+                    "Unable to remove exclusive reaction from {UserId} in {GuildId}",
+                    user.Id,
+                    user.GuildId);
+            }
         }
 
         return true;
     }
-
     public async Task<bool> CanAddReactionRoleAsync(ulong guildId, ulong messageId, string emote)
     {
         await using var ctx = _db.GetDbContext();

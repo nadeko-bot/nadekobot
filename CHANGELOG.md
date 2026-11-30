@@ -2,7 +2,7 @@
 
 *a,c,f,r,o,d*
 
-## [7.11.1] - TBD
+## [7.12.0] - 30.11.2026
 
 ### Added
 
@@ -25,6 +25,7 @@
 - `.calcops` shows the operators, constants and functions of `.calculate` / `.calc`.
 - Amounts take `k`, `kk`, `m` and `b`, and math such as `min(all,10k)`.
 - `.give` takes the same amounts for a role as for a member.
+- `.h` / `.help` and the command list show which permission the user needs and which the bot needs.
 - `.reroadd` / `.reroa` allows at most 150 reaction roles on a server.
 
 ### Fixed
@@ -40,6 +41,7 @@
     - also without the Server Members intent
     - also for a custom emote when the bot lacks Read Message History
 - When a member removes a reaction and adds it again quickly, the bot gives the reaction role.
+- A reaction role with a custom emote works after the emote gets a new name.
 - `.rerotransfer` / `.rerot` works when both messages have the same emote, and shows the result
     - moves only the emotes which the target message does not have
     - confirms a transfer
@@ -51,6 +53,9 @@
 - `.reroemote` / `.reroe` keeps the old emote and shows an error
     - when the bot lacks permissions in the channel
     - when the bot cannot add the new reaction
+- `.h` / `.help` and the command list show every permission and owner requirement of a command
+    - the user permission of the `.btr` commands, `.honeypot`, `.roleinfo` / `.rinfo`, `.xpformula` / `.xpf`, `.xprate` and `.xpratereset`
+    - "Bot Owner Only" for `.massping`, `.patronadd` / `.pa`, `.shardstats` and `.votefeed`
 
 ### Removed
 

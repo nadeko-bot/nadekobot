@@ -20,7 +20,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -123,7 +124,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageChannels Server Permission"
+        "User: ManageChannels Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -144,7 +146,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageChannels Server Permission"
+        "User: ManageChannels Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -168,7 +171,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission",
+        "Bot: ManageMessages Channel Permission"
       ]
     },
     {
@@ -192,7 +196,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission",
+        "Bot: ManageMessages Channel Permission"
       ]
     },
     {
@@ -214,7 +219,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageChannels Channel Permission"
+        "User: ManageChannels Channel Permission",
+        "Bot: ManageChannels Channel Permission"
       ]
     },
     {
@@ -233,7 +239,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageChannels Server Permission"
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels Server Permission"
       ]
     },
     {
@@ -270,7 +277,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission",
+        "Bot: ManageMessages Server Permission"
       ]
     },
     {
@@ -288,7 +296,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -309,7 +317,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -329,7 +337,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -347,7 +355,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -369,7 +377,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -389,7 +397,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -407,7 +415,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -427,7 +435,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -445,7 +453,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -466,7 +474,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -486,7 +494,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -507,7 +515,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -528,7 +536,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -549,7 +557,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -570,7 +578,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -657,7 +665,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageMessages Channel Permission"
+        "User: ManageMessages Channel Permission"
       ]
     },
     {
@@ -690,7 +698,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageMessages Channel Permission"
+        "User: ManageMessages Channel Permission",
+        "Bot: ManageMessages Channel Permission"
       ]
     },
     {
@@ -708,7 +717,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageMessages Channel Permission"
+        "User: ManageMessages Channel Permission",
+        "Bot: ManageMessages Channel Permission"
       ]
     },
     {
@@ -730,7 +740,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission"
       ]
     },
     {
@@ -759,7 +769,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "MuteMembers, ManageRoles Server Permission"
+        "User: MuteMembers, ManageRoles Server Permission",
+        "Bot: MuteMembers, ManageRoles Server Permission"
       ]
     },
     {
@@ -780,7 +791,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "MuteMembers, ManageRoles Server Permission"
+        "User: MuteMembers, ManageRoles Server Permission",
+        "Bot: MuteMembers, ManageRoles Server Permission"
       ]
     },
     {
@@ -810,7 +822,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -831,7 +844,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -861,7 +875,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "MuteMembers Server Permission"
+        "User: MuteMembers Server Permission",
+        "Bot: MuteMembers Server Permission"
       ]
     },
     {
@@ -882,7 +897,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "MuteMembers Server Permission"
+        "User: MuteMembers Server Permission",
+        "Bot: MuteMembers Server Permission"
       ]
     },
     {
@@ -917,7 +933,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -939,7 +955,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -959,7 +975,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -981,7 +997,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -1003,7 +1019,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -1021,7 +1037,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -1042,7 +1058,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -1114,7 +1130,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -1146,7 +1162,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -1180,7 +1196,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -1198,7 +1214,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -1236,7 +1252,10 @@
       "Submodule": "ProtectionCommands",
       "Module": "Administration",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "User: Administrator Server Permission",
+        "Bot: BanMembers Server Permission"
+      ]
     },
     {
       "Aliases": [
@@ -1290,7 +1309,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageMessages Channel Permission"
+        "User: ManageMessages Channel Permission",
+        "Bot: ManageMessages Channel Permission"
       ]
     },
     {
@@ -1312,7 +1332,10 @@
       "Submodule": "btr",
       "Module": "Administration",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
+      ]
     },
     {
       "Aliases": [
@@ -1333,7 +1356,10 @@
       "Submodule": "btr",
       "Module": "Administration",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
+      ]
     },
     {
       "Aliases": [
@@ -1353,7 +1379,10 @@
       "Submodule": "btr",
       "Module": "Administration",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
+      ]
     },
     {
       "Aliases": [
@@ -1371,7 +1400,10 @@
       "Submodule": "btr",
       "Module": "Administration",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
+      ]
     },
     {
       "Aliases": [
@@ -1396,7 +1428,10 @@
       "Submodule": "btr",
       "Module": "Administration",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
+      ]
     },
     {
       "Aliases": [
@@ -1433,7 +1468,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1454,7 +1490,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1480,7 +1517,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1499,7 +1537,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1521,7 +1560,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1544,7 +1584,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1567,7 +1608,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1589,7 +1631,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1611,7 +1654,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1632,7 +1676,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1653,7 +1698,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1674,7 +1720,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1696,7 +1743,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1738,7 +1786,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1761,7 +1810,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1787,7 +1837,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1806,7 +1857,9 @@
       "Submodule": "SelfAssignedRolesHelpers",
       "Module": "Administration",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot: ManageRoles Server Permission"
+      ]
     },
     {
       "Aliases": [
@@ -1825,7 +1878,9 @@
       "Submodule": "SelfAssignedRolesHelpers",
       "Module": "Administration",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot: ManageRoles Server Permission"
+      ]
     },
     {
       "Aliases": [
@@ -1844,7 +1899,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission",
+        "Bot: ManageMessages Server Permission"
       ]
     },
     {
@@ -1872,7 +1928,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1896,7 +1953,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1921,7 +1979,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission"
       ]
     },
     {
@@ -1966,7 +2024,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -1988,7 +2047,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -2010,7 +2070,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -2032,7 +2093,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission"
       ]
     },
     {
@@ -2053,7 +2114,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission",
+        "Bot: ManageServer Server Permission"
       ]
     },
     {
@@ -2074,7 +2136,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission",
+        "Bot: ManageServer Server Permission"
       ]
     },
     {
@@ -2118,7 +2181,7 @@
       "Requirements": [
         "Bot Owner Only",
         "No Public Bot",
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -2150,7 +2213,7 @@
       "Requirements": [
         "Bot Owner Only",
         "No Public Bot",
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -2170,7 +2233,7 @@
       "Requirements": [
         "Bot Owner Only",
         "No Public Bot",
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -2196,7 +2259,7 @@
       "Requirements": [
         "Bot Owner Only",
         "No Public Bot",
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -2218,7 +2281,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageChannels Server Permission"
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels, MoveMembers, ManageRoles Server Permission"
       ]
     },
     {
@@ -2237,7 +2301,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageChannels Server Permission"
+        "User: ManageChannels Server Permission"
       ]
     },
     {
@@ -2258,7 +2322,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageChannels Server Permission"
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels Server Permission"
       ]
     },
     {
@@ -2279,7 +2344,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageChannels Server Permission"
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels Server Permission"
       ]
     },
     {
@@ -2300,7 +2366,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageChannels Server Permission"
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels Server Permission"
       ]
     },
     {
@@ -2321,7 +2388,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageChannels Server Permission"
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels Server Permission"
       ]
     },
     {
@@ -2342,7 +2410,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "CreatePublicThreads Channel Permission"
+        "User: CreatePublicThreads Channel Permission",
+        "Bot: CreatePublicThreads Channel Permission"
       ]
     },
     {
@@ -2364,7 +2433,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageThreads Channel Permission"
+        "User: ManageThreads Channel Permission",
+        "Bot: ManageThreads Channel Permission"
       ]
     },
     {
@@ -2394,7 +2464,8 @@
         "`--include-bots` (`-i`)   Also create threads for messages from bots, webhooks and this bot.  "
       ],
       "Requirements": [
-        "ManageThreads Server Permission"
+        "User: ManageThreads Server Permission",
+        "Bot: CreatePublicThreads Channel Permission"
       ]
     },
     {
@@ -2413,7 +2484,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageThreads Server Permission"
+        "User: ManageThreads Server Permission"
       ]
     },
     {
@@ -2478,7 +2549,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission"
       ]
     },
     {
@@ -2505,7 +2576,7 @@
         "`--delete` (`-d`)   Delete warnings instead of clearing them.  "
       ],
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -2536,7 +2607,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission"
       ]
     },
     {
@@ -2557,7 +2628,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission"
       ]
     },
     {
@@ -2584,7 +2655,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -2613,7 +2684,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission"
       ]
     },
     {
@@ -2640,7 +2711,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission"
       ]
     },
     {
@@ -2675,7 +2746,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission"
       ]
     },
     {
@@ -2730,7 +2801,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission",
+        "Bot: BanMembers Server Permission"
       ]
     },
     {
@@ -2750,7 +2822,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission",
+        "Bot: BanMembers Server Permission"
       ]
     },
     {
@@ -2774,7 +2847,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission",
+        "Bot: BanMembers Server Permission"
       ]
     },
     {
@@ -2792,7 +2866,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission",
+        "Bot: BanMembers Server Permission"
       ]
     },
     {
@@ -2817,7 +2892,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission",
+        "Bot: BanMembers Server Permission"
       ]
     },
     {
@@ -2841,7 +2917,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission"
       ]
     },
     {
@@ -2859,7 +2935,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission"
       ]
     },
     {
@@ -2879,7 +2955,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -2899,7 +2975,7 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission"
       ]
     },
     {
@@ -2923,7 +2999,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission",
+        "Bot: BanMembers Server Permission"
       ]
     },
     {
@@ -2950,7 +3027,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "KickMembers, ManageMessages Server Permission"
+        "User: KickMembers, ManageMessages Server Permission",
+        "Bot: BanMembers Server Permission"
       ]
     },
     {
@@ -2977,7 +3055,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "KickMembers Server Permission"
+        "User: KickMembers Server Permission",
+        "Bot: KickMembers Server Permission"
       ]
     },
     {
@@ -3000,7 +3079,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ModerateMembers Server Permission"
+        "User: ModerateMembers Server Permission",
+        "Bot: ModerateMembers Server Permission"
       ]
     },
     {
@@ -3020,7 +3100,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "KickMembers Server Permission"
+        "User: KickMembers Server Permission",
+        "Bot: KickMembers Server Permission"
       ]
     },
     {
@@ -3040,7 +3121,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission",
+        "Bot: BanMembers Server Permission"
       ]
     },
     {
@@ -3061,7 +3143,8 @@
       "Options": null,
       "Requirements": [
         "Bot Owner Only",
-        "BanMembers Server Permission"
+        "User: BanMembers Server Permission",
+        "Bot: BanMembers Server Permission"
       ]
     },
     {
@@ -3083,7 +3166,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "DeafenMembers Server Permission"
+        "User: DeafenMembers Server Permission",
+        "Bot: DeafenMembers Server Permission"
       ]
     },
     {
@@ -3105,7 +3189,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "DeafenMembers Server Permission"
+        "User: DeafenMembers Server Permission",
+        "Bot: DeafenMembers Server Permission"
       ]
     },
     {
@@ -3126,7 +3211,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageChannels Server Permission"
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels Server Permission"
       ]
     },
     {
@@ -3147,7 +3233,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageChannels Server Permission"
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels Server Permission"
       ]
     },
     {
@@ -3166,7 +3253,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission",
+        "Bot: MoveMembers Server Permission"
       ]
     },
     {
@@ -3186,7 +3274,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -3207,7 +3296,8 @@
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -3244,7 +3334,7 @@
       "Module": "Expressions",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -3263,7 +3353,7 @@
       "Module": "Expressions",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -3287,7 +3377,7 @@
       "Module": "Expressions",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -3418,7 +3508,7 @@
       "Module": "Expressions",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -3577,7 +3667,7 @@
       "Module": "Expressions",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -4298,7 +4388,9 @@
       "Submodule": "BlackjackCommands",
       "Module": "Gambling",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot: SendMessages, EmbedLinks Channel Permission"
+      ]
     },
     {
       "Aliases": [
@@ -4593,7 +4685,7 @@
       "Module": "Gambling",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -4615,7 +4707,7 @@
       "Options": null,
       "Requirements": [
         "Bot Owner Only",
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -4686,7 +4778,8 @@
       "Module": "Gambling",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -4707,7 +4800,7 @@
       "Module": "Gambling",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -4728,7 +4821,7 @@
       "Module": "Gambling",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -4750,7 +4843,7 @@
       "Module": "Gambling",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -4772,7 +4865,7 @@
       "Module": "Gambling",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -4793,7 +4886,7 @@
       "Module": "Gambling",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -4814,7 +4907,7 @@
       "Module": "Gambling",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -4836,7 +4929,7 @@
       "Module": "Gambling",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -4857,7 +4950,9 @@
       "Submodule": "SlotCommands",
       "Module": "Gambling",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot: SendMessages, EmbedLinks, AttachFiles Channel Permission"
+      ]
     }
   ],
   "Games": [
@@ -4938,7 +5033,9 @@
         "`--submission-time` (`-s`)   Time after which the submissions are closed and voting starts.  ",
         "`--vote-time` (`-v`)   Time after which the voting is closed and the winner is declared.  "
       ],
-      "Requirements": []
+      "Requirements": [
+        "Bot: ManageMessages Channel Permission"
+      ]
     },
     {
       "Aliases": [
@@ -6284,7 +6381,7 @@
       "Options": null,
       "Requirements": [
         "Patron Tier X+",
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -6304,7 +6401,7 @@
       "Options": null,
       "Requirements": [
         "Patron Tier X+",
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -6556,7 +6653,9 @@
       "Submodule": "Owner",
       "Module": "Owner",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot Owner Only"
+      ]
     },
     {
       "Aliases": [
@@ -6576,7 +6675,9 @@
       "Submodule": "Owner",
       "Module": "Owner",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot Owner Only"
+      ]
     },
     {
       "Aliases": [
@@ -6592,7 +6693,9 @@
       "Submodule": "Owner",
       "Module": "Owner",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot Owner Only"
+      ]
     },
     {
       "Aliases": [
@@ -6958,7 +7061,7 @@
       "Options": null,
       "Requirements": [
         "Bot Owner Only",
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -6981,7 +7084,7 @@
       "Options": null,
       "Requirements": [
         "Bot Owner Only",
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -7067,7 +7170,7 @@
       "Options": null,
       "Requirements": [
         "Bot Owner Only",
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -7108,7 +7211,7 @@
       "Options": null,
       "Requirements": [
         "Bot Owner Only",
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -7168,7 +7271,9 @@
       "Submodule": "SelfCommands",
       "Module": "Owner",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot Owner Only"
+      ]
     },
     {
       "Aliases": [
@@ -7479,7 +7584,7 @@
       "Module": "Permissions",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -7937,7 +8042,7 @@
       "Module": "Permissions",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -8043,7 +8148,7 @@
       "Module": "Permissions",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -8081,7 +8186,7 @@
       "Module": "Permissions",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -8277,7 +8382,7 @@
       "Module": "Permissions",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -8379,7 +8484,9 @@
       "Submodule": "FinanceCommands",
       "Module": "Searches",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot: EmbedLinks, AttachFiles Channel Permission"
+      ]
     },
     {
       "Aliases": [
@@ -8399,7 +8506,9 @@
       "Submodule": "FinanceCommands",
       "Module": "Searches",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot: EmbedLinks, AttachFiles Channel Permission"
+      ]
     },
     {
       "Aliases": [
@@ -8500,7 +8609,7 @@
       "Module": "Searches",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -8528,7 +8637,7 @@
       "Module": "Searches",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -8550,7 +8659,7 @@
       "Module": "Searches",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -8572,7 +8681,7 @@
       "Module": "Searches",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -8593,7 +8702,7 @@
       "Module": "Searches",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -9075,7 +9184,7 @@
       "Module": "Searches",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -9096,7 +9205,7 @@
       "Module": "Searches",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -9115,7 +9224,7 @@
       "Module": "Searches",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -9155,7 +9264,7 @@
       "Module": "Searches",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -9174,7 +9283,7 @@
       "Module": "Searches",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -9197,7 +9306,7 @@
       "Module": "Searches",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -9219,7 +9328,7 @@
       "Module": "Searches",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -9301,7 +9410,8 @@
       "Options": null,
       "Requirements": [
         "Bot Owner Only",
-        "Administrator Server Permission"
+        "User: Administrator Server Permission",
+        "Bot: ManageMessages Channel Permission"
       ]
     },
     {
@@ -9359,7 +9469,8 @@
       "Module": "Searches",
       "Options": null,
       "Requirements": [
-        "ManageChannels Channel Permission"
+        "User: ManageChannels Channel Permission",
+        "Bot: SendMessages, EmbedLinks Channel Permission"
       ]
     },
     {
@@ -9524,7 +9635,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -9777,7 +9888,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageEmojisAndStickers Server Permission"
+        "User: ManageEmojisAndStickers Server Permission",
+        "Bot: ManageEmojisAndStickers Server Permission"
       ]
     },
     {
@@ -9802,7 +9914,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageEmojisAndStickers Server Permission"
+        "User: ManageEmojisAndStickers Server Permission",
+        "Bot: ManageEmojisAndStickers Server Permission"
       ]
     },
     {
@@ -9826,7 +9939,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageEmojisAndStickers Server Permission"
+        "User: ManageEmojisAndStickers Server Permission",
+        "Bot: ManageEmojisAndStickers Server Permission"
       ]
     },
     {
@@ -9889,7 +10003,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -9927,7 +10041,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -10049,7 +10163,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -10071,7 +10185,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -10093,7 +10207,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -10114,7 +10228,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission",
+        "Bot: EmbedLinks Channel Permission"
       ]
     },
     {
@@ -10137,7 +10252,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -10159,7 +10274,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -10181,7 +10296,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -10201,7 +10316,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission",
+        "Bot: EmbedLinks Channel Permission"
       ]
     },
     {
@@ -10293,7 +10409,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Bot Owner Only"
+        "Bot Owner Only",
+        "Bot: EmbedLinks Channel Permission"
       ]
     },
     {
@@ -10337,7 +10454,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -10359,7 +10476,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -10486,7 +10603,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission",
+        "Bot: AddReactions, ManageMessages Channel Permission"
       ]
     },
     {
@@ -10506,7 +10624,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -10526,7 +10644,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -10546,7 +10664,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -10564,7 +10682,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -10584,7 +10702,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -10605,7 +10723,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -10628,7 +10746,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -10650,7 +10768,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission"
       ]
     },
     {
@@ -10711,7 +10829,9 @@
       "Submodule": "InfoCommands",
       "Module": "Utility",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "User: ManageRoles Server Permission"
+      ]
     },
     {
       "Aliases": [
@@ -10755,7 +10875,8 @@
         "`--expire` (`-e`)   Time in seconds to expire the invite. Default 0 (no expiry).  "
       ],
       "Requirements": [
-        "CreateInstantInvite Channel Permission"
+        "User: CreateInstantInvite Channel Permission",
+        "Bot: CreateInstantInvite Channel Permission"
       ]
     },
     {
@@ -10779,7 +10900,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageChannels Channel Permission"
+        "User: ManageChannels Channel Permission",
+        "Bot: ManageChannels Channel Permission"
       ]
     },
     {
@@ -10802,7 +10924,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageChannels Channel Permission"
+        "User: ManageChannels Channel Permission",
+        "Bot: ManageChannels Channel Permission"
       ]
     },
     {
@@ -10880,7 +11003,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -10900,7 +11023,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -10923,7 +11046,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -10943,7 +11066,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -10966,7 +11089,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -11006,7 +11129,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageChannels Server Permission"
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels Server Permission"
       ]
     },
     {
@@ -11027,7 +11151,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageChannels Server Permission"
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels Server Permission"
       ]
     },
     {
@@ -11049,7 +11174,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageChannels Server Permission"
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels Server Permission"
       ]
     },
     {
@@ -11069,7 +11195,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageNicknames Server Permission"
+        "User: ManageNicknames Server Permission",
+        "Bot: ChangeNickname Server Permission"
       ]
     },
     {
@@ -11287,7 +11414,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -11307,7 +11434,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -11330,7 +11457,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -11381,7 +11508,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -11408,7 +11535,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -11429,7 +11556,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -11450,7 +11577,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -11471,7 +11598,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -11492,7 +11619,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -11551,7 +11678,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -11572,7 +11699,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageMessages Server Permission"
+        "User: ManageMessages Server Permission"
       ]
     },
     {
@@ -11653,7 +11780,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageServer Server Permission"
+        "User: ManageServer Server Permission",
+        "Bot: SendMessages, EmbedLinks Channel Permission"
       ]
     },
     {
@@ -11676,7 +11804,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -11698,7 +11827,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -11721,7 +11851,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -11744,7 +11875,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -12074,7 +12206,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -12103,7 +12236,8 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {
@@ -12126,7 +12260,7 @@
       "Module": "Utility",
       "Options": null,
       "Requirements": [
-        "ManageRoles Server Permission"
+        "User: ManageRoles Server Permission"
       ]
     },
     {
@@ -12164,7 +12298,9 @@
       "Submodule": "UserRoleCommands",
       "Module": "Utility",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot: ManageRoles Server Permission"
+      ]
     },
     {
       "Aliases": [
@@ -12184,7 +12320,9 @@
       "Submodule": "UserRoleCommands",
       "Module": "Utility",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot: ManageRoles Server Permission"
+      ]
     },
     {
       "Aliases": [
@@ -12209,7 +12347,9 @@
       "Submodule": "UserRoleCommands",
       "Module": "Utility",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot: ManageRoles Server Permission"
+      ]
     }
   ],
   "Waifus": [
@@ -12680,7 +12820,7 @@
       "Module": "Xp",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -12706,7 +12846,7 @@
       "Module": "Xp",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -12750,7 +12890,7 @@
       "Module": "Xp",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -13211,7 +13351,9 @@
       "Submodule": "ReputationCommands",
       "Module": "Xp",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot: EmbedLinks Channel Permission"
+      ]
     },
     {
       "Aliases": [
@@ -13230,7 +13372,9 @@
       "Submodule": "ReputationCommands",
       "Module": "Xp",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "Bot: EmbedLinks Channel Permission"
+      ]
     },
     {
       "Aliases": [
@@ -13248,7 +13392,7 @@
       "Module": "Xp",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -13273,7 +13417,7 @@
       "Module": "Xp",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -13297,7 +13441,9 @@
       "Submodule": "XpFormulaCommands",
       "Module": "Xp",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "User: ManageServer Server Permission"
+      ]
     },
     {
       "Aliases": [
@@ -13326,7 +13472,9 @@
       "Submodule": "XpRateCommands",
       "Module": "Xp",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "User: ManageServer Server Permission"
+      ]
     },
     {
       "Aliases": [
@@ -13346,7 +13494,9 @@
       "Submodule": "XpRateCommands",
       "Module": "Xp",
       "Options": null,
-      "Requirements": []
+      "Requirements": [
+        "User: ManageServer Server Permission"
+      ]
     },
     {
       "Aliases": [
@@ -13363,7 +13513,7 @@
       "Module": "Xp",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -13418,7 +13568,8 @@
       "Module": "Xp",
       "Options": null,
       "Requirements": [
-        "Administrator Server Permission"
+        "User: Administrator Server Permission",
+        "Bot: ManageRoles Server Permission"
       ]
     },
     {

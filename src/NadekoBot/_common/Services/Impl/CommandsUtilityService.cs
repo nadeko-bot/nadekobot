@@ -110,23 +110,21 @@ public sealed class CommandsUtilityService : ICommandsUtilityService, INService
            .Select(a => a.GenericTypeArguments[0])
            .FirstOrDefault();
 
-    // Discord.Net checks the preconditions of every parent group, so the list must too.
+    private const string USER_PERM_PREFIX = "User: ";
+    private const string BOT_PERM_PREFIX = "Bot: ";
+
+    // Discord.Net checks the preconditions of the command and of its groups, so the list must too.
+    // ModuleInfo.Preconditions already holds the preconditions of the parent groups.
+    private static IEnumerable<PreconditionAttribute> GetPreconditionsInternal(CommandInfo cmd)
+        => cmd.Preconditions.Concat(cmd.Module.Preconditions);
+
     private static bool HasPreconditionInternal<T>(CommandInfo cmd)
         where T : PreconditionAttribute
     {
-        foreach (var p in cmd.Preconditions)
+        foreach (var p in GetPreconditionsInternal(cmd))
         {
             if (p is T)
                 return true;
-        }
-
-        for (var m = cmd.Module; m is not null; m = m.Parent)
-        {
-            foreach (var p in m.Preconditions)
-            {
-                if (p is T)
-                    return true;
-            }
         }
 
         return false;
@@ -136,22 +134,15 @@ public sealed class CommandsUtilityService : ICommandsUtilityService, INService
     {
         var toReturn = new List<string>();
 
-        if (cmd.Preconditions.Any(x => x is OwnerOnlyAttribute))
+        if (HasPreconditionInternal<OwnerOnlyAttribute>(cmd))
             toReturn.Add("Bot Owner Only");
 
-        if (cmd.Preconditions.Any(x => x is BotProfilePermAttribute))
+        if (HasPreconditionInternal<BotProfilePermAttribute>(cmd))
             toReturn.Add(BotProfilePermAttribute.REQUIREMENT);
 
-        var patronAttr = cmd.Preconditions
-                            .OfType<PatronOnlyAttribute>()
-                            .FirstOrDefault()
-                         ?? cmd.Module.Preconditions
-                               .OfType<PatronOnlyAttribute>()
-                               .FirstOrDefault()
-                         ?? cmd.Module.GetTopLevelModule()
-                               .Preconditions
-                               .OfType<PatronOnlyAttribute>()
-                               .FirstOrDefault();
+        var patronAttr = GetPreconditionsInternal(cmd)
+                         .OfType<PatronOnlyAttribute>()
+                         .FirstOrDefault();
 
         if (patronAttr is not null)
         {
@@ -170,36 +161,54 @@ public sealed class CommandsUtilityService : ICommandsUtilityService, INService
         if (HasPreconditionInternal<OnlyPublicBotAttribute>(cmd))
             toReturn.Add("Only Public Bot");
 
-        var userPermString = cmd.Preconditions
-                                .Where(ca => ca is UserPermAttribute)
-                                .Cast<UserPermAttribute>()
-                                .Select(userPerm =>
-                                {
-                                    if (userPerm.ChannelPermission is { } cPerm)
-                                        return GetPreconditionString(cPerm);
-
-                                    if (userPerm.GuildPermission is { } gPerm)
-                                        return GetPreconditionString(gPerm);
-
-                                    return string.Empty;
-                                })
-                                .Where(x => !string.IsNullOrWhiteSpace(x))
-                                .Join('\n');
-
-        if (overrides is null)
+        var userReqs = new List<string>();
+        var botReqs = new List<string>();
+        foreach (var p in GetPreconditionsInternal(cmd))
         {
-            if (!string.IsNullOrWhiteSpace(userPermString))
-                toReturn.Add(userPermString);
-        }
-        else
-        {
-            if (!string.IsNullOrWhiteSpace(userPermString))
-                toReturn.Add(Format.Strikethrough(userPermString));
+            if (p is RequireUserPermissionAttribute userPerm
+                && GetPermissionStringInternal(userPerm.GuildPermission, userPerm.ChannelPermission) is { } userStr)
+            {
+                var line = USER_PERM_PREFIX + userStr;
 
-            toReturn.Add(GetPreconditionString(overrides.Value));
+                // an override bypasses UserPerm and the server part of BotProfilePerm, the plain Discord.Net attribute still applies
+                if (overrides is not null && p is UserPermAttribute)
+                    line = Format.Strikethrough(line);
+
+                // the same permission can be on the method and on its group
+                if (!userReqs.Contains(line))
+                    userReqs.Add(line);
+            }
+            else if (p is RequireBotPermissionAttribute botPerm
+                     && GetPermissionStringInternal(botPerm.GuildPermission, botPerm.ChannelPermission) is { } botStr)
+            {
+                var line = BOT_PERM_PREFIX + botStr;
+                if (!botReqs.Contains(line))
+                    botReqs.Add(line);
+            }
         }
+
+        if (overrides is not null)
+        {
+            var line = USER_PERM_PREFIX + GetPreconditionString(overrides.Value);
+            if (!userReqs.Contains(line))
+                userReqs.Add(line);
+        }
+
+        toReturn.AddRange(userReqs);
+        toReturn.AddRange(botReqs);
 
         return toReturn.ToArray();
+    }
+
+    private static string? GetPermissionStringInternal(GuildPerm? guildPerm, ChannelPerm? channelPerm)
+    {
+        if (channelPerm is { } cPerm)
+            return GetPreconditionString(cPerm);
+
+        if (guildPerm is { } gPerm)
+            return GetPreconditionString(gPerm);
+
+        return null;
     }
 
     public static string GetPreconditionString(ChannelPerm perm)

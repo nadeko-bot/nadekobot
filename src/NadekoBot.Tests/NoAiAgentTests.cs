@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Discord;
 using Discord.Commands;
 using NadekoBot.Common;
+using NadekoBot.Common.Attributes;
 using NadekoBot.Modules.Administration;
 using NadekoBot.Modules.Utility.AiAgent;
 using NSubstitute;
@@ -41,7 +42,7 @@ public sealed class NoAiAgentTests
     }
 
     [Test]
-    public async Task CommandSearch_LeavesOutNoAiAgentCommands_AlsoFromParentGroups()
+    public async Task Requirements_AlsoFromParentGroups_AndCommandSearchLeavesOutNoAiAgent()
     {
         var json = $$"""
             {
@@ -65,8 +66,26 @@ public sealed class NoAiAgentTests
         var inner = cmds.Commands.Single(x => x.Name == "inner");
         var open = cmds.Commands.Single(x => x.Name == "open");
 
-        Assert.That(CommandsUtilityService.GetCommandRequirements(inner), Does.Contain(NoAiAgentAttribute.REQUIREMENT));
-        Assert.That(CommandsUtilityService.GetCommandRequirements(open), Does.Not.Contain(NoAiAgentAttribute.REQUIREMENT));
+        Assert.That(CommandsUtilityService.GetCommandRequirements(inner), Is.EqualTo(new[]
+        {
+            "Bot Owner Only",
+            NoAiAgentAttribute.REQUIREMENT,
+            "User: ManageRoles Server Permission",
+            "User: ManageChannels Server Permission",
+            "Bot: ManageRoles Server Permission"
+        }));
+
+        // .dpo bypasses only UserPerm, so the plain attribute of the group stays, once for both groups
+        Assert.That(CommandsUtilityService.GetCommandRequirements(inner, GuildPermission.Administrator), Is.EqualTo(new[]
+        {
+            "Bot Owner Only",
+            NoAiAgentAttribute.REQUIREMENT,
+            "~~User: ManageRoles Server Permission~~",
+            "User: ManageChannels Server Permission",
+            "User: Administrator Server Permission",
+            "Bot: ManageRoles Server Permission"
+        }));
+        Assert.That(CommandsUtilityService.GetCommandRequirements(open), Is.Empty);
     }
 
     public sealed class TopModule : ModuleBase<ICommandContext>
@@ -77,12 +96,17 @@ public sealed class NoAiAgentTests
 
         [Group("mid")]
         [NoAiAgent]
+        [OwnerOnly]
+        [RequireUserPermission(GuildPermission.ManageChannels)]
         public sealed class MidModule : ModuleBase<ICommandContext>
         {
             [Group("low")]
+            [RequireUserPermission(GuildPermission.ManageChannels)]
             public sealed class LowModule : ModuleBase<ICommandContext>
             {
                 [Command("inner")]
+                [UserPerm(GuildPermission.ManageRoles)]
+                [RequireBotPermission(GuildPermission.ManageRoles)]
                 public Task Inner()
                     => Task.CompletedTask;
             }
