@@ -19,12 +19,17 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
     // 1,000 events for each shard in total, the same as the auto-assign role queue
     private const int QUEUE_CAPACITY = 250;
 
+    public const int MAX_REACTION_ROLES_PER_SERVER = 150;
+
     private static readonly QueueDropWarning _queueDropWarning = new("reaction role");
 
     // a 403 counts toward the ip block, so the bot does not try a refused role again for a while
     private static readonly TimeSpan _roleBlockTime = TimeSpan.FromMinutes(10);
 
     private static readonly TimeSpan _loadWait = TimeSpan.FromSeconds(30);
+
+    // a holder runs one statement, which waits up to 60 s for a busy database (the command timeout)
+    private static readonly TimeSpan _writeWait = TimeSpan.FromSeconds(65);
 
     private readonly DbService _db;
     private readonly DiscordSocketClient _client;
@@ -39,6 +44,9 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
 
     // the startup load replaces the cache entries with the rows that it read, so a writer waits for it to end
     private readonly TaskCompletionSource _loaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    // one writer at a time on the shard, so the cache gets the changes in the order of the database
+    private readonly SemaphoreSlim _writeLock = new(1, 1);
 
     private readonly ConcurrentDictionary<(ulong GuildId, ulong RoleId), DateTimeOffset> _blockedRoles = new();
     private readonly Lock _blockLock = new();
@@ -102,7 +110,7 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
         _client.ReactionRemoved += ClientOnReactionRemoved;
     }
 
-    // call after the database write and before the cache change, so the change applies on top of the loaded rows
+    // call before the database write, so the change applies on top of the loaded rows
     private async Task WaitForLoadAsync()
     {
         try
@@ -114,6 +122,17 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
             Log.Warning("Reaction roles did not load in {Seconds} seconds, so the cache can miss a change",
                 _loadWait.TotalSeconds);
         }
+    }
+
+    // the load wait comes first, so a writer never holds the write lock while it waits for the load
+    private async Task<WriteLease> EnterWriteAsync()
+    {
+        await WaitForLoadAsync();
+
+        if (!await _writeLock.WaitAsync(_writeWait))
+            throw new TimeoutException("Another reaction role change did not end.");
+
+        return new(_writeLock);
     }
 
     private Task ClientOnReactionAdded(
@@ -316,9 +335,6 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
         if (user is null || role is null || user.IsBot)
             return;
 
-        if (user.RoleIds.Contains(role.Id))
-            return;
-
         // first check if there is a level requirement
         // and if there is, make sure user satisfies it
         if (rero.LevelReq > 0)
@@ -337,6 +353,7 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
             && !await RemoveSameGroupPicksAsync(ev.Message, ev.ChannelId, user, rero.Group, role.Id, reros))
             return;
 
+        // no check of the cached roles: they can still show a role which the bot removed a moment ago
         try
         {
             await user.AddRoleAsync(role.Id,
@@ -359,7 +376,7 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
         }
     }
 
-    // false when the member can still hold another role of the group, so the new role must not be added
+    // false when the new role must not be added: the member has it, or can still hold another role of the group
     private async Task<bool> RemoveSameGroupPicksAsync(
         Cacheable<IUserMessage, ulong> msg,
         ulong channelId,
@@ -386,7 +403,7 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
             return false;
         }
 
-        if (member is null)
+        if (member is null || member.RoleIds.Contains(newRoleId))
             return false;
 
         var held = reros
@@ -456,6 +473,14 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
         return true;
     }
 
+    public async Task<bool> CanAddReactionRoleAsync(ulong guildId, ulong messageId, string emote)
+    {
+        await using var ctx = _db.GetDbContext();
+        var table = ctx.GetTable<ReactionRoleV2>();
+        return await table.CountAsyncLinqToDB(x => x.GuildId == guildId) < MAX_REACTION_ROLES_PER_SERVER
+               || await table.AnyAsyncLinqToDB(x => x.MessageId == messageId && x.Emote == emote);
+    }
+
     /// <summary>
     /// Adds a single reaction role
     /// </summary>
@@ -477,15 +502,21 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
         ArgumentOutOfRangeException.ThrowIfNegative(group);
         ArgumentOutOfRangeException.ThrowIfNegative(levelReq);
 
+        using var write = await EnterWriteAsync();
+
+        int saved;
         await using (var ctx = _db.GetDbContext())
         {
             await using var lctx = ctx.CreateLinqToDBConnection();
 
             // linq2db InsertOrUpdate is an update, then an insert, so two parallel calls fail on the unique index
-            await lctx.ExecuteAsync(
+            // one statement, so parallel commands cannot pass the cap; an update adds no row, so the cap allows it
+            saved = await lctx.ExecuteAsync(
                 """
                 INSERT INTO ReactionRoles (GuildId, ChannelId, MessageId, Emote, RoleId, "Group", LevelReq)
-                VALUES (@guildId, @channelId, @messageId, @emote, @roleId, @group, @levelReq)
+                SELECT @guildId, @channelId, @messageId, @emote, @roleId, @group, @levelReq
+                WHERE (SELECT COUNT(*) FROM ReactionRoles WHERE GuildId = @guildId) < @max
+                   OR EXISTS (SELECT 1 FROM ReactionRoles WHERE MessageId = @messageId AND Emote = @emote)
                 ON CONFLICT (MessageId, Emote) DO UPDATE
                 SET ChannelId = excluded.ChannelId,
                     RoleId = excluded.RoleId,
@@ -498,8 +529,12 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
                 new DataParameter("@emote", emote, DataType.NVarChar),
                 new DataParameter("@roleId", (long)role.Id, DataType.Int64),
                 new DataParameter("@group", group, DataType.Int32),
-                new DataParameter("@levelReq", levelReq, DataType.Int32));
+                new DataParameter("@levelReq", levelReq, DataType.Int32),
+                new DataParameter("@max", MAX_REACTION_ROLES_PER_SERVER, DataType.Int32));
         }
+
+        if (saved == 0)
+            return new Error();
 
         var obj = new ReactionRoleV2()
         {
@@ -512,7 +547,6 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
             LevelReq = levelReq
         };
 
-        await WaitForLoadAsync();
         lock (_cacheLock)
         {
             _cache[msg.Id] = _cache.TryGetValue(msg.Id, out var list)
@@ -544,6 +578,8 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
     /// <returns></returns>
     public async Task<bool> RemoveReactionRoles(ulong guildId, ulong messageId)
     {
+        using var write = await EnterWriteAsync();
+
         int changed;
 
         // guildid is used for quick index lookup
@@ -558,7 +594,6 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
         if (changed == 0)
             return false;
 
-        await WaitForLoadAsync();
         lock (_cacheLock)
         {
             _cache.TryRemove(messageId, out _);
@@ -574,6 +609,8 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
     /// <returns></returns>
     public async Task<int> RemoveAllReactionRoles(ulong guildId)
     {
+        using var write = await EnterWriteAsync();
+
         ulong[] output;
         await using (var ctx = _db.GetDbContext())
         {
@@ -582,7 +619,6 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
                               .DeleteWithOutputAsync(x => x.MessageId);
         }
 
-        await WaitForLoadAsync();
         lock (_cacheLock)
         {
             foreach (var o in output)
@@ -600,6 +636,8 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
         ulong toChannelId,
         ulong toMessageId)
     {
+        using var write = await EnterWriteAsync();
+
         ReactionRoleV2[] moved;
         await using (var ctx = _db.GetDbContext())
         {
@@ -620,7 +658,6 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
 
         var movedEmotes = moved.Select(x => x.Emote).ToHashSet(StringComparer.Ordinal);
 
-        await WaitForLoadAsync();
         lock (_cacheLock)
         {
             if (_cache.TryGetValue(fromMessageId, out var source))
@@ -655,6 +692,8 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
 
     public async Task<string?> RemoveReactionRoleAsync(ulong guildId, ulong messageId, string emote)
     {
+        using var write = await EnterWriteAsync();
+
         string[] deleted;
         await using (var ctx = _db.GetDbContext())
         {
@@ -668,7 +707,6 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
         if (deleted.Length == 0)
             return null;
 
-        await WaitForLoadAsync();
         lock (_cacheLock)
         {
             if (_cache.TryGetValue(messageId, out var list))
@@ -684,27 +722,37 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
         return deleted[0];
     }
 
-    public async Task<string?> ChangeReactionRoleEmoteAsync(
+    public async Task<ReactionRoleEmoteChange> ChangeReactionRoleEmoteAsync(
         ulong guildId,
         ulong messageId,
         string oldEmote,
         string newEmote)
     {
-        int updated;
+        using var write = await EnterWriteAsync();
+
         await using (var ctx = _db.GetDbContext())
         {
-            updated = await ctx.GetTable<ReactionRoleV2>()
-                               .Where(x => x.GuildId == guildId
+            var table = ctx.GetTable<ReactionRoleV2>();
+
+            // the unique index on (MessageId, Emote) would throw when another row of the message has the new emote
+            var updated = await table
+                                .Where(x => x.GuildId == guildId
                                             && x.MessageId == messageId
-                                            && x.Emote == oldEmote)
-                               .Set(x => x.Emote, newEmote)
-                               .UpdateAsync();
+                                            && x.Emote == oldEmote
+                                            && (oldEmote == newEmote
+                                                || !table.Any(t => t.MessageId == messageId && t.Emote == newEmote)))
+                                .Set(x => x.Emote, newEmote)
+                                .UpdateAsync();
+
+            if (updated == 0)
+            {
+                var exists = await table.AnyAsyncLinqToDB(x => x.GuildId == guildId
+                                                               && x.MessageId == messageId
+                                                               && x.Emote == oldEmote);
+                return exists ? ReactionRoleEmoteChange.EmoteTaken : ReactionRoleEmoteChange.NotFound;
+            }
         }
 
-        if (updated == 0)
-            return null;
-
-        await WaitForLoadAsync();
         lock (_cacheLock)
         {
             if (_cache.TryGetValue(messageId, out var list))
@@ -713,7 +761,7 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
             }
         }
 
-        return oldEmote;
+        return ReactionRoleEmoteChange.Changed;
     }
 
     private static ReactionRoleV2 WithEmote(ReactionRoleV2 rero, string emote)
@@ -729,6 +777,12 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
             Group = rero.Group,
             LevelReq = rero.LevelReq
         };
+
+    private readonly struct WriteLease(SemaphoreSlim semaphore) : IDisposable
+    {
+        public void Dispose()
+            => semaphore.Release();
+    }
 
     private readonly record struct ReactionEvent(
         bool Added,

@@ -14,6 +14,8 @@ public interface IReactionRoleService
         int group = 0,
         int levelReq = 0);
 
+    Task<bool> CanAddReactionRoleAsync(ulong guildId, ulong messageId, string emote);
+
     Task<IReadOnlyCollection<ReactionRoleV2>> GetReactionRolesAsync(ulong guildId);
 
     Task<bool> RemoveReactionRoles(ulong guildId, ulong messageId);
@@ -30,5 +32,16 @@ public interface IReactionRoleService
 
     Task<string?> RemoveReactionRoleAsync(ulong guildId, ulong messageId, string emote);
 
-    Task<string?> ChangeReactionRoleEmoteAsync(ulong guildId, ulong messageId, string oldEmote, string newEmote);
+    Task<ReactionRoleEmoteChange> ChangeReactionRoleEmoteAsync(
+        ulong guildId,
+        ulong messageId,
+        string oldEmote,
+        string newEmote);
+}
+
+public enum ReactionRoleEmoteChange
+{
+    Changed,
+    NotFound,
+    EmoteTaken
 }

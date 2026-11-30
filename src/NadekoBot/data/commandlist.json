@@ -1403,7 +1403,7 @@
         ".reroadd",
         ".reroa"
       ],
-      "Description": "Specify a message id, emote and a role name to have the bot assign the\nspecified role to the user who reacts to the specified message (in this\nchannel) with the specified emoji.\nYou can optionally specify an exclusivity group. Default is group 0 which is\nnon-exclusive. Other groups are exclusive. Exclusive groups will let the\nuser only have one of the roles specified in that group.\nYou can optionally specify a level requirement after a group. Users who\ndon't meet the level requirement will not receive the role.\nYou can have up to 50 reaction roles per server in total.",
+      "Description": "Specify a message id, emote and a role name to have the bot assign the\nspecified role to the user who reacts to the specified message (in this\nchannel) with the specified emoji.\nYou can optionally specify an exclusivity group. Default is group 0 which is\nnon-exclusive. Other groups are exclusive. Exclusive groups will let the\nuser only have one of the roles specified in that group.\nYou can optionally specify a level requirement after a group. Users who\ndon't meet the level requirement will not receive the role.\nA server can have up to 150 reaction roles in total.",
       "Usage": [
         ".reroadd 971276352684691466 😊 gamer",
         ".reroadd 971276352684691466 😢 emo 1",

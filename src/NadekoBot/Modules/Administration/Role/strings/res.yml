@@ -26,6 +26,10 @@ rero_select_to_delete: Select a reaction role entry to delete.
 rero_deleted: Reaction role entry deleted.
 rero_select_to_edit: Select a reaction role entry to change the emote for.
 rero_emote_changed: Reaction role emote changed.
+rero_emote_taken: 'That emote already gives a reaction role on the specified message.'
+rero_transfer_reactions_failed: 'Reaction roles transferred, but I could not add these reactions to the message: {0}'
+rero_server_max: 'Limit reached. A server can have up to {0} reaction roles.'
+rero_reaction_failed: 'I could not add that reaction to the message. Use a standard emoji or an emote from a server which I am in, and check that the message has fewer than 20 different reactions.'
 rolehoist_disabled: Role {0} is no longer displayed separately from online members.
 rolehoist_enabled: Role {0} is now displayed separately from online members.
 setrole: Successfully added role {0} to user {1}

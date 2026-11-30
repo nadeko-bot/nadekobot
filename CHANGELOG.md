@@ -25,6 +25,7 @@
 - `.calcops` shows the operators, constants and functions of `.calculate` / `.calc`.
 - Amounts take `k`, `kk`, `m` and `b`, and math such as `min(all,10k)`.
 - `.give` takes the same amounts for a role as for a member.
+- `.reroadd` / `.reroa` allows at most 150 reaction roles on a server.
 
 ### Fixed
 
@@ -38,10 +39,18 @@
 - When a member removes a reaction, the bot removes the reaction role
     - also without the Server Members intent
     - also for a custom emote when the bot lacks Read Message History
-- `.rerotransfer` / `.rerot` works when both messages have the same emote
+- When a member removes a reaction and adds it again quickly, the bot gives the reaction role.
+- `.rerotransfer` / `.rerot` works when both messages have the same emote, and shows the result
     - moves only the emotes which the target message does not have
-    - the other emotes stay on the original message
+    - confirms a transfer
+    - shows an error when the bot cannot add the reactions
 - `.rerolist` / `.reroli` links to the right channel after `.rerotransfer` / `.rerot`.
+- `.reroadd` / `.reroa` shows an error
+    - when the bot lacks permissions in the channel
+    - when the bot cannot add the reaction
+- `.reroemote` / `.reroe` keeps the old emote and shows an error
+    - when the bot lacks permissions in the channel
+    - when the bot cannot add the new reaction
 
 ### Removed
 
@@ -53,6 +62,7 @@
 - Reaction roles handle reactions in bounded queues, in order for each member.
 - Reaction roles check the bot's role permissions before each call.
 - Reaction roles skip a role for 10 minutes after a 403 answer for that role.
+- Reaction role commands save one change at a time.
 
 ## [7.11.0] - 22.11.2026
 

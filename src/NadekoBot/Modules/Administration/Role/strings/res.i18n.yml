@@ -25,6 +25,10 @@ ar:
   rero_deleted: تم حذف إدخال رتبة التفاعل.
   rero_select_to_edit: اختر إدخال رتبة التفاعل لتغيير الإيموت الخاص به.
   rero_emote_changed: تم تغيير إيموت رتبة التفاعل.
+  rero_emote_taken: 'هذا الإيموت يمنح بالفعل رتبة تفاعل في الرسالة المحددة.'
+  rero_transfer_reactions_failed: 'تم نقل رتب التفاعل، لكن لم أتمكن من إضافة هذه التفاعلات إلى الرسالة: {0}'
+  rero_server_max: 'تم بلوغ الحد الأقصى. يمكنك إضافة حتى {0} رتبة تفاعل لكل سيرفر.'
+  rero_reaction_failed: 'لم أتمكن من إضافة هذا التفاعل إلى الرسالة. استخدم إيموجي عاديًا أو إيموت من سيرفر أنا موجود فيه، وتأكد من أن الرسالة تحتوي على أقل من 20 تفاعلًا مختلفًا.'
   rolehoist_disabled: 'لم تعد الرتبة {0} تُعرض بشكل منفصل عن الأعضاء المتصلين.'
   rolehoist_enabled: 'أصبحت الرتبة {0} تُعرض الآن بشكل منفصل عن الأعضاء المتصلين.'
   setrole: 'تمت إضافة الرتبة {0} إلى المستخدم {1} بنجاح'
@@ -60,6 +64,10 @@ de-DE:
   rero_deleted: Reaktionsrollen-Eintrag gelöscht.
   rero_select_to_edit: Wähle einen Reaktionsrollen-Eintrag aus, um das Emote zu ändern.
   rero_emote_changed: Reaktionsrollen-Emote geändert.
+  rero_emote_taken: 'Dieses Emote vergibt bereits eine Reaktionsrolle in der angegebenen Nachricht.'
+  rero_transfer_reactions_failed: 'Reaktionsrollen übertragen, aber ich konnte diese Reaktionen nicht zur Nachricht hinzufügen: {0}'
+  rero_server_max: 'Limit erreicht. Ein Server kann bis zu {0} Reaktionsrollen haben.'
+  rero_reaction_failed: 'Ich konnte diese Reaktion nicht zur Nachricht hinzufügen. Verwende ein normales Emoji oder ein Emote von einem Server, auf dem ich bin, und stelle sicher, dass die Nachricht weniger als 20 verschiedene Reaktionen hat.'
   rolehoist_disabled: 'Rollte {0} wird nicht mehr separat von online Nutzern angezeigt.'
   rolehoist_enabled: 'Rolle {0} wird nun separat von online Nutzern angezeigt.'
   setrole: 'Erfolgreich die Rolle {0} dem Benutzer {1} hinzugefügt.'
@@ -95,6 +103,10 @@ es-ES:
   rero_deleted: Entrada de rol de reacción eliminada.
   rero_select_to_edit: Selecciona una entrada de rol de reacción para cambiar el emote.
   rero_emote_changed: Emote del rol de reacción cambiado.
+  rero_emote_taken: 'Ese emote ya otorga un rol de reacción en el mensaje especificado.'
+  rero_transfer_reactions_failed: 'Roles de reacción transferidos, pero no pude añadir estas reacciones al mensaje: {0}'
+  rero_server_max: 'Límite alcanzado. Un servidor puede tener hasta {0} roles de reacción.'
+  rero_reaction_failed: 'No pude añadir esa reacción al mensaje. Usa un emoji estándar o un emote de un servidor en el que yo esté, y comprueba que el mensaje tenga menos de 20 reacciones distintas.'
   rolehoist_disabled: 'El rol {0} ya no se muestra separado de los miembros en línea.'
   rolehoist_enabled: 'El rol {0} ahora se muestra separado de los miembros en línea.'
   setrole: 'Añadido satisfactoriamente el rol {0} al usuario {1}.'
@@ -130,6 +142,10 @@ fr-FR:
   rero_deleted: Entrée de rôle de réaction supprimée.
   rero_select_to_edit: Sélectionne une entrée de rôle de réaction pour changer l'emote.
   rero_emote_changed: Emote du rôle de réaction changé.
+  rero_emote_taken: 'Cet emote donne déjà un rôle de réaction sur le message spécifié.'
+  rero_transfer_reactions_failed: 'Rôles de réaction transférés, mais je n''ai pas pu ajouter ces réactions au message : {0}'
+  rero_server_max: 'Limite atteinte. Un serveur peut avoir jusqu''à {0} rôles de réaction.'
+  rero_reaction_failed: 'Je n''ai pas pu ajouter cette réaction au message. Utilisez un emoji standard ou un emote d''un serveur où je suis, et vérifiez que le message a moins de 20 réactions différentes.'
   rolehoist_disabled: 'Le rôle {0} n''est maintenant plus affiché séparément des autres membres.'
   rolehoist_enabled: 'Le rôle {0} est maintenant affiché séparrément des autres membres.'
   setrole: 'Ajout du rôle {0} à l''utilisateur {1} avec succès.'
@@ -165,6 +181,10 @@ id-ID:
   rero_deleted: Entri reaction role dihapus.
   rero_select_to_edit: Pilih entri reaction role yang ingin diubah emote-nya.
   rero_emote_changed: Emote reaction role diubah.
+  rero_emote_taken: 'Emote itu sudah memberikan reaction role di pesan yang ditentukan.'
+  rero_transfer_reactions_failed: 'Reaction role berhasil dipindahkan, tapi saya tidak bisa menambahkan reaksi ini ke pesan: {0}'
+  rero_server_max: 'Batas tercapai. Satu server bisa memiliki maksimal {0} reaction role.'
+  rero_reaction_failed: 'Saya tidak bisa menambahkan reaksi itu ke pesan. Gunakan emoji standar atau emote dari server tempat saya berada, dan pastikan pesan itu memiliki kurang dari 20 reaksi yang berbeda.'
   rolehoist_disabled: 'Role {0} tidak lagi ditampilkan terpisah dari anggota online.'
   rolehoist_enabled: 'Role {0} sekarang ditampilkan terpisah dari anggota online.'
   setrole: 'Berhasil menambahkan role {0} ke pengguna {1}'
@@ -200,6 +220,10 @@ ja-JP:
   rero_deleted: リアクションロールの設定が削除されました。
   rero_select_to_edit: エモートを変更するリアクションロールの設定を選択してください。
   rero_emote_changed: リアクションロールのエモートが変更されました。
+  rero_emote_taken: 'そのエモートは指定されたメッセージで既にリアクションロールに使われています。'
+  rero_transfer_reactions_failed: 'リアクションロールを移動しましたが、次のリアクションをメッセージに追加できませんでした：{0}'
+  rero_server_max: '上限に達しました。1つのサーバーに設定できるリアクションロールは最大{0}個です。'
+  rero_reaction_failed: 'そのリアクションをメッセージに追加できませんでした。標準の絵文字か、Botが参加しているサーバーのエモートを使い、メッセージのリアクションが20種類未満であることを確認してください。'
   rolehoist_disabled: 'ロール{0}はオンラインメンバーとは別に表示されなくなりました。'
   rolehoist_enabled: 'ロール{0}はオンラインメンバーとは別に表示されるようになりました。'
   setrole: '{1}に役割《{0}》を追加しました'
@@ -235,6 +259,10 @@ ko-KR:
   rero_deleted: 반응 역할 항목이 삭제되었어요.
   rero_select_to_edit: 이모트를 변경할 반응 역할 항목을 선택해 주세요.
   rero_emote_changed: 반응 역할 이모트가 변경되었어요.
+  rero_emote_taken: '그 이모트는 지정된 메시지에서 이미 반응 역할을 부여하고 있어요.'
+  rero_transfer_reactions_failed: '반응 역할을 옮겼지만, 이 반응들을 메시지에 추가하지 못했어요: {0}'
+  rero_server_max: '한도에 도달했어요. 서버당 최대 {0}개의 반응 역할을 설정할 수 있어요.'
+  rero_reaction_failed: '그 반응을 메시지에 추가하지 못했어요. 기본 이모지나 제가 있는 서버의 이모트를 사용하고, 메시지의 반응 종류가 20개 미만인지 확인해 주세요.'
   rolehoist_disabled: '역할 {0}이(가) 더 이상 온라인 멤버와 별도로 표시되지 않아요.'
   rolehoist_enabled: '역할 {0}이(가) 이제 온라인 멤버와 별도로 표시돼요.'
   setrole: '유저 {1}에게 역할 {0}을(를) 성공적으로 추가했어요'
@@ -270,6 +298,10 @@ pl-PL:
   rero_deleted: Wpis roli reakcji usunięty.
   rero_select_to_edit: Wybierz wpis roli reakcji, aby zmienić emotkę.
   rero_emote_changed: Emotka roli reakcji zmieniona.
+  rero_emote_taken: 'Ta emotka już nadaje rolę reakcji w podanej wiadomości.'
+  rero_transfer_reactions_failed: 'Role reakcji zostały przeniesione, ale nie udało mi się dodać tych reakcji do wiadomości: {0}'
+  rero_server_max: 'Osiągnięto limit. Serwer może mieć maksymalnie {0} ról reakcji.'
+  rero_reaction_failed: 'Nie udało mi się dodać tej reakcji do wiadomości. Użyj standardowego emoji albo emotki z serwera, na którym jestem, i sprawdź, czy wiadomość ma mniej niż 20 różnych reakcji.'
   rolehoist_disabled: 'Rola {0} nie jest już wyświetlana oddzielnie od online członków.'
   rolehoist_enabled: 'Rola {0} jest teraz wyświetlana oddzielnie od online członków.'
   setrole: 'Pomyślnie dodano rolę {0} użytkownikowi {1}'
@@ -305,6 +337,10 @@ pt-BR:
   rero_deleted: Entrada de cargo de reação excluída.
   rero_select_to_edit: Selecione uma entrada de cargo de reação para alterar o emote.
   rero_emote_changed: Emote do cargo de reação alterado.
+  rero_emote_taken: 'Esse emote já dá um cargo de reação na mensagem especificada.'
+  rero_transfer_reactions_failed: 'Cargos de reação transferidos, mas não consegui adicionar estas reações à mensagem: {0}'
+  rero_server_max: 'Limite atingido. Um servidor pode ter até {0} cargos de reação.'
+  rero_reaction_failed: 'Não consegui adicionar essa reação à mensagem. Use um emoji padrão ou um emote de um servidor em que eu esteja, e verifique se a mensagem tem menos de 20 reações diferentes.'
   rolehoist_disabled: 'O cargo {0} não será mais exibido separadamente dos membros online.'
   rolehoist_enabled: 'Agora o cargo {0} será exibido separadamente dos membros online.'
   setrole: 'O cargo {0} foi adicionado ao usuário {1} com sucesso.'
@@ -340,6 +376,10 @@ ru-RU:
   rero_deleted: Запись реакционной роли удалена.
   rero_select_to_edit: Выберите запись реакционной роли, чтобы изменить эмоцию.
   rero_emote_changed: Эмоция реакционной роли изменена.
+  rero_emote_taken: 'Эта эмоция уже выдаёт реакционную роль в указанном сообщении.'
+  rero_transfer_reactions_failed: 'Реакционные роли перенесены, но мне не удалось добавить эти реакции к сообщению: {0}'
+  rero_server_max: 'Лимит достигнут. На сервере может быть не более {0} реакционных ролей.'
+  rero_reaction_failed: 'Мне не удалось добавить эту реакцию к сообщению. Используйте стандартный эмодзи или эмоцию с сервера, на котором я есть, и убедитесь, что у сообщения меньше 20 разных реакций.'
   rolehoist_disabled: 'Роль {0} больше не отображается отдельно от онлайн-участников.'
   rolehoist_enabled: 'Роль {0} теперь отображается отдельно от онлайн-участников.'
   setrole: 'Успешно добавил роль {0} пользователю {1}'
@@ -375,6 +415,10 @@ sr-Cyrl-RS:
   rero_deleted: Ставка реакционе улоге обрисана.
   rero_select_to_edit: Изабери ставку реакционе улоге да промениш емот.
   rero_emote_changed: Емот реакционе улоге промењен.
+  rero_emote_taken: 'Тај емот већ даје реакциону улогу на наведеној поруци.'
+  rero_transfer_reactions_failed: 'Реакционе улоге су пренете, али нисам успео да додам ове реакције на поруку: {0}'
+  rero_server_max: 'Достигнут лимит. Сервер може имати највише {0} реакционих улога.'
+  rero_reaction_failed: 'Нисам успео да додам ту реакцију на поруку. Користи стандардни емоџи или емот са сервера на ком сам, и провери да ли порука има мање од 20 различитих реакција.'
   rolehoist_disabled: 'Улога {0} се више не приказује одвојено од онлајн чланова.'
   rolehoist_enabled: 'Улога {0} се сада приказује одвојено од онлајн чланова.'
   setrole: 'Улога {0} успешно додата кориснику {1}'
@@ -410,6 +454,10 @@ tr-TR:
   rero_deleted: Reaksiyon rolü girişi silindi.
   rero_select_to_edit: Emotu değiştirmek için bir reaksiyon rolü girişi seç.
   rero_emote_changed: Reaksiyon rolü emotu değiştirildi.
+  rero_emote_taken: 'Bu emot belirtilen mesajda zaten bir reaksiyon rolü veriyor.'
+  rero_transfer_reactions_failed: 'Reaksiyon rolleri aktarıldı, ancak bu reaksiyonları mesaja ekleyemedim: {0}'
+  rero_server_max: 'Sınıra ulaşıldı. Bir sunucuda en fazla {0} reaksiyon rolü olabilir.'
+  rero_reaction_failed: 'Bu reaksiyonu mesaja ekleyemedim. Standart bir emoji veya bulunduğum bir sunucudan bir emot kullan ve mesajda 20''den az farklı reaksiyon olduğundan emin ol.'
   rolehoist_disabled: '{0} rolü artık çevrimiçi üyelerden ayrı gösterilmiyor.'
   rolehoist_enabled: '{0} rolü artık çevrimiçi üyelerden ayrı gösteriliyor.'
   setrole: '{1} kullanıcısına {0} rolü başarıyla eklendi'
@@ -445,6 +493,10 @@ ts-TS:
   rero_deleted: Reaction role entry deleted. Hmph, don't make me do this again.
   rero_select_to_edit: Select a reaction role entry to change the emote for.
   rero_emote_changed: Reaction role emote changed. It's not like I did it for you or anything...
+  rero_emote_taken: 'That emote already gives a reaction role on the specified message. Pick another one, b-baka!'
+  rero_transfer_reactions_failed: 'Reaction roles transferred, but I could not add these reactions to the message: {0} D-don''t look at me like that!'
+  rero_server_max: 'Limit reached. A server can have up to {0} reaction roles. Don''t be greedy, b-baka!'
+  rero_reaction_failed: 'I could not add that reaction to the message. Use a standard emoji or an emote from a server which I am in, and check that the message has fewer than 20 different reactions. It''s not my fault, okay?'
   rolehoist_disabled: 'Role {0} is no longer displayed separately from online members.'
   rolehoist_enabled: 'Role {0} is now displayed separately from online members. I set it up nicely, obviously.'
   setrole: 'Successfully added role {0} to user {1}'
@@ -480,6 +532,10 @@ uk-UA:
   rero_deleted: Запис ролі реакції видалено.
   rero_select_to_edit: Обери запис ролі реакції, щоб змінити емоцію.
   rero_emote_changed: Емоцію ролі реакції змінено.
+  rero_emote_taken: 'Ця емоція вже видає роль реакції у вказаному повідомленні.'
+  rero_transfer_reactions_failed: 'Ролі реакції перенесено, але мені не вдалося додати ці реакції до повідомлення: {0}'
+  rero_server_max: 'Ліміт досягнуто. Сервер може мати до {0} ролей реакції.'
+  rero_reaction_failed: 'Мені не вдалося додати цю реакцію до повідомлення. Використай стандартний емодзі або емоцію з сервера, на якому я є, і переконайся, що повідомлення має менше ніж 20 різних реакцій.'
   rolehoist_disabled: 'Роль {0} більше не відображається окремо від учасників онлайн.'
   rolehoist_enabled: 'Роль {0} тепер відображається окремо від учасників онлайн.'
   setrole: 'Роль {0} успішно додано користувачу {1}'
@@ -515,6 +571,10 @@ vi-VN:
   rero_deleted: Đã xóa mục reaction role.
   rero_select_to_edit: Chọn mục reaction role để thay đổi emote.
   rero_emote_changed: Đã thay đổi emote reaction role.
+  rero_emote_taken: 'Emote đó đã được dùng cho một reaction role trên tin nhắn đã chỉ định.'
+  rero_transfer_reactions_failed: 'Đã chuyển reaction role, nhưng tôi không thể thêm các reaction này vào tin nhắn: {0}'
+  rero_server_max: 'Đã đạt giới hạn. Một server có thể có tối đa {0} reaction role.'
+  rero_reaction_failed: 'Tôi không thể thêm reaction đó vào tin nhắn. Hãy dùng emoji tiêu chuẩn hoặc emote từ một server mà tôi đang ở, và đảm bảo tin nhắn có ít hơn 20 reaction khác nhau.'
   rolehoist_disabled: 'Role {0} không còn được hiển thị riêng biệt khỏi thành viên trực tuyến nữa.'
   rolehoist_enabled: 'Role {0} giờ sẽ được hiển thị riêng biệt khỏi thành viên trực tuyến.'
   setrole: 'Đã thêm thành công role {0} cho người dùng {1}'
@@ -550,6 +610,10 @@ zh-CN:
   rero_deleted: 反应角色条目已删除。
   rero_select_to_edit: 选择要更改表情的反应角色条目。
   rero_emote_changed: 反应角色表情已更改。
+  rero_emote_taken: '该表情已在指定的消息上用于一个反应角色。'
+  rero_transfer_reactions_failed: '反应角色已转移，但我无法将这些反应添加到消息：{0}'
+  rero_server_max: '已达上限。每个服务器最多可有 {0} 个反应角色。'
+  rero_reaction_failed: '我无法将该反应添加到消息。请使用标准表情或我所在服务器的表情，并确认该消息上不同的反应少于 20 种。'
   rolehoist_disabled: '身分組 {0} 不再與在線成員分開顯示。'
   rolehoist_enabled: '身分組 {0} 現在與在線成員分開顯示。'
   setrole: '成功為用戶 {1} 添加了 {0} 身分組。'

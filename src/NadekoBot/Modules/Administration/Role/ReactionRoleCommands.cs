@@ -31,13 +31,6 @@ public partial class Administration
             if (levelReq < 0)
                 return;
 
-            var msg = await ctx.Channel.GetMessageAsync(messageId);
-            if (msg is null)
-            {
-                await Response().Error(strs.rero_message_not_found).SendAsync();
-                return;
-            }
-
             if (ctx.User.Id != ctx.Guild.OwnerId
                 && ((IGuildUser)ctx.User).GetRoles().Max(x => x.Position) <= role.Position)
             {
@@ -45,8 +38,41 @@ public partial class Administration
                 return;
             }
 
+            if (!BotCanReactHere())
+            {
+                await Response().Error(strs.insuf_perms_i).SendAsync();
+                return;
+            }
+
+            // the save below is the real guard; this read only saves the reaction calls at the limit
+            if (!await _rero.CanAddReactionRoleAsync(ctx.Guild.Id, messageId, emoteStr))
+            {
+                await Response()
+                      .Error(strs.rero_server_max(ReactionRolesService.MAX_REACTION_ROLES_PER_SERVER))
+                      .SendAsync();
+                return;
+            }
+
+            var msg = await ctx.Channel.GetMessageAsync(messageId);
+            if (msg is null)
+            {
+                await Response().Error(strs.rero_message_not_found).SendAsync();
+                return;
+            }
+
+            // the reaction comes before the save, because Discord checks the emote only when the bot adds it
             var emote = emoteStr.ToIEmote();
-            await msg.AddReactionAsync(emote);
+            try
+            {
+                await msg.AddReactionAsync(emote);
+            }
+            catch (Exception ex) when (ex is HttpException or TimeoutException)
+            {
+                Log.Information(ex, "Unable to add the reaction of a reaction role in {GuildId}", ctx.Guild.Id);
+                await Response().Error(strs.rero_reaction_failed).SendAsync();
+                return;
+            }
+
             var res = await _rero.AddReactionRole(ctx.Guild,
                 msg,
                 emoteStr,
@@ -54,12 +80,41 @@ public partial class Administration
                 group,
                 levelReq);
 
-            await res.Match(
-                _ => ctx.OkAsync(),
-                async fl =>
-                {
-                    await msg.RemoveReactionAsync(emote, ctx.Client.CurrentUser);
-                });
+            if (res.IsT0)
+            {
+                await ctx.OkAsync();
+                return;
+            }
+
+            try
+            {
+                await msg.RemoveReactionAsync(emote, ctx.Client.CurrentUser);
+            }
+            catch (Exception ex) when (ex is HttpException or TimeoutException)
+            {
+                Log.Information(ex, "Unable to remove the reaction of a refused reaction role in {GuildId}", ctx.Guild.Id);
+            }
+
+            await Response()
+                  .Error(strs.rero_server_max(ReactionRolesService.MAX_REACTION_ROLES_PER_SERVER))
+                  .SendAsync();
+        }
+
+        // a 403 counts toward the ip block, so the bot checks its cached permissions before the message calls
+        private bool BotCanReactHere(bool addReactions = true)
+        {
+            var bot = ((SocketGuild)ctx.Guild).CurrentUser;
+            var perms = ctx.Channel switch
+            {
+                // a thread has no overwrites of its own, so its permissions come from the parent
+                SocketThreadChannel { ParentChannel: { } parent } => bot.GetPermissions(parent),
+                SocketThreadChannel => ChannelPermissions.None,
+                IGuildChannel channel => bot.GetPermissions(channel),
+                _ => ChannelPermissions.None
+            };
+
+            return perms is { ViewChannel: true, ReadMessageHistory: true }
+                   && (perms.AddReactions || !addReactions);
         }
 
         [Cmd]
@@ -179,20 +234,14 @@ public partial class Administration
                               .WithCustomId("rero:delete"),
                           async (smc) =>
                           {
+                              await smc.DeferAsync();
                               var oldEmote = await _rero.RemoveReactionRoleAsync(
                                   ctx.Guild.Id,
                                   messageId,
                                   entry.Emote);
 
                               if (oldEmote is not null)
-                              {
-                                  var msg = await ctx.Channel.GetMessageAsync(messageId);
-                                  if (msg is not null)
-                                  {
-                                      try { await msg.RemoveReactionAsync(oldEmote.ToIEmote(), ctx.Client.CurrentUser); }
-                                      catch { }
-                                  }
-                              }
+                                  await RemoveBotReactionAsync(messageId, oldEmote);
 
                               await smc.Message.ModifyAsync(mp =>
                               {
@@ -223,14 +272,26 @@ public partial class Administration
                 return;
             }
 
-            var msg = await ctx.Channel.GetMessageAsync(messageId);
-            if (msg is not null)
-            {
-                try { await msg.RemoveReactionAsync(oldEmote.ToIEmote(), ctx.Client.CurrentUser); }
-                catch { }
-            }
-
+            await RemoveBotReactionAsync(messageId, oldEmote);
             await ctx.OkAsync();
+        }
+
+        // the reaction role is already gone, so a failure only leaves the bot's reaction on the message
+        private async Task RemoveBotReactionAsync(ulong messageId, string emote)
+        {
+            if (!BotCanReactHere(addReactions: false))
+                return;
+
+            try
+            {
+                var msg = await ctx.Channel.GetMessageAsync(messageId);
+                if (msg is not null)
+                    await msg.RemoveReactionAsync(emote.ToIEmote(), ctx.Client.CurrentUser);
+            }
+            catch (Exception ex) when (ex is HttpException or TimeoutException)
+            {
+                Log.Information(ex, "Unable to remove the reaction of a removed reaction role in {GuildId}", ctx.Guild.Id);
+            }
         }
 
         [Cmd]
@@ -250,11 +311,17 @@ public partial class Administration
         [Ratelimit(60)]
         public async Task ReRoTransfer(ulong fromMessageId, ulong toMessageId)
         {
-            var msg = await ctx.Channel.GetMessageAsync(toMessageId);
+            // checked before the move, because the moved rows stay moved when the reactions fail
+            if (!BotCanReactHere())
+            {
+                await Response().Error(strs.insuf_perms_i).SendAsync();
+                return;
+            }
 
+            var msg = await ctx.Channel.GetMessageAsync(toMessageId);
             if (msg is null)
             {
-                await ctx.ErrorAsync();
+                await Response().Error(strs.rero_message_not_found).SendAsync();
                 return;
             }
 
@@ -266,14 +333,37 @@ public partial class Administration
             if (reactions.Count == 0)
             {
                 await ctx.ErrorAsync();
+                return;
             }
-            else
+
+            var added = 0;
+            foreach (var r in reactions)
             {
-                foreach (var r in reactions)
+                try
                 {
                     await msg.AddReactionAsync(r);
+                    added++;
+                }
+                catch (Exception ex) when (ex is HttpException or TimeoutException)
+                {
+                    Log.Information(ex,
+                        "Reaction role transfer added {Added} of {Total} reactions in {GuildId}",
+                        added,
+                        reactions.Count,
+                        ctx.Guild.Id);
+                    break;
                 }
             }
+
+            if (added == reactions.Count)
+            {
+                await ctx.OkAsync();
+                return;
+            }
+
+            await Response()
+                  .Error(strs.rero_transfer_reactions_failed(string.Join(' ', reactions.Skip(added))))
+                  .SendAsync();
         }
 
         [Cmd]
@@ -286,6 +376,12 @@ public partial class Administration
                 && ((IGuildUser)ctx.User).GetRoles().Max(x => x.Position) <= role.Position)
             {
                 await Response().Error(strs.hierarchy).SendAsync();
+                return;
+            }
+
+            if (!BotCanReactHere())
+            {
+                await Response().Error(strs.insuf_perms_i).SendAsync();
                 return;
             }
 
@@ -307,7 +403,11 @@ public partial class Administration
 
             if (entries.Count == 1)
             {
-                await ReRoEmoteInternalAsync(msg, entries.First(), newEmoteStr, newEmote);
+                var error = await ReRoEmoteInternalAsync(msg, entries.First(), newEmoteStr, newEmote);
+                if (error is { } err)
+                    await Response().Error(err).SendAsync();
+                else
+                    await ctx.OkAsync();
                 return;
             }
 
@@ -343,31 +443,24 @@ public partial class Administration
                               .WithCustomId("rero:emote"),
                           async (smc) =>
                           {
-                              var oldEmote = await _rero.ChangeReactionRoleEmoteAsync(
-                                  ctx.Guild.Id,
-                                  messageId,
-                                  entry.Emote,
-                                  newEmoteStr);
-
-                              if (oldEmote is not null)
-                              {
-                                  try { await msg.RemoveReactionAsync(oldEmote.ToIEmote(), ctx.Client.CurrentUser); }
-                                  catch { }
-
-                                  try { await msg.AddReactionAsync(newEmote); }
-                                  catch { }
-                              }
+                              await smc.DeferAsync();
+                              var error = await ReRoEmoteInternalAsync(msg, entry, newEmoteStr, newEmote);
 
                               await smc.Message.ModifyAsync(mp =>
                               {
-                                  mp.Embed = CreateEmbed()
-                                      .WithOkColor()
-                                      .WithTitle(GetText(strs.rero_emote_changed))
-                                      .AddField("Old Emote", entry.Emote, true)
-                                      .AddField("New Emote", newEmoteStr, true)
-                                      .AddField("Role",
-                                          ctx.Guild.GetRole(entry.RoleId)?.Mention ?? entry.RoleId.ToString(), true)
-                                      .Build();
+                                  mp.Embed = error is { } err
+                                      ? CreateEmbed()
+                                        .WithErrorColor()
+                                        .WithDescription(GetText(err))
+                                        .Build()
+                                      : CreateEmbed()
+                                        .WithOkColor()
+                                        .WithTitle(GetText(strs.rero_emote_changed))
+                                        .AddField("Old Emote", entry.Emote, true)
+                                        .AddField("New Emote", newEmoteStr, true)
+                                        .AddField("Role",
+                                            ctx.Guild.GetRole(entry.RoleId)?.Mention ?? entry.RoleId.ToString(), true)
+                                        .Build();
                                   mp.Components = new ComponentBuilder().Build();
                               });
                           },
@@ -378,31 +471,56 @@ public partial class Administration
                   .SendAsync();
         }
 
-        private async Task ReRoEmoteInternalAsync(
+        // null when the emote changed, else the error for the admin
+        private async Task<LocStr?> ReRoEmoteInternalAsync(
             IMessage msg,
             ReactionRoleV2 entry,
             string newEmoteStr,
             IEmote newEmote)
         {
-            var oldEmote = await _rero.ChangeReactionRoleEmoteAsync(
+            // the button can come minutes after the command
+            if (!BotCanReactHere())
+                return strs.insuf_perms_i;
+
+            // the reaction comes before the save, because Discord checks the emote only when the bot adds it
+            try
+            {
+                await msg.AddReactionAsync(newEmote);
+            }
+            catch (Exception ex) when (ex is HttpException or TimeoutException)
+            {
+                Log.Information(ex, "Unable to add the new reaction of a reaction role in {GuildId}", ctx.Guild.Id);
+                return strs.rero_reaction_failed;
+            }
+
+            var change = await _rero.ChangeReactionRoleEmoteAsync(
                 ctx.Guild.Id,
                 msg.Id,
                 entry.Emote,
                 newEmoteStr);
 
-            if (oldEmote is null)
+            if (change == ReactionRoleEmoteChange.NotFound)
+                return strs.rero_not_found;
+
+            // the new reaction stays, because it belongs to the reaction role which has that emote
+            if (change == ReactionRoleEmoteChange.EmoteTaken)
+                return strs.rero_emote_taken;
+
+            // another text of the same emote, so a removal would take away the reaction which the bot just added
+            var oldEmote = entry.Emote.ToIEmote();
+            if (oldEmote.Equals(newEmote))
+                return null;
+
+            try
             {
-                await ctx.ErrorAsync();
-                return;
+                await msg.RemoveReactionAsync(oldEmote, ctx.Client.CurrentUser);
+            }
+            catch (Exception ex) when (ex is HttpException or TimeoutException)
+            {
+                Log.Information(ex, "Unable to remove the old reaction of a reaction role in {GuildId}", ctx.Guild.Id);
             }
 
-            try { await msg.RemoveReactionAsync(oldEmote.ToIEmote(), ctx.Client.CurrentUser); }
-            catch { }
-
-            try { await msg.AddReactionAsync(newEmote); }
-            catch { }
-
-            await ctx.OkAsync();
+            return null;
         }
     }
 }

@@ -111,7 +111,7 @@ reroadd:
     user only have one of the roles specified in that group.
     You can optionally specify a level requirement after a group. Users who
     don't meet the level requirement will not receive the role.
-    You can have up to 50 reaction roles per server in total.
+    A server can have up to 150 reaction roles in total.
   ex:
     - 971276352684691466 😊 gamer
     - 971276352684691466 😢 emo 1
