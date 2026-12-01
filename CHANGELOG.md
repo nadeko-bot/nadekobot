@@ -2,6 +2,13 @@
 
 *a,c,f,r,o,d*
 
+## [7.12.1] - TBD
+
+### Dev
+
+- ImageSharp 3.2.1 fixes security issues in image decoding.
+- The bot does not use the SixLabors.Shapes package.
+
 ## [7.12.0] - 30.11.2026
 
 ### Added

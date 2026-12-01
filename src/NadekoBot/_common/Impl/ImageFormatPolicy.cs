@@ -4,7 +4,7 @@ using SixLabors.ImageSharp.Formats.Tiff;
 
 namespace NadekoBot.Services;
 
-// ImageSharp 3.1 has memory bugs in its TIFF decoder, and 3.2, which fixes them, needs a license key to build.
+// No feature reads TIFF, and the TIFF codec has had many of the memory bugs in ImageSharp.
 public static class ImageFormatPolicy
 {
     [ModuleInitializer]
