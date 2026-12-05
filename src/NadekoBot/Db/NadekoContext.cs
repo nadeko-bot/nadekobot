@@ -308,6 +308,7 @@ public sealed class NadekoContext : DbContext
             warn.HasIndex(x => x.UserId);
             warn.HasIndex(x => x.DateAdded);
             warn.Property(x => x.Weight).HasDefaultValue(1);
+            warn.Property(x => x.Kind).HasDefaultValue(WarningKind.Warning);
         });
 
         #endregion

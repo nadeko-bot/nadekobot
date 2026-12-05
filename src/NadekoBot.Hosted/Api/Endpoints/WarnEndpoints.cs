@@ -158,7 +158,8 @@ public static class WarnEndpoints
             w.ForgivenBy,
             w.Moderator ?? string.Empty,
             w.Weight,
-            w.DateAdded is { } added ? DateTime.SpecifyKind(added, DateTimeKind.Utc) : null);
+            w.DateAdded is { } added ? DateTime.SpecifyKind(added, DateTimeKind.Utc) : null,
+            w.Kind.ToKey());
 
     public static WarnPunishmentDto ToWarnPunishmentDto(WarningPunishment p)
         => new(

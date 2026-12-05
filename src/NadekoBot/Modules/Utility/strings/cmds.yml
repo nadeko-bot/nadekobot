@@ -87,6 +87,32 @@ emojiremove:
   params:
     - emotes:
         desc: The list of emojis to be removed from the server.
+emojiroles:
+  desc: |-
+    Limits a custom emoji of this server to roles. Only members with one of the roles can use the emoji.
+    Provide no emoji to list the emojis of this server that have a role limit.
+    Provide only an emoji to show its roles.
+    Provide an emoji and roles to toggle each role: a role in the list is removed, any other role is added. You can give up to 10 roles, and an emoji can have up to 20 roles.
+    When the list is empty, everyone can use the emoji.
+    Discord clients may need a restart to show the change.
+  ex:
+    - ''
+    - ':eagleWarrior: @Subscriber @VIP'
+  params:
+    - {}
+    - emote:
+        desc: The custom emoji of this server whose roles to show or change.
+      roles:
+        desc: The roles to toggle. A role in the list is removed, any other role is added. Provide no role to show the roles of the emoji.
+emojirolesreset:
+  desc: |-
+    Removes all roles from a custom emoji of this server, so that everyone can use it again.
+    Discord clients may need a restart to show the change.
+  ex:
+    - ':eagleWarrior:'
+  params:
+    - emote:
+        desc: The custom emoji of this server whose roles to remove.
 inrole:
   desc: |-
     Lists every person from the specified role(s) on this server. When multiple roles are specified, shows users who have ALL of them. You can specify a page number as the first argument. Provide no role to list users who have no roles.

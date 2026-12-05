@@ -11,7 +11,7 @@ using NadekoBot.Db;
 namespace NadekoBot.Migrations
 {
     [DbContext(typeof(NadekoContext))]
-    [Migration("20261116024606_init")]
+    [Migration("20261205082123_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -2436,6 +2436,21 @@ namespace NadekoBot.Migrations
                     b.ToTable("UserReputation");
                 });
 
+            modelBuilder.Entity("NadekoBot.Db.Models.UserTimezone", b =>
+                {
+                    b.Property<ulong>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("UserTimezone");
+                });
+
             modelBuilder.Entity("NadekoBot.Db.Models.UserXpStats", b =>
                 {
                     b.Property<int>("Id")
@@ -2534,6 +2549,11 @@ namespace NadekoBot.Migrations
 
                     b.Property<ulong>("GuildId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kind")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(0);
 
                     b.Property<string>("Moderator")
                         .HasColumnType("TEXT");

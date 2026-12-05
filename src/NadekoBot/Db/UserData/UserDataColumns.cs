@@ -41,6 +41,7 @@ public static class UserDataColumns
         new("Todos", "UserId"),
         new("TodosArchive", "UserId"),
         new("Reminders", "UserId"),
+        new("UserTimezone", "UserId"),
         // Commands which the user wrote, and which run as the user.
         new("ScheduledCommand", "UserId"),
     ];

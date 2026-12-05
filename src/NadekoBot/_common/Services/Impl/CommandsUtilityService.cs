@@ -58,6 +58,7 @@ public sealed class CommandsUtilityService : ICommandsUtilityService, INService
         {
             var pl = paramList
                      .Select(x => Format.Code($"{prefix}{com.Name} {x.Keys.Select(y => $"<{y}>").Join(' ')}"))
+                     .Distinct()
                      .Join('\n');
 
             em.AddField(GetText(strs.overloads, guild), pl);

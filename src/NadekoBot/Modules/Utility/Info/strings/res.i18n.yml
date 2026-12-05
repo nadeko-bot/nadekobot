@@ -14,6 +14,7 @@ ar:
   roles: الأدوار
   server_info: معلومات السيرفر
   text_channels: 'نصية: {0}'
+  userinfo_roles_more: '+{0} أخرى'
   voice_channels: 'صوتية: {0}'
 
 de-DE:
@@ -32,6 +33,7 @@ de-DE:
   roles: Rollen
   server_info: Server Informationen
   text_channels: 'Text: {0}'
+  userinfo_roles_more: '+{0} weitere'
   voice_channels: 'Sprache: {0}'
 
 es-ES:
@@ -50,6 +52,7 @@ es-ES:
   roles: Roles
   server_info: Información del servidor
   text_channels: 'Texto: {0}'
+  userinfo_roles_more: '+{0} más'
   voice_channels: 'Voz: {0}'
 
 fr-FR:
@@ -68,6 +71,7 @@ fr-FR:
   roles: Rôles
   server_info: Info du serveur
   text_channels: 'Textuels : {0}'
+  userinfo_roles_more: '+{0} de plus'
   voice_channels: 'Vocaux : {0}'
 
 id-ID:
@@ -86,6 +90,7 @@ id-ID:
   roles: Peran
   server_info: Info server
   text_channels: 'Teks: {0}'
+  userinfo_roles_more: '+{0} lagi'
   voice_channels: 'Suara: {0}'
 
 ja-JP:
@@ -104,6 +109,7 @@ ja-JP:
   roles: 役割
   server_info: サーバー情報
   text_channels: 'テキスト: {0}'
+  userinfo_roles_more: '他{0}件'
   voice_channels: 'ボイス: {0}'
 
 ko-KR:
@@ -122,6 +128,7 @@ ko-KR:
   roles: 역할
   server_info: 서버 정보
   text_channels: '텍스트: {0}'
+  userinfo_roles_more: '+{0}개 더'
   voice_channels: '음성: {0}'
 
 pl-PL:
@@ -140,6 +147,7 @@ pl-PL:
   roles: Role
   server_info: Info o serwerze
   text_channels: 'Tekstowe: {0}'
+  userinfo_roles_more: '+{0} więcej'
   voice_channels: 'Głosowe: {0}'
 
 pt-BR:
@@ -158,6 +166,7 @@ pt-BR:
   roles: Cargos
   server_info: Informações do servidor
   text_channels: 'Texto: {0}'
+  userinfo_roles_more: '+{0} mais'
   voice_channels: 'Voz: {0}'
 
 ru-RU:
@@ -176,6 +185,7 @@ ru-RU:
   roles: Роли
   server_info: Информация о сервере
   text_channels: 'Текстовые: {0}'
+  userinfo_roles_more: '+{0} ещё'
   voice_channels: 'Голосовые: {0}'
 
 sr-Cyrl-RS:
@@ -194,6 +204,7 @@ sr-Cyrl-RS:
   roles: Улоге
   server_info: Информације о серверу
   text_channels: 'Текстуални: {0}'
+  userinfo_roles_more: '+{0} још'
   voice_channels: 'Гласовни: {0}'
 
 tr-TR:
@@ -212,6 +223,7 @@ tr-TR:
   roles: Roller
   server_info: Sunucu bilgisi
   text_channels: 'Yazı: {0}'
+  userinfo_roles_more: '+{0} daha'
   voice_channels: 'Ses: {0}'
 
 ts-TS:
@@ -230,6 +242,7 @@ ts-TS:
   roles: Roles
   server_info: Server info
   text_channels: 'Text: {0}'
+  userinfo_roles_more: '+{0} more'
   voice_channels: 'Voice: {0}'
 
 uk-UA:
@@ -248,6 +261,7 @@ uk-UA:
   roles: Ролі
   server_info: Інформація про сервер
   text_channels: 'Текстових: {0}'
+  userinfo_roles_more: '+ ще {0}'
   voice_channels: 'Голосових: {0}'
 
 vi-VN:
@@ -266,6 +280,7 @@ vi-VN:
   roles: Vai trò
   server_info: Thông tin máy chủ
   text_channels: 'Kênh văn bản: {0}'
+  userinfo_roles_more: '+{0} nữa'
   voice_channels: 'Kênh thoại: {0}'
 
 zh-CN:
@@ -284,4 +299,5 @@ zh-CN:
   roles: 身分組
   server_info: 伺服器資訊
   text_channels: '文字频道：{0}'
+  userinfo_roles_more: '还有 {0} 个'
   voice_channels: '语音频道：{0}'

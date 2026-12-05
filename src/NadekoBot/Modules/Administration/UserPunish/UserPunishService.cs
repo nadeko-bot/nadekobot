@@ -11,6 +11,7 @@ namespace NadekoBot.Modules.Administration.Services;
 public class UserPunishService : INService, IReadyExecutor
 {
     public const string EXPIRY_FORGIVER = "expiry";
+    public const int MAX_WARN_REASON_LENGTH = 1000;
 
     private readonly MuteService _mute;
     private readonly DbService _db;
@@ -130,6 +131,42 @@ public class UserPunishService : INService, IReadyExecutor
         }
 
         return null;
+    }
+
+    // A note has weight 0, so it never counts toward .warnpunish, and it is not a warning event.
+    public async Task AddModNoteAsync(
+        ulong guildId,
+        ulong userId,
+        WarningKind kind,
+        string moderator,
+        string reason)
+    {
+        if (kind == WarningKind.Warning)
+            throw new ArgumentOutOfRangeException(nameof(kind));
+
+        if (string.IsNullOrWhiteSpace(reason))
+            reason = "-";
+        else if (reason.Length > MAX_WARN_REASON_LENGTH)
+        {
+            var cut = MAX_WARN_REASON_LENGTH - 1;
+            if (char.IsHighSurrogate(reason[cut - 1]))
+                cut--;
+            reason = string.Concat(reason.AsSpan(0, cut), "…");
+        }
+
+        await using var uow = _db.GetDbContext();
+        await uow.GetTable<Warning>()
+                 .InsertAsync(() => new()
+                 {
+                     UserId = userId,
+                     GuildId = guildId,
+                     Forgiven = false,
+                     Reason = reason,
+                     Moderator = moderator,
+                     Weight = 0,
+                     Kind = kind,
+                     DateAdded = DateTime.UtcNow,
+                 });
     }
 
     public async Task ApplyPunishment(
@@ -359,7 +396,12 @@ public class UserPunishService : INService, IReadyExecutor
     public IGrouping<ulong, Warning>[] WarnlogAll(ulong gid)
     {
         using var uow = _db.GetDbContext();
-        return uow.Set<Warning>().GetForGuild(gid).GroupBy(x => x.UserId).ToArray();
+        return uow.Set<Warning>()
+                  .AsQueryable()
+                  .Where(x => x.GuildId == gid && x.Kind == WarningKind.Warning)
+                  .ToArray()
+                  .GroupBy(x => x.UserId)
+                  .ToArray();
     }
 
     public Warning[] UserWarnings(ulong gid, ulong userId)

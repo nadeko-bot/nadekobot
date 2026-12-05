@@ -1,9 +1,28 @@
+dice_critical_hit: critical hit
+dice_critical_miss: critical miss
+dice_err_always_explode: This explosion matches every side of the die. An explosion must miss at least one side.
+dice_err_always_reroll: This reroll matches every side of the die. A reroll must miss at least one side.
+dice_err_depth: Parentheses can be nested at most {0} levels deep.
+dice_err_div_zero: The expression divides by zero.
+dice_err_failure: 'A failure test (`f`) needs a success test in the same dice group.'
+dice_err_group_dice: A dice group can have from 1 to {0} dice.
+dice_err_groups: An expression can have at most {0} dice groups.
+dice_err_label: A label can have at most {0} characters.
+dice_err_no_d20: '`adv` and `dis` need a `d20` or `1d20` with no reroll, explosion, keep or drop, or success test.'
+dice_err_number: A number can be at most {0}.
+dice_err_overflow: The result must be from {0} to {1}.
+dice_err_repeat: The bot can repeat an expression from 1 to {0} times.
+dice_err_sides: A die can have from 1 to {0} sides.
+dice_err_syntax: The bot cannot read the text at position {0}. A part is wrong or missing there.
+dice_err_too_long: The expression can have at most {0} characters, not counting the label.
+dice_err_total_dice: One command can roll at most {0} dice. The count includes rerolls, explosions and repeats.
+dice_err_twice: A dice group can have only one reroll, one explosion, one keep or drop, one success test and one failure test.
+dice_example: 'Example: {0}'
 dice_invalid_number: Invalid number specified. You can roll {0}-{1} dice at once.
-dice_invalid_dnd: "Invalid dice. Use the format `XdY`, for example `2d6`, `d20+3` or `4dF`."
-dice_invalid_range: "Invalid range. Use one number, for example `100`, or two numbers, for example `5-15`."
-dice_invalid_sides: "A die can have 1-{0} sides."
-dice_rolled: rolled {0}
+dice_more: '... and {0} more'
 dice_rolled_num: 'Dice rolled: {0}'
+nroll_err_order: The first number must not be larger than the second number.
+nroll_err_range: Each number must be from {0} to {1}.
+nroll_result: 'Random number from {0} to {1}: {2}'
 rolls: Rolls
-second_larger_than_first: Second number must be larger than the first one.
 total: Total

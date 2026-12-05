@@ -42,13 +42,15 @@ public class NadekoInteractionService : INadekoInteractionService, INService
         ulong userId,
         SelectMenuBuilder menu,
         Func<SocketMessageComponent, Task> onTrigger,
-        bool singleUse = true)
+        bool singleUse = true,
+        bool clearAfter = true)
         => new NadekoButtonSelectInteractionHandler(_client,
             userId,
             menu,
             onTrigger,
             onlyAuthor: true,
-            singleUse: singleUse);
+            singleUse: singleUse,
+            clearAfter: clearAfter);
 
 
     /// <summary>

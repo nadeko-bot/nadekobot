@@ -12,3 +12,15 @@ reminders_none: No reminder on this page.
 when: When
 who_where: Who / Where
 reminder_limit: 'You can have at most {0} active reminders, and a server at most {1}. Delete a reminder first.'
+remind_timezone: Time zone
+remind_time_invalid: 'That time does not exist on that day in the time zone `{0}`, because the clock jumps forward. Use a different time.'
+remind_date_invalid: That date does not exist.
+remind_time_passed: That date and time have passed.
+remind_tz_prompt: |-
+  You have no time zone. Pick yours. The bot saves it and uses it for all your reminders with a clock time or a date.
+  Not in the list? `{0}mytz <city>` (see `{0}timezones`), then run the command again.
+remind_tz_use_server: 'Use {0} (this server)'
+remind_tz_placeholder: Pick your time zone
+remind_tz_option: '{0} - now {1}'
+remind_tz_prompt_open: 'You already have an open time zone prompt. Pick a zone there, or use `{0}mytz <city>`.'
+remind_tz_failed: 'The bot could not create the reminder. Check your time zone with `{0}mytz`, then run the command again.'

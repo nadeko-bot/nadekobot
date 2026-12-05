@@ -21,7 +21,8 @@ public interface INadekoInteractionService
         ulong userId,
         SelectMenuBuilder menu,
         Func<SocketMessageComponent, Task> onTrigger,
-        bool singleUse = true);
+        bool singleUse = true,
+        bool clearAfter = true);
     
     NadekoInteractionBase Create(
         ulong userId, 

@@ -123,9 +123,10 @@ public sealed record HealthSources(
     ChannelRoleSource[] ButtonRoles,
     ulong[] LogChannels,
     ulong[] StreamChannels,
-    RepeaterSource[] Repeaters)
+    RepeaterSource[] Repeaters,
+    bool KickLog)
 {
-    public static readonly HealthSources Empty = new([], [], [], [], [], null, [], [], [], [], [], []);
+    public static readonly HealthSources Empty = new([], [], [], [], [], null, [], [], [], [], [], [], false);
 }
 
 public static class GuildHealth
@@ -240,6 +241,10 @@ public static class GuildHealth
         // Only the join, leave and member update logs need the intent; the other logs still work.
         if (noMembers && src.LogChannels.Length > 0)
             checks.Add(new(HealthFeature.Log, CheckStatus.Warning, CheckIssue.IntentMissing, 0, null, null, HealthIntent.Members));
+
+        // Discord sends kicks only to a bot with View Audit Log; the other logs still work.
+        if (src.KickLog && !guild.BotPermissions.ViewAuditLog)
+            checks.Add(new(HealthFeature.Log, CheckStatus.Warning, CheckIssue.MissingPermission, GuildPermission.ViewAuditLog, null, null));
 
         foreach (var channelId in src.LogChannels)
             AddChannelCheck(guild, ref checks, HealthFeature.Log, channelId, EmbedNeed.Required);

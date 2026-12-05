@@ -4,6 +4,16 @@ agerestricttoggle:
     - ''
   params:
     - {}
+commandonlychannel:
+  desc: |-
+    Toggles whether the current channel only allows commands. The bot deletes each message which runs no command of this bot: chat, game answers and the commands of other bots.
+    These messages stay: commands of this bot (also with wrong arguments), aliases, expressions, messages to the AI agent, and the messages of the server owner, administrators, bots and members with a role at or above the highest role of the bot.
+    The bot deletes a command which a permission rule (`{0}sc`) or a command cooldown (`{0}cmdcd`) stops.
+    The bot only deletes the messages. It does not stop a member from typing.
+  ex:
+    - ''
+  params:
+    - {}
 imageonlychannel:
   desc: |-
     Toggles whether the current channel only allows images. The bot deletes other messages.

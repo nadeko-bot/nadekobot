@@ -14,6 +14,18 @@ ar:
   emoji_added: 'تمت إضافة إيموجي جديد: {0}'
   emoji_slots_full_retry_gif: جميع خانات إيموجي الصور ممتلئة. هل تريد إعادة المحاولة كصورة GIF متحركة؟
   emoji_not_removed: 'لم تتم إزالة الإيموجيات التالية: {0}'
+  emoji_roles: 'لا يستطيع استخدام {0} إلا الأعضاء الذين لديهم أحد هذه الأدوار: {1}'
+  emoji_roles_everyone: 'لا يوجد حد للأدوار على {0}. يمكن للجميع استخدامه.'
+  emoji_roles_none: 'لا يوجد إيموجي في هذا الخادم له حد للأدوار.'
+  emoji_roles_list_title: 'الإيموجيات التي لها حد للأدوار'
+  emoji_roles_bot_warning: 'لا أملك أيًا من هذه الأدوار، لذا لم أعد أستطيع استخدام هذا الإيموجي، مثلًا في أدوار التفاعل.'
+  emoji_roles_not_found: 'هذا ليس إيموجيًا مخصصًا لهذا الخادم.'
+  emoji_roles_managed: 'يدير هذا الإيموجي أحد التكاملات. لا يمكنك تغيير أدواره.'
+  emoji_roles_no_everyone: 'لا يمكنك إضافة دور @everyone. عندما لا يكون للإيموجي أدوار، يمكن للجميع استخدامه.'
+  emoji_roles_too_many_args: 'يمكنك إعطاء {0} أدوار كحد أقصى في أمر واحد.'
+  emoji_roles_too_many: 'يمكن أن يكون للإيموجي {0} أدوار كحد أقصى.'
+  emoji_roles_ratelimited: 'يحدّ Discord من تغييرات الإيموجي. حاول مرة أخرى لاحقًا.'
+  emoji_roles_cooldown: 'يمكنك تغيير أدوار الإيموجي مرة أخرى بعد {0} ثانية.'
   inrole_users: المستخدمون
   inrole_nobody: لم يتم العثور على مستخدمين
   members_incomplete: لا يرى البوت كل عضو في هذا السيرفر، لذلك قد تكون هذه القائمة غير مكتملة.
@@ -70,6 +82,18 @@ de-DE:
   emoji_added: 'Neuen Emoji hinzugefügt: {0}'
   emoji_slots_full_retry_gif: Alle Bild-Emoji-Slots sind voll. Möchtest du es als animiertes GIF erneut versuchen?
   emoji_not_removed: 'Die folgenden Emojis wurden nicht entfernt: {0}'
+  emoji_roles: 'Nur Mitglieder mit einer dieser Rollen können {0} nutzen: {1}'
+  emoji_roles_everyone: '{0} hat keine Rollenbeschränkung. Jeder kann es nutzen.'
+  emoji_roles_none: 'Kein Emoji auf diesem Server hat eine Rollenbeschränkung.'
+  emoji_roles_list_title: 'Emojis mit Rollenbeschränkung'
+  emoji_roles_bot_warning: 'Ich habe keine dieser Rollen, deshalb kann ich dieses Emoji nicht mehr nutzen, zum Beispiel in Reaktionsrollen.'
+  emoji_roles_not_found: 'Das ist kein eigenes Emoji dieses Servers.'
+  emoji_roles_managed: 'Eine Integration verwaltet dieses Emoji. Du kannst seine Rollen nicht ändern.'
+  emoji_roles_no_everyone: 'Du kannst die Rolle @everyone nicht hinzufügen. Wenn ein Emoji keine Rollen hat, kann es jeder nutzen.'
+  emoji_roles_too_many_args: 'Du kannst in einem Befehl höchstens {0} Rollen angeben.'
+  emoji_roles_too_many: 'Ein Emoji kann höchstens {0} Rollen haben.'
+  emoji_roles_ratelimited: 'Discord begrenzt Emoji-Änderungen. Versuche es später erneut.'
+  emoji_roles_cooldown: 'Du kannst Emoji-Rollen in {0} Sekunden wieder ändern.'
   inrole_users: Benutzer
   inrole_nobody: Keine Benutzer gefunden
   members_incomplete: Der Bot sieht nicht alle Mitglieder dieses Servers, deshalb kann diese Liste unvollständig sein.
@@ -126,6 +150,18 @@ es-ES:
   emoji_added: 'Se agregó un emoji nuevo: {0}'
   emoji_slots_full_retry_gif: ¿Todos los slots de emoji de imagen están llenos. Quieres reintentar como GIF animado?
   emoji_not_removed: 'Los siguientes emojis no fueron eliminados: {0}'
+  emoji_roles: 'Solo los miembros con uno de estos roles pueden usar {0}: {1}'
+  emoji_roles_everyone: '{0} no tiene límite de roles. Todos pueden usarlo.'
+  emoji_roles_none: 'Ningún emoji de este servidor tiene un límite de roles.'
+  emoji_roles_list_title: 'Emojis con límite de roles'
+  emoji_roles_bot_warning: 'No tengo ninguno de estos roles, así que ya no puedo usar este emoji, por ejemplo en roles de reacción.'
+  emoji_roles_not_found: 'Ese no es un emoji personalizado de este servidor.'
+  emoji_roles_managed: 'Una integración administra este emoji. No puedes cambiar sus roles.'
+  emoji_roles_no_everyone: 'No puedes agregar el rol @everyone. Cuando un emoji no tiene roles, todos pueden usarlo.'
+  emoji_roles_too_many_args: 'Puedes dar un máximo de {0} roles en un comando.'
+  emoji_roles_too_many: 'Un emoji puede tener un máximo de {0} roles.'
+  emoji_roles_ratelimited: 'Discord limita los cambios de emoji. Inténtalo más tarde.'
+  emoji_roles_cooldown: 'Podrás cambiar los roles de emoji de nuevo en {0} segundos.'
   inrole_users: Usuarios
   inrole_nobody: No se encontraron usuarios
   members_incomplete: El bot no ve a todos los miembros de este servidor, así que esta lista puede estar incompleta.
@@ -182,6 +218,18 @@ fr-FR:
   emoji_added: 'Nouveau emoji ajouté: {0}'
   emoji_slots_full_retry_gif: Tous les emplacements d'emoji image sont pleins. Voulez-vous réessayer en GIF animé ?
   emoji_not_removed: 'Les emojis suivants n''ont pas été supprimés : {0}'
+  emoji_roles: 'Seuls les membres qui ont l''un de ces rôles peuvent utiliser {0} : {1}'
+  emoji_roles_everyone: '{0} n''a aucune restriction de rôle. Tout le monde peut l''utiliser.'
+  emoji_roles_none: 'Aucun emoji de ce serveur n''a de restriction de rôle.'
+  emoji_roles_list_title: 'Emojis avec une restriction de rôle'
+  emoji_roles_bot_warning: 'Je n''ai aucun de ces rôles, donc je ne peux plus utiliser cet emoji, par exemple dans les rôles de réaction.'
+  emoji_roles_not_found: 'Ce n''est pas un emoji personnalisé de ce serveur.'
+  emoji_roles_managed: 'Une intégration gère cet emoji. Vous ne pouvez pas modifier ses rôles.'
+  emoji_roles_no_everyone: 'Vous ne pouvez pas ajouter le rôle @everyone. Quand un emoji n''a aucun rôle, tout le monde peut l''utiliser.'
+  emoji_roles_too_many_args: 'Vous pouvez donner au maximum {0} rôles dans une seule commande.'
+  emoji_roles_too_many: 'Un emoji peut avoir au maximum {0} rôles.'
+  emoji_roles_ratelimited: 'Discord limite les modifications d''emojis. Réessayez plus tard.'
+  emoji_roles_cooldown: 'Vous pourrez à nouveau modifier les rôles des emojis dans {0} secondes.'
   inrole_users: Utilisateurs
   inrole_nobody: Aucun utilisateur trouvé
   members_incomplete: Le bot ne voit pas tous les membres de ce serveur, donc cette liste peut être incomplète.
@@ -238,6 +286,18 @@ id-ID:
   emoji_added: 'Emoji baru ditambahkan: {0}'
   emoji_slots_full_retry_gif: Semua slot emoji gambar sudah penuh. Mau coba lagi sebagai GIF animasi?
   emoji_not_removed: 'Emoji berikut tidak bisa dihapus: {0}'
+  emoji_roles: 'Hanya anggota dengan salah satu role ini yang bisa memakai {0}: {1}'
+  emoji_roles_everyone: '{0} tidak punya batas role. Semua orang bisa memakainya.'
+  emoji_roles_none: 'Tidak ada emoji di server ini yang punya batas role.'
+  emoji_roles_list_title: 'Emoji dengan batas role'
+  emoji_roles_bot_warning: 'Aku tidak punya satu pun role ini, jadi aku tidak bisa memakai emoji ini lagi, misalnya di reaction role.'
+  emoji_roles_not_found: 'Itu bukan emoji kustom server ini.'
+  emoji_roles_managed: 'Integrasi mengelola emoji ini. Kamu tidak bisa mengubah role-nya.'
+  emoji_roles_no_everyone: 'Kamu tidak bisa menambahkan role @everyone. Kalau emoji tidak punya role, semua orang bisa memakainya.'
+  emoji_roles_too_many_args: 'Kamu bisa memberi maksimal {0} role dalam satu perintah.'
+  emoji_roles_too_many: 'Satu emoji bisa punya maksimal {0} role.'
+  emoji_roles_ratelimited: 'Discord membatasi perubahan emoji. Coba lagi nanti.'
+  emoji_roles_cooldown: 'Kamu bisa mengubah role emoji lagi dalam {0} detik.'
   inrole_users: Pengguna
   inrole_nobody: Tidak ada pengguna ditemukan
   members_incomplete: Bot tidak melihat semua anggota di server ini, jadi daftar ini bisa tidak lengkap.
@@ -294,6 +354,18 @@ ja-JP:
   emoji_added: '新しい絵文字を追加しました: {0}'
   emoji_slots_full_retry_gif: すべての画像絵文字スロットが満杯です。アニメーションGIFとして再試行しますか？
   emoji_not_removed: '以下の絵文字は削除されませんでした: {0}'
+  emoji_roles: '{0} を使用できるのは、次のいずれかのロールを持つメンバーだけです: {1}'
+  emoji_roles_everyone: '{0} にはロール制限がありません。誰でも使用できます。'
+  emoji_roles_none: 'このサーバーにロール制限のある絵文字はありません。'
+  emoji_roles_list_title: 'ロール制限のある絵文字'
+  emoji_roles_bot_warning: 'ボットはこれらのロールを持っていないため、リアクションロールなどでこの絵文字を使用できなくなりました。'
+  emoji_roles_not_found: 'それはこのサーバーのカスタム絵文字ではありません。'
+  emoji_roles_managed: 'この絵文字は連携サービスが管理しているため、ロールを変更できません。'
+  emoji_roles_no_everyone: '@everyone ロールは追加できません。絵文字にロールがない場合は、誰でも使用できます。'
+  emoji_roles_too_many_args: '1回のコマンドで指定できるロールは最大 {0} 個です。'
+  emoji_roles_too_many: '絵文字に設定できるロールは最大 {0} 個です。'
+  emoji_roles_ratelimited: 'Discordは絵文字の変更回数を制限しています。しばらくしてからもう一度お試しください。'
+  emoji_roles_cooldown: '絵文字のロールは {0} 秒後に再度変更できます。'
   inrole_users: ユーザー
   inrole_nobody: ユーザーが見つかりませんでした
   members_incomplete: ボットはこのサーバーのすべてのメンバーを認識できないため、このリストは不完全な場合があります。
@@ -350,6 +422,18 @@ ko-KR:
   emoji_added: '새 이모지가 추가되었어요: {0}'
   emoji_slots_full_retry_gif: 모든 이미지 이모지 슬롯이 꽉 찼어요. 애니메이션 GIF로 다시 시도할까요?
   emoji_not_removed: '다음 이모지가 제거되지 않았어요: {0}'
+  emoji_roles: '이 역할 중 하나를 가진 멤버만 {0}을(를) 사용할 수 있어요: {1}'
+  emoji_roles_everyone: '{0}에는 역할 제한이 없어요. 누구나 사용할 수 있어요.'
+  emoji_roles_none: '이 서버에는 역할 제한이 있는 이모지가 없어요.'
+  emoji_roles_list_title: '역할 제한이 있는 이모지'
+  emoji_roles_bot_warning: '저는 이 역할 중 아무것도 가지고 있지 않아서, 반응 역할 등에서 이 이모지를 더 이상 사용할 수 없어요.'
+  emoji_roles_not_found: '이 서버의 커스텀 이모지가 아니에요.'
+  emoji_roles_managed: '이 이모지는 연동 기능이 관리하고 있어요. 역할을 변경할 수 없어요.'
+  emoji_roles_no_everyone: '@everyone 역할은 추가할 수 없어요. 이모지에 역할이 없으면 누구나 사용할 수 있어요.'
+  emoji_roles_too_many_args: '한 명령어에 역할을 최대 {0}개까지 지정할 수 있어요.'
+  emoji_roles_too_many: '이모지에는 역할을 최대 {0}개까지 지정할 수 있어요.'
+  emoji_roles_ratelimited: 'Discord는 이모지 변경 횟수를 제한해요. 나중에 다시 시도해 주세요.'
+  emoji_roles_cooldown: '{0}초 후에 이모지 역할을 다시 변경할 수 있어요.'
   inrole_users: 유저
   inrole_nobody: 유저를 찾을 수 없어요
   members_incomplete: 봇이 이 서버의 모든 멤버를 볼 수 없어서 이 목록은 불완전할 수 있습니다.
@@ -406,6 +490,18 @@ pl-PL:
   emoji_added: 'Dodano nowe emoji: {0}'
   emoji_slots_full_retry_gif: Wszystkie sloty na statyczne emoji są pełne. Chcesz spróbować ponownie jako animowany GIF?
   emoji_not_removed: 'Następujące emoji nie zostały usunięte: {0}'
+  emoji_roles: 'Tylko członkowie z jedną z tych ról mogą używać {0}: {1}'
+  emoji_roles_everyone: '{0} nie ma limitu ról. Każdy może go używać.'
+  emoji_roles_none: 'Żadne emoji na tym serwerze nie ma limitu ról.'
+  emoji_roles_list_title: 'Emoji z limitem ról'
+  emoji_roles_bot_warning: 'Nie mam żadnej z tych ról, więc nie mogę już używać tego emoji, na przykład w rolach reakcji.'
+  emoji_roles_not_found: 'To nie jest własne emoji tego serwera.'
+  emoji_roles_managed: 'To emoji jest zarządzane przez integrację. Nie możesz zmienić jego ról.'
+  emoji_roles_no_everyone: 'Nie możesz dodać roli @everyone. Gdy emoji nie ma ról, każdy może go używać.'
+  emoji_roles_too_many_args: 'Możesz podać najwyżej {0} ról w jednej komendzie.'
+  emoji_roles_too_many: 'Emoji może mieć najwyżej {0} ról.'
+  emoji_roles_ratelimited: 'Discord ogranicza zmiany emoji. Spróbuj ponownie później.'
+  emoji_roles_cooldown: 'Możesz zmienić role emoji ponownie za {0} s.'
   inrole_users: Użytkownicy
   inrole_nobody: Nie znaleziono użytkowników
   members_incomplete: Bot nie widzi wszystkich członków tego serwera, więc ta lista może być niepełna.
@@ -462,6 +558,18 @@ pt-BR:
   emoji_added: 'Novo emoji adicionado: {0}'
   emoji_slots_full_retry_gif: Todos os slots de emoji de imagem estão cheios. Deseja tentar novamente como GIF animado?
   emoji_not_removed: 'Os seguintes emojis não foram removidos: {0}'
+  emoji_roles: 'Apenas membros com um destes cargos podem usar {0}: {1}'
+  emoji_roles_everyone: '{0} não tem limite de cargos. Qualquer pessoa pode usá-lo.'
+  emoji_roles_none: 'Nenhum emoji deste servidor tem limite de cargos.'
+  emoji_roles_list_title: 'Emojis com limite de cargos'
+  emoji_roles_bot_warning: 'Eu não tenho nenhum destes cargos, então não posso mais usar este emoji, por exemplo em cargos de reação.'
+  emoji_roles_not_found: 'Esse não é um emoji personalizado deste servidor.'
+  emoji_roles_managed: 'Uma integração gerencia este emoji. Você não pode alterar os cargos dele.'
+  emoji_roles_no_everyone: 'Você não pode adicionar o cargo @everyone. Quando um emoji não tem cargos, todos podem usá-lo.'
+  emoji_roles_too_many_args: 'Você pode informar no máximo {0} cargos em um comando.'
+  emoji_roles_too_many: 'Um emoji pode ter no máximo {0} cargos.'
+  emoji_roles_ratelimited: 'O Discord limita alterações de emoji. Tente novamente mais tarde.'
+  emoji_roles_cooldown: 'Você pode alterar os cargos de emoji novamente em {0} segundos.'
   inrole_users: Usuários
   inrole_nobody: Nenhum usuário encontrado
   members_incomplete: O bot não vê todos os membros deste servidor, então esta lista pode estar incompleta.
@@ -518,6 +626,18 @@ ru-RU:
   emoji_added: 'Добавлен новый эмодзи: {0}'
   emoji_slots_full_retry_gif: Все слоты для эмодзи-изображений заняты. Хотите попробовать как анимированный GIF?
   emoji_not_removed: 'Следующие эмодзи не были удалены: {0}'
+  emoji_roles: 'Только участники с одной из этих ролей могут использовать {0}: {1}'
+  emoji_roles_everyone: 'У {0} нет ограничения по ролям. Использовать его может каждый.'
+  emoji_roles_none: 'Ни у одного эмодзи на этом сервере нет ограничения по ролям.'
+  emoji_roles_list_title: 'Эмодзи с ограничением по ролям'
+  emoji_roles_bot_warning: 'У меня нет ни одной из этих ролей, поэтому я больше не могу использовать этот эмодзи, например в ролях по реакциям.'
+  emoji_roles_not_found: 'Это не пользовательский эмодзи этого сервера.'
+  emoji_roles_managed: 'Этим эмодзи управляет интеграция. Вы не можете изменить его роли.'
+  emoji_roles_no_everyone: 'Нельзя добавить роль @everyone. Если у эмодзи нет ролей, его может использовать каждый.'
+  emoji_roles_too_many_args: 'В одной команде можно указать не более {0} ролей.'
+  emoji_roles_too_many: 'У эмодзи может быть не более {0} ролей.'
+  emoji_roles_ratelimited: 'Discord ограничивает частоту изменения эмодзи. Попробуйте позже.'
+  emoji_roles_cooldown: 'Вы сможете снова изменить роли эмодзи через {0} с.'
   inrole_users: Пользователи
   inrole_nobody: Пользователи не найдены
   members_incomplete: Бот видит не всех участников этого сервера, поэтому список может быть неполным.
@@ -574,6 +694,18 @@ sr-Cyrl-RS:
   emoji_added: 'Додат нови емоџи: {0}'
   emoji_slots_full_retry_gif: Сви слотови за статичне емоџије су пуни. Желите ли да покушате поново као анимирани GIF?
   emoji_not_removed: 'Следећи емоџији нису уклоњени: {0}'
+  emoji_roles: 'Само чланови са једном од ових улога могу да користе {0}: {1}'
+  emoji_roles_everyone: '{0} нема ограничење улога. Сви могу да га користе.'
+  emoji_roles_none: 'Ниједан емоџи на овом серверу нема ограничење улога.'
+  emoji_roles_list_title: 'Емоџији са ограничењем улога'
+  emoji_roles_bot_warning: 'Немам ниједну од ових улога, па не могу више да користим овај емоџи, на пример у реакционим улогама.'
+  emoji_roles_not_found: 'То није прилагођени емоџи овог сервера.'
+  emoji_roles_managed: 'Овим емоџијем управља интеграција. Не можеш да му промениш улоге.'
+  emoji_roles_no_everyone: 'Не можеш да додаш улогу @everyone. Када емоџи нема улога, сви могу да га користе.'
+  emoji_roles_too_many_args: 'У једној команди можеш да наведеш највише {0} улога.'
+  emoji_roles_too_many: 'Емоџи може да има највише {0} улога.'
+  emoji_roles_ratelimited: 'Discord ограничава промене емоџија. Покушај поново касније.'
+  emoji_roles_cooldown: 'Улоге емоџија можеш поново да промениш за {0} секунди.'
   inrole_users: Корисници
   inrole_nobody: Нису пронађени корисници
   members_incomplete: Бот не види све чланове овог сервера, па ова листа може бити непотпуна.
@@ -630,6 +762,18 @@ tr-TR:
   emoji_added: 'Yeni bir emoji eklendi: {0}'
   emoji_slots_full_retry_gif: Tüm resim emoji slotları dolu. Animasyonlu GIF olarak tekrar denemek ister misin?
   emoji_not_removed: 'Şu emojiler kaldırılamadı: {0}'
+  emoji_roles: '{0} emojisini yalnızca şu rollerden birine sahip üyeler kullanabilir: {1}'
+  emoji_roles_everyone: '{0} için rol sınırı yok. Herkes kullanabilir.'
+  emoji_roles_none: 'Bu sunucuda rol sınırı olan emoji yok.'
+  emoji_roles_list_title: 'Rol sınırı olan emojiler'
+  emoji_roles_bot_warning: 'Bu rollerin hiçbiri bende yok, bu yüzden bu emojiyi artık kullanamam, örneğin tepki rollerinde.'
+  emoji_roles_not_found: 'Bu, bu sunucunun özel emojilerinden biri değil.'
+  emoji_roles_managed: 'Bu emojiyi bir entegrasyon yönetiyor. Rollerini değiştiremezsin.'
+  emoji_roles_no_everyone: '@everyone rolünü ekleyemezsin. Bir emojinin rolü olmadığında herkes kullanabilir.'
+  emoji_roles_too_many_args: 'Bir komutta en fazla {0} rol verebilirsin.'
+  emoji_roles_too_many: 'Bir emojinin en fazla {0} rolü olabilir.'
+  emoji_roles_ratelimited: 'Discord emoji değişikliklerini sınırlıyor. Daha sonra tekrar dene.'
+  emoji_roles_cooldown: 'Emoji rollerini {0} saniye sonra tekrar değiştirebilirsin.'
   inrole_users: Kullanıcılar
   inrole_nobody: Kullanıcı bulunamadı
   members_incomplete: Bot bu sunucudaki tüm üyeleri göremiyor, bu yüzden bu liste eksik olabilir.
@@ -686,6 +830,18 @@ ts-TS:
   emoji_added: 'Added a new emoji: {0}'
   emoji_slots_full_retry_gif: All image emoji slots are full. Want me to retry as an animated GIF instead?
   emoji_not_removed: 'These emojis couldn''t be removed: {0}'
+  emoji_roles: 'Only members with one of these roles can use {0}: {1}. Not that I care.'
+  emoji_roles_everyone: '{0} has no role limit. Everyone can use it, even you.'
+  emoji_roles_none: 'No emoji on this server has a role limit. Hmph, so plain.'
+  emoji_roles_list_title: 'Emojis with a role limit'
+  emoji_roles_bot_warning: 'I have none of these roles, so I can no longer use this emoji, for example in reaction roles. D-did you think that through?'
+  emoji_roles_not_found: 'That''s not a custom emoji of this server. Look properly.'
+  emoji_roles_managed: 'An integration manages this emoji. You can''t change its roles, baka.'
+  emoji_roles_no_everyone: 'You can''t add the @everyone role. When an emoji has no roles, everyone can use it anyway.'
+  emoji_roles_too_many_args: 'You can give at most {0} roles in one command. Keep it together.'
+  emoji_roles_too_many: 'An emoji can have at most {0} roles, that''s the limit.'
+  emoji_roles_ratelimited: 'Discord limits emoji changes. Try again later, hmph.'
+  emoji_roles_cooldown: 'You can change emoji roles again in {0} seconds. Wait patiently.'
   inrole_users: Users
   inrole_nobody: No users found. Hmph, how empty.
   members_incomplete: The bot can't see every member of this server, so this list might be incomplete. Not my fault.
@@ -742,6 +898,18 @@ uk-UA:
   emoji_added: 'Додано новий емодзі: {0}'
   emoji_slots_full_retry_gif: Усі слоти для звичайних емодзі зайняті. Хочеш спробувати як анімований GIF?
   emoji_not_removed: 'Ці емодзі не було видалено: {0}'
+  emoji_roles: 'Використовувати {0} можуть лише учасники з однією з цих ролей: {1}'
+  emoji_roles_everyone: 'Для {0} немає обмеження за ролями. Використовувати може кожен.'
+  emoji_roles_none: 'На цьому сервері жодне емодзі не має обмеження за ролями.'
+  emoji_roles_list_title: 'Емодзі з обмеженням за ролями'
+  emoji_roles_bot_warning: 'У мене немає жодної з цих ролей, тому я більше не можу використовувати це емодзі, наприклад у ролях за реакціями.'
+  emoji_roles_not_found: 'Це не власне емодзі цього сервера.'
+  emoji_roles_managed: 'Цим емодзі керує інтеграція. Ти не можеш змінити його ролі.'
+  emoji_roles_no_everyone: 'Не можна додати роль @everyone. Коли емодзі не має ролей, його може використовувати кожен.'
+  emoji_roles_too_many_args: 'В одній команді можна вказати щонайбільше {0} ролей.'
+  emoji_roles_too_many: 'Емодзі може мати щонайбільше {0} ролей.'
+  emoji_roles_ratelimited: 'Discord обмежує зміни емодзі. Спробуй пізніше.'
+  emoji_roles_cooldown: 'Ти зможеш змінити ролі емодзі знову через {0} с.'
   inrole_users: Користувачі
   inrole_nobody: Користувачів не знайдено
   members_incomplete: Бот бачить не всіх учасників цього сервера, тому цей список може бути неповним.
@@ -798,6 +966,18 @@ vi-VN:
   emoji_added: 'Đã thêm emoji mới: {0}'
   emoji_slots_full_retry_gif: Tất cả chỗ emoji ảnh đã đầy. Bạn có muốn thử lại dưới dạng GIF động không?
   emoji_not_removed: 'Các emoji sau không được xóa: {0}'
+  emoji_roles: 'Chỉ thành viên có một trong các vai trò này mới dùng được {0}: {1}'
+  emoji_roles_everyone: '{0} không có giới hạn vai trò. Mọi người đều dùng được.'
+  emoji_roles_none: 'Không có emoji nào trên máy chủ này có giới hạn vai trò.'
+  emoji_roles_list_title: 'Emoji có giới hạn vai trò'
+  emoji_roles_bot_warning: 'Tôi không có vai trò nào trong số này, nên tôi không thể dùng emoji này nữa, ví dụ trong reaction role.'
+  emoji_roles_not_found: 'Đó không phải là emoji tùy chỉnh của máy chủ này.'
+  emoji_roles_managed: 'Một tích hợp đang quản lý emoji này. Bạn không thể thay đổi vai trò của nó.'
+  emoji_roles_no_everyone: 'Bạn không thể thêm vai trò @everyone. Khi emoji không có vai trò nào, mọi người đều dùng được.'
+  emoji_roles_too_many_args: 'Bạn chỉ có thể đưa tối đa {0} vai trò trong một lệnh.'
+  emoji_roles_too_many: 'Một emoji có tối đa {0} vai trò.'
+  emoji_roles_ratelimited: 'Discord giới hạn số lần thay đổi emoji. Hãy thử lại sau.'
+  emoji_roles_cooldown: 'Bạn có thể thay đổi lại vai trò emoji sau {0} giây.'
   inrole_users: Người dùng
   inrole_nobody: Không tìm thấy người dùng
   members_incomplete: Bot không thấy tất cả thành viên của server này, nên danh sách này có thể không đầy đủ.
@@ -854,6 +1034,18 @@ zh-CN:
   emoji_added: '添加了一個新的表情符號：{0}'
   emoji_slots_full_retry_gif: 所有圖片表情符號位置已滿。要以動態 GIF 重試嗎？
   emoji_not_removed: '以下表情符號未被移除：{0}'
+  emoji_roles: '只有拥有这些角色之一的成员才能使用 {0}：{1}'
+  emoji_roles_everyone: '{0} 没有角色限制。所有人都可以使用。'
+  emoji_roles_none: '本服务器没有任何表情符号设有角色限制。'
+  emoji_roles_list_title: '设有角色限制的表情符号'
+  emoji_roles_bot_warning: '我没有任何这些角色，所以我无法再使用这个表情符号，例如在反应角色中。'
+  emoji_roles_not_found: '这不是本服务器的自定义表情符号。'
+  emoji_roles_managed: '这个表情符号由集成管理。你无法更改它的角色。'
+  emoji_roles_no_everyone: '你无法添加 @everyone 角色。当表情符号没有角色时，所有人都可以使用它。'
+  emoji_roles_too_many_args: '一条命令最多只能指定 {0} 个角色。'
+  emoji_roles_too_many: '一个表情符号最多只能有 {0} 个角色。'
+  emoji_roles_ratelimited: 'Discord 限制了表情符号的更改。请稍后再试。'
+  emoji_roles_cooldown: '你可以在 {0} 秒后再次更改表情符号的角色。'
   inrole_users: 用户
   inrole_nobody: 未找到用户
   members_incomplete: 机器人看不到本服务器的所有成员，所以这个列表可能不完整。

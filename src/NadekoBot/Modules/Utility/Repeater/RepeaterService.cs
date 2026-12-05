@@ -301,8 +301,6 @@ public sealed class RepeaterService : IReadyExecutor, INService
                                       .Text(text)
                                       .Mentions(TemplateMentions.FromTemplate(template))
                                       .SendAsync();
-            
-            _ = newMsg.AddReactionAsync(new Emoji("🔄"));
 
             if (_noRedundant.Contains(repeater.Id))
             {

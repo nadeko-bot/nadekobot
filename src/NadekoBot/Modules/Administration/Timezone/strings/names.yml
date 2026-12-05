@@ -2,3 +2,9 @@ timezone:
   - timezone
 timezones:
   - timezones
+mytimezone:
+  - mytimezone
+  - mytz
+mytimezoneremove:
+  - mytimezoneremove
+  - mytzrm

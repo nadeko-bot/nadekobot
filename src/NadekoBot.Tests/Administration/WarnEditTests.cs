@@ -72,4 +72,23 @@ public class WarnEditTests
 
         Assert.That(reasons, Is.EqualTo(new[] { "other", "newest", "fixed", "oldest" }));
     }
+
+    [Test]
+    public async Task ModNote_HasNoWeight_ShowsInTheWarnlog_AndIsNotAWarnedUser()
+    {
+        await AddWarningAsync(USER_ID, "spam", 2);
+        await _svc.AddModNoteAsync(GUILD_ID, USER_ID, WarningKind.Ban, "mod", null!);
+        await _svc.AddModNoteAsync(GUILD_ID, OTHER_USER_ID, WarningKind.Kick, "mod", new string('a', 1500));
+
+        var log = _svc.UserWarnings(GUILD_ID, USER_ID);
+        Assert.That(log.Select(x => (x.Kind, x.Weight, x.Reason)),
+            Is.EqualTo(new[] { (WarningKind.Ban, 0L, "-"), (WarningKind.Warning, 1L, "spam") }));
+        Assert.That(await _svc.GetCurrentWarnCount(GUILD_ID, USER_ID), Is.EqualTo(1));
+        Assert.That(_svc.WarnlogAll(GUILD_ID).Select(x => x.Key), Is.EqualTo(new[] { USER_ID }));
+
+        var kick = _svc.UserWarnings(GUILD_ID, OTHER_USER_ID).Single();
+        Assert.That(kick.Reason, Has.Length.EqualTo(UserPunishService.MAX_WARN_REASON_LENGTH));
+        Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            () => _svc.AddModNoteAsync(GUILD_ID, USER_ID, WarningKind.Warning, "mod", "x"));
+    }
 }

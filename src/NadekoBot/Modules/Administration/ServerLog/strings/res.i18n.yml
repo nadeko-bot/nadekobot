@@ -63,6 +63,9 @@ ar:
   voice_server_unmuted: أُلغي كتم الصوت من الخادم
   xmuted_voice: 'المستخدم {0} من الدردشة الصوتية {1}'
   log_text_unavailable: غير متاح. البوت لا يملك الـ intent المسمى Message Content.
+  user_kicked: 'تم طرد المستخدم'
+  log_member: 'العضو'
+  log_needs_audit_log: 'يحتاج البوت إلى صلاحية "View Audit Log" لرؤية عمليات الطرد.'
 
 de-DE:
   avatar_changed: Avatar wurde geändert
@@ -129,6 +132,9 @@ de-DE:
   voice_server_unmuted: Server-Stummschaltung (Mikrofon) aufgehoben
   xmuted_voice: 'Benutzer {0} von dem Sprachkanal {1}'
   log_text_unavailable: Nicht verfügbar. Der Bot hat den Message Content Intent nicht.
+  user_kicked: 'Nutzer gekickt'
+  log_member: 'Mitglied'
+  log_needs_audit_log: 'Der Bot braucht die Berechtigung "Audit-Log einsehen", um Kicks zu sehen.'
 
 es-ES:
   avatar_changed: Avatar cambiado
@@ -195,6 +201,9 @@ es-ES:
   voice_server_unmuted: Desilenciado por el servidor
   xmuted_voice: 'Usuario {0} de la llamada {1}'
   log_text_unavailable: No disponible. El bot no tiene el intent Message Content.
+  user_kicked: 'Usuario expulsado'
+  log_member: 'Miembro'
+  log_needs_audit_log: 'El bot necesita el permiso Ver el registro de auditoría para ver las expulsiones.'
 
 fr-FR:
   avatar_changed: Avatar changé
@@ -261,6 +270,9 @@ fr-FR:
   voice_server_unmuted: Micro reactive par le serveur
   xmuted_voice: 'Utilisateur {0} du vocal {1}'
   log_text_unavailable: Non disponible. Le bot n'a pas l'intent Message Content.
+  user_kicked: 'Utilisateur expulsé'
+  log_member: 'Membre'
+  log_needs_audit_log: 'Le bot a besoin de la permission Voir les logs du serveur pour voir les expulsions.'
 
 id-ID:
   avatar_changed: Avatar Diubah
@@ -327,6 +339,9 @@ id-ID:
   voice_server_unmuted: Pembisuan server dicabut
   xmuted_voice: 'User {0} dari voice chat {1}'
   log_text_unavailable: Tidak tersedia. Bot tidak punya intent Message Content.
+  user_kicked: 'Pengguna ditendang'
+  log_member: 'Anggota'
+  log_needs_audit_log: 'Bot butuh izin View Audit Log untuk melihat pengguna yang ditendang.'
 
 ja-JP:
   avatar_changed: 画像が変更されました。
@@ -393,6 +408,9 @@ ja-JP:
   voice_server_unmuted: サーバーによるマイクミュート解除
   xmuted_voice: 'ボイスチャット上で、ユーザー{0}を{1}がミュートしました'
   log_text_unavailable: 利用できません。BotにMessage Content intentがありません。
+  user_kicked: 'ユーザーがキックされました'
+  log_member: 'メンバー'
+  log_needs_audit_log: 'キックを確認するには、ボットに「監査ログを表示」権限が必要です。'
 
 ko-KR:
   avatar_changed: 아바타 변경됨
@@ -459,6 +477,9 @@ ko-KR:
   voice_server_unmuted: 서버에서 음소거 해제됨
   xmuted_voice: '사용자 {0}을(를) 음성 채팅에서 {1}'
   log_text_unavailable: 사용할 수 없습니다. 봇에 Message Content intent가 없습니다.
+  user_kicked: '사용자 추방됨'
+  log_member: '멤버'
+  log_needs_audit_log: '봇이 추방 기록을 보려면 감사 로그 보기 권한이 필요해요.'
 
 pl-PL:
   avatar_changed: Zmieniono awatar
@@ -525,6 +546,9 @@ pl-PL:
   voice_server_unmuted: Odciszony przez serwer (mikrofon)
   xmuted_voice: 'Użytkownik {0} na czacie głosowym {1}'
   log_text_unavailable: Niedostępne. Bot nie ma intencji Message Content.
+  user_kicked: 'Użytkownik wyrzucony'
+  log_member: 'Członek'
+  log_needs_audit_log: 'Bot potrzebuje uprawnienia Wyświetlanie dziennika zdarzeń, aby widzieć wyrzucenia.'
 
 pt-BR:
   avatar_changed: Avatar alterado
@@ -591,6 +615,9 @@ pt-BR:
   voice_server_unmuted: Dessilenciado pelo servidor
   xmuted_voice: 'Usuário {0} do canal de voz {1}'
   log_text_unavailable: Indisponível. O bot não tem o intent Message Content.
+  user_kicked: 'Usuário expulso'
+  log_member: 'Membro'
+  log_needs_audit_log: 'O bot precisa da permissão Ver o registro de auditoria para ver expulsões.'
 
 ru-RU:
   avatar_changed: Аватар изменён
@@ -657,6 +684,9 @@ ru-RU:
   voice_server_unmuted: Микрофон включен сервером
   xmuted_voice: 'Пользователь {0} из голосового чата {1}'
   log_text_unavailable: Недоступно. У бота нет интента Message Content.
+  user_kicked: 'Пользователь выгнан'
+  log_member: 'Участник'
+  log_needs_audit_log: 'Чтобы видеть, кого выгнали, боту нужно разрешение "Просматривать журнал аудита".'
 
 sr-Cyrl-RS:
   avatar_changed: Аватар промењен
@@ -723,6 +753,9 @@ sr-Cyrl-RS:
   voice_server_unmuted: Укинуто утишавање микрофона од стране сервера
   xmuted_voice: 'Корисник {0} из гласовног чета {1}'
   log_text_unavailable: Није доступно. Бот нема Message Content интент.
+  user_kicked: 'Корисник избачен'
+  log_member: 'Члан'
+  log_needs_audit_log: 'Бот треба дозволу View Audit Log да би видео избацивања.'
 
 tr-TR:
   avatar_changed: Avatar Değiştirildi
@@ -789,6 +822,9 @@ tr-TR:
   voice_server_unmuted: Sunucu tarafindan ses acildi
   xmuted_voice: '{1} tarafından {0} kullanıcısının ses sohbeti susturuldu'
   log_text_unavailable: Kullanılamıyor. Botta Message Content intent'i yok.
+  user_kicked: 'Kullanıcı atıldı'
+  log_member: 'Üye'
+  log_needs_audit_log: 'Bot, atılan üyeleri görmek için Denetim Kaydını Görüntüle iznine ihtiyaç duyuyor.'
 
 ts-TS:
   avatar_changed: Avatar Changed
@@ -855,6 +891,9 @@ ts-TS:
   voice_server_unmuted: Server voice unmuted
   xmuted_voice: 'User {0} from voice chat {1}'
   log_text_unavailable: Not available. The bot doesn't have the Message Content intent.
+  user_kicked: 'User kicked'
+  log_member: 'Member'
+  log_needs_audit_log: 'I need the View Audit Log permission to see kicks, you know.'
 
 uk-UA:
   avatar_changed: Аватар змінено
@@ -921,6 +960,9 @@ uk-UA:
   voice_server_unmuted: Мiкрофон увiмкнено сервером
   xmuted_voice: 'Користувача {0} замучено в голосовому чаті {1}'
   log_text_unavailable: Недоступно. Бот не має інтенту Message Content.
+  user_kicked: 'Користувача вигнано'
+  log_member: 'Учасник'
+  log_needs_audit_log: 'Бот потребує дозволу "Дивитися журнал аудиту", щоб бачити вигнання.'
 
 vi-VN:
   avatar_changed: Đã đổi ảnh đại diện
@@ -987,6 +1029,9 @@ vi-VN:
   voice_server_unmuted: Da bat tieng boi may chu
   xmuted_voice: 'Người dùng {0} khỏi chat thoại {1}'
   log_text_unavailable: Không khả dụng. Bot không có intent Message Content.
+  user_kicked: 'Người dùng đã bị đuổi'
+  log_member: 'Thành viên'
+  log_needs_audit_log: 'Bot cần quyền Xem Nhật Ký Chỉnh Sửa để xem các lần đuổi.'
 
 zh-CN:
   avatar_changed: 頭像更改了
@@ -1053,3 +1098,6 @@ zh-CN:
   voice_server_unmuted: 被服务器取消静音
   xmuted_voice: '來自語音頻道 {1} 的用戶 {0}'
   log_text_unavailable: 不可用。机器人没有 Message Content intent。
+  user_kicked: '用户已被踢出'
+  log_member: '成员'
+  log_needs_audit_log: '机器人需要"查看审核日志"权限才能看到踢出记录。'

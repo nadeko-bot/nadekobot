@@ -2,6 +2,7 @@ using NadekoBot.Modules.Utility.Services;
 using Newtonsoft.Json;
 using System.Buffers;
 using System.Diagnostics;
+using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -46,6 +47,7 @@ public partial class Utility : NadekoModule
     private readonly IHttpClientFactory _httpFactory;
     private readonly VerboseErrorsService _veService;
     private readonly AfkService _afkService;
+    private readonly IBotCache _cache;
 
     public Utility(
         DiscordSocketClient client,
@@ -55,7 +57,8 @@ public partial class Utility : NadekoModule
         DownloadTracker tracker,
         IHttpClientFactory httpFactory,
         VerboseErrorsService veService,
-        AfkService afkService)
+        AfkService afkService,
+        IBotCache cache)
     {
         _client = client;
         _coord = coord;
@@ -65,6 +68,7 @@ public partial class Utility : NadekoModule
         _httpFactory = httpFactory;
         _veService = veService;
         _afkService = afkService;
+        _cache = cache;
     }
 
     [Cmd]
@@ -559,6 +563,187 @@ public partial class Utility : NadekoModule
 
         await ctx.OkAsync();
     }
+
+    private const int MAX_EMOJI_ROLES = 20;
+    private const int MAX_EMOJI_ROLES_PER_COMMAND = 10;
+
+    [Cmd]
+    [RequireContext(ContextType.Guild)]
+    [BotPerm(GuildPerm.ManageEmojisAndStickers)]
+    [UserPerm(GuildPerm.ManageEmojisAndStickers)]
+    [Priority(0)]
+    public async Task EmojiRoles()
+    {
+        var limited = ctx.Guild.Emotes
+            .Where(x => x.RoleIds.Count > 0)
+            .OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (limited.Count == 0)
+        {
+            await Response().Pending(strs.emoji_roles_none).SendAsync();
+            return;
+        }
+
+        await Response()
+            .Paginated()
+            .Items(limited)
+            .PageSize(10)
+            .Page((emotes, _) =>
+            {
+                var embed = CreateEmbed()
+                    .WithOkColor()
+                    .WithTitle(GetText(strs.emoji_roles_list_title));
+
+                foreach (var emote in emotes)
+                    embed.AddField($"{emote} {emote.Name}", FormatEmojiRoles(emote.RoleIds));
+
+                return embed;
+            })
+            .SendAsync();
+    }
+
+    [Cmd]
+    [RequireContext(ContextType.Guild)]
+    [BotPerm(GuildPerm.ManageEmojisAndStickers)]
+    [UserPerm(GuildPerm.ManageEmojisAndStickers)]
+    [Priority(1)]
+    public async Task EmojiRoles(Emote emote, params IRole[] roles)
+    {
+        if (roles.Length == 0)
+        {
+            if (await GetGuildEmoteAsync(emote) is { } shown)
+                await SendEmojiRolesAsync(shown, shown.RoleIds);
+
+            return;
+        }
+
+        if (roles.Length > MAX_EMOJI_ROLES_PER_COMMAND)
+        {
+            await Response().Error(strs.emoji_roles_too_many_args(MAX_EMOJI_ROLES_PER_COMMAND)).SendAsync();
+            return;
+        }
+
+        if (roles.Any(r => r.Id == ctx.Guild.Id))
+        {
+            await Response().Error(strs.emoji_roles_no_everyone).SendAsync();
+            return;
+        }
+
+        if (await GetGuildEmoteAsync(emote) is not { } guildEmote
+            || !await CheckNotManagedAsync(guildEmote))
+            return;
+
+        var newIds = guildEmote.RoleIds.ToList();
+        foreach (var roleId in roles.Select(r => r.Id).Distinct())
+        {
+            if (!newIds.Remove(roleId))
+                newIds.Add(roleId);
+        }
+
+        if (newIds.Count > MAX_EMOJI_ROLES)
+        {
+            await Response().Error(strs.emoji_roles_too_many(MAX_EMOJI_ROLES)).SendAsync();
+            return;
+        }
+
+        // only this path calls Discord; [Ratelimit] would also block the list overload, since overloads share its key
+        if (await _cache.GetRatelimitAsync(new($"emojiroles:{ctx.User.Id}"), 5.Seconds()) is { } rem)
+        {
+            await Response().Error(strs.emoji_roles_cooldown(Math.Ceiling(rem.TotalSeconds))).SendAsync();
+            return;
+        }
+
+        await ModifyEmojiRolesAsync(guildEmote, newIds);
+    }
+
+    [Cmd]
+    [RequireContext(ContextType.Guild)]
+    [BotPerm(GuildPerm.ManageEmojisAndStickers)]
+    [UserPerm(GuildPerm.ManageEmojisAndStickers)]
+    [Ratelimit(5)]
+    public async Task EmojiRolesReset(Emote emote)
+    {
+        if (await GetGuildEmoteAsync(emote) is not { } guildEmote
+            || !await CheckNotManagedAsync(guildEmote))
+            return;
+
+        await ModifyEmojiRolesAsync(guildEmote, []);
+    }
+
+    private async Task<GuildEmote?> GetGuildEmoteAsync(Emote emote)
+    {
+        var guildEmote = ctx.Guild.Emotes.FirstOrDefault(x => x.Id == emote.Id);
+        if (guildEmote is null)
+            await Response().Error(strs.emoji_roles_not_found).SendAsync();
+
+        return guildEmote;
+    }
+
+    private async Task<bool> CheckNotManagedAsync(GuildEmote guildEmote)
+    {
+        if (!guildEmote.IsManaged)
+            return true;
+
+        await Response().Error(strs.emoji_roles_managed).SendAsync();
+        return false;
+    }
+
+    private async Task ModifyEmojiRolesAsync(GuildEmote guildEmote, IReadOnlyList<ulong> roleIds)
+    {
+        // an id which is not in the cache belongs to a deleted role, so it is dropped
+        var roles = roleIds
+            .Select(ctx.Guild.GetRole)
+            .Where(r => r is not null)
+            .ToArray();
+
+        GuildEmote updated;
+        try
+        {
+            updated = await ctx.Guild.ModifyEmoteAsync(guildEmote,
+                p => p.Roles = roles,
+                new RequestOptions { RetryMode = RetryMode.Retry502 });
+        }
+        catch (Exception ex) when (ex is RateLimitedException or TimeoutException
+                                       || ex is HttpException { HttpCode: HttpStatusCode.TooManyRequests })
+        {
+            await Response().Error(strs.emoji_roles_ratelimited).SendAsync();
+            return;
+        }
+        catch (HttpException ex) when (ex.HttpCode is HttpStatusCode.Forbidden
+                                       || ex.DiscordCode == DiscordErrorCode.MissingPermissions)
+        {
+            await Response().Error(strs.insuf_perms_i).SendAsync();
+            return;
+        }
+        catch (HttpException ex) when (ex.DiscordCode == DiscordErrorCode.UnknownEmoji)
+        {
+            await Response().Error(strs.emoji_roles_not_found).SendAsync();
+            return;
+        }
+
+        await SendEmojiRolesAsync(updated, updated.RoleIds);
+    }
+
+    private async Task SendEmojiRolesAsync(GuildEmote emote, IReadOnlyCollection<ulong> roleIds)
+    {
+        if (roleIds.Count == 0)
+        {
+            await Response().Confirm(strs.emoji_roles_everyone(emote.ToString())).SendAsync();
+            return;
+        }
+
+        var text = GetText(strs.emoji_roles(emote.ToString(), FormatEmojiRoles(roleIds)));
+
+        var botRoleIds = ((SocketGuild)ctx.Guild).CurrentUser?.Roles.Select(r => r.Id).ToHashSet();
+        if (botRoleIds is not null && !roleIds.Any(botRoleIds.Contains))
+            text += "\n\n" + GetText(strs.emoji_roles_bot_warning);
+
+        await Response().Confirm(text).SendAsync();
+    }
+
+    private static string FormatEmojiRoles(IEnumerable<ulong> roleIds)
+        => roleIds.Select(id => $"<@&{id}>").Join(" ");
 
 
     [Cmd]

@@ -1,4 +1,6 @@
 ﻿#nullable disable
+using System.Globalization;
+using NadekoBot.Db.Models;
 using NadekoBot.Modules.Administration.Services;
 
 namespace NadekoBot.Modules.Administration;
@@ -9,7 +11,6 @@ public partial class Administration
     public partial class TimeZoneCommands : NadekoModule<GuildTimezoneService>
     {
         [Cmd]
-        [RequireContext(ContextType.Guild)]
         public async Task Timezones(int page = 1)
         {
             page--;
@@ -78,6 +79,56 @@ public partial class Administration
             await _service.SetTimeZoneAsync(ctx.Guild.Id, tz);
 
             await Response().Confirm(tz.ToString()).SendAsync();
+        }
+
+        [Cmd]
+        public async Task MyTimezone()
+        {
+            var tz = await _service.GetUserTimeZoneAsync(ctx.User.Id);
+            if (tz is null)
+            {
+                await Response().Confirm(strs.mytz_none(prefix)).SendAsync();
+                return;
+            }
+
+            var (offset, now) = DescribeNow(tz);
+            await Response().Confirm(strs.mytz_current(tz.Id, offset, now)).SendAsync();
+        }
+
+        [Cmd]
+        public async Task MyTimezone([Leftover] string zone)
+        {
+            var tz = zone.Length > UserTimezone.MAX_ID_LENGTH ? null : GuildTimezoneService.TryFindTimeZone(zone);
+            if (tz is null || tz.Id.Length > UserTimezone.MAX_ID_LENGTH)
+            {
+                await Response().Error(strs.timezone_not_found).SendAsync();
+                return;
+            }
+
+            await _service.SetUserTimeZoneAsync(ctx.User.Id, tz);
+
+            var (offset, now) = DescribeNow(tz);
+            await Response().Confirm(strs.mytz_set(tz.Id, offset, now)).SendAsync();
+        }
+
+        [Cmd]
+        public async Task MyTimezoneRemove()
+        {
+            if (!await _service.RemoveUserTimeZoneAsync(ctx.User.Id))
+            {
+                await Response().Error(strs.mytz_none(prefix)).SendAsync();
+                return;
+            }
+
+            await Response().Confirm(strs.mytz_removed).SendAsync();
+        }
+
+        private static (string Offset, string Now) DescribeNow(TimeZoneInfo tz)
+        {
+            var utcNow = DateTime.UtcNow;
+            var local = TimeZoneInfo.ConvertTimeFromUtc(utcNow, tz);
+            return (GuildTimezoneService.FormatUtcOffset(tz.GetUtcOffset(utcNow)),
+                local.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
         }
     }
 }

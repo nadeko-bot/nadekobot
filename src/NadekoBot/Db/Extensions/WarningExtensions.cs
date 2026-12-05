@@ -55,7 +55,4 @@ public static class WarningExtensions
                                  x.ForgivenBy = mod;
                              }
                          });
-
-    public static Warning[] GetForGuild(this DbSet<Warning> warnings, ulong id)
-        => warnings.AsQueryable().Where(x => x.GuildId == id).ToArray();
 }

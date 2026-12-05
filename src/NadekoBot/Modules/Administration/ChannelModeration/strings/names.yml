@@ -1,6 +1,10 @@
 agerestricttoggle:
   - nsfwtoggle
   - artoggle
+commandonlychannel:
+  - commandonlychannel
+  - cmdonly
+  - commandsonly
 delmsgoncmd:
   - delmsgoncmd
   - dmc

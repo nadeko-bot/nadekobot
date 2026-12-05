@@ -13,6 +13,10 @@ public abstract class NadekoInteractionBase
     private readonly string _customId;
     private readonly bool _singleUse;
     private readonly bool _clearAfter;
+    private volatile bool _triggered;
+
+    // Set before the handler starts, so a caller which awaits RunAsync can tell a click from a timeout.
+    public bool WasTriggered => _triggered;
 
     public NadekoInteractionBase(
         DiscordSocketClient client,
@@ -63,6 +67,8 @@ public abstract class NadekoInteractionBase
 
         if (_interactionCompletedSource.Task.IsCompleted)
             return Task.CompletedTask;
+
+        _triggered = true;
 
         _ = Task.Run(async () =>
         {

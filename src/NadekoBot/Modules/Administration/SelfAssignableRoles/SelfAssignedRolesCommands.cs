@@ -275,14 +275,14 @@ public partial class Administration
                               else
                               {
                                   rolesStr.AppendLine(
-                                      Format.Italics(GetText(strs.requires_role(Format.Bold(rr.Name)))));
+                                      Format.Italics(GetText(strs.requires_role(rr.Mention))));
                               }
                           }
 
                           foreach (var sar in kvp)
                           {
-                              var roleName = (ctx.Guild.GetRole(sar.RoleId)?.Name ?? (sar.RoleId + " (deleted)"));
-                              rolesStr.Append("- " + Format.Code(roleName));
+                              var roleText = ctx.Guild.GetRole(sar.RoleId)?.Mention ?? (sar.RoleId + " (deleted)");
+                              rolesStr.Append("- " + roleText);
 
                               if (sar.LevelReq > 0)
                               {

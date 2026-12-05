@@ -70,6 +70,10 @@ public sealed class ApiWarnXpTests
         var json = JsonSerializer.Serialize(WarnEndpoints.ToWarningDto(warn), ApiJsonContext.Default.WarningDto);
         Assert.That(json, Does.Contain("\"userId\":\"123456789012345678\""));
         Assert.That(json, Does.Contain("\"dateAdded\":\"2024-01-02T03:04:05Z\""));
+        Assert.That(json, Does.Contain("\"kind\":\"warning\""));
+
+        warn.Kind = WarningKind.Softban;
+        Assert.That(WarnEndpoints.ToWarningDto(warn).Kind, Is.EqualTo("softban"));
 
         warn.DateAdded = null;
         Assert.That(WarnEndpoints.ToWarningDto(warn).DateAdded, Is.Null);

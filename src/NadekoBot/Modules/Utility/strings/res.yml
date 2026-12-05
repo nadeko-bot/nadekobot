@@ -14,6 +14,18 @@ emoji_add_error: |-
 emoji_added: 'Added a new emoji: {0}'
 emoji_slots_full_retry_gif: All image emoji slots are full. Would you like to retry as an animated GIF instead?
 emoji_not_removed: 'The following emojis were not removed: {0}'
+emoji_roles: 'Only members with one of these roles can use {0}: {1}'
+emoji_roles_everyone: '{0} has no role limit. Everyone can use it.'
+emoji_roles_none: No emoji on this server has a role limit.
+emoji_roles_list_title: Emojis with a role limit
+emoji_roles_bot_warning: I have none of these roles, so I can no longer use this emoji, for example in reaction roles.
+emoji_roles_not_found: That is not a custom emoji of this server.
+emoji_roles_managed: An integration manages this emoji. You cannot change its roles.
+emoji_roles_no_everyone: You cannot add the @everyone role. When an emoji has no roles, everyone can use it.
+emoji_roles_too_many_args: You can give a maximum of {0} roles in one command.
+emoji_roles_too_many: An emoji can have a maximum of {0} roles.
+emoji_roles_ratelimited: Discord limits emoji changes. Try again later.
+emoji_roles_cooldown: You can change emoji roles again in {0} seconds.
 inrole_users: Users
 inrole_nobody: No users found
 members_incomplete: "The bot does not see every member of this server, so this list can be incomplete."

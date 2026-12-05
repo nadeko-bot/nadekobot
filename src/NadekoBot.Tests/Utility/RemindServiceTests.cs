@@ -71,4 +71,91 @@ public class RemindServiceTests
         Assert.That(RemindService.GetReminderWait(now.AddMinutes(5), now), Is.EqualTo(TimeSpan.FromMinutes(5)));
         Assert.That(RemindService.GetReminderWait(now.AddDays(90), now), Is.EqualTo(TimeSpan.FromDays(30)));
     }
+
+    [Test]
+    public void Parse_ReadsClockTimesAndDates_AndKeepsTheRelativeForms()
+    {
+        var cases = new (string Input, LocalRemindTime Expected)[]
+        {
+            ("18:30 x", new(18, 30, null, null, null)),
+            ("6pm x", new(18, 0, null, null, null)),
+            ("6:30PM x", new(18, 30, null, null, null)),
+            ("AT 6 pm x", new(18, 0, null, null, null)),
+            ("12am x", new(0, 0, null, null, null)),
+            ("12pm x", new(12, 0, null, null, null)),
+            ("on 24.12 x", new(0, 0, 24, 12, null)),
+            ("24.12.2026 x", new(0, 0, 24, 12, 2026)),
+            ("24.12.26 x", new(0, 0, 24, 12, 2026)),
+            ("18:30 24.12 x", new(18, 30, 24, 12, null)),
+            ("24.12 6pm x", new(18, 0, 24, 12, null)),
+            ("2026-12-24 x", new(0, 0, 24, 12, 2026)),
+            ("2026-12-24 18:30 x", new(18, 30, 24, 12, 2026)),
+            ("2026-12-24T18:30 x", new(18, 30, 24, 12, 2026)),
+        };
+
+        foreach (var (input, expected) in cases)
+        {
+            Assert.That(RemindService.TryParseRemindMessage(input, out var obj), Is.True, input);
+            Assert.That(obj.Local, Is.EqualTo(expected), input);
+            Assert.That(obj.What, Is.EqualTo("x"), input);
+        }
+
+        Assert.That(RemindService.TryParseRemindMessage("in 2h 30m buy milk", out var rel), Is.True);
+        Assert.That(rel.Local, Is.Null);
+        Assert.That(rel.Time, Is.EqualTo(new TimeSpan(2, 30, 0)));
+        Assert.That(rel.What, Is.EqualTo("buy milk"));
+
+        Assert.That(RemindService.TryParseRemindMessage("1d5h x", out rel), Is.True);
+        Assert.That(rel.Time, Is.EqualTo(new TimeSpan(1, 5, 0, 0)));
+
+        foreach (var bad in new[] { "25:00 x", "13pm x", "31.04 x", "24.13 x", "18:30", "2026-02-30 x" })
+            Assert.That(RemindService.TryParseRemindMessage(bad, out _), Is.False, bad);
+    }
+
+    [Test]
+    public void ResolveLocalTime_UsesTheAuthorsZone_RollsOver_AndRefusesBadTimes()
+    {
+        var berlin = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
+        var newYork = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+        var kolkata = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
+
+        // 13:00 in Berlin (CET, UTC+1), 07:00 in New York (EST, UTC-5), 17:30 in Kolkata (UTC+5:30)
+        var now = new DateTime(2026, 12, 5, 12, 0, 0, DateTimeKind.Utc);
+
+        RemindTimeError Resolve(LocalRemindTime spec, TimeZoneInfo zone, out DateTime when)
+            => RemindService.ResolveLocalTime(spec, zone, now, out when);
+
+        DateTime Utc(int y, int mo, int d, int h, int mi)
+            => new(y, mo, d, h, mi, 0, DateTimeKind.Utc);
+
+        Assert.That(Resolve(new(18, 30, null, null, null), berlin, out var when), Is.EqualTo(RemindTimeError.None));
+        Assert.That(when, Is.EqualTo(Utc(2026, 12, 5, 17, 30)));
+
+        // 12:30 UTC is still ahead, but 12:30 in Berlin has passed, so it is tomorrow
+        Assert.That(Resolve(new(12, 30, null, null, null), berlin, out when), Is.EqualTo(RemindTimeError.None));
+        Assert.That(when, Is.EqualTo(Utc(2026, 12, 6, 11, 30)));
+
+        Assert.That(Resolve(new(18, 0, null, null, null), newYork, out when), Is.EqualTo(RemindTimeError.None));
+        Assert.That(when, Is.EqualTo(Utc(2026, 12, 5, 23, 0)));
+
+        Assert.That(Resolve(new(18, 30, null, null, null), kolkata, out when), Is.EqualTo(RemindTimeError.None));
+        Assert.That(when, Is.EqualTo(Utc(2026, 12, 5, 13, 0)));
+
+        Assert.That(Resolve(new(0, 0, 24, 12, null), berlin, out when), Is.EqualTo(RemindTimeError.None));
+        Assert.That(when, Is.EqualTo(Utc(2026, 12, 23, 23, 0)));
+
+        // 01.12 has passed this year
+        Assert.That(Resolve(new(0, 0, 1, 12, null), berlin, out when), Is.EqualTo(RemindTimeError.None));
+        Assert.That(when, Is.EqualTo(Utc(2027, 11, 30, 23, 0)));
+
+        // the second, standard-time 02:30 of the night when the clock goes back
+        Assert.That(Resolve(new(2, 30, 31, 10, 2027), berlin, out when), Is.EqualTo(RemindTimeError.None));
+        Assert.That(when, Is.EqualTo(Utc(2027, 10, 31, 1, 30)));
+
+        // the clock jumps from 02:00 to 03:00
+        Assert.That(Resolve(new(2, 30, 28, 3, 2027), berlin, out _), Is.EqualTo(RemindTimeError.InvalidTime));
+        Assert.That(Resolve(new(0, 0, 24, 12, 2025), berlin, out _), Is.EqualTo(RemindTimeError.Passed));
+        Assert.That(Resolve(new(0, 0, 24, 12, 2027), berlin, out _), Is.EqualTo(RemindTimeError.TooFar));
+        Assert.That(Resolve(new(0, 0, 29, 2, null), berlin, out _), Is.EqualTo(RemindTimeError.InvalidDate));
+    }
 }

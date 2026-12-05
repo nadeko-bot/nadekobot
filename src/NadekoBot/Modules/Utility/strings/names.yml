@@ -19,13 +19,21 @@ configreload:
 emojiadd:
   - emojiadd
   - ea
+  - ema
 emojiremove:
   - emojiremove
   - emojirm
-  - er
+  - emd
   - ed
   - emojidel
   - emojidelete
+emojiroles:
+  - emojiroles
+  - emr
+  - er
+emojirolesreset:
+  - emojirolesreset
+  - emrreset
 inrole:
   - inrole
 ping:

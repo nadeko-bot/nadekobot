@@ -1,4 +1,5 @@
 using NadekoBot.AiAgent;
+using NadekoBot.Db.Models;
 using NadekoBot.Modules.Administration.Services;
 using NadekoBot.Modules.Utility.AiAgent;
 
@@ -11,7 +12,7 @@ public sealed class WarningsAiAdapter(UserPunishService ups) : IAiToolGroup, INS
     public string GroupName => "warnings";
     public string GroupDescription => "Moderation warnings: list, count, and punishment configuration.";
 
-    [AiTool("list_user_warnings", "Returns the most recent warnings for a user in this server.")]
+    [AiTool("list_user_warnings", "Returns the most recent warnings and kick, ban and softban notes for a user in this server.")]
     [AiRequiresPerm(GuildPerm.KickMembers)]
     public async Task<UserWarningsDto> ListUserWarnings(
         AiToolContext ctx,
@@ -38,7 +39,8 @@ public sealed class WarningsAiAdapter(UserPunishService ups) : IAiToolGroup, INS
                 w.Forgiven,
                 forgivenBy,
                 w.Weight,
-                w.DateAdded));
+                w.DateAdded,
+                w.Kind.ToKey()));
         }
 
         return new(userId, total, page, entries);
@@ -83,7 +85,8 @@ public readonly record struct UserWarningDto(
     bool Forgiven,
     string? ForgivenBy,
     long Weight,
-    DateTime? DateAdded);
+    DateTime? DateAdded,
+    [property: AiParam("warning, or kick, ban or softban for a note which the bot added; a note has weight 0")] string Kind);
 
 public readonly record struct UserWarningCountDto(ulong UserId, long WeightedCount);
 

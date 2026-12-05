@@ -1,44 +1,112 @@
-nroll:
-  desc: |-
-    Rolls a random number in a range.
-    If you give one number, the bot rolls a number between 0 and that number.
-  ex:
-    - 5
-    - 5-15
-    - -10-10
-  params:
-    - range:
-        desc: "One number, or the minimum and maximum separated with `-`."
 roll:
   desc: |-
-    Rolls 1-100. If you supply a number `X` it rolls up to 30 normal dice.
-    The format `XdY` rolls `X` dice (1-50) with `Y` sides (1-100000). `dY` rolls one die.
-    You can add or subtract numbers, for example `d20+3` or `2d6+1-2`.
-    `XdF` rolls `X` fate dice (1-100).
+    Rolls dice. Without a value it rolls 1-100. A whole number `X` from 1 to 30 rolls X six-sided dice as images.
+    With dice notation, the bot rolls the expression. It lists the dice of each group (like `3d6`) from lowest to highest. Text after the expression is a label, which shows as the title of the reply.
+    `XdY` rolls X dice with Y sides, `d%` is a d100 and `XdF` rolls Fate dice. Use whole numbers, `+ - * /` and parentheses.
+    Modifiers: `r` rerolls, `ro` rerolls once, `!` explodes, `kh` / `kl` / `dh` / `dl` keep or drop, `>N` / `<N` / `=N` count successes and `f` subtracts failures. `>N` means N or more, `<N` means N or less, and `=N` means exactly N.
+    `adv` or `dis` after the expression rolls each `d20` or `1d20` without modifiers twice. `Nx` before the expression repeats it up to 10 times.
   ex:
     - ''
     - 7
-    - 3d5
-    - d20+3
-    - 5dF
+    - 1d20+5 to hit
+    - d% + 4dF
+    - (1d8+2)*2
+    - 2d6ro<2
+    - 3d6!
+    - 4d6kh3
+    - 5d10>8f1
+    - 1d20+7 adv
+    - 6x 4d6dl1
   params:
     - {}
     - num:
-        desc: The number of dice to roll (1-30).
-    - arg:
-        desc: The dice to roll in the format `XdY`, `XdY+A-B` or `XdF`.
+        desc: The number of six-sided dice to roll as images (1-30).
+    - expression:
+        desc: |-
+          Dice and math, then an optional label of up to 100 characters. `XdY` rolls X dice with Y sides, and X is 1 when it is missing. A kept d20 that shows 20 (critical hit) or 1 (critical miss) shows in bold.
+    - expression:
+        desc: |-
+          `d%` rolls a d100. `XdF` rolls Fate dice, which show `-`, blank or `+`.
+    - expression:
+        desc: |-
+          Whole numbers up to 1,000,000, `+`, `-`, `*`, `/` and parentheses. `/` rounds down.
+    - expression:
+        desc: |-
+          `r` plus a test rerolls a die until it does not match, at most 10 times. `ro` plus a test rerolls it once. A test is `>N` (N or more), `<N` (N or less), or `=N` or `N` (exactly N).
+    - expression:
+        desc: |-
+          `!` rolls one more die and adds it when a die shows its highest side. `!` plus a test, like `!>5`, explodes on a match. A die explodes at most 10 times.
+    - expression:
+        desc: |-
+          `khN` / `klN` keep the N highest or lowest dice, and `dhN` / `dlN` drop them. N is 1 when it is missing.
+    - expression:
+        desc: |-
+          `>N`, `<N` or `=N` after a group counts the dice which match, instead of the sum. `f` plus a test, like `f1`, subtracts one for each die which matches it.
+    - expression:
+        desc: |-
+          `adv` / `advantage` or `dis` / `disadvantage` after the expression rolls each `d20` or `1d20` without modifiers twice. It keeps the higher or the lower die. `adv` alone rolls `2d20kh1`.
+    - expression:
+        desc: |-
+          `Nx` before the expression rolls it N times (1-10) and shows each total.
 rolluo:
   desc: |-
-    Rolls `X` normal dice (up to 30) and shows them in the order the bot rolled them.
-    The format `XdY` rolls `X` dice (1-50) with `Y` sides (1-100000). `dY` rolls one die.
-    You can add or subtract numbers, for example `d20+3` or `2d6+1-2`.
-    `XdF` rolls `X` fate dice (1-100).
+    Rolls `X` six-sided dice as images (1-30), or rolls dice notation like `{0}roll`. It lists the dice in the order the bot rolled them, not from lowest to highest.
+    Text after the expression is a label, which shows as the title of the reply. See `{0}h roll` for all notation.
   ex:
-    - ''
     - 7
-    - 3d5
+    - 1d20+5 to hit
+    - d% + 4dF
+    - (1d8+2)*2
+    - 2d6ro<2
+    - 3d6!
+    - 4d6kh3
+    - 5d10>8f1
+    - 1d20+7 adv
+    - 6x 4d6dl1
   params:
     - num:
-        desc: The number of dice to roll (1-30).
-    - arg:
-        desc: The dice to roll in the format `XdY`, `XdY+A-B` or `XdF`.
+        desc: The number of six-sided dice to roll as images (1-30). The default is 1.
+    - expression:
+        desc: |-
+          Dice and math, then an optional label of up to 100 characters. `XdY` rolls X dice with Y sides, and X is 1 when it is missing. A kept d20 that shows 20 (critical hit) or 1 (critical miss) shows in bold.
+    - expression:
+        desc: |-
+          `d%` rolls a d100. `XdF` rolls Fate dice, which show `-`, blank or `+`.
+    - expression:
+        desc: |-
+          Whole numbers up to 1,000,000, `+`, `-`, `*`, `/` and parentheses. `/` rounds down.
+    - expression:
+        desc: |-
+          `r` plus a test rerolls a die until it does not match, at most 10 times. `ro` plus a test rerolls it once. A test is `>N` (N or more), `<N` (N or less), or `=N` or `N` (exactly N).
+    - expression:
+        desc: |-
+          `!` rolls one more die and adds it when a die shows its highest side. `!` plus a test, like `!>5`, explodes on a match. A die explodes at most 10 times.
+    - expression:
+        desc: |-
+          `khN` / `klN` keep the N highest or lowest dice, and `dhN` / `dlN` drop them. N is 1 when it is missing.
+    - expression:
+        desc: |-
+          `>N`, `<N` or `=N` after a group counts the dice which match, instead of the sum. `f` plus a test, like `f1`, subtracts one for each die which matches it.
+    - expression:
+        desc: |-
+          `adv` / `advantage` or `dis` / `disadvantage` after the expression rolls each `d20` or `1d20` without modifiers twice. It keeps the higher or the lower die. `adv` alone rolls `2d20kh1`.
+    - expression:
+        desc: |-
+          `Nx` before the expression rolls it N times (1-10) and shows each total.
+nroll:
+  desc: |-
+    Rolls one random whole number. `N` gives a number from 0 to N, and a negative `N` gives a number from N to 0. `A-B` gives a number from A to B, and each side can be negative. Each number must be from -2,147,483,648 to 2,147,483,647, and A must not be larger than B.
+  ex:
+    - 100
+    - '-20'
+    - 5-15
+    - '-5--1'
+  params:
+    - range:
+        desc: The highest number. The lowest number is 0.
+    - range:
+        desc: A negative number. It is the lowest number, and the highest number is 0.
+    - range:
+        desc: The lowest and the highest number, with a `-` between them.
+    - range:
+        desc: A range with negative numbers. A negative number keeps its own `-`.

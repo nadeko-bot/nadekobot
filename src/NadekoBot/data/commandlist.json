@@ -202,6 +202,27 @@
     },
     {
       "Aliases": [
+        ".commandonlychannel",
+        ".cmdonly",
+        ".commandsonly"
+      ],
+      "Description": "Toggles whether the current channel only allows commands. The bot deletes each message which runs no command of this bot: chat, game answers and the commands of other bots.\nThese messages stay: commands of this bot (also with wrong arguments), aliases, expressions, messages to the AI agent, and the messages of the server owner, administrators, bots and members with a role at or above the highest role of the bot.\nThe bot deletes a command which a permission rule (`.sc`) or a command cooldown (`.cmdcd`) stops.\nThe bot only deletes the messages. It does not stop a member from typing.",
+      "Usage": [
+        ".commandonlychannel"
+      ],
+      "Params": [
+        {}
+      ],
+      "Submodule": "ChannelModerationCommands",
+      "Module": "Administration",
+      "Options": null,
+      "Requirements": [
+        "User: Administrator Server Permission",
+        "Bot: ManageMessages Channel Permission"
+      ]
+    },
+    {
+      "Aliases": [
         ".slowmode"
       ],
       "Description": "Toggles slowmode on the current channel with the specified amount of time. Maximum is 6 hours. Provide no parameters to disable.",
@@ -2527,6 +2548,44 @@
     },
     {
       "Aliases": [
+        ".mytimezone",
+        ".mytz"
+      ],
+      "Description": "Shows your personal time zone and your time now. With a time zone, sets your time zone. Works in DMs too.\nReminders with a clock time or a date use your time zone, also in a server.\nYou can use a time zone id, such as `Europe/Berlin`, or a city, such as `Berlin`. Letter case does not matter. `.timezones` lists the ids.",
+      "Usage": [
+        ".mytimezone",
+        ".mytimezone Berlin"
+      ],
+      "Params": [
+        {},
+        {
+          "zone": "The time zone id or the city."
+        }
+      ],
+      "Submodule": "TimeZoneCommands",
+      "Module": "Administration",
+      "Options": null,
+      "Requirements": []
+    },
+    {
+      "Aliases": [
+        ".mytimezoneremove",
+        ".mytzrm"
+      ],
+      "Description": "Removes your personal time zone.",
+      "Usage": [
+        ".mytimezoneremove"
+      ],
+      "Params": [
+        {}
+      ],
+      "Submodule": "TimeZoneCommands",
+      "Module": "Administration",
+      "Options": null,
+      "Requirements": []
+    },
+    {
+      "Aliases": [
         ".warn"
       ],
       "Description": "Warns a user with an optional reason.\nYou can specify a warning weight integer before the user. For example, 3 would mean that this warning counts as 3 warnings.",
@@ -2583,7 +2642,7 @@
       "Aliases": [
         ".warnlog"
       ],
-      "Description": "See a list of warnings of a certain user.",
+      "Description": "See a list of warnings of a certain user.\nThe list also shows the notes of `.kick`, `.ban` and `.softban`. A note has no weight, so it does not count toward `.warnpunish`.\n`.warnexpire`, `.warnclear`, `.warndelete` and `.warnedit` treat a note as a warning.",
       "Usage": [
         ".warnlog @Someone"
       ],
@@ -2614,7 +2673,7 @@
       "Aliases": [
         ".warnlogall"
       ],
-      "Description": "See a list of all warnings on the server. 15 users per page.",
+      "Description": "See a list of all warnings on the server. 15 users per page.\nThe bot does not count the notes of `.kick`, `.ban` and `.softban`.",
       "Usage": [
         ".warnlogall",
         ".warnlogall 2"
@@ -2771,7 +2830,7 @@
         ".ban",
         ".b"
       ],
-      "Description": "Bans a user by ID or name with an optional message. You can specify a time string before the user name to ban the user temporarily.",
+      "Description": "Bans a user by ID or name with an optional message. You can specify a time string before the user name to ban the user temporarily.\nThe bot adds a ban note with the message to the user's `.warnlog`. A note has no weight, so it does not count toward `.warnpunish`.",
       "Usage": [
         ".ban @Someone Get out!",
         ".ban \"Some Guy#1234\" Your behaviour is toxic.",
@@ -3008,7 +3067,7 @@
         ".softban",
         ".sb"
       ],
-      "Description": "Bans and then unbans a user by ID or name with an optional message.",
+      "Description": "Bans and then unbans a user by ID or name with an optional message.\nThe bot adds a softban note with the message to the user's `.warnlog`. A note has no weight, so it does not count toward `.warnpunish`.",
       "Usage": [
         ".softban @Someone Get out!",
         ".softban \"Some Guy#1234\" Your behaviour is toxic."
@@ -3036,7 +3095,7 @@
         ".kick",
         ".k"
       ],
-      "Description": "Kicks a mentioned user.",
+      "Description": "Kicks a mentioned user.\nThe bot adds a kick note with the message to the user's `.warnlog`. A note has no weight, so it does not count toward `.warnpunish`.",
       "Usage": [
         ".kick @Someone Get out!",
         ".kick \"Some Guy#1234\" Your behaviour is toxic."
@@ -4417,21 +4476,51 @@
       "Aliases": [
         ".roll"
       ],
-      "Description": "Rolls 1-100. If you supply a number `X` it rolls up to 30 normal dice.\nThe format `XdY` rolls `X` dice (1-50) with `Y` sides (1-100000). `dY` rolls one die.\nYou can add or subtract numbers, for example `d20+3` or `2d6+1-2`.\n`XdF` rolls `X` fate dice (1-100).",
+      "Description": "Rolls dice. Without a value it rolls 1-100. A whole number `X` from 1 to 30 rolls X six-sided dice as images.\nWith dice notation, the bot rolls the expression. It lists the dice of each group (like `3d6`) from lowest to highest. Text after the expression is a label, which shows as the title of the reply.\n`XdY` rolls X dice with Y sides, `d%` is a d100 and `XdF` rolls Fate dice. Use whole numbers, `+ - * /` and parentheses.\nModifiers: `r` rerolls, `ro` rerolls once, `!` explodes, `kh` / `kl` / `dh` / `dl` keep or drop, `>N` / `<N` / `=N` count successes and `f` subtracts failures. `>N` means N or more, `<N` means N or less, and `=N` means exactly N.\n`adv` or `dis` after the expression rolls each `d20` or `1d20` without modifiers twice. `Nx` before the expression repeats it up to 10 times.",
       "Usage": [
         ".roll",
         ".roll 7",
-        ".roll 3d5",
-        ".roll d20+3",
-        ".roll 5dF"
+        ".roll 1d20+5 to hit",
+        ".roll d% + 4dF",
+        ".roll (1d8+2)*2",
+        ".roll 2d6ro<2",
+        ".roll 3d6!",
+        ".roll 4d6kh3",
+        ".roll 5d10>8f1",
+        ".roll 1d20+7 adv",
+        ".roll 6x 4d6dl1"
       ],
       "Params": [
         {},
         {
-          "num": "The number of dice to roll (1-30)."
+          "num": "The number of six-sided dice to roll as images (1-30)."
         },
         {
-          "arg": "The dice to roll in the format `XdY`, `XdY+A-B` or `XdF`."
+          "expression": "Dice and math, then an optional label of up to 100 characters. `XdY` rolls X dice with Y sides, and X is 1 when it is missing. A kept d20 that shows 20 (critical hit) or 1 (critical miss) shows in bold."
+        },
+        {
+          "expression": "`d%` rolls a d100. `XdF` rolls Fate dice, which show `-`, blank or `+`."
+        },
+        {
+          "expression": "Whole numbers up to 1,000,000, `+`, `-`, `*`, `/` and parentheses. `/` rounds down."
+        },
+        {
+          "expression": "`r` plus a test rerolls a die until it does not match, at most 10 times. `ro` plus a test rerolls it once. A test is `>N` (N or more), `<N` (N or less), or `=N` or `N` (exactly N)."
+        },
+        {
+          "expression": "`!` rolls one more die and adds it when a die shows its highest side. `!` plus a test, like `!>5`, explodes on a match. A die explodes at most 10 times."
+        },
+        {
+          "expression": "`khN` / `klN` keep the N highest or lowest dice, and `dhN` / `dlN` drop them. N is 1 when it is missing."
+        },
+        {
+          "expression": "`>N`, `<N` or `=N` after a group counts the dice which match, instead of the sum. `f` plus a test, like `f1`, subtracts one for each die which matches it."
+        },
+        {
+          "expression": "`adv` / `advantage` or `dis` / `disadvantage` after the expression rolls each `d20` or `1d20` without modifiers twice. It keeps the higher or the lower die. `adv` alone rolls `2d20kh1`."
+        },
+        {
+          "expression": "`Nx` before the expression rolls it N times (1-10) and shows each total."
         }
       ],
       "Submodule": "DiceRollCommands",
@@ -4443,18 +4532,49 @@
       "Aliases": [
         ".rolluo"
       ],
-      "Description": "Rolls `X` normal dice (up to 30) and shows them in the order the bot rolled them.\nThe format `XdY` rolls `X` dice (1-50) with `Y` sides (1-100000). `dY` rolls one die.\nYou can add or subtract numbers, for example `d20+3` or `2d6+1-2`.\n`XdF` rolls `X` fate dice (1-100).",
+      "Description": "Rolls `X` six-sided dice as images (1-30), or rolls dice notation like `.roll`. It lists the dice in the order the bot rolled them, not from lowest to highest.\nText after the expression is a label, which shows as the title of the reply. See `.h roll` for all notation.",
       "Usage": [
-        ".rolluo",
         ".rolluo 7",
-        ".rolluo 3d5"
+        ".rolluo 1d20+5 to hit",
+        ".rolluo d% + 4dF",
+        ".rolluo (1d8+2)*2",
+        ".rolluo 2d6ro<2",
+        ".rolluo 3d6!",
+        ".rolluo 4d6kh3",
+        ".rolluo 5d10>8f1",
+        ".rolluo 1d20+7 adv",
+        ".rolluo 6x 4d6dl1"
       ],
       "Params": [
         {
-          "num": "The number of dice to roll (1-30)."
+          "num": "The number of six-sided dice to roll as images (1-30). The default is 1."
         },
         {
-          "arg": "The dice to roll in the format `XdY`, `XdY+A-B` or `XdF`."
+          "expression": "Dice and math, then an optional label of up to 100 characters. `XdY` rolls X dice with Y sides, and X is 1 when it is missing. A kept d20 that shows 20 (critical hit) or 1 (critical miss) shows in bold."
+        },
+        {
+          "expression": "`d%` rolls a d100. `XdF` rolls Fate dice, which show `-`, blank or `+`."
+        },
+        {
+          "expression": "Whole numbers up to 1,000,000, `+`, `-`, `*`, `/` and parentheses. `/` rounds down."
+        },
+        {
+          "expression": "`r` plus a test rerolls a die until it does not match, at most 10 times. `ro` plus a test rerolls it once. A test is `>N` (N or more), `<N` (N or less), or `=N` or `N` (exactly N)."
+        },
+        {
+          "expression": "`!` rolls one more die and adds it when a die shows its highest side. `!` plus a test, like `!>5`, explodes on a match. A die explodes at most 10 times."
+        },
+        {
+          "expression": "`khN` / `klN` keep the N highest or lowest dice, and `dhN` / `dlN` drop them. N is 1 when it is missing."
+        },
+        {
+          "expression": "`>N`, `<N` or `=N` after a group counts the dice which match, instead of the sum. `f` plus a test, like `f1`, subtracts one for each die which matches it."
+        },
+        {
+          "expression": "`adv` / `advantage` or `dis` / `disadvantage` after the expression rolls each `d20` or `1d20` without modifiers twice. It keeps the higher or the lower die. `adv` alone rolls `2d20kh1`."
+        },
+        {
+          "expression": "`Nx` before the expression rolls it N times (1-10) and shows each total."
         }
       ],
       "Submodule": "DiceRollCommands",
@@ -4466,15 +4586,25 @@
       "Aliases": [
         ".nroll"
       ],
-      "Description": "Rolls a random number in a range.\nIf you give one number, the bot rolls a number between 0 and that number.",
+      "Description": "Rolls one random whole number. `N` gives a number from 0 to N, and a negative `N` gives a number from N to 0. `A-B` gives a number from A to B, and each side can be negative. Each number must be from -2,147,483,648 to 2,147,483,647, and A must not be larger than B.",
       "Usage": [
-        ".nroll 5",
+        ".nroll 100",
+        ".nroll -20",
         ".nroll 5-15",
-        ".nroll -10-10"
+        ".nroll -5--1"
       ],
       "Params": [
         {
-          "range": "One number, or the minimum and maximum separated with `-`."
+          "range": "The highest number. The lowest number is 0."
+        },
+        {
+          "range": "A negative number. It is the lowest number, and the highest number is 0."
+        },
+        {
+          "range": "The lowest and the highest number, with a `-` between them."
+        },
+        {
+          "range": "A range with negative numbers. A negative number keeps its own `-`."
         }
       ],
       "Submodule": "DiceRollCommands",
@@ -9863,7 +9993,8 @@
     {
       "Aliases": [
         ".emojiadd",
-        ".ea"
+        ".ea",
+        ".ema"
       ],
       "Description": "Adds the specified emoji to this server.\nYou can specify a name before the emoji to add it under a different name.\nYou can specify a name followed by an image link to add a new emoji from an image.\nYou can omit imageUrl and instead upload the image as an attachment.\nImage size has to be below 256KB.",
       "Usage": [
@@ -9896,7 +10027,7 @@
       "Aliases": [
         ".emojiremove",
         ".emojirm",
-        ".er",
+        ".emd",
         ".ed",
         ".emojidel",
         ".emojidelete"
@@ -9908,6 +10039,54 @@
       "Params": [
         {
           "emotes": "The list of emojis to be removed from the server."
+        }
+      ],
+      "Submodule": "Utility",
+      "Module": "Utility",
+      "Options": null,
+      "Requirements": [
+        "User: ManageEmojisAndStickers Server Permission",
+        "Bot: ManageEmojisAndStickers Server Permission"
+      ]
+    },
+    {
+      "Aliases": [
+        ".emojiroles",
+        ".emr",
+        ".er"
+      ],
+      "Description": "Limits a custom emoji of this server to roles. Only members with one of the roles can use the emoji.\nProvide no emoji to list the emojis of this server that have a role limit.\nProvide only an emoji to show its roles.\nProvide an emoji and roles to toggle each role: a role in the list is removed, any other role is added. You can give up to 10 roles, and an emoji can have up to 20 roles.\nWhen the list is empty, everyone can use the emoji.\nDiscord clients may need a restart to show the change.",
+      "Usage": [
+        ".emojiroles",
+        ".emojiroles :eagleWarrior: @Subscriber @VIP"
+      ],
+      "Params": [
+        {},
+        {
+          "emote": "The custom emoji of this server whose roles to show or change.",
+          "roles": "The roles to toggle. A role in the list is removed, any other role is added. Provide no role to show the roles of the emoji."
+        }
+      ],
+      "Submodule": "Utility",
+      "Module": "Utility",
+      "Options": null,
+      "Requirements": [
+        "User: ManageEmojisAndStickers Server Permission",
+        "Bot: ManageEmojisAndStickers Server Permission"
+      ]
+    },
+    {
+      "Aliases": [
+        ".emojirolesreset",
+        ".emrreset"
+      ],
+      "Description": "Removes all roles from a custom emoji of this server, so that everyone can use it again.\nDiscord clients may need a restart to show the change.",
+      "Usage": [
+        ".emojirolesreset :eagleWarrior:"
+      ],
+      "Params": [
+        {
+          "emote": "The custom emoji of this server whose roles to remove."
         }
       ],
       "Submodule": "Utility",
@@ -11464,19 +11643,19 @@
       "Aliases": [
         ".remind"
       ],
-      "Description": "Sets a reminder which will be sent to you or to the targeted channel after certain amount of time (max 1 year).\nFirst parameter is `me` / `here` / 'channelname'\nSecond parameter is time in a descending order (mo>w>d>h>m) example: 1w5d3h10m.\nThird parameter is a (multiword) message.\nRequires ManageMessages server permission if you're targeting a different channel.",
+      "Description": "Sets a reminder which the bot sends to you or to the targeted channel (max 1 year).\nFirst parameter is `me` / `here` / a channel.\nSecond parameter is the time, in one of these forms. Letter case does not matter, and you can put `at` or `on` in front of a clock time or a date.\n- A duration, largest unit first (mo>w>d>h>m): `1w5d3h10m`, `in 2h 30m`\n- A clock time: `18:30`, `6pm`, `6:30pm`. The bot uses the next time your clock shows it: today, or tomorrow when the time has passed.\n- A date, with an optional time before or after it: `24.12`, `24.12.2026`, `18:30 24.12`, `24.12 18:30`. A date without a time is 00:00. A date without a year is the next such date.\n- An ISO date: `2026-12-24`, `2026-12-24 18:30`, `2026-12-24T18:30`\nClock times and dates use your personal time zone (`.mytz`). If you have none, the bot asks you to pick one.\nThird parameter is a (multiword) message.\nRequires ManageMessages server permission if you're targeting a different channel.",
       "Usage": [
         ".remind me 1d5h Do something",
-        ".remind #general 1m Start now!"
+        ".remind #general at 18:30 24.12 Start now!"
       ],
       "Params": [
         {
           "meorhere": "The enum value of 'me' if the user wants to be reminded, or 'here' if the user wants to be reminded in the current channel.",
-          "remindString": "The reminder duration and message to be sent. The message must start with a short time string in the form of 5d1h30m for example."
+          "remindString": "The time and the message. The time is a duration such as `5d1h30m`, a clock time such as `18:30` or `6pm`, or a date such as `24.12 18:30` or `2026-12-24`."
         },
         {
           "channel": "The name of the channel to send the reminder to, or 'here' for the current channel.",
-          "remindString": "The reminder message to be sent."
+          "remindString": "The time and the message, in the same forms as for `me` / `here`."
         }
       ],
       "Submodule": "RemindCommands",

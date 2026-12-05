@@ -1,5 +1,6 @@
 #nullable disable
 using LinqToDB;
+using LinqToDB.Data;
 using LinqToDB.EntityFrameworkCore;
 using NadekoBot.Db.Models;
 using NadekoBot.Common.ModuleBehaviors;
@@ -45,25 +46,42 @@ public sealed class GuildTimezoneService : ITimezoneService, IReadyExecutor, INS
         }
     }
 
-    // zone ids are file names on linux, so the exact lookup is case sensitive
+    private const int MAX_QUERY_LENGTH = 64;
+
+    // Members type the query. On linux the system lookup reads a file named after the id, so text goes to it
+    // only when it is a known Windows id or has the shape of a zone name ("US/Eastern", "Etc/GMT+5").
     public static TimeZoneInfo TryFindTimeZone(string input)
     {
         var query = input.AsSpan().Trim();
-        if (query.IsEmpty)
+        if (query.IsEmpty || query.Length > MAX_QUERY_LENGTH)
             return null;
 
-        if (TryGetById(query.ToString()) is { } exact)
+        var zones = TimeZoneInfo.GetSystemTimeZones();
+        TimeZoneInfo caseMatch = null;
+        foreach (var tz in zones)
+        {
+            if (query.Equals(tz.Id, StringComparison.Ordinal))
+                return tz;
+
+            if (caseMatch is null && query.Equals(tz.Id, StringComparison.InvariantCultureIgnoreCase))
+                caseMatch = tz;
+        }
+
+        // the system list has neither Windows ids nor old aliases such as "US/Eastern" or "Etc/UTC"
+        var id = query.ToString();
+        if ((TimeZoneInfo.TryConvertWindowsIdToIanaId(id, out _) || IsZoneNameShape(query))
+            && TryGetById(id) is { } exact)
             return exact;
+
+        if (caseMatch is not null)
+            return caseMatch;
 
         TimeZoneInfo cityMatch = null;
         var cityMatches = 0;
-        foreach (var tz in TimeZoneInfo.GetSystemTimeZones())
+        foreach (var tz in zones)
         {
-            var id = tz.Id.AsSpan();
-            if (id.Equals(query, StringComparison.InvariantCultureIgnoreCase))
-                return tz;
-
-            var city = id[(id.LastIndexOf('/') + 1)..];
+            var zoneId = tz.Id.AsSpan();
+            var city = zoneId[(zoneId.LastIndexOf('/') + 1)..];
             if (city.Length == query.Length && CityEquals(city, query))
             {
                 cityMatch = tz;
@@ -73,6 +91,25 @@ public sealed class GuildTimezoneService : ITimezoneService, IReadyExecutor, INS
 
         return cityMatches == 1 ? cityMatch : null;
     }
+
+    // No '.', '\' or leading '/', so the id cannot name a file outside the zone folder.
+    private static bool IsZoneNameShape(ReadOnlySpan<char> id)
+    {
+        if (id[0] == '/')
+            return false;
+
+        foreach (var c in id)
+        {
+            if (!char.IsAsciiLetterOrDigit(c) && c is not ('/' or '_' or '-' or '+'))
+                return false;
+        }
+
+        return true;
+    }
+
+    // "UTC+01:00", "UTC-03:30"
+    public static string FormatUtcOffset(TimeSpan offset)
+        => $"UTC{(offset < TimeSpan.Zero ? '-' : '+')}{offset.Duration():hh\\:mm}";
 
     private static bool CityEquals(ReadOnlySpan<char> city, ReadOnlySpan<char> query)
     {
@@ -133,6 +170,48 @@ public sealed class GuildTimezoneService : ITimezoneService, IReadyExecutor, INS
 
     public TimeZoneInfo GetTimeZoneOrUtc(ulong? guildId)
         => GetTimeZoneOrDefault(guildId) ?? TimeZoneInfo.Utc;
+
+    public async Task<TimeZoneInfo> GetUserTimeZoneAsync(ulong userId)
+    {
+        string id;
+        await using (var ctx = _db.GetDbContext())
+        {
+            id = await ctx.GetTable<UserTimezone>()
+                .Where(x => x.UserId == userId)
+                .Select(x => x.TimeZoneId)
+                .FirstOrDefaultAsyncLinqToDB();
+        }
+
+        return id is null ? null : TryGetById(id);
+    }
+
+    public async Task SetUserTimeZoneAsync(ulong userId, TimeZoneInfo tz)
+    {
+        ArgumentNullException.ThrowIfNull(tz);
+        if (tz.Id.Length > UserTimezone.MAX_ID_LENGTH)
+            throw new ArgumentException("The time zone id is too long", nameof(tz));
+
+        await using var ctx = _db.GetDbContext();
+        await using var lctx = ctx.CreateLinqToDBConnection();
+
+        // linq2db InsertOrUpdate is an update, then an insert, so two shards can both insert
+        await lctx.ExecuteAsync(
+            """
+            INSERT INTO "UserTimezone" ("UserId", "TimeZoneId")
+            VALUES (@userId, @tzId)
+            ON CONFLICT ("UserId") DO UPDATE SET "TimeZoneId" = excluded."TimeZoneId";
+            """,
+            new DataParameter("@userId", (long)userId, DataType.Int64),
+            new DataParameter("@tzId", tz.Id, DataType.NVarChar));
+    }
+
+    public async Task<bool> RemoveUserTimeZoneAsync(ulong userId)
+    {
+        await using var ctx = _db.GetDbContext();
+        return await ctx.GetTable<UserTimezone>()
+            .Where(x => x.UserId == userId)
+            .DeleteAsync() > 0;
+    }
 
     public async Task OnReadyAsync()
     {

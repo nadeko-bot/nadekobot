@@ -1,5 +1,7 @@
 ar:
   channel_delmsgoncmd: إعدادات خاصة بالقناة
+  cmdonly_disable: 'لم تعد هذه القناة مقتصرة على الأوامر فقط.'
+  cmdonly_enable: 'أصبحت هذه القناة مقتصرة على الأوامر فقط. يحذف البوت الرسائل التي لا تشغّل أي أمر.'
   delmsg_channel_inherit: سأحذف الرسائل التي تنفّذ أوامر بنجاح في هذه القناة تلقائيًا فقط إذا كانت هذه الميزة مفعّلة على مستوى الخادم.
   delmsg_channel_off: لن أحذف الرسائل التي تنفّذ أوامر بنجاح في هذه القناة تلقائيًا أبدًا.
   delmsg_channel_on: سأحذف دائمًا الرسائل التي تنفّذ أوامر بنجاح في هذه القناة تلقائيًا، بغض النظر عن إعداد الخادم.
@@ -18,6 +20,8 @@ ar:
 
 de-DE:
   channel_delmsgoncmd: Kanal spezifische Einstellungen
+  cmdonly_disable: 'Dieser Kanal ist nicht mehr auf Befehle beschränkt.'
+  cmdonly_enable: 'Dieser Kanal ist jetzt auf Befehle beschränkt. Der Bot löscht Nachrichten, die keinen Befehl ausführen.'
   delmsg_channel_inherit: Ich werde nur automatisch Nachrichten löschen, in denen erfolgreich Befehle in diesem Kanal ausgeführt wurden, wenn diese Funktion auf dem Server aktiviert ist.
   delmsg_channel_off: Ich werde niemals automatisch Nachrichten löschen, in denen erfolgreich Befehle in diesem Kanal ausgeführt wurden.
   delmsg_channel_on: Ich werde immer automatisch Nachrichten löschen, in denen erfolgreich Befehle in diesem Kanal ausgeführt wurden, trotz der Server Einstellungen.
@@ -36,6 +40,8 @@ de-DE:
 
 es-ES:
   channel_delmsgoncmd: Configuración de canal específico
+  cmdonly_disable: 'Este canal ya no es exclusivo para comandos.'
+  cmdonly_enable: 'Este canal ahora es exclusivo para comandos. El bot borra los mensajes que no ejecutan ningún comando.'
   delmsg_channel_inherit: Eliminaré automáticamente los mensajes que ejecuten con éxito un comando en este canal solamente si esta función está activada en el servidor.
   delmsg_channel_off: Nunca eliminaré automáticamente los mensajes que ejecuten con éxito un comando en este canal.
   delmsg_channel_on: Siempre eliminaré automáticamente los mensajes que ejecuten con éxito un comando en este canal, independientemente de la configuración del servidor.
@@ -54,6 +60,8 @@ es-ES:
 
 fr-FR:
   channel_delmsgoncmd: Réglages propre aux salons
+  cmdonly_disable: 'Ce salon n''est plus exclusivement pour les commandes.'
+  cmdonly_enable: 'Ce salon est maintenant exclusivement pour les commandes. Le bot supprime les messages qui n''exécutent aucune commande.'
   delmsg_channel_inherit: Les messages exécutant une commande avec succès seront supprimés automatiquement sur ce salon seulement si l'option est activée sur le serveur.
   delmsg_channel_off: Les messages exécutant une commande avec succès ne seront jamais supprimés sur ce salon.
   delmsg_channel_on: Les messages exécutant une commande avec succès seront toujours supprimés automatiquement sur ce salon, en dehors des réglages du serveur.
@@ -72,6 +80,8 @@ fr-FR:
 
 id-ID:
   channel_delmsgoncmd: Pengaturan Khusus Channel
+  cmdonly_disable: 'Channel ini tidak lagi hanya untuk perintah.'
+  cmdonly_enable: 'Channel ini sekarang hanya untuk perintah. Bot menghapus pesan yang tidak menjalankan perintah.'
   delmsg_channel_inherit: Saya akan otomatis menghapus pesan yang berhasil menjalankan perintah di channel ini hanya jika fitur ini diaktifkan di server.
   delmsg_channel_off: Saya tidak akan pernah otomatis menghapus pesan yang berhasil menjalankan perintah di channel ini.
   delmsg_channel_on: Saya akan selalu otomatis menghapus pesan yang berhasil menjalankan perintah di channel ini, terlepas dari pengaturan server.
@@ -90,6 +100,8 @@ id-ID:
 
 ja-JP:
   channel_delmsgoncmd: チャンネル固有の設定
+  cmdonly_disable: 'このチャンネルはコマンド専用ではなくなりました。'
+  cmdonly_enable: 'このチャンネルはコマンド専用になりました。ボットはコマンドを実行しないメッセージを削除します。'
   delmsg_channel_inherit: このチャンネルでコマンドが正常に実行されたメッセージの自動削除は、サーバーでこの機能が有効な場合のみ行われます。
   delmsg_channel_off: このチャンネルでコマンドが正常に実行されたメッセージを自動削除しません。
   delmsg_channel_on: サーバーの設定に関わらず、このチャンネルでコマンドが正常に実行されたメッセージを常に自動削除します。
@@ -108,6 +120,8 @@ ja-JP:
 
 ko-KR:
   channel_delmsgoncmd: 채널별 설정
+  cmdonly_disable: '이 채널의 명령어 전용 모드가 해제되었습니다.'
+  cmdonly_enable: '이 채널이 명령어 전용 모드로 설정되었습니다. 봇이 명령어를 실행하지 않는 메시지를 삭제합니다.'
   delmsg_channel_inherit: 서버에서 이 기능이 활성화된 경우에만, 이 채널에서 성공적으로 실행된 명령어 메시지를 자동 삭제합니다.
   delmsg_channel_off: 이 채널에서 성공적으로 실행된 명령어 메시지를 자동 삭제하지 않습니다.
   delmsg_channel_on: 서버 설정에 관계없이, 이 채널에서 성공적으로 실행된 명령어 메시지를 항상 자동 삭제합니다.
@@ -126,6 +140,8 @@ ko-KR:
 
 pl-PL:
   channel_delmsgoncmd: Ustawienia specyficzne dla kanału
+  cmdonly_disable: 'Ten kanał nie jest już ograniczony do samych komend.'
+  cmdonly_enable: 'Ten kanał jest teraz ograniczony do samych komend. Bot usuwa wiadomości, które nie uruchamiają komendy.'
   delmsg_channel_inherit: Będę automatycznie usuwać wiadomości z pomyślnie wykonanymi komendami na tym kanale tylko wtedy, gdy ta funkcja jest włączona na serwerze.
   delmsg_channel_off: Nigdy nie będę automatycznie usuwać wiadomości z pomyślnie wykonanymi komendami na tym kanale.
   delmsg_channel_on: Zawsze będę automatycznie usuwać wiadomości z pomyślnie wykonanymi komendami na tym kanale, niezależnie od ustawień serwera.
@@ -144,6 +160,8 @@ pl-PL:
 
 pt-BR:
   channel_delmsgoncmd: Configurações específicas do canal
+  cmdonly_disable: 'Este canal não é mais exclusivo para comandos.'
+  cmdonly_enable: 'Agora este canal é exclusivo para comandos. O bot apaga as mensagens que não executam nenhum comando.'
   delmsg_channel_inherit: Mensagens que executarem comandos com sucesso serão automaticamente excluídas somente se essa função estiver ativada no servidor.
   delmsg_channel_off: Mensagens que executarem comandos com sucesso nesse canal nunca serão automaticamente excluídas.
   delmsg_channel_on: Mensagens que executarem comandos com sucesso nesse canal serão automaticamente excluídas, independentemente da configuração no servidor.
@@ -162,6 +180,8 @@ pt-BR:
 
 ru-RU:
   channel_delmsgoncmd: Настройки для отдельных каналов
+  cmdonly_disable: 'Этот канал больше не предназначен только для команд.'
+  cmdonly_enable: 'Этот канал теперь только для команд. Бот удаляет сообщения, которые не запускают команду.'
   delmsg_channel_inherit: Я буду автоматически удалять сообщения команд на этом канале, только если это разрешено сервером.
   delmsg_channel_off: Я не буду больше автоматически удалять сообщения команд на этом канале.
   delmsg_channel_on: Я всегда буду автоматически удалять сообщения команд на этом канале не смотря на серверные настройки.
@@ -180,6 +200,8 @@ ru-RU:
 
 sr-Cyrl-RS:
   channel_delmsgoncmd: Подешавања за канал
+  cmdonly_disable: 'Овај канал више није само за команде.'
+  cmdonly_enable: 'Овај канал је сада само за команде. Бот брише поруке које не покрећу команду.'
   delmsg_channel_inherit: Аутоматски ћу брисати поруке које успешно изврше команде на овом каналу само ако је ова функција укључена на серверу.
   delmsg_channel_off: Никада нећу аутоматски брисати поруке које успешно изврше команде на овом каналу.
   delmsg_channel_on: Увек ћу аутоматски брисати поруке које успешно изврше команде на овом каналу, без обзира на подешавање сервера.
@@ -198,6 +220,8 @@ sr-Cyrl-RS:
 
 tr-TR:
   channel_delmsgoncmd: Kanala Özel Ayarlar
+  cmdonly_disable: 'Bu kanal artık yalnızca komut kanalı değil.'
+  cmdonly_enable: 'Bu kanal artık yalnızca komut kanalı. Bot komut çalıştırmayan mesajları siler.'
   delmsg_channel_inherit: Sunucuda bu özellik etkinse, bu kanalda başarıyla çalıştırılan komut mesajlarını otomatik sileceğim.
   delmsg_channel_off: Bu kanalda başarıyla çalıştırılan komut mesajlarını asla otomatik silmeyeceğim.
   delmsg_channel_on: Sunucu ayarından bağımsız olarak, bu kanalda başarıyla çalıştırılan komut mesajlarını her zaman otomatik sileceğim.
@@ -216,6 +240,8 @@ tr-TR:
 
 ts-TS:
   channel_delmsgoncmd: Channel-Specific Settings
+  cmdonly_disable: 'This channel is no longer command-only.'
+  cmdonly_enable: 'This channel is now command-only. I will delete messages which run no command. I-I''m just enforcing the rules.'
   delmsg_channel_inherit: I will auto-delete messages which successfully execute commands on this channel only if this feature is enabled on the server.
   delmsg_channel_off: I will never auto-delete messages which successfully execute commands on this channel. D-don't complain about it!
   delmsg_channel_on: I will always auto-delete messages which successfully execute commands on this channel, regardless of the server setting.
@@ -234,6 +260,8 @@ ts-TS:
 
 uk-UA:
   channel_delmsgoncmd: Налаштування для каналу
+  cmdonly_disable: 'Цей канал більше не обмежений лише командами.'
+  cmdonly_enable: 'Тепер у цьому каналі дозволено лише команди. Бот видаляє повідомлення, які не запускають команду.'
   delmsg_channel_inherit: Я буду автоматично видаляти повідомлення з успішно виконаними командами в цьому каналі, тільки якщо ця функція увімкнена на сервері.
   delmsg_channel_off: Я ніколи не буду автоматично видаляти повідомлення з успішно виконаними командами в цьому каналі.
   delmsg_channel_on: Я завжди буду автоматично видаляти повідомлення з успішно виконаними командами в цьому каналі, незалежно від налаштувань сервера.
@@ -252,6 +280,8 @@ uk-UA:
 
 vi-VN:
   channel_delmsgoncmd: Cài đặt riêng cho kênh
+  cmdonly_disable: 'Kênh này không còn chỉ cho phép lệnh nữa.'
+  cmdonly_enable: 'Kênh này giờ chỉ cho phép lệnh. Bot xóa các tin nhắn không chạy lệnh nào.'
   delmsg_channel_inherit: Mình sẽ tự động xóa tin nhắn thực thi lệnh thành công trên kênh này chỉ khi tính năng này được bật trên server.
   delmsg_channel_off: Mình sẽ không bao giờ tự động xóa tin nhắn thực thi lệnh thành công trên kênh này.
   delmsg_channel_on: Mình sẽ luôn tự động xóa tin nhắn thực thi lệnh thành công trên kênh này, bất kể cài đặt server.
@@ -270,6 +300,8 @@ vi-VN:
 
 zh-CN:
   channel_delmsgoncmd: 頻道特定設置
+  cmdonly_disable: '此频道不再是仅命令模式。'
+  cmdonly_enable: '此频道现在是仅命令模式。机器人会删除不执行命令的消息。'
   delmsg_channel_inherit: 我會自動刪除在此頻道已執行的指令，如果該功能有在此伺服器啟動的話。
   delmsg_channel_off: 在此頻道 我將不再自動刪除已執行的指令訊息
   delmsg_channel_on: 我將在此頻道刪除已執行的指令訊息(不論伺服器設定為何)

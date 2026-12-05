@@ -2,3 +2,7 @@ timezone_guild: Timezone for this guild is `{0}`
 timezone_guild_default: This server has not set a timezone, so it uses the bot default `{0}`
 timezone_not_found: Timezone not found. Use "timezones" command to see the list of available timezones.
 timezones_available: Available Timezones
+mytz_current: 'Your time zone is `{0}` ({1}). Your time now: {2}'
+mytz_set: 'Your time zone is now `{0}` ({1}). Your time now: {2}'
+mytz_none: 'You have no time zone. Set one with `{0}mytz <zone or city>`.'
+mytz_removed: The bot removed your time zone.

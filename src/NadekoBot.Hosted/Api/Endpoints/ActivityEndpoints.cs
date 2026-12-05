@@ -74,7 +74,10 @@ public static class ActivityEndpoints
 
         await using var ctx = db.GetDbContext();
         var rows = await ctx.GetTable<Warning>()
-            .Where(x => x.GuildId == guildId && x.DateAdded >= from && x.DateAdded < to)
+            .Where(x => x.GuildId == guildId
+                        && x.Kind == WarningKind.Warning
+                        && x.DateAdded >= from
+                        && x.DateAdded < to)
             .GroupBy(x => x.DateAdded!.Value.Date)
             .Select(g => new { Day = g.Key, Count = g.LongCount() })
             .ToArrayAsyncLinqToDB();

@@ -66,11 +66,20 @@ public partial class Administration
         public Task LinkOnlyChannel(OnlyChannelPunishment mode)
             => OnlyChannelInternalAsync(OnlyChannelType.Link, mode);
 
+        [Cmd]
+        [RequireContext(ContextType.Guild)]
+        [UserPerm(GuildPerm.Administrator)]
+        [BotPerm(ChannelPerm.ManageMessages)]
+        public Task CommandOnlyChannel()
+            => OnlyChannelInternalAsync(OnlyChannelType.Command, null);
+
         private async Task OnlyChannelInternalAsync(OnlyChannelType type, OnlyChannelPunishment? mode)
         {
             var current = somethingOnly.GetSetting(ctx.Guild.Id, ctx.Channel.Id);
             var turnsOff = mode is null && current?.Type == type;
-            var punishment = mode ?? current?.Punishment ?? OnlyChannelPunishment.Lock;
+            var punishment = type == OnlyChannelType.Command
+                ? OnlyChannelPunishment.Delete
+                : mode ?? current?.Punishment ?? OnlyChannelPunishment.Lock;
 
             if (!turnsOff && punishment == OnlyChannelPunishment.Lock)
             {
@@ -87,18 +96,37 @@ public partial class Administration
             if (!isOn)
             {
                 await Response()
-                    .Pending(type == OnlyChannelType.Image ? strs.imageonly_disable : strs.linkonly_disable)
+                    .Pending(type switch
+                    {
+                        OnlyChannelType.Image => strs.imageonly_disable,
+                        OnlyChannelType.Link => strs.linkonly_disable,
+                        _ => strs.cmdonly_disable
+                    })
                     .SendAsync();
                 return;
             }
 
-            var enabled = GetText(type == OnlyChannelType.Image ? strs.imageonly_enable : strs.linkonly_enable);
-            var modeText = GetText(punishment == OnlyChannelPunishment.Delete
-                ? strs.onlych_mode_delete
-                : strs.onlych_mode_lock);
+            if (type == OnlyChannelType.Command)
+            {
+                // a command-only channel has one mode, which the text names
+                await Response().Confirm(strs.cmdonly_enable).SendAsync();
+            }
+            else
+            {
+                var enabled = GetText(type == OnlyChannelType.Image ? strs.imageonly_enable : strs.linkonly_enable);
+                var modeText = GetText(punishment == OnlyChannelPunishment.Delete
+                    ? strs.onlych_mode_delete
+                    : strs.onlych_mode_lock);
 
-            await Response().Confirm(enabled + "\n" + modeText).SendAsync();
-            await WarnIfNoMessageContentAsync(type == OnlyChannelType.Image ? "imageonlychannel" : "linkonlychannel");
+                await Response().Confirm(enabled + "\n" + modeText).SendAsync();
+            }
+
+            await WarnIfNoMessageContentAsync(type switch
+            {
+                OnlyChannelType.Image => "imageonlychannel",
+                OnlyChannelType.Link => "linkonlychannel",
+                _ => "commandonlychannel"
+            });
         }
 
         [Cmd]

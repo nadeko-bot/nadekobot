@@ -12,17 +12,32 @@ public class RemindService : INService, IReadyExecutor, IRemindService
 {
     public const int MAX_REMINDERS_PER_USER = 10;
     public const int MAX_REMINDERS_PER_SERVER = 50;
+    public static readonly TimeSpan MaxRemindTime = TimeSpan.FromDays(366);
 
-    private readonly Regex _regex =
+    private static readonly Regex _relativeRegex =
         new(
-            @"^(?:(?:at|on(?:\sthe)?)?\s*(?<date>(?:\d{2}:\d{2}\s)?\d{1,2}\.\d{1,2}(?:\.\d{2,4})?)|(?:in\s?)?\s*(?:(?<mo>\d+)(?:\s?(?:months?|mos?),?))?(?:(?:\sand\s|\s*)?(?<w>\d+)(?:\s?(?:weeks?|w),?))?(?:(?:\sand\s|\s*)?(?<d>\d+)(?:\s?(?:days?|d),?))?(?:(?:\sand\s|\s*)?(?<h>\d+)(?:\s?(?:hours?|h),?))?(?:(?:\sand\s|\s*)?(?<m>\d+)(?:\s?(?:minutes?|mins?|m),?))?)\s+(?:to:?\s+)?(?<what>(?:\r\n|[\r\n]|.)+)",
+            @"^(?:(?:in\s?)?\s*(?:(?<mo>\d+)(?:\s?(?:months?|mos?),?))?(?:(?:\sand\s|\s*)?(?<w>\d+)(?:\s?(?:weeks?|w),?))?(?:(?:\sand\s|\s*)?(?<d>\d+)(?:\s?(?:days?|d),?))?(?:(?:\sand\s|\s*)?(?<h>\d+)(?:\s?(?:hours?|h),?))?(?:(?:\sand\s|\s*)?(?<m>\d+)(?:\s?(?:minutes?|mins?|m),?))?)\s+(?:to:?\s+)?(?<what>(?:\r\n|[\r\n]|.)+)",
             RegexOptions.Compiled | RegexOptions.Multiline);
+
+    private static readonly string[] _relativeGroups = ["mo", "w", "d", "h", "m"];
+
+    // A 12-hour time comes first, so "6:30pm" is not read as "6:30" and a message which starts with "pm".
+    private static string ClockPattern(string p)
+        => $@"(?:(?<{p}h12>1[0-2]|0?[1-9])(?::(?<{p}m12>[0-5][0-9]))?\s?(?<{p}ampm>[ap]m)|(?<{p}h>[01]?[0-9]|2[0-3]):(?<{p}m>[0-5][0-9]))";
+
+    // i: the time of an ISO date, a: a time after a date, b: a time before a date or alone
+    private static readonly string[] _clockPrefixes = ["i", "a", "b"];
+
+    private const string DATE_PATTERN = @"(?<day>[0-9]{1,2})\.(?<month>[0-9]{1,2})(?:\.(?<year>[0-9]{4}|[0-9]{2}))?";
+
+    private static readonly Regex _clockRegex = new(
+        $@"^(?:(?:at|on(?:\s+the)?)\s+)?(?:(?<iy>[0-9]{{4}})-(?<imo>[0-9]{{1,2}})-(?<iday>[0-9]{{1,2}})(?:(?:t|\s+){ClockPattern("i")})?|{DATE_PATTERN}(?:\s+{ClockPattern("a")})?|{ClockPattern("b")}(?:\s+{DATE_PATTERN})?)\s+(?:to:?\s+)?(?<what>[\s\S]+)$",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private readonly DiscordSocketClient _client;
     private readonly DbService _db;
     private readonly IBotCreds _creds;
     private readonly IMessageSenderService _sender;
-    private readonly CultureInfo _culture;
 
     private TaskCompletionSource<bool> _tcs;
 
@@ -36,15 +51,6 @@ public class RemindService : INService, IReadyExecutor, IRemindService
         _db = db;
         _creds = creds;
         _sender = sender;
-
-        try
-        {
-            _culture = new CultureInfo("en-GB");
-        }
-        catch
-        {
-            _culture = CultureInfo.InvariantCulture;
-        }
     }
 
     private static readonly TimeSpan _loopRetryDelay = TimeSpan.FromSeconds(5);
@@ -160,11 +166,25 @@ public class RemindService : INService, IReadyExecutor, IRemindService
         }
     }
 
-    public bool TryParseRemindMessage(string input, out RemindObject obj)
+    public static bool TryParseRemindMessage(string input, out RemindObject obj)
     {
-        var m = _regex.Match(input);
-
         obj = default;
+
+        var cm = _clockRegex.Match(input);
+        if (cm.Success)
+        {
+            if (string.IsNullOrWhiteSpace(cm.Groups["what"].Value) || !TryReadLocalTime(cm, out var local))
+                return false;
+
+            obj = new()
+            {
+                Local = local,
+                What = cm.Groups["what"].Value
+            };
+            return true;
+        }
+
+        var m = _relativeRegex.Match(input);
         if (m.Length == 0)
             return false;
 
@@ -173,71 +193,157 @@ public class RemindService : INService, IReadyExecutor, IRemindService
         var what = m.Groups["what"].Value;
 
         if (string.IsNullOrWhiteSpace(what))
-        {
-            Log.Warning("No message provided for the reminder");
             return false;
-        }
 
-        TimeSpan ts;
-
-        var dateString = m.Groups["date"].Value;
-        if (!string.IsNullOrWhiteSpace(dateString))
+        foreach (var groupName in _relativeGroups)
         {
-            var now = DateTime.UtcNow;
-
-            if (!DateTime.TryParse(dateString, _culture, DateTimeStyles.None, out var dt))
+            if (string.IsNullOrWhiteSpace(m.Groups[groupName].Value))
             {
-                Log.Warning("Invalid remind datetime format");
+                values[groupName] = 0;
+                continue;
+            }
+
+            if (!int.TryParse(m.Groups[groupName].Value, out var value))
                 return false;
-            }
 
-            if (now >= dt)
-            {
-                Log.Warning("That remind time has already passed");
+            if (value < 1)
                 return false;
-            }
 
-            ts = dt - now;
+            values[groupName] = value;
         }
-        else
-        {
-            foreach (var groupName in _regex.GetGroupNames())
-            {
-                if (groupName is "0" or "what")
-                    continue;
-
-                if (string.IsNullOrWhiteSpace(m.Groups[groupName].Value))
-                {
-                    values[groupName] = 0;
-                    continue;
-                }
-
-                if (!int.TryParse(m.Groups[groupName].Value, out var value))
-                {
-                    Log.Warning("Reminder regex group {GroupName} has invalid value", groupName);
-                    return false;
-                }
-
-                if (value < 1)
-                {
-                    Log.Warning("Reminder time value has to be an integer greater than 0");
-                    return false;
-                }
-
-                values[groupName] = value;
-            }
-
-            ts = new TimeSpan((30 * values["mo"]) + (7 * values["w"]) + values["d"], values["h"], values["m"], 0);
-        }
-
 
         obj = new()
         {
-            Time = ts,
+            Time = new TimeSpan((30 * values["mo"]) + (7 * values["w"]) + values["d"], values["h"], values["m"], 0),
             What = what
         };
 
         return true;
+    }
+
+    private static bool TryReadLocalTime(Match m, out LocalRemindTime local)
+    {
+        local = default;
+
+        int? day = null, month = null, year = null;
+        if (m.Groups["iy"].Success)
+        {
+            year = ReadInt(m.Groups["iy"]);
+            month = ReadInt(m.Groups["imo"]);
+            day = ReadInt(m.Groups["iday"]);
+        }
+        else if (m.Groups["day"].Success)
+        {
+            day = ReadInt(m.Groups["day"]);
+            month = ReadInt(m.Groups["month"]);
+            if (m.Groups["year"].Success)
+            {
+                year = ReadInt(m.Groups["year"]);
+                if (m.Groups["year"].Length == 2)
+                    year += 2000;
+            }
+        }
+
+        // a date with no time is 00:00
+        var hour = 0;
+        var minute = 0;
+        var hasClock = false;
+        foreach (var p in _clockPrefixes)
+        {
+            if (m.Groups[p + "h"].Success)
+            {
+                hour = ReadInt(m.Groups[p + "h"]);
+                minute = ReadInt(m.Groups[p + "m"]);
+                hasClock = true;
+                break;
+            }
+
+            if (m.Groups[p + "h12"].Success)
+            {
+                // 12am is midnight and 12pm is noon
+                hour = ReadInt(m.Groups[p + "h12"]) % 12;
+                if (char.ToLowerInvariant(m.Groups[p + "ampm"].Value[0]) == 'p')
+                    hour += 12;
+                minute = m.Groups[p + "m12"].Success ? ReadInt(m.Groups[p + "m12"]) : 0;
+                hasClock = true;
+                break;
+            }
+        }
+
+        if (month is null)
+        {
+            if (!hasClock)
+                return false;
+
+            local = new(hour, minute, null, null, null);
+            return true;
+        }
+
+        // A day which no year has, such as 31.04, is not a date. 29.02 waits for the resolve, which knows the year.
+        if (month is < 1 or > 12 || year is < 1 or > 9999 || day < 1 || day > DateTime.DaysInMonth(2000, month.Value))
+            return false;
+
+        local = new(hour, minute, day, month, year);
+        return true;
+    }
+
+    private static int ReadInt(Group g)
+        => int.Parse(g.ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Converts a clock time or a date, which the member wrote in their own time zone, to the UTC time of the reminder.
+    /// A time without a date is the next time the clock shows it. A date without a year is the next such date.
+    /// An ambiguous time (the hour which repeats when the clock goes back) is the second, standard-time occurrence.
+    /// </summary>
+    public static RemindTimeError ResolveLocalTime(
+        LocalRemindTime spec,
+        TimeZoneInfo zone,
+        DateTime nowUtc,
+        out DateTime whenUtc)
+    {
+        whenUtc = default;
+        nowUtc = DateTime.SpecifyKind(nowUtc, DateTimeKind.Utc);
+        var nowLocal = DateTime.SpecifyKind(TimeZoneInfo.ConvertTimeFromUtc(nowUtc, zone), DateTimeKind.Unspecified);
+        var time = new TimeSpan(spec.Hour, spec.Minute, 0);
+
+        DateTime local;
+        if (spec.Month is not { } month || spec.Day is not { } day)
+        {
+            local = nowLocal.Date + time;
+            if (local <= nowLocal)
+                local = local.AddDays(1);
+        }
+        else if (spec.Year is { } year)
+        {
+            if (day > DateTime.DaysInMonth(year, month))
+                return RemindTimeError.InvalidDate;
+
+            local = new DateTime(year, month, day, spec.Hour, spec.Minute, 0, DateTimeKind.Unspecified);
+        }
+        else
+        {
+            var y = nowLocal.Year;
+            if (day > DateTime.DaysInMonth(y, month)
+                || new DateTime(y, month, day, spec.Hour, spec.Minute, 0, DateTimeKind.Unspecified) <= nowLocal)
+                y++;
+
+            if (y > 9999 || day > DateTime.DaysInMonth(y, month))
+                return RemindTimeError.InvalidDate;
+
+            local = new DateTime(y, month, day, spec.Hour, spec.Minute, 0, DateTimeKind.Unspecified);
+        }
+
+        if (zone.IsInvalidTime(local))
+            return RemindTimeError.InvalidTime;
+
+        whenUtc = TimeZoneInfo.ConvertTimeToUtc(local, zone);
+        if (whenUtc <= nowUtc)
+            return RemindTimeError.Passed;
+
+        if (whenUtc - nowUtc > MaxRemindTime)
+            return RemindTimeError.TooFar;
+
+        return RemindTimeError.None;
     }
 
     private async Task ReminderTimerAction(Reminder r)
@@ -294,7 +400,12 @@ public class RemindService : INService, IReadyExecutor, IRemindService
     public struct RemindObject
     {
         public string What { get; set; }
+
+        // The wait of a relative reminder, such as "1h30m". Not used when Local is set.
         public TimeSpan Time { get; set; }
+
+        // A clock time or a date in the time zone of the author.
+        public LocalRemindTime? Local { get; set; }
     }
 
     public async Task<bool> AddReminderAsync(
@@ -371,4 +482,80 @@ public class RemindService : INService, IReadyExecutor, IRemindService
         await using var uow = _db.GetDbContext();
         return uow.Set<Reminder>().RemindersFor(userId, page).ToList();
     }
+
+    private static readonly (string Id, string Cities)[] _promptZoneIds =
+    [
+        ("Pacific/Honolulu", "Honolulu"),
+        ("America/Anchorage", "Anchorage"),
+        ("America/Los_Angeles", "Los Angeles, Seattle, Vancouver"),
+        ("America/Denver", "Denver, Calgary, Salt Lake City"),
+        ("America/Chicago", "Chicago, Dallas, Winnipeg"),
+        ("America/Mexico_City", "Mexico City, Guadalajara"),
+        ("America/New_York", "New York, Toronto, Miami"),
+        ("America/Bogota", "Bogota, Lima, Quito"),
+        ("America/Halifax", "Halifax, Bermuda"),
+        ("America/Sao_Paulo", "Sao Paulo, Rio de Janeiro, Brasilia"),
+        ("America/Argentina/Buenos_Aires", "Buenos Aires, Montevideo"),
+        ("Etc/UTC", "Coordinated Universal Time"),
+        ("Europe/London", "London, Dublin, Lisbon"),
+        ("Europe/Berlin", "Berlin, Paris, Rome"),
+        ("Europe/Athens", "Athens, Bucharest, Kyiv"),
+        ("Africa/Johannesburg", "Johannesburg, Harare"),
+        ("Europe/Moscow", "Moscow, Istanbul, Minsk"),
+        ("Asia/Dubai", "Dubai, Abu Dhabi, Muscat"),
+        ("Asia/Karachi", "Karachi, Tashkent"),
+        ("Asia/Kolkata", "Mumbai, Delhi, Kolkata"),
+        ("Asia/Bangkok", "Bangkok, Jakarta, Hanoi"),
+        ("Asia/Shanghai", "Beijing, Hong Kong, Singapore"),
+        ("Asia/Tokyo", "Tokyo, Seoul"),
+        ("Australia/Sydney", "Sydney, Melbourne, Canberra"),
+        ("Pacific/Auckland", "Auckland, Wellington")
+    ];
+
+    private static readonly Lazy<IReadOnlyList<PromptZone>> _promptZones = new(LoadPromptZones);
+
+    /// <summary>
+    /// The zones which the bot offers to a member without a time zone, from west to east.
+    /// </summary>
+    public static IReadOnlyList<PromptZone> PromptZones
+        => _promptZones.Value;
+
+    private static IReadOnlyList<PromptZone> LoadPromptZones()
+    {
+        var zones = new List<PromptZone>(_promptZoneIds.Length);
+        foreach (var (id, cities) in _promptZoneIds)
+        {
+            try
+            {
+                zones.Add(new(TimeZoneInfo.FindSystemTimeZoneById(id), cities));
+            }
+            catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+            {
+                Log.Warning("Time zone {TimeZoneId} is not on this system. The reminder prompt leaves it out", id);
+            }
+        }
+
+        return zones;
+    }
+}
+
+public sealed record PromptZone(TimeZoneInfo Zone, string Cities);
+
+/// <summary>
+/// A clock time or a date, without a time zone. Day and Month are both null for a time without a date.
+/// </summary>
+public readonly record struct LocalRemindTime(int Hour, int Minute, int? Day, int? Month, int? Year);
+
+public enum RemindTimeError
+{
+    None,
+
+    // The clock skips this time on that day (it jumps forward).
+    InvalidTime,
+
+    // 29.02 in a year which has no such day.
+    InvalidDate,
+
+    Passed,
+    TooFar
 }

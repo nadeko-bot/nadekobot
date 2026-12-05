@@ -62,3 +62,6 @@ voice_server_undeafened: Server undeafened
 voice_server_unmuted: Server voice unmuted
 xmuted_voice: User {0} from voice chat {1}
 log_text_unavailable: "Not available. The bot does not have the Message Content intent."
+user_kicked: User kicked
+log_member: Member
+log_needs_audit_log: The bot needs the View Audit Log permission to see kicks.

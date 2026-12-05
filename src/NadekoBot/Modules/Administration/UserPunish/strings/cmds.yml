@@ -1,6 +1,7 @@
 ban:
   desc: |-
     Bans a user by ID or name with an optional message. You can specify a time string before the user name to ban the user temporarily.
+    The bot adds a ban note with the message to the user's `{0}warnlog`. A note has no weight, so it does not count toward `{0}warnpunish`.
   ex:
     - '@Someone Get out!'
     - '"Some Guy#1234" Your behaviour is toxic.'
@@ -70,7 +71,9 @@ banprune:
         desc: |-
           The number of days to retain messages for a banned user before they are automatically deleted.
 kick:
-  desc: Kicks a mentioned user.
+  desc: |-
+    Kicks a mentioned user.
+    The bot adds a kick note with the message to the user's `{0}warnlog`. A note has no weight, so it does not count toward `{0}warnpunish`.
   ex:
     - '@Someone Get out!'
     - '"Some Guy#1234" Your behaviour is toxic.'
@@ -109,7 +112,9 @@ masskill:
         desc: |-
           The list of user IDs or usernames to ban from the server and blacklist from the bot.
 softban:
-  desc: Bans and then unbans a user by ID or name with an optional message.
+  desc: |-
+    Bans and then unbans a user by ID or name with an optional message.
+    The bot adds a softban note with the message to the user's `{0}warnlog`. A note has no weight, so it does not count toward `{0}warnpunish`.
   ex:
     - '@Someone Get out!'
     - '"Some Guy#1234" Your behaviour is toxic.'
@@ -268,7 +273,10 @@ warnexpire:
         desc: |-
           The list of command-line options or flags that can be passed to customize the behavior of the function.
 warnlog:
-  desc: See a list of warnings of a certain user.
+  desc: |-
+    See a list of warnings of a certain user.
+    The list also shows the notes of `{0}kick`, `{0}ban` and `{0}softban`. A note has no weight, so it does not count toward `{0}warnpunish`.
+    `{0}warnexpire`, `{0}warnclear`, `{0}warndelete` and `{0}warnedit` treat a note as a warning.
   ex:
     - '@Someone'
   params:
@@ -285,7 +293,9 @@ warnlog:
     - userId:
         desc: The ID of the user whose warning log is being retrieved.
 warnlogall:
-  desc: See a list of all warnings on the server. 15 users per page.
+  desc: |-
+    See a list of all warnings on the server. 15 users per page.
+    The bot does not count the notes of `{0}kick`, `{0}ban` and `{0}softban`.
   ex:
     - ''
     - 2

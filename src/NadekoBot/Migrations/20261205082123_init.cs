@@ -1473,6 +1473,18 @@ namespace NadekoBot.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "UserTimezone",
+                columns: table => new
+                {
+                    UserId = table.Column<ulong>(type: "INTEGER", nullable: false),
+                    TimeZoneId = table.Column<string>(type: "TEXT", maxLength: 64, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserTimezone", x => x.UserId);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "UserXpStats",
                 columns: table => new
                 {
@@ -1643,6 +1655,7 @@ namespace NadekoBot.Migrations
                     ForgivenBy = table.Column<string>(type: "TEXT", nullable: true),
                     Moderator = table.Column<string>(type: "TEXT", nullable: true),
                     Weight = table.Column<long>(type: "INTEGER", nullable: false, defaultValue: 1L),
+                    Kind = table.Column<int>(type: "INTEGER", nullable: false, defaultValue: 0),
                     DateAdded = table.Column<DateTime>(type: "TEXT", nullable: true)
                 },
                 constraints: table =>
@@ -3253,6 +3266,9 @@ namespace NadekoBot.Migrations
 
             migrationBuilder.DropTable(
                 name: "UserRole");
+
+            migrationBuilder.DropTable(
+                name: "UserTimezone");
 
             migrationBuilder.DropTable(
                 name: "UserXpStats");

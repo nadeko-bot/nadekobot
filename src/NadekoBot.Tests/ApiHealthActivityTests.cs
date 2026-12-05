@@ -86,7 +86,8 @@ public sealed class ApiHealthActivityTests
             MuteRoleId = 4,
             ReactionRoles = [new(102, 1)],
             ButtonRoles = [new(102, 1)],
-            LogChannels = [100]
+            LogChannels = [100],
+            KickLog = true
         };
 
         var dto = GuildHealth.Evaluate(guild, sources, new HealthTimersDto(0, 0, 0, null));
@@ -112,6 +113,7 @@ public sealed class ApiHealthActivityTests
             ("reactionRoles", "broken", "channel_no_access", "ViewChannel", "102", "1", 1),
             ("buttonRoles", "ok", null, null, "102", "1", 1),
             ("log", "ok", null, null, "100", null, 1),
+            ("log", "warning", "missing_permission", "ViewAuditLog", null, null, 1),
             ("selfAssign", "off", null, null, null, null, 0),
             ("streamNotify", "off", null, null, null, null, 0),
             ("repeaters", "off", null, null, null, null, 0)
@@ -236,6 +238,7 @@ public sealed class ApiHealthActivityTests
             ctx.AddRange(
                 new Warning { GuildId = GUILD, UserId = 1, Reason = "a", Moderator = "m", DateAdded = firstDay.AddMinutes(-1) },
                 new Warning { GuildId = GUILD, UserId = 1, Reason = "b", Moderator = "m", DateAdded = firstDay },
+                new Warning { GuildId = GUILD, UserId = 1, Reason = "kick", Moderator = "m", Weight = 0, Kind = WarningKind.Kick, DateAdded = firstDay.AddHours(1) },
                 new Warning { GuildId = GUILD, UserId = 2, Reason = "c", Moderator = "m", DateAdded = firstDay.AddHours(23.9) },
                 new Warning { GuildId = GUILD, UserId = 2, Reason = "d", Moderator = "m", DateAdded = firstDay.AddDays(6).AddHours(12) },
                 new Warning { GuildId = GUILD, UserId = 2, Reason = "e", Moderator = "m", DateAdded = firstDay.AddDays(7) },

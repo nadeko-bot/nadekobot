@@ -134,9 +134,8 @@ public sealed class AyuVoiceStateService : INService
             ulong? channelId = null,
             bool isDeafened = false,
             bool isMuted = false)
-        // return _voiceStateUpdate(guildId, channelId, isDeafened, isMuted);
         => (Task)_sendVoiceStateUpdateMethodInfo.Invoke(_dnetApiClient,
-            [guildId, channelId, isMuted, isDeafened, null]);
+            [guildId, channelId, isDeafened, isMuted, null]);
 
     private Task SendLeaveVoiceChannelInternalAsync(ulong guildId)
         => InvokeSendVoiceStateUpdateAsync(guildId);

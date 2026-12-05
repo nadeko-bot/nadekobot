@@ -4,10 +4,49 @@
 
 ## [7.12.1] - TBD
 
+### Added
+
+- `.commandonlychannel` / `.cmdonly` / `.commandsonly` makes the bot delete each message in the channel which runs no command.
+- `.mytimezone` / `.mytz` sets your own time zone, and `.mytimezoneremove` / `.mytzrm` removes it.
+- `.remind` takes a clock time or a date in your own time zone
+    - forms such as `18:30`, `6pm`, `24.12 18:30` and `2026-12-24`
+    - asks for your time zone once, with a list of zones
+    - also for `.remind here` and `.remind #channel`
+- `.log userkicked` logs kicks with the moderator and the reason
+    - the bot needs the View Audit Log permission
+    - run `.logserver enable` again to add kicks to an existing server log
+- `.emojiroles` / `.emr` / `.er` limits a server emoji to roles, and `.emojirolesreset` / `.emrreset` removes the limit.
+
+### Changed
+
+- `.kick` / `.k`, `.ban` / `.b` and `.softban` / `.sb` add a note to `.warnlog`
+    - a note never counts toward `.warnpunish` / `.warnp`
+    - `.warnlogall` does not count notes
+- The bot does not add a 🔄 reaction to repeater messages.
+- `.userinfo` / `.uinfo` and `.lsar` show roles as mentions.
+- Emoji commands have `em` aliases
+    - `.emojiadd` / `.ema` and `.emojiremove` / `.emd`
+    - `.er` runs `.emojiroles` / `.emr`, not `.emojiremove`
+- `.timezones` works in DMs.
+- `.roll` and `.rolluo` take full dice notation
+    - math with `+ - * /`, parentheses, `d%` and Fate dice
+    - rerolls, explosions, keep and drop, success counts and `adv` / `dis`
+    - repeats such as `6x 4d6dl1`, and a label after the expression
+- Errors of `.roll`, `.rolluo` and `.nroll` mark the wrong part of the input and show an example.
+- `.h` / `.help` shows each form of a command only once.
+
+### Fixed
+
+- `.remind` reads a date in your time zone, not in UTC.
+- `.userinfo` / `.uinfo` shows the highest roles first.
+
 ### Dev
 
 - ImageSharp 3.2.1 fixes security issues in image decoding.
 - The bot does not use the SixLabors.Shapes package.
+- The bot deletes the messages of image-only, link-only and command-only channels in bulk.
+- The hosted API marks kick, ban and softban notes.
+- The hosted API health check reports when the kick log lacks the View Audit Log permission.
 
 ## [7.12.0] - 30.11.2026
 

@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using System.Text;
+using System.Threading.Channels;
 using LinqToDB;
 using LinqToDB.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -35,6 +36,24 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor
     private readonly IMessageSenderService _sender;
     private readonly ShardData _shardData;
     private readonly IntentState _intents;
+
+    private readonly record struct KickEntry(
+        ulong GuildId,
+        ulong TargetId,
+        string? TargetName,
+        ulong? ModeratorId,
+        string? Reason);
+
+    private static readonly QueueDropWarning _kickDropWarning = new("kick log");
+
+    private readonly Channel<KickEntry> _kicks = Channel.CreateBounded<KickEntry>(
+        new BoundedChannelOptions(256)
+        {
+            FullMode = BoundedChannelFullMode.DropWrite,
+            SingleReader = true,
+            SingleWriter = false,
+        },
+        static _ => _kickDropWarning.Dropped());
 
     public LogCommandService(
         DiscordSocketClient client,
@@ -77,6 +96,7 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor
         _client.RoleDeleted += HandleRoleDeleted;
         _client.ThreadCreated += HandleThreadCreated;
         _client.ThreadDeleted += HandleThreadDeleted;
+        _client.AuditLogCreated += HandleAuditLogCreated;
 
         _mute.UserMuted += HandleUserMuted;
         _mute.UserUnmuted += HandleUserUnmuted;
@@ -345,6 +365,27 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor
             return Task.CompletedTask;
 
         _ = OnUserBannedAsync(usr, guild);
+        return Task.CompletedTask;
+    }
+
+    // Discord sends audit log entries only to a bot with View Audit Log.
+    private Task HandleAuditLogCreated(SocketAuditLogEntry entry, SocketGuild guild)
+    {
+        if (entry.Action != ActionType.Kick
+            || entry.Data is not SocketKickAuditLogData data
+            || !TryGetLogChannelId(guild.Id, LogType.UserKicked, out _))
+            return Task.CompletedTask;
+
+        var targetId = data.Target.Id;
+        if (IsUserIgnored(guild.Id, targetId))
+            return Task.CompletedTask;
+
+        // Read the name now: the cache can drop the user after the kick.
+        var targetName = (data.Target.HasValue ? data.Target.Value : null)?.Username
+                         ?? guild.GetUser(targetId)?.Username;
+
+        // Discord.Net sets User only when the moderator is in the member cache.
+        _kicks.Writer.TryWrite(new(guild.Id, targetId, targetName, entry.User?.Id, entry.Reason));
         return Task.CompletedTask;
     }
 
@@ -1218,6 +1259,8 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor
 
     public async Task OnReadyAsync()
     {
+        _ = Task.Run(KickLogLoopAsync);
+
         await using (var uow = _db.GetDbContext())
         {
             var channels = await uow.GetTable<LogChannel>()
@@ -1245,6 +1288,72 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor
 
         _ = Task.Run(PresenceUpdateTask);
         _ = Task.Run(IgnoreMessageIdsClearTask);
+    }
+
+    private async Task KickLogLoopAsync()
+    {
+        try
+        {
+            while (await _kicks.Reader.WaitToReadAsync())
+            {
+                while (_kicks.Reader.TryRead(out var kick))
+                {
+                    var send = SendKickLogAsync(kick);
+                    try
+                    {
+                        // A full channel bucket blocks a send past its timeout, so one busy guild must not stall the others.
+                        await send.WaitAsync(TimeSpan.FromSeconds(15));
+                    }
+                    catch (TimeoutException) when (!send.IsCompleted)
+                    {
+                        Serilog.Log.Warning("The kick log of {GuildId} took over 15 s, the worker moves on", kick.GuildId);
+
+                        // The abandoned send can still fail later; observe it so that the error is logged.
+                        _ = send.ContinueWith(static t => Serilog.Log.Warning(t.Exception, "A late kick log send failed"),
+                            TaskContinuationOptions.OnlyOnFaulted);
+                    }
+                    catch (Exception ex)
+                    {
+                        Serilog.Log.Warning(ex, "Error handling UserKicked log event in {GuildId}", kick.GuildId);
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Serilog.Log.Warning(ex, "The kick log loop stopped");
+        }
+    }
+
+    private async Task SendKickLogAsync(KickEntry kick)
+    {
+        var guild = _client.GetGuild(kick.GuildId);
+        if (guild is null)
+            return;
+
+        var logChannel = await TryGetLogChannel(guild, LogType.UserKicked);
+        if (logChannel is null)
+            return;
+
+        var member = kick.TargetName is null
+            ? $"<@{kick.TargetId}>\n{kick.TargetId}"
+            : $"<@{kick.TargetId}>\n{Format.Sanitize(kick.TargetName)}\n{kick.TargetId}";
+
+        var moderator = kick.ModeratorId is { } modId ? $"<@{modId}>" : "-";
+
+        var reason = string.IsNullOrWhiteSpace(kick.Reason)
+            ? "-"
+            : kick.Reason.TrimTo(EmbedFieldBuilder.MaxFieldValueLength)!;
+
+        var embed = _sender.CreateEmbed()
+            .WithOkColor()
+            .WithTitle("👢 " + GetText(guild, strs.user_kicked))
+            .AddField(GetText(guild, strs.log_member), member, true)
+            .AddField(GetText(guild, strs.moderator), moderator, true)
+            .AddField(GetText(guild, strs.reason), reason)
+            .WithFooter(CurrentTime(guild));
+
+        await _sender.Response(logChannel).Embed(embed).SendAsync();
     }
 
     private async Task IgnoreMessageIdsClearTask()

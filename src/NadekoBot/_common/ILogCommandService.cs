@@ -37,5 +37,6 @@ public enum LogType
     Honeypot,
     AvatarUpdated,
     UsernameUpdated,
-    NicknameUpdated
+    NicknameUpdated,
+    UserKicked
 }

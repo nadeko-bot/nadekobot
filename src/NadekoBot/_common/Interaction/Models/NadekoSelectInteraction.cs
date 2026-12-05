@@ -8,8 +8,9 @@ public sealed class NadekoButtonSelectInteractionHandler : NadekoInteractionBase
         SelectMenuBuilder menu,
         Func<SocketMessageComponent, Task> onAction,
         bool onlyAuthor,
-        bool singleUse = true)
-        : base(client, authorId, menu.CustomId, onAction, onlyAuthor, singleUse)
+        bool singleUse = true,
+        bool clearAfter = true)
+        : base(client, authorId, menu.CustomId, onAction, onlyAuthor, singleUse, clearAfter)
     {
         Menu = menu;
     }

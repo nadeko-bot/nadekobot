@@ -16,7 +16,7 @@ public partial class Administration
             AddRole
         }
 
-        private const int MAX_WARN_REASON_LENGTH = 1000;
+        private const int MAX_WARN_REASON_LENGTH = UserPunishService.MAX_WARN_REASON_LENGTH;
 
         private readonly MuteService _mute;
 
@@ -259,8 +259,16 @@ public partial class Administration
                             }
 
 
+                            var label = w.Kind switch
+                            {
+                                WarningKind.Kick => GetText(strs.kicked_user),
+                                WarningKind.Ban => GetText(strs.banned_user),
+                                WarningKind.Softban => GetText(strs.sb_user),
+                                _ => GetText(strs.warn_weight(w.Weight))
+                            };
+
                             embed.AddField($"#`{i}` " + name,
-                                Format.Code(GetText(strs.warn_weight(w.Weight))) + '\n' + w.Reason.TrimTo(1000));
+                                Format.Code(label) + '\n' + w.Reason.TrimTo(1000));
                         }
                     }
 
@@ -558,6 +566,7 @@ public partial class Administration
             var user = await ctx.Client.GetUserAsync(userId);
             var banPrune = await _service.GetBanPruneAsync(ctx.Guild.Id) ?? 7;
             await _mute.TimedBan(ctx.Guild, userId, timespan.Time, (ctx.User + " | " + msg).TrimTo(512), banPrune);
+            await AddModNoteAsync(userId, WarningKind.Ban, msg);
             var toSend = CreateEmbed()
                 .WithOkColor()
                 .WithTitle("⛔️ " + GetText(strs.banned_user))
@@ -585,6 +594,7 @@ public partial class Administration
             {
                 var banPrune = await _service.GetBanPruneAsync(ctx.Guild.Id) ?? 7;
                 await _mute.BanAsync(ctx.Guild, userId, banPrune, (ctx.User + " | " + msg).TrimTo(512));
+                await AddModNoteAsync(userId, WarningKind.Ban, msg);
 
                 await Response()
                     .Embed(CreateEmbed()
@@ -628,6 +638,7 @@ public partial class Administration
 
             var banPrune = await _service.GetBanPruneAsync(ctx.Guild.Id) ?? 7;
             await _mute.BanAsync(ctx.Guild, user.Id, banPrune, (ctx.User + " | " + msg).TrimTo(512));
+            await AddModNoteAsync(user.Id, WarningKind.Ban, msg);
 
             var toSend = CreateEmbed()
                 .WithOkColor()
@@ -909,6 +920,9 @@ public partial class Administration
             {
             }
 
+            // after the unban, so a slow database write does not keep the member banned
+            await AddModNoteAsync(user.Id, WarningKind.Softban, msg);
+
             var toSend = CreateEmbed()
                 .WithOkColor()
                 .WithTitle("☣ " + GetText(strs.sb_user))
@@ -963,6 +977,7 @@ public partial class Administration
             }
 
             await user.KickAsync((ctx.User + " | " + msg).TrimTo(512));
+            await AddModNoteAsync(user.Id, WarningKind.Kick, msg);
 
             var toSend = CreateEmbed()
                 .WithOkColor()
@@ -974,6 +989,19 @@ public partial class Administration
                 toSend.WithFooter("⚠️ " + GetText(strs.unable_to_dm_user));
 
             await Response().Embed(toSend).SendAsync();
+        }
+
+        // the kick or ban already happened, so a failed note must not fail the command
+        private async Task AddModNoteAsync(ulong userId, WarningKind kind, string msg)
+        {
+            try
+            {
+                await _service.AddModNoteAsync(ctx.Guild.Id, userId, kind, ctx.User.ToString(), msg);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Unable to add a {Kind} note for {UserId} in {GuildId}", kind, userId, ctx.Guild.Id);
+            }
         }
 
         [Cmd]

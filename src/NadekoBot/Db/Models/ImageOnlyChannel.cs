@@ -16,7 +16,10 @@ public class ImageOnlyChannel : DbEntity
 public enum OnlyChannelType
 {
     Image,
-    Link
+    Link,
+
+    // deletes messages which run no command; always uses the Delete punishment
+    Command
 }
 
 public enum OnlyChannelPunishment

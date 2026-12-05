@@ -1,5 +1,6 @@
 #nullable disable
 using NadekoBot.Modules.Patronage;
+using System.Text;
 
 namespace NadekoBot.Modules.Utility;
 
@@ -155,12 +156,20 @@ public partial class Utility
 
             var joinedAt = GetJoinedAt(user);
 
+            var everyoneId = user.Guild.EveryoneRole.Id;
+            var roleMentions = user.GetRoles()
+                .Where(r => r.Id != everyoneId)
+                .OrderByDescending(r => r.Position)
+                .ThenBy(r => r.Id)
+                .Select(r => r.Mention)
+                .ToList();
+
             embed.AddField(GetText(strs.id), user.Id.ToString(), true)
                 .AddField(GetText(strs.joined_server), $"{joinedAt?.ToString("dd.MM.yyyy HH:mm") ?? "?"}", true)
                 .AddField(GetText(strs.joined_discord), $"{user.CreatedAt:dd.MM.yyyy HH:mm}", true)
                 .AddField(GetText(strs.roles),
-                    $"**({user.RoleIds.Count - 1})** - {string.Join("\n", user.GetRoles().Take(10).Where(r => r.Id != r.Guild.EveryoneRole.Id).Select(r => r.Name)).SanitizeMentions(true)}",
-                    true)
+                    BuildRolesFieldValue(roleMentions, n => GetText(strs.userinfo_roles_more(n))),
+                    false)
                 .WithOkColor();
 
             var mPatron = await _ps.GetPatronAsync(user.Id);
@@ -184,5 +193,34 @@ public partial class Utility
 
         private DateTimeOffset? GetJoinedAt(IGuildUser user)
             => user.JoinedAt;
+
+        public static string BuildRolesFieldValue(IReadOnlyList<string> mentions, Func<int, string> moreText)
+        {
+            if (mentions.Count == 0)
+                return "-";
+
+            const int maxLength = EmbedFieldBuilder.MaxFieldValueLength;
+
+            // the count in the suffix only shrinks, so the text for the full count is the longest one
+            var reserve = 1 + moreText(mentions.Count).Length;
+
+            var sb = new StringBuilder($"**({mentions.Count})**");
+            var added = 0;
+            foreach (var mention in mentions)
+            {
+                var isLast = added == mentions.Count - 1;
+                var needed = sb.Length + 1 + mention.Length + (isLast ? 0 : reserve);
+                if (needed > maxLength)
+                    break;
+
+                sb.Append(' ').Append(mention);
+                added++;
+            }
+
+            if (added < mentions.Count)
+                sb.Append(' ').Append(moreText(mentions.Count - added));
+
+            return sb.ToString();
+        }
     }
 }

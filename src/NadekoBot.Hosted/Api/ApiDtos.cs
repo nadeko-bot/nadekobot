@@ -166,7 +166,8 @@ public sealed record WarningDto(
     string? ForgivenBy,
     string Moderator,
     long Weight,
-    DateTime? DateAdded);
+    DateTime? DateAdded,
+    string Kind);
 
 public sealed record WarningListDto(int Total, IReadOnlyList<WarningDto> Items);
 

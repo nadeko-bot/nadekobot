@@ -17,9 +17,20 @@ public partial class Administration
         {
             await _service.LogServer(ctx.Guild.Id, ctx.Channel.Id, action.Value);
             if (action.Value)
+            {
                 await Response().Confirm(strs.log_all).SendAsync();
+                await WarnIfNoAuditLogAsync();
+            }
             else
                 await Response().Confirm(strs.log_disabled).SendAsync();
+        }
+
+        // Discord sends kicks only to a bot which can view the audit log.
+        private async Task WarnIfNoAuditLogAsync()
+        {
+            var bot = await ctx.Guild.GetCurrentUserAsync();
+            if (!bot.GuildPermissions.ViewAuditLog)
+                await Response().Pending(strs.log_needs_audit_log).SendAsync();
         }
 
         [Cmd]
@@ -157,7 +168,11 @@ public partial class Administration
             var val = _service.Log(ctx.Guild.Id, ctx.Channel.Id, type);
 
             if (val)
+            {
                 await Response().Confirm(strs.log(Format.Bold(type.ToString()))).SendAsync();
+                if (type == LogType.UserKicked)
+                    await WarnIfNoAuditLogAsync();
+            }
             else
                 await Response().Confirm(strs.log_stop(Format.Bold(type.ToString()))).SendAsync();
         }

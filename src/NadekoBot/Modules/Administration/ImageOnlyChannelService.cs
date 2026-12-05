@@ -11,7 +11,7 @@ namespace NadekoBot.Modules.Administration.Services;
 
 public readonly record struct OnlyChannelSetting(ulong GuildId, OnlyChannelType Type, OnlyChannelPunishment Punishment);
 
-public sealed class SomethingOnlyChannelService : IExecOnMessage
+public sealed class SomethingOnlyChannelService : IExecOnMessage, IExecNoCommand
 {
     public int Priority { get; } = 0;
     private readonly IMemoryCache _ticketCache;
@@ -22,24 +22,47 @@ public sealed class SomethingOnlyChannelService : IExecOnMessage
     // channel ids are unique across servers, so one map keyed by channel serves every server
     private readonly ConcurrentDictionary<ulong, OnlyChannelSetting> _channels;
 
+    private const int DELETE_QUEUE_SIZE = 1000;
+    private const int MAX_PENDING_PER_CHANNEL = 200;
+    private const int BULK_DELETE_MAX = 100;
+    private static readonly TimeSpan _batchWait = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan _callGap = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan _callTimeout = TimeSpan.FromSeconds(30);
+
     private static readonly QueueDropWarning _deleteDropWarning = new("only-channel delete");
+    private static readonly QueueDropWarning _channelDropWarning = new("only-channel delete (one channel)");
 
-    private readonly Channel<IUserMessage> _deleteQueue = Channel.CreateBounded<IUserMessage>(
-        new BoundedChannelOptions(100)
-        {
-            FullMode = BoundedChannelFullMode.DropOldest,
-            SingleReader = true,
-            SingleWriter = false
-        },
-        static _ => _deleteDropWarning.Dropped());
+    private readonly TimeProvider _time;
+    private readonly Channel<IUserMessage> _deleteQueue;
 
+    // pending deletes for each channel, so a flood in one channel cannot push out the deletes of other servers
+    private readonly ConcurrentDictionary<ulong, int> _pending = new();
 
-    public SomethingOnlyChannelService(IMemoryCache ticketCache, DiscordSocketClient client, DbService db, IntentState intents)
+    public SomethingOnlyChannelService(
+        IMemoryCache ticketCache,
+        DiscordSocketClient client,
+        DbService db,
+        IntentState intents,
+        TimeProvider timeProvider = null)
     {
         _ticketCache = ticketCache;
         _client = client;
         _db = db;
         _intents = intents;
+        _time = timeProvider ?? TimeProvider.System;
+
+        _deleteQueue = Channel.CreateBounded<IUserMessage>(
+            new BoundedChannelOptions(DELETE_QUEUE_SIZE)
+            {
+                FullMode = BoundedChannelFullMode.DropOldest,
+                SingleReader = true,
+                SingleWriter = false
+            },
+            dropped =>
+            {
+                ReleasePending(dropped.Channel.Id);
+                _deleteDropWarning.Dropped();
+            });
 
         using var uow = _db.GetDbContext();
         var rows = uow.Set<ImageOnlyChannel>()
@@ -74,7 +97,7 @@ public sealed class SomethingOnlyChannelService : IExecOnMessage
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Unable to turn off the deleted image-only or link-only channel {ChannelId}", channelId);
+            Log.Warning(ex, "Unable to turn off the deleted only-channel {ChannelId}", channelId);
         }
     }
 
@@ -82,29 +105,91 @@ public sealed class SomethingOnlyChannelService : IExecOnMessage
     {
         while (true)
         {
-            var toDelete = await _deleteQueue.Reader.ReadAsync();
             try
             {
-                await toDelete.DeleteAsync();
-                await Task.Delay(1000);
-            }
-            catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.Forbidden)
-            {
-                // disable if bot can't delete messages in the channel
-                try
+                await _deleteQueue.Reader.WaitToReadAsync();
+
+                // the wait collects more messages, so one bulk delete removes many
+                await Task.Delay(_batchWait, _time);
+
+                var byChannel = new Dictionary<ulong, (ITextChannel Channel, HashSet<ulong> Ids)>();
+                var taken = 0;
+                while (taken < DELETE_QUEUE_SIZE && _deleteQueue.Reader.TryRead(out var msg))
                 {
-                    await DisableAsync(((ITextChannel)toDelete.Channel).GuildId, toDelete.Channel.Id);
+                    taken++;
+                    ReleasePending(msg.Channel.Id);
+                    if (msg.Channel is not ITextChannel tch)
+                        continue;
+
+                    if (!byChannel.TryGetValue(tch.Id, out var entry))
+                        byChannel[tch.Id] = entry = (tch, new());
+
+                    entry.Ids.Add(msg.Id);
                 }
-                catch (Exception disableEx)
+
+                var first = true;
+                foreach (var (tch, ids) in byChannel.Values)
                 {
-                    Log.Warning(disableEx, "Unable to turn off the image-only or link-only channel {ChannelId}",
-                        toDelete.Channel.Id);
+                    foreach (var chunk in ids.Chunk(BULK_DELETE_MAX))
+                    {
+                        // an admin or a 403 can turn the channel off while its messages wait
+                        if (GetSetting(tch.GuildId, tch.Id) is null)
+                            break;
+
+                        if (!first)
+                            await Task.Delay(_callGap, _time);
+
+                        first = false;
+                        await DeleteChunkAsync(tch, chunk);
+                    }
                 }
             }
             catch (Exception ex)
             {
-                Log.Warning(ex, "Error deleting a message in an image-only or link-only channel");
+                Log.Warning(ex, "Error in the delete loop of only-channels");
             }
+        }
+    }
+
+    private async Task DeleteChunkAsync(ITextChannel tch, ulong[] ids)
+    {
+        using var cts = new CancellationTokenSource(_callTimeout, _time);
+        var opts = new RequestOptions
+        {
+            CancelToken = cts.Token
+        };
+
+        try
+        {
+            // the messages are seconds old, far below the 14 day limit of a bulk delete
+            if (ids.Length == 1)
+                await tch.DeleteMessageAsync(ids[0], opts);
+            else
+                await tch.DeleteMessagesAsync(ids, opts);
+        }
+        catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.Forbidden
+                                       || ex.DiscordCode == DiscordErrorCode.UnknownChannel)
+        {
+            try
+            {
+                await DisableOnceAsync(tch.GuildId, tch.Id);
+            }
+            catch (Exception disableEx)
+            {
+                Log.Warning(disableEx, "Unable to turn off the only-channel {ChannelId}", tch.Id);
+            }
+        }
+        catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.NotFound)
+        {
+            // someone else already deleted the message
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or TimeoutException)
+        {
+            Log.Warning("Deleting {Count} messages in only-channel {ChannelId} took too long", ids.Length, tch.Id);
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Error deleting {Count} messages in only-channel {ChannelId}", ids.Length, tch.Id);
         }
     }
 
@@ -130,7 +215,10 @@ public sealed class SomethingOnlyChannelService : IExecOnMessage
             return false;
         }
 
-        var newPunishment = punishment ?? current?.Punishment ?? OnlyChannelPunishment.Lock;
+        // a lock would also stop the member from typing commands
+        var newPunishment = type == OnlyChannelType.Command
+            ? OnlyChannelPunishment.Delete
+            : punishment ?? current?.Punishment ?? OnlyChannelPunishment.Lock;
 
         await using (var uow = _db.GetDbContext())
         {
@@ -170,45 +258,117 @@ public sealed class SomethingOnlyChannelService : IExecOnMessage
             _channels.TryRemove(channelId, out _);
     }
 
+    // many messages can find a missing permission at the same time, so only the first one writes
+    private async Task DisableOnceAsync(ulong guildId, ulong channelId)
+    {
+        if (GetSetting(guildId, channelId) is null || !_channels.TryRemove(channelId, out _))
+            return;
+
+        await using var uow = _db.GetDbContext();
+        await uow.GetTable<ImageOnlyChannel>()
+            .Where(x => x.GuildId == guildId && x.ChannelId == channelId)
+            .DeleteAsync();
+    }
+
+    private bool TryGetChannel(IUserMessage msg, out ITextChannel tch, out OnlyChannelSetting setting)
+    {
+        setting = default;
+        tch = msg.Channel as ITextChannel;
+
+        // Without Message Content the bot cannot see a link or a command, and would delete every message.
+        return _intents.MessageContent
+               && tch is not null
+               && _channels.TryGetValue(tch.Id, out setting)
+               && setting.GuildId == tch.GuildId;
+    }
+
 #nullable enable
     public async ValueTask<bool> ExecOnMessageAsync(IGuild? guild, IUserMessage msg)
 #nullable disable
     {
-        // Without Message Content the bot cannot see a link, and would delete every message.
-        if (!_intents.MessageContent || msg.Channel is not ITextChannel tch)
+        // a command-only channel waits until the bot knows that the message ran no command
+        if (!TryGetChannel(msg, out var tch, out var setting) || setting.Type == OnlyChannelType.Command)
             return false;
 
-        if (!_channels.TryGetValue(msg.Channel.Id, out var setting) || setting.GuildId != tch.GuildId)
+        if (!await ShouldDeleteAsync(tch, msg, setting))
             return false;
 
-        return await HandleOnlyChannel(tch, msg, setting);
+        if (setting.Punishment == OnlyChannelPunishment.Lock && AddUserTicket(tch.GuildId, msg.Author.Id))
+        {
+            try
+            {
+                await tch.AddPermissionOverwriteAsync(msg.Author, new(sendMessages: PermValue.Deny));
+            }
+            catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.Forbidden)
+            {
+                await DisableOnceAsync(tch.GuildId, tch.Id);
+                return false;
+            }
+
+            Log.Warning("{Type}-Only Channel: User {User} [{UserId}] has been banned from typing in the channel [{ChannelId}]",
+                setting.Type,
+                msg.Author,
+                msg.Author.Id,
+                msg.Channel.Id);
+        }
+
+        QueueDelete(msg);
+        return true;
     }
 
-    private async Task<bool> HandleOnlyChannel(ITextChannel tch, IUserMessage msg, OnlyChannelSetting setting)
+#nullable enable
+    public async ValueTask ExecOnNoCommandAsync(IGuild? guild, IUserMessage msg)
+#nullable disable
     {
-        if (setting.Type == OnlyChannelType.Image)
+        if (guild is null
+            || !TryGetChannel(msg, out var tch, out var setting)
+            || setting.Type != OnlyChannelType.Command)
+            return;
+
+        if (await ShouldDeleteAsync(tch, msg, setting))
+            QueueDelete(msg);
+    }
+
+    private void QueueDelete(IUserMessage msg)
+    {
+        var channelId = msg.Channel.Id;
+        if (_pending.AddOrUpdate(channelId, 1, static (_, n) => n + 1) > MAX_PENDING_PER_CHANNEL)
         {
-            if (msg.Attachments.Any(x => x is { Height: > 0, Width: > 0 }))
-                return false;
+            ReleasePending(channelId);
+            _channelDropWarning.Dropped();
+            return;
         }
-        else
-        {
-            if (msg.Content.TryGetUrlPath(out _))
-                return false;
-        }
-        
-        var user = await tch.Guild.GetUserAsync(msg.Author.Id)
-                   ?? await _client.Rest.GetGuildUserAsync(tch.GuildId, msg.Author.Id);
+
+        _deleteQueue.Writer.TryWrite(msg);
+    }
+
+    // only only-channels add an entry, so the map stays small
+    private void ReleasePending(ulong channelId)
+        => _pending.AddOrUpdate(channelId, 0, static (_, n) => Math.Max(0, n - 1));
+
+    // True when the message breaks the rule of the channel and the bot can delete it.
+    // A command-only channel calls this only for a message which ran no command.
+    public async ValueTask<bool> ShouldDeleteAsync(ITextChannel tch, IUserMessage msg, OnlyChannelSetting setting)
+    {
+        // an alias, the AI agent or a scheduled command runs as the member, but the member did not type it
+        if (msg is DoAsUserMessage || msg.Author.IsBot || msg.Author.IsWebhook)
+            return false;
+
+        if (setting.Type == OnlyChannelType.Image && msg.Attachments.Any(x => x is { Height: > 0, Width: > 0 }))
+            return false;
+
+        if (setting.Type == OnlyChannelType.Link && msg.Content.TryGetUrlPath(out _))
+            return false;
+
+        // the gateway sends the member with each message, so no REST call is needed
+        var user = msg.Author as IGuildUser
+                   ?? await tch.Guild.GetUserAsync(msg.Author.Id, CacheMode.CacheOnly);
 
         if (user is null)
             return false;
 
-        // ignore owner and admin
         if (user.Id == tch.Guild.OwnerId || user.GuildPermissions.Administrator)
-        {
-            Log.Information("{Type}-Only Channel: Ignoring owner or admin ({ChannelId})", setting.Type, msg.Channel.Id);
             return false;
-        }
 
         // ignore users higher in hierarchy
         var botUser = await tch.Guild.GetCurrentUserAsync();
@@ -221,36 +381,8 @@ public sealed class SomethingOnlyChannelService : IExecOnMessage
         // manage roles is the channel's Manage Permissions, needed for the overwrite which stops the user
         if (!botPerms.ManageMessages || (isLock && (!botPerms.ManageChannel || !botPerms.ManageRoles)))
         {
-            await DisableAsync(tch.GuildId, tch.Id);
+            await DisableOnceAsync(tch.GuildId, tch.Id);
             return false;
-        }
-
-        if (isLock && AddUserTicket(tch.GuildId, msg.Author.Id))
-        {
-            try
-            {
-                await tch.AddPermissionOverwriteAsync(msg.Author, new(sendMessages: PermValue.Deny));
-            }
-            catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.Forbidden)
-            {
-                await DisableAsync(tch.GuildId, tch.Id);
-                return false;
-            }
-
-            Log.Warning("{Type}-Only Channel: User {User} [{UserId}] has been banned from typing in the channel [{ChannelId}]",
-                setting.Type,
-                msg.Author,
-                msg.Author.Id,
-                msg.Channel.Id);
-        }
-
-        try
-        {
-            await _deleteQueue.Writer.WriteAsync(msg);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Error deleting message {MessageId} in image-only channel {ChannelId}", msg.Id, tch.Id);
         }
 
         return true;

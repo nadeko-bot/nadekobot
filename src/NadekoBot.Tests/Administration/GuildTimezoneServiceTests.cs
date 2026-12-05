@@ -58,6 +58,15 @@ public class GuildTimezoneServiceTests
         Assert.That(GuildTimezoneService.TryFindTimeZone("Nowhere/Atlantis"), Is.Null);
         Assert.That(GuildTimezoneService.TryFindTimeZone("   "), Is.Null);
 
+        // Windows ids and zone files such as Etc/UTC are not in the system list, but they worked before
+        Assert.That(GuildTimezoneService.TryFindTimeZone("GMT Standard Time"), Is.Not.Null);
+        Assert.That(GuildTimezoneService.TryFindTimeZone("Etc/UTC"), Is.Not.Null);
+
+        // a path must not reach the file lookup of the system
+        Assert.That(GuildTimezoneService.TryFindTimeZone("/etc/localtime"), Is.Null);
+        Assert.That(GuildTimezoneService.TryFindTimeZone("../zoneinfo/Europe/Berlin"), Is.Null);
+        Assert.That(GuildTimezoneService.TryFindTimeZone("Europe\\Berlin"), Is.Null);
+
         Assert.That(ConfigParsers.TimeZoneId(" America/New_York ", out var id), Is.True);
         Assert.That(id, Is.EqualTo("America/New_York"));
         Assert.That(ConfigParsers.TimeZoneId("berlin", out id), Is.True);

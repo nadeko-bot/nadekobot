@@ -85,7 +85,7 @@ public static class HealthEndpoints
 
         var logChannels = await ctx.GetTable<LogChannel>()
             .Where(x => x.GuildId == guildId)
-            .Select(x => x.ChannelId)
+            .Select(x => new { x.ChannelId, x.LogType })
             .ToArrayAsyncLinqToDB();
 
         var streamChannels = await ctx.GetTable<FollowedStream>()
@@ -108,9 +108,10 @@ public static class HealthEndpoints
             selfAssignRoles,
             reactionRoles,
             buttonRoles,
-            logChannels,
+            Array.ConvertAll(logChannels, static x => x.ChannelId),
             streamChannels,
-            repeaters);
+            repeaters,
+            Array.Exists(logChannels, static x => x.LogType == LogType.UserKicked));
     }
 
     // A timer which is already due waits only for the next check, so it does not count.

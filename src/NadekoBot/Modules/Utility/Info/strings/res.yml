@@ -13,4 +13,5 @@ no_invites: No invites on this page.
 roles: Roles
 server_info: Server info
 text_channels: 'Text: {0}'
+userinfo_roles_more: '+{0} more'
 voice_channels: 'Voice: {0}'

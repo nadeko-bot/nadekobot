@@ -12,6 +12,18 @@ ar:
   when: متى
   who_where: مَن / أين
   reminder_limit: 'يمكنك امتلاك {0} تذكيرًا نشطًا كحد أقصى، والسيرفر {1}. احذف تذكيرًا أولًا.'
+  remind_timezone: 'المنطقة الزمنية'
+  remind_time_invalid: 'هذا الوقت غير موجود في ذلك اليوم في المنطقة الزمنية `{0}`، لأن الساعة تتقدم للأمام. استخدم وقتًا آخر.'
+  remind_date_invalid: 'هذا التاريخ غير موجود.'
+  remind_time_passed: 'مرّ ذلك التاريخ والوقت.'
+  remind_tz_prompt: |-
+    ليس لديك منطقة زمنية. اختر منطقتك. يحفظها البوت ويستخدمها في كل تذكيراتك التي تحدد وقتًا أو تاريخًا.
+    ليست في القائمة؟ استخدم `{0}mytz <المدينة>` (انظر `{0}timezones`)، ثم نفّذ الأمر مرة أخرى.
+  remind_tz_use_server: 'استخدم {0} (هذا الخادم)'
+  remind_tz_placeholder: 'اختر منطقتك الزمنية'
+  remind_tz_option: '{0} - الآن {1}'
+  remind_tz_prompt_open: 'لديك بالفعل نافذة اختيار منطقة زمنية مفتوحة. اختر منطقة هناك، أو استخدم `{0}mytz <المدينة>`.'
+  remind_tz_failed: 'تعذر على البوت إنشاء التذكير. تحقق من منطقتك الزمنية بأمر `{0}mytz`، ثم نفّذ الأمر مرة أخرى.'
 
 de-DE:
   cant_read_or_send: Du kannst keine Nachrichten i
@@ -27,6 +39,18 @@ de-DE:
   when: Wann
   who_where: Wer / Wo
   reminder_limit: 'Du kannst höchstens {0} aktive Erinnerungen haben, ein Server höchstens {1}. Lösche zuerst eine Erinnerung.'
+  remind_timezone: 'Zeitzone'
+  remind_time_invalid: 'Diese Uhrzeit gibt es an diesem Tag in der Zeitzone `{0}` nicht, weil die Uhr vorgestellt wird. Wähle eine andere Uhrzeit.'
+  remind_date_invalid: 'Dieses Datum gibt es nicht.'
+  remind_time_passed: 'Dieses Datum und diese Uhrzeit liegen in der Vergangenheit.'
+  remind_tz_prompt: |-
+    Du hast keine Zeitzone. Wähle deine aus. Der Bot speichert sie und nutzt sie für alle deine Erinnerungen mit einer Uhrzeit oder einem Datum.
+    Nicht in der Liste? `{0}mytz <Stadt>` (siehe `{0}timezones`), dann führe den Befehl erneut aus.
+  remind_tz_use_server: 'Nutze {0} (dieser Server)'
+  remind_tz_placeholder: 'Wähle deine Zeitzone'
+  remind_tz_option: '{0} - jetzt {1}'
+  remind_tz_prompt_open: 'Du hast schon eine offene Zeitzonen-Abfrage. Wähle dort eine Zone, oder nutze `{0}mytz <Stadt>`.'
+  remind_tz_failed: 'Der Bot konnte die Erinnerung nicht erstellen. Prüfe deine Zeitzone mit `{0}mytz` und führe den Befehl erneut aus.'
 
 es-ES:
   cant_read_or_send: No puedes leer ni enviar mensajes a ese canal.
@@ -42,6 +66,18 @@ es-ES:
   when: Cuándo
   who_where: Quién / Dónde
   reminder_limit: 'Puedes tener como máximo {0} recordatorios activos, y un servidor como máximo {1}. Borra un recordatorio primero.'
+  remind_timezone: 'Zona horaria'
+  remind_time_invalid: 'Esa hora no existe ese día en la zona horaria `{0}`, porque el reloj se adelanta. Usa otra hora.'
+  remind_date_invalid: 'Esa fecha no existe.'
+  remind_time_passed: 'Esa fecha y hora ya pasaron.'
+  remind_tz_prompt: |-
+    No tienes zona horaria. Elige la tuya. El bot la guarda y la usa para todos tus recordatorios con una hora del reloj o una fecha.
+    ¿No está en la lista? Usa `{0}mytz <ciudad>` (mira `{0}timezones`) y vuelve a ejecutar el comando.
+  remind_tz_use_server: 'Usar {0} (este servidor)'
+  remind_tz_placeholder: 'Elige tu zona horaria'
+  remind_tz_option: '{0} - ahora {1}'
+  remind_tz_prompt_open: 'Ya tienes un selector de zona horaria abierto. Elige una zona allí, o usa `{0}mytz <ciudad>`.'
+  remind_tz_failed: 'El bot no pudo crear el recordatorio. Revisa tu zona horaria con `{0}mytz` y vuelve a ejecutar el comando.'
 
 fr-FR:
   cant_read_or_send: Vous ne pouvez pas lire ou envoyer des messages sur ce salon.
@@ -57,6 +93,18 @@ fr-FR:
   when: Quand
   who_where: Qui / Où
   reminder_limit: 'Tu peux avoir au plus {0} rappels actifs, et un serveur au plus {1}. Supprime d''abord un rappel.'
+  remind_timezone: 'Fuseau horaire'
+  remind_time_invalid: 'Cette heure n''existe pas ce jour-là dans le fuseau horaire `{0}`, car l''horloge avance d''une heure. Utilisez une autre heure.'
+  remind_date_invalid: 'Cette date n''existe pas.'
+  remind_time_passed: 'Cette date et cette heure sont passées.'
+  remind_tz_prompt: |-
+    Vous n'avez pas de fuseau horaire. Choisissez le vôtre. Le bot l'enregistre et l'utilise pour tous vos rappels avec une heure ou une date.
+    Il n'est pas dans la liste ? `{0}mytz <ville>` (voir `{0}timezones`), puis relancez la commande.
+  remind_tz_use_server: 'Utiliser {0} (ce serveur)'
+  remind_tz_placeholder: 'Choisissez votre fuseau horaire'
+  remind_tz_option: '{0} - maintenant {1}'
+  remind_tz_prompt_open: 'Vous avez déjà une demande de fuseau horaire ouverte. Choisissez une zone dans ce message, ou utilisez `{0}mytz <ville>`.'
+  remind_tz_failed: 'Le bot n''a pas pu créer le rappel. Vérifiez votre fuseau horaire avec `{0}mytz`, puis relancez la commande.'
 
 id-ID:
   cant_read_or_send: Kamu tidak bisa membaca atau mengirim pesan ke channel itu.
@@ -72,6 +120,18 @@ id-ID:
   when: Kapan
   who_where: Siapa / Di mana
   reminder_limit: 'Kamu bisa punya maksimal {0} pengingat aktif, dan satu server maksimal {1}. Hapus satu pengingat dulu.'
+  remind_timezone: 'Zona waktu'
+  remind_time_invalid: 'Waktu itu tidak ada di hari tersebut pada zona waktu `{0}`, karena jam dimajukan. Pakai waktu lain.'
+  remind_date_invalid: 'Tanggal itu tidak ada.'
+  remind_time_passed: 'Tanggal dan waktu itu sudah lewat.'
+  remind_tz_prompt: |-
+    Kamu belum punya zona waktu. Pilih zona waktumu. Bot menyimpannya dan memakainya untuk semua pengingatmu yang memakai jam atau tanggal.
+    Tidak ada di daftar? `{0}mytz <kota>` (lihat `{0}timezones`), lalu jalankan perintah lagi.
+  remind_tz_use_server: 'Pakai {0} (server ini)'
+  remind_tz_placeholder: 'Pilih zona waktumu'
+  remind_tz_option: '{0} - sekarang {1}'
+  remind_tz_prompt_open: 'Kamu sudah punya permintaan pilih zona waktu yang terbuka. Pilih zona di sana, atau pakai `{0}mytz <kota>`.'
+  remind_tz_failed: 'Bot tidak bisa membuat pengingat. Cek zona waktu kamu dengan `{0}mytz`, lalu jalankan perintah lagi.'
 
 ja-JP:
   cant_read_or_send: そのチャンネルへのメッセージの読み込みや送信はできません。
@@ -87,6 +147,18 @@ ja-JP:
   when: いつ
   who_where: 誰 / どこ
   reminder_limit: '有効なリマインダーは1人最大 {0} 件、サーバー全体で最大 {1} 件です。先にリマインダーを削除してください。'
+  remind_timezone: 'タイムゾーン'
+  remind_time_invalid: 'タイムゾーン `{0}` では時計が進むため、その日のその時刻は存在しません。別の時刻を指定してください。'
+  remind_date_invalid: 'その日付は存在しません。'
+  remind_time_passed: 'その日時はすでに過ぎています。'
+  remind_tz_prompt: |-
+    タイムゾーンが設定されていません。あなたのタイムゾーンを選んでください。ボットはそれを保存し、時刻や日付を指定したすべてのリマインダーで使用します。
+    一覧にない場合は `{0}mytz <都市名>` で設定し (`{0}timezones` を参照)、コマンドをもう一度実行してください。
+  remind_tz_use_server: '{0} を使う (このサーバー)'
+  remind_tz_placeholder: 'タイムゾーンを選択'
+  remind_tz_option: '{0} - 現在 {1}'
+  remind_tz_prompt_open: 'タイムゾーンの選択画面がすでに開いています。そこでゾーンを選ぶか、`{0}mytz <都市名>` を使用してください。'
+  remind_tz_failed: 'ボットはリマインダーを作成できませんでした。`{0}mytz` でタイムゾーンを確認し、コマンドをもう一度実行してください。'
 
 ko-KR:
   cant_read_or_send: 해당 채널에서 메시지를 읽거나 보낼 수 없어요.
@@ -102,6 +174,18 @@ ko-KR:
   when: 시간
   who_where: 대상 / 위치
   reminder_limit: '활성 알림은 개인당 최대 {0}개, 서버당 최대 {1}개까지 가능합니다. 먼저 알림을 삭제하세요.'
+  remind_timezone: '시간대'
+  remind_time_invalid: '`{0}` 시간대에서는 시계가 앞으로 건너뛰기 때문에 그날에는 그 시간이 존재하지 않아요. 다른 시간을 사용해 주세요.'
+  remind_date_invalid: '그 날짜는 존재하지 않아요.'
+  remind_time_passed: '그 날짜와 시간은 이미 지났어요.'
+  remind_tz_prompt: |-
+    시간대가 설정되어 있지 않아요. 시간대를 선택해 주세요. 봇이 이를 저장하고, 시각이나 날짜가 있는 모든 리마인더에 사용해요.
+    목록에 없나요? `{0}mytz <도시>`를 실행한 뒤(`{0}timezones` 참고) 명령어를 다시 실행해 주세요.
+  remind_tz_use_server: '{0} 사용 (이 서버)'
+  remind_tz_placeholder: '시간대를 선택해 주세요'
+  remind_tz_option: '{0} - 현재 {1}'
+  remind_tz_prompt_open: '이미 열려 있는 시간대 선택 창이 있어요. 거기서 시간대를 선택하거나 `{0}mytz <도시>`를 사용해 주세요.'
+  remind_tz_failed: '봇이 리마인더를 만들지 못했어요. `{0}mytz`로 시간대를 확인한 뒤 명령어를 다시 실행해 주세요.'
 
 pl-PL:
   cant_read_or_send: Nie możesz czytać ani wysyłać wiadomości na tym kanale.
@@ -117,6 +201,18 @@ pl-PL:
   when: Kiedy
   who_where: Kto / Gdzie
   reminder_limit: 'Możesz mieć najwyżej {0} aktywnych przypomnień, a serwer najwyżej {1}. Najpierw usuń przypomnienie.'
+  remind_timezone: 'Strefa czasowa'
+  remind_time_invalid: 'Ten czas nie istnieje w tym dniu w strefie czasowej `{0}`, ponieważ zegar przeskakuje do przodu. Użyj innego czasu.'
+  remind_date_invalid: 'Ta data nie istnieje.'
+  remind_time_passed: 'Ta data i czas już minęły.'
+  remind_tz_prompt: |-
+    Nie masz strefy czasowej. Wybierz swoją. Bot ją zapisuje i używa jej do wszystkich twoich przypomnień z godziną lub datą.
+    Nie ma jej na liście? `{0}mytz <miasto>` (zobacz `{0}timezones`), a potem uruchom komendę ponownie.
+  remind_tz_use_server: 'Użyj {0} (ten serwer)'
+  remind_tz_placeholder: 'Wybierz swoją strefę czasową'
+  remind_tz_option: '{0} - teraz {1}'
+  remind_tz_prompt_open: 'Masz już otwarte okno wyboru strefy czasowej. Wybierz tam strefę lub użyj `{0}mytz <miasto>`.'
+  remind_tz_failed: 'Bot nie mógł utworzyć przypomnienia. Sprawdź swoją strefę czasową komendą `{0}mytz`, a potem uruchom komendę ponownie.'
 
 pt-BR:
   cant_read_or_send: Você não pode ler ou enviar mensagens nesse canal.
@@ -132,6 +228,18 @@ pt-BR:
   when: Quando
   who_where: Quem / Onde
   reminder_limit: 'Você pode ter no máximo {0} lembretes ativos, e um servidor no máximo {1}. Apague um lembrete primeiro.'
+  remind_timezone: 'Fuso horário'
+  remind_time_invalid: 'Esse horário não existe nesse dia no fuso horário `{0}`, porque o relógio é adiantado. Use outro horário.'
+  remind_date_invalid: 'Essa data não existe.'
+  remind_time_passed: 'Essa data e hora já passaram.'
+  remind_tz_prompt: |-
+    Você não tem um fuso horário. Escolha o seu. O bot salva o fuso e o usa em todos os seus lembretes com horário ou data.
+    Não está na lista? Use `{0}mytz <cidade>` (veja `{0}timezones`) e execute o comando de novo.
+  remind_tz_use_server: 'Usar {0} (este servidor)'
+  remind_tz_placeholder: 'Escolha seu fuso horário'
+  remind_tz_option: '{0} - agora {1}'
+  remind_tz_prompt_open: 'Você já tem uma seleção de fuso horário aberta. Escolha uma zona lá ou use `{0}mytz <cidade>`.'
+  remind_tz_failed: 'O bot não pôde criar o lembrete. Verifique seu fuso horário com `{0}mytz` e execute o comando de novo.'
 
 ru-RU:
   cant_read_or_send: Вы не можете читать сообщения или отправлять сообщения в этом канале.
@@ -147,6 +255,18 @@ ru-RU:
   when: Когда
   who_where: Кто / Где
   reminder_limit: 'У вас может быть не более {0} активных напоминаний, а у сервера не более {1}. Сначала удалите напоминание.'
+  remind_timezone: 'Часовой пояс'
+  remind_time_invalid: 'Такого времени в этот день в часовом поясе `{0}` не существует, потому что часы переводят вперёд. Укажите другое время.'
+  remind_date_invalid: 'Такой даты не существует.'
+  remind_time_passed: 'Указанные дата и время уже прошли.'
+  remind_tz_prompt: |-
+    У вас нет часового пояса. Выберите свой. Бот сохранит его и будет использовать для всех ваших напоминаний с указанием времени или даты.
+    Нет в списке? `{0}mytz <город>` (см. `{0}timezones`), затем выполните команду снова.
+  remind_tz_use_server: 'Использовать {0} (этот сервер)'
+  remind_tz_placeholder: 'Выберите свой часовой пояс'
+  remind_tz_option: '{0} - сейчас {1}'
+  remind_tz_prompt_open: 'У вас уже есть открытое окно выбора часового пояса. Выберите пояс там или используйте `{0}mytz <город>`.'
+  remind_tz_failed: 'Бот не смог создать напоминание. Проверьте свой часовой пояс командой `{0}mytz`, затем выполните команду снова.'
 
 sr-Cyrl-RS:
   cant_read_or_send: Не можете читати или слати поруке у том каналу.
@@ -162,6 +282,18 @@ sr-Cyrl-RS:
   when: Када
   who_where: Ко / Где
   reminder_limit: 'Можеш имати највише {0} активних подсетника, а сервер највише {1}. Прво обриши један подсетник.'
+  remind_timezone: 'Временска зона'
+  remind_time_invalid: 'То време не постоји тог дана у временској зони `{0}`, јер се сат помера унапред. Користи друго време.'
+  remind_date_invalid: 'Тај датум не постоји.'
+  remind_time_passed: 'Тај датум и време су већ прошли.'
+  remind_tz_prompt: |-
+    Немаш временску зону. Изабери своју. Бот је чува и користи је за све твоје подсетнике са временом или датумом.
+    Није на листи? `{0}mytz <град>` (види `{0}timezones`), па поново покрени команду.
+  remind_tz_use_server: 'Користи {0} (овај сервер)'
+  remind_tz_placeholder: 'Изабери своју временску зону'
+  remind_tz_option: '{0} - сада {1}'
+  remind_tz_prompt_open: 'Већ имаш отворен избор временске зоне. Изабери зону тамо или користи `{0}mytz <град>`.'
+  remind_tz_failed: 'Бот није могао да направи подсетник. Провери своју временску зону са `{0}mytz`, па поново покрени команду.'
 
 tr-TR:
   cant_read_or_send: O kanala mesaj okuyamaz veya gönderemezsin.
@@ -177,6 +309,18 @@ tr-TR:
   when: Ne Zaman
   who_where: Kim / Nerede
   reminder_limit: 'En fazla {0} aktif hatırlatıcın olabilir, bir sunucunun ise en fazla {1}. Önce bir hatırlatıcı sil.'
+  remind_timezone: 'Saat dilimi'
+  remind_time_invalid: 'Saat ileri atladığı için bu saat, `{0}` saat diliminde o gün mevcut değil. Farklı bir saat kullan.'
+  remind_date_invalid: 'Böyle bir tarih yok.'
+  remind_time_passed: 'Bu tarih ve saat geçti.'
+  remind_tz_prompt: |-
+    Saat dilimin yok. Kendi saat dilimini seç. Bot bunu kaydeder ve saatli ya da tarihli tüm hatırlatıcılarında kullanır.
+    Listede yok mu? `{0}mytz <şehir>` yaz (bkz. `{0}timezones`), sonra komutu tekrar çalıştır.
+  remind_tz_use_server: '{0} kullan (bu sunucu)'
+  remind_tz_placeholder: 'Saat dilimini seç'
+  remind_tz_option: '{0} - şu an {1}'
+  remind_tz_prompt_open: 'Zaten açık bir saat dilimi seçimin var. Orada bir dilim seç ya da `{0}mytz <şehir>` kullan.'
+  remind_tz_failed: 'Bot hatırlatıcıyı oluşturamadı. `{0}mytz` ile saat dilimini kontrol et, sonra komutu tekrar çalıştır.'
 
 ts-TS:
   cant_read_or_send: You can't read from or send messages to that channel.
@@ -192,6 +336,18 @@ ts-TS:
   when: When
   who_where: Who / Where
   reminder_limit: 'You can have at most {0} active reminders, and a server at most {1}. Delete one first. I''m not your secretary.'
+  remind_timezone: 'Time zone'
+  remind_time_invalid: 'That time doesn''t exist on that day in the time zone `{0}`, because the clock jumps forward. Pick a different time, baka.'
+  remind_date_invalid: 'That date doesn''t exist. What were you even thinking?'
+  remind_time_passed: 'That date and time already passed. Hmph, pay attention.'
+  remind_tz_prompt: |-
+    You have no time zone. Pick yours. I save it and use it for all your reminders with a clock time or a date. Hmph, don't make me ask twice.
+    Not in the list? `{0}mytz <city>` (see `{0}timezones`), then run the command again.
+  remind_tz_use_server: 'Use {0} (this server)'
+  remind_tz_placeholder: 'Pick your time zone'
+  remind_tz_option: '{0} - now {1}'
+  remind_tz_prompt_open: 'You already have an open time zone prompt. Pick a zone there, or use `{0}mytz <city>`. Don''t open another one.'
+  remind_tz_failed: 'I couldn''t create the reminder. I-it''s not my fault, you know! Check your time zone with `{0}mytz`, then run the command again.'
 
 uk-UA:
   cant_read_or_send: Ти не можеш читати або надсилати повідомлення в цей канал.
@@ -207,6 +363,18 @@ uk-UA:
   when: Коли
   who_where: Хто / Де
   reminder_limit: 'У вас може бути щонайбільше {0} активних нагадувань, а в сервера щонайбільше {1}. Спочатку видаліть нагадування.'
+  remind_timezone: 'Часовий пояс'
+  remind_time_invalid: 'Такого часу не існує в цей день у часовому поясі `{0}`, бо годинник переходить уперед. Вкажи інший час.'
+  remind_date_invalid: 'Такої дати не існує.'
+  remind_time_passed: 'Ця дата й час уже минули.'
+  remind_tz_prompt: |-
+    У тебе немає часового поясу. Обери свій. Бот збереже його й використовуватиме для всіх твоїх нагадувань із часом або датою.
+    Немає у списку? `{0}mytz <місто>` (див. `{0}timezones`), потім запусти команду знову.
+  remind_tz_use_server: 'Використати {0} (цей сервер)'
+  remind_tz_placeholder: 'Обери свій часовий пояс'
+  remind_tz_option: '{0} - зараз {1}'
+  remind_tz_prompt_open: 'У тебе вже є відкрите вікно вибору часового поясу. Обери пояс там або скористайся `{0}mytz <місто>`.'
+  remind_tz_failed: 'Бот не зміг створити нагадування. Перевір свій часовий пояс командою `{0}mytz`, потім запусти команду знову.'
 
 vi-VN:
   cant_read_or_send: Bạn không thể đọc hoặc gửi tin nhắn đến kênh đó.
@@ -222,6 +390,18 @@ vi-VN:
   when: Khi nào
   who_where: Ai / Ở đâu
   reminder_limit: 'Bạn có tối đa {0} lời nhắc đang hoạt động, và một máy chủ tối đa {1}. Hãy xóa một lời nhắc trước.'
+  remind_timezone: 'Múi giờ'
+  remind_time_invalid: 'Thời điểm đó không tồn tại vào ngày đó trong múi giờ `{0}`, vì đồng hồ nhảy tới. Hãy dùng thời gian khác.'
+  remind_date_invalid: 'Ngày đó không tồn tại.'
+  remind_time_passed: 'Ngày và giờ đó đã qua.'
+  remind_tz_prompt: |-
+    Bạn chưa có múi giờ. Hãy chọn múi giờ của bạn. Bot sẽ lưu và dùng nó cho mọi lời nhắc có giờ hoặc ngày.
+    Không có trong danh sách? Dùng `{0}mytz <thành phố>` (xem `{0}timezones`), rồi chạy lại lệnh.
+  remind_tz_use_server: 'Dùng {0} (máy chủ này)'
+  remind_tz_placeholder: 'Chọn múi giờ của bạn'
+  remind_tz_option: '{0} - bây giờ {1}'
+  remind_tz_prompt_open: 'Bạn đã có một hộp chọn múi giờ đang mở. Hãy chọn ở đó, hoặc dùng `{0}mytz <thành phố>`.'
+  remind_tz_failed: 'Bot không thể tạo lời nhắc. Kiểm tra múi giờ của bạn bằng `{0}mytz`, rồi chạy lại lệnh.'
 
 zh-CN:
   cant_read_or_send: 您無法從該頻道閱讀或向該頻道發送消息。
@@ -237,3 +417,15 @@ zh-CN:
   when: 何時
   who_where: 誰 / 何處
   reminder_limit: '你最多可以有 {0} 个有效提醒，一个服务器最多 {1} 个。请先删除一个提醒。'
+  remind_timezone: '时区'
+  remind_time_invalid: '时区 `{0}` 在那一天没有这个时间，因为时钟向前跳过了。请换一个时间。'
+  remind_date_invalid: '该日期不存在。'
+  remind_time_passed: '该日期和时间已经过去。'
+  remind_tz_prompt: |-
+    你还没有设置时区。请选择你的时区。机器人会保存它，并用于你所有带时间或日期的提醒。
+    列表里没有？用 `{0}mytz <城市>`（见 `{0}timezones`），然后再次运行命令。
+  remind_tz_use_server: '使用 {0}（本服务器）'
+  remind_tz_placeholder: '选择你的时区'
+  remind_tz_option: '{0} - 现在 {1}'
+  remind_tz_prompt_open: '你已经有一个打开的时区选择提示。请在那边选择一个时区，或用 `{0}mytz <城市>`。'
+  remind_tz_failed: '机器人无法创建提醒。用 `{0}mytz` 检查你的时区，然后再次运行命令。'

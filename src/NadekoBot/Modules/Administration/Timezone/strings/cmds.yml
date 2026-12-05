@@ -16,3 +16,21 @@ timezones:
   params:
     - page:
         desc: The page number to display from the list of available timezones.
+mytimezone:
+  desc: |-
+    Shows your personal time zone and your time now. With a time zone, sets your time zone. Works in DMs too.
+    Reminders with a clock time or a date use your time zone, also in a server.
+    You can use a time zone id, such as `Europe/Berlin`, or a city, such as `Berlin`. Letter case does not matter. `{0}timezones` lists the ids.
+  ex:
+    - ''
+    - Berlin
+  params:
+    - {}
+    - zone:
+        desc: The time zone id or the city.
+mytimezoneremove:
+  desc: Removes your personal time zone.
+  ex:
+    - ''
+  params:
+    - {}
