@@ -115,7 +115,7 @@ public abstract class ConfigServiceBase<TSettings> : IConfigService
         File.WriteAllText(_filePath, strData);
     }
 
-    // Text props go through AddTextProp and numeric props through AddNumberProp, so that each one declares its limits.
+    // Text, numeric and picture props go through AddTextProp, AddNumberProp and AddImageProp / AddImageListProp, so that each one declares its limits.
     protected void AddParsedProp<TProp>(
         string key,
         Func<TSettings, TProp> getter,
@@ -200,6 +200,52 @@ public abstract class ConfigServiceBase<TSettings> : IConfigService
             new(type,
                 min is { } mn ? double.CreateChecked(mn) : null,
                 max is { } mx ? double.CreateChecked(mx) : null));
+    }
+
+    // Both bot types put a missing or bad picture value back to the default, so the load check is also the self-hosted one.
+    protected void AddImageProp(
+        string key,
+        Func<TSettings, Uri?> getter,
+        Action<TSettings, Uri?> setter,
+        string comment)
+    {
+        var managed = _policy.Managed;
+        Func<Uri?, bool> check = link => ImageLinks.IsValid(link, managed);
+        AddPropInternal(key,
+            getter,
+            setter,
+            ImageLinks.TryParse,
+            ImageLinks.Print,
+            comment,
+            check,
+            check,
+            null,
+            new(ConfigPropType.Image, MaxLength: ImageLinks.MAX_LENGTH),
+            nullIsInvalid: true);
+    }
+
+    // The value is one link on each line. Min and max count the links.
+    protected void AddImageListProp(
+        string key,
+        Func<TSettings, Uri[]?> getter,
+        Action<TSettings, Uri[]?> setter,
+        int min,
+        int max,
+        string comment)
+    {
+        var managed = _policy.Managed;
+        Func<Uri[]?, bool> check = links => ImageLinks.AreValid(links, min, max, managed);
+        AddPropInternal(key,
+            getter,
+            setter,
+            (string input, out Uri[]? output) => ImageLinks.TryParseList(input, max, out output),
+            ImageLinks.PrintList,
+            comment,
+            check,
+            check,
+            null,
+            new(ConfigPropType.ImageList, min, max, ImageLinks.MAX_LENGTH),
+            nullIsInvalid: true);
     }
 
     private static ConfigPropInfo InferInfoInternal<TProp>()

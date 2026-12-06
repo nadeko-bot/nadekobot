@@ -88,17 +88,15 @@ public class PlantPickService(
             .ToListAsyncLinqToDB();
     }
 
-    /// <summary>
-    ///     Get a random currency image stream, with an optional password sticked onto it.
-    /// </summary>
-    /// <param name="pass">Optional password to add to top left corner.</param>
-    /// <returns>Stream of the currency image</returns>
-    public async Task<(Stream, string)> GetRandomCurrencyImageAsync(string pass)
-    {
-        var curImg = await images.GetCurrencyImageAsync();
+    // The bot draws the password on the picture, so a drop without a picture has no password.
+    private string NewDropPassword(byte[] curImg)
+        => curImg is not null && gss.Data.Generation.HasPassword ? gs.GeneratePassword().ToUpperInvariant() : null;
 
+    // No picture (an empty currency list or a failed download) gives no stream, and the caller sends only the text.
+    private (Stream, string) ToCurrencyImage(byte[] curImg, string pass)
+    {
         if (curImg is null)
-            return (new MemoryStream(), null);
+            return (null, null);
 
         if (string.IsNullOrWhiteSpace(pass))
         {
@@ -208,7 +206,8 @@ public class PlantPickService(
                     if (dropAmount > 0)
                     {
                         var prefix = cmdHandler.GetPrefix(channel.Guild.Id);
-                        var pw = config.Generation.HasPassword ? gs.GeneratePassword().ToUpperInvariant() : null;
+                        var curImg = await images.GetCurrencyImageAsync();
+                        var pw = NewDropPassword(curImg);
                         var hasPw = !string.IsNullOrWhiteSpace(pw);
 
                         var pickLine = dropAmount == 1
@@ -224,10 +223,17 @@ public class PlantPickService(
                               + GetText(channel.GuildId, pickLine);
 
                         IUserMessage sent;
-                        var (stream, ext) = await GetRandomCurrencyImageAsync(pw);
+                        var (stream, ext) = ToCurrencyImage(curImg, pw);
 
-                        await using (stream)
-                            sent = await channel.SendFileAsync(stream, $"currency_image.{ext}", toSend);
+                        if (stream is null)
+                        {
+                            sent = await channel.SendMessageAsync(toSend);
+                        }
+                        else
+                        {
+                            await using (stream)
+                                sent = await channel.SendFileAsync(stream, $"currency_image.{ext}", toSend);
+                        }
 
                         var (total, toDelete) = await AddPlantToDatabase(channel.GuildId,
                             channel.Id,
@@ -341,13 +347,18 @@ public class PlantPickService(
         IMessageChannel ch,
         string user,
         long amount,
-        string pass)
+        string pass,
+        byte[] curImg)
     {
         try
         {
-            var (stream, ext) = await GetRandomCurrencyImageAsync(pass);
+            var (stream, ext) = ToCurrencyImage(curImg, pass);
+            var text = GetPlantText(gid, user, amount, pass);
+            if (stream is null)
+                return await ch.SendMessageAsync(text);
+
             await using (stream)
-                return await ch.SendFileAsync(stream, $"img.{ext}", GetPlantText(gid, user, amount, pass));
+                return await ch.SendFileAsync(stream, $"img.{ext}", text);
         }
         catch (Exception ex)
         {
@@ -365,13 +376,14 @@ public class PlantPickService(
         long amount)
     {
         // a chosen password would let a bot plant, then pick every merged drop without reading an image
-        var pass = gss.Data.Generation.HasPassword ? gs.GeneratePassword().ToUpperInvariant() : null;
+        var curImg = await images.GetCurrencyImageAsync();
+        var pass = NewDropPassword(curImg);
 
         // remove currency from the user who's planting
         if (await cs.RemoveAsync(userId, amount, new("put/collect", "put")))
         {
             // try to send the message with the currency image
-            var msg = await SendPlantMessageAsync(gid, ch, user, amount, pass);
+            var msg = await SendPlantMessageAsync(gid, ch, user, amount, pass, curImg);
             if (msg is null)
             {
                 // if it fails it will return null, if it returns null, refund

@@ -68,7 +68,7 @@ public sealed record EmojiDto(string Name, string Code, string Url);
 
 public sealed record ConfigDto(string Name, IReadOnlyList<ConfigPropDto> Props);
 
-// Type is one of ConfigPropTypes. Min and Max are inclusive; Options is set only for "choice".
+// Type is one of ConfigPropTypes. Min and Max are inclusive and count the links of an "imagelist"; Options is set only for "choice".
 public sealed record ConfigPropDto(
     string Prop,
     string? Value,

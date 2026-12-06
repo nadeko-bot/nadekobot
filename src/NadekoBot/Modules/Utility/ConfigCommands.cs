@@ -119,7 +119,8 @@ public partial class Utility
                     value = "-";
 
                 if (prop != "currency.sign")
-                    value = Format.Code(Format.Sanitize(value.TrimTo(1000)), "json");
+                    // Sanitize adds characters, so trim after it to stay inside the 1024 limit of an embed field.
+                    value = Format.Code(Format.Sanitize(value).TrimTo(1000), "json");
 
                 var embed = CreateEmbed()
                                .WithOkColor()

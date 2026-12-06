@@ -294,7 +294,11 @@ public static class ApiEndpoints
         if (!ConfigRegistry.TryGetProp(props, prop, out var canonical))
             return ApiErrors.PropNotFound;
 
-        if (body.Value.Length > ApiLimits.MAX_TEXT_LENGTH || !config.SetSetting(canonical, body.Value))
+        var maxLength = config.GetPropInfo(canonical)?.Type == ConfigPropType.ImageList
+            ? ApiLimits.MAX_IMAGE_LIST_LENGTH
+            : ApiLimits.MAX_TEXT_LENGTH;
+
+        if (body.Value.Length > maxLength || !config.SetSetting(canonical, body.Value))
             return ApiErrors.InvalidValue;
 
         return Results.Json(ToConfigPropDto(config, canonical), ApiJsonContext.Default.ConfigPropDto);

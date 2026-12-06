@@ -101,6 +101,8 @@ public static class ConfigPropTypes
     public const string CHOICE = "choice";
     public const string LANGUAGE = "language";
     public const string TIMEZONE = "timezone";
+    public const string IMAGE = "image";
+    public const string IMAGE_LIST = "imagelist";
 
     public static string Of(ConfigPropType type)
         => type switch
@@ -112,6 +114,8 @@ public static class ConfigPropTypes
             ConfigPropType.Choice => CHOICE,
             ConfigPropType.Language => LANGUAGE,
             ConfigPropType.Timezone => TIMEZONE,
+            ConfigPropType.Image => IMAGE,
+            ConfigPropType.ImageList => IMAGE_LIST,
             _ => TEXT
         };
 }

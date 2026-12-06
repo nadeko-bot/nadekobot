@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -80,6 +81,62 @@ public sealed class ConfigPolicyTests
 
         Assert.That(waifu.SetSetting("decay", "100"), Is.True);
         Assert.That(waifu.GetSetting("decay"), Is.EqualTo("100"));
+
+        const string imagesPath = "data/images.yml";
+        var imagesBackup = System.IO.File.ReadAllText(imagesPath);
+        try
+        {
+            var images = new ImagesConfig(new YamlSeria(), Substitute.For<IPubSub>(), new BotPolicy(true));
+            var selfHostedImages = new ImagesConfig(new YamlSeria(), Substitute.For<IPubSub>(), new BotPolicy(false));
+            var seria = new YamlSeria();
+            Assert.That(seria.Serialize(new ImageUrls()), Is.EqualTo(seria.Serialize(images.Data)), "stock links in code");
+
+            var longest = "https://example.com/" + new string('a', 488) + ".png";
+            Assert.That(images.SetSetting("xp.bg", longest), Is.True);
+            Assert.That(images.GetSetting("xp.bg"), Is.EqualTo(longest));
+            foreach (var bad in new[]
+                     {
+                         "http://example.com/a.png", "file:///etc/passwd", "https://user:pass@example.com/a.png",
+                         longest + "a", "https://example.com/a.png https://example.com/b.png"
+                     })
+                Assert.That(images.SetSetting("xp.bg", bad), Is.False, bad);
+
+            // The link schemes are the only rule which differs between the bot types.
+            Assert.That((selfHostedImages.SetSetting("xp.bg", "http://example.com/a.png"), selfHostedImages.SetSetting("xp.bg", "file:///srv/bg.png")),
+                Is.EqualTo((true, true)));
+
+            var nine = string.Join('\n', Enumerable.Range(0, 9).Select(static i => $"https://example.com/{i}.png"));
+            Assert.That(images.SetSetting("dice", nine), Is.False);
+            Assert.That(images.SetSetting("dice", nine + "\r\n\n  https://example.com/9.png  "), Is.True);
+            Assert.That(images.GetSetting("dice"), Is.EqualTo(nine + "\nhttps://example.com/9.png"));
+            Assert.That(images.SetSetting("coins.heads", ""), Is.False);
+            Assert.That((images.SetSetting("waifu.hug", ""), images.GetSetting("waifu.hug")), Is.EqualTo((true, "")));
+
+            var imagesRegistry = new ConfigRegistry([images], new BotPolicy(true));
+            var imagesDto = ((JsonHttpResult<ConfigDto>)ApiEndpoints.GetConfig("images", imagesRegistry)).Value!;
+            Assert.That(imagesDto.Props.Select(static x => (x.Prop, x.Type, x.Min, x.Max, x.MaxLength, x.Options)),
+                Is.EquivalentTo(new (string, string, double?, double?, int?, IReadOnlyList<string>?)[]
+                {
+                    ("xp.bg", "image", null, null, 512, null), ("slots.bg", "image", null, null, 512, null),
+                    ("slots.emojis", "imagelist", 7, 7, 512, null), ("dice", "imagelist", 10, 10, 512, null),
+                    ("coins.heads", "imagelist", 1, 50, 512, null), ("coins.tails", "imagelist", 1, 50, 512, null),
+                    ("currency", "imagelist", 0, 50, 512, null), ("waifu.hug", "imagelist", 0, 50, 512, null),
+                    ("waifu.kiss", "imagelist", 0, 50, 512, null), ("waifu.pat", "imagelist", 0, 50, 512, null),
+                    ("waifu.nom", "imagelist", 0, 50, 512, null)
+                }));
+
+            // Fifty long links are longer than the text limit of the API.
+            var fifty = string.Join("\r\n", Enumerable.Range(0, 50).Select(static i => $"https://example.com/{i}/" + new string('a', 480)));
+            var put = (JsonHttpResult<ConfigPropDto>)ApiEndpoints.SetConfig("images", "currency", new SetConfigRequest(fifty), imagesRegistry);
+            Assert.That(put.Value!.Value!.Split('\n'), Has.Length.EqualTo(50));
+            AssertError(ApiEndpoints.SetConfig("images", "currency", new SetConfigRequest(fifty + "\nhttps://example.com/x.png"), imagesRegistry),
+                400,
+                "invalid_value");
+        }
+        finally
+        {
+            System.IO.File.WriteAllText(imagesPath, imagesBackup);
+        }
     }
 
     [Test]
@@ -141,8 +198,10 @@ public sealed class ConfigPolicyTests
     public void FileValues_OutsideTheLimitsResetOnManagedBotsAndNullLikeTextSurvivesASave()
     {
         const string botPath = "data/bot.yml";
+        const string imagesPath = "data/images.yml";
         var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nadeko-cfg-{System.Guid.NewGuid():N}.yml");
         var botBackup = System.IO.File.Exists(botPath) ? System.IO.File.ReadAllText(botPath) : null;
+        var imagesBackup = System.IO.File.ReadAllText(imagesPath);
         try
         {
             // Self-hosted bots reset only the breaking values; both clamp.
@@ -177,6 +236,32 @@ public sealed class ConfigPolicyTests
             System.IO.File.WriteAllText(botPath, "version: 12\nprefix: ~\n");
             Assert.That(Bot().Data.Prefix, Is.EqualTo("~"));
             Assert.That(Bot().Data.Prefix, Is.EqualTo("~"));
+
+            // Both bot types start with text which is not a link, put bad and missing pictures back to the stock links,
+            // and keep an empty optional list. Only the self-hosted bot keeps the http link.
+            System.IO.File.WriteAllText(imagesPath,
+                "version: 11\nxp:\n  bg: http://example.com/bg.png\nslots:\n  bg: images/bg.png\ndice:\n  - https://example.com/0.png\n"
+                + "currency: []\nwaifu:\n  hug: []\n  kiss:\n    - ~\n");
+            string[] imageProps = ["xp.bg", "slots.bg", "coins.heads", "waifu.hug", "currency"];
+            const string stockSlotBg = "https://cdn.nadeko.bot/slots/slots_bg.png";
+            const string stockHeads = "https://cdn.nadeko.bot/coins/heads3.png";
+
+            var managedImages = new ImagesConfig(new YamlSeria(), Substitute.For<IPubSub>(), new BotPolicy(true));
+            Assert.That(imageProps.Select(managedImages.GetSetting),
+                Is.EqualTo(new[] { "https://cdn.nadeko.bot/other/xp/bg6_mini.png", stockSlotBg, stockHeads, "", "" }));
+
+            var selfHostedImages = new ImagesConfig(new YamlSeria(), Substitute.For<IPubSub>(), new BotPolicy(false));
+            Assert.That(imageProps.Select(selfHostedImages.GetSetting),
+                Is.EqualTo(new[] { "http://example.com/bg.png", stockSlotBg, stockHeads, "", "" }));
+
+            foreach (var loaded in new[] { managedImages, selfHostedImages })
+            {
+                var dice = loaded.GetSetting("dice")!.Split('\n');
+                Assert.That((dice.Length, dice[9]), Is.EqualTo((10, "https://cdn.nadeko.bot/other/dice/9.png")));
+                Assert.That(loaded.GetSetting("waifu.kiss"), Does.StartWith("https://cdn.nadeko.bot/w/kiss/kiss_0.gif\n"));
+            }
+
+            Assert.That(selfHostedImages.SetSetting("xp.bg", "file:///srv/bg.png"), Is.True);
         }
         finally
         {
@@ -185,6 +270,8 @@ public sealed class ConfigPolicyTests
                 System.IO.File.Delete(botPath);
             else
                 System.IO.File.WriteAllText(botPath, botBackup);
+
+            System.IO.File.WriteAllText(imagesPath, imagesBackup);
         }
     }
 

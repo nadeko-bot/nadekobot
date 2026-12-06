@@ -9,10 +9,12 @@ public enum ConfigPropType
     Color,
     Choice,
     Language,
-    Timezone
+    Timezone,
+    Image,
+    ImageList
 }
 
-// Min and Max are inclusive. Only values set after startup are checked, so a loaded file may hold a value outside them.
+// Min and Max are inclusive. For an image list they count the links, and MaxLength limits each link.
 public sealed record ConfigPropInfo(
     ConfigPropType Type,
     double? Min = null,

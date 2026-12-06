@@ -2,7 +2,7 @@
 
 *a,c,f,r,o,d*
 
-## [7.12.1] - TBD
+## [7.13.0] - TBD
 
 ### Added
 
@@ -16,6 +16,8 @@
     - the bot needs the View Audit Log permission
     - run `.logserver enable` again to add kicks to an existing server log
 - `.emojiroles` / `.emr` / `.er` limits a server emoji to roles, and `.emojirolesreset` / `.emrreset` removes the limit.
+- `.config images` / `.conf images` changes the pictures of the bot, such as the dice and the `.xp` background
+    - a self-hosted bot also takes `http` links and local files
 - `.chtopic` / `.cht` changes or removes the topic of any text or announcement channel.
 - `.chname` / `.chn` renames any channel or category.
 
@@ -41,6 +43,9 @@
 
 - `.remind` reads a date in your time zone, not in UTC.
 - `.userinfo` / `.uinfo` shows the highest roles first.
+- The bot starts when `images.yml` has a link which is not a URL.
+- The bot uses the stock picture for a bad value in `images.yml`.
+- `.plant` and generated currency show only the text, without a password, when the bot has no currency picture.
 
 ### Obsolete
 
@@ -54,6 +59,7 @@
 - The bot deletes the messages of image-only, link-only and command-only channels in bulk.
 - The hosted API marks kick, ban and softban notes.
 - The hosted API health check reports when the kick log lacks the View Audit Log permission.
+- The hosted API edits the pictures of the bot.
 
 ## [7.12.0] - 30.11.2026
 

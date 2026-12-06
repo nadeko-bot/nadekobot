@@ -14,6 +14,9 @@ public static class ApiLimits
 
     // A Nitro message, the longest text a command can carry.
     public const int MAX_TEXT_LENGTH = 4000;
+
+    // Twice the longest valid list, so \r, spaces and empty lines do not refuse a valid list.
+    public const int MAX_IMAGE_LIST_LENGTH = 2 * ImagesConfig.MAX_LINKS * (ImageLinks.MAX_LENGTH + 1);
     public const int MAX_KEYWORD_LENGTH = 200;
     public const int MAX_NAME_LENGTH = 100;
 
