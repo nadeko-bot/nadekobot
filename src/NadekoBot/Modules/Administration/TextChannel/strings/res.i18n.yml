@@ -1,94 +1,254 @@
 ar:
+  channel_change_ratelimited: يحدّ Discord من عدد مرات تغيير اسم القناة أو موضوعها. حاول مرة أخرى لاحقًا.
+  channel_change_refused: رفض Discord هذا التغيير.
+  channel_cmd_obsolete: 'هذا الأمر مهمل. استخدم {0}، الذي يأخذ القناة أولًا.'
+  chname_bad_channel: لا يمكن لهذا الأمر إعادة تسمية سلسلة رسائل (thread).
+  chname_set: 'تمت إعادة تسمية {0} إلى {1}.'
+  chname_too_long: 'الحد الأقصى لعدد الأحرف في اسم القناة هو {0}.'
+  chtopic_bad_channel: يغيّر هذا الأمر موضوع القنوات النصية وقنوات الإعلانات فقط.
+  chtopic_removed: 'تمت إزالة موضوع {0}.'
+  chtopic_set: 'تم تغيير موضوع {0}.'
+  chtopic_too_long: 'الحد الأقصى لعدد الأحرف في موضوع القناة هو {0}.'
   createtextchan: 'تم إنشاء القناة النصية {0}.'
   deltextchan: 'تم حذف القناة النصية {0}.'
   set_channel_name: تم تعيين اسم القناة الجديد.
   set_topic: تم تعيين موضوع القناة الجديد.
 
 de-DE:
+  channel_change_ratelimited: Discord begrenzt, wie oft der Name oder die Beschreibung eines Kanals geändert werden kann. Versuche es später erneut.
+  channel_change_refused: Discord hat die Änderung abgelehnt.
+  channel_cmd_obsolete: 'Dieser Befehl ist veraltet. Nutze {0}, bei dem der Kanal zuerst kommt.'
+  chname_bad_channel: Dieser Befehl kann keinen Thread umbenennen.
+  chname_set: '{0} wurde in {1} umbenannt.'
+  chname_too_long: 'Ein Kanalname kann höchstens {0} Zeichen haben.'
+  chtopic_bad_channel: Dieser Befehl ändert nur die Beschreibung von Text- und Ankündigungskanälen.
+  chtopic_removed: 'Beschreibung von {0} entfernt.'
+  chtopic_set: 'Beschreibung von {0} geändert.'
+  chtopic_too_long: 'Eine Kanalbeschreibung kann höchstens {0} Zeichen haben.'
   createtextchan: 'Textkanal {0} wurde erstellt.'
   deltextchan: 'Textkanal {0} gelöscht.'
   set_channel_name: Neuer Kanal Name gesetzt.
   set_topic: Neue Kanalbeschreibung festgelegt.
 
 es-ES:
+  channel_change_ratelimited: Discord limita la frecuencia con la que se puede modificar el nombre o el tema de un canal. Inténtalo de nuevo más tarde.
+  channel_change_refused: Discord rechazó el cambio.
+  channel_cmd_obsolete: 'Este comando está obsoleto. Usa {0}, que recibe primero el canal.'
+  chname_bad_channel: Este comando no puede renombrar un hilo.
+  chname_set: 'Se renombró {0} a {1}.'
+  chname_too_long: 'El nombre de un canal puede tener como máximo {0} caracteres.'
+  chtopic_bad_channel: Este comando solo cambia el tema de los canales de texto y de anuncios.
+  chtopic_removed: 'Se eliminó el tema de {0}.'
+  chtopic_set: 'Se cambió el tema de {0}.'
+  chtopic_too_long: 'El tema de un canal puede tener como máximo {0} caracteres.'
   createtextchan: 'Canal de texto {0} creado.'
   deltextchan: 'Canal de texto {0} eliminado.'
   set_channel_name: Nuevo nombre de canal configurado.
   set_topic: Nuevo tema de canal establecido.
 
 fr-FR:
+  channel_change_ratelimited: Discord limite la fréquence des modifications du nom ou du sujet d'un salon. Réessaie plus tard.
+  channel_change_refused: Discord a refusé la modification.
+  channel_cmd_obsolete: 'Cette commande est obsolète. Utilise {0}, qui prend d''abord le salon.'
+  chname_bad_channel: Cette commande ne peut pas renommer un fil.
+  chname_set: '{0} a été renommé en {1}.'
+  chname_too_long: 'Le nom d''un salon peut contenir au maximum {0} caractères.'
+  chtopic_bad_channel: Cette commande change uniquement le sujet des salons textuels et des salons d'annonces.
+  chtopic_removed: 'Sujet de {0} supprimé.'
+  chtopic_set: 'Sujet de {0} modifié.'
+  chtopic_too_long: 'Le sujet d''un salon peut contenir au maximum {0} caractères.'
   createtextchan: 'Salon textuel {0} créé.'
   deltextchan: 'Salon textuel {0} supprimé.'
   set_channel_name: Nouveau nom de salon défini.
   set_topic: Nouveau thème du salon réglé.
 
 id-ID:
+  channel_change_ratelimited: Discord membatasi seberapa sering nama atau topik channel bisa diubah. Coba lagi nanti.
+  channel_change_refused: Discord menolak perubahan ini.
+  channel_cmd_obsolete: 'Perintah ini sudah usang. Gunakan {0}, yang menerima channel terlebih dahulu.'
+  chname_bad_channel: Perintah ini tidak bisa mengganti nama thread.
+  chname_set: 'Nama {0} diganti menjadi {1}.'
+  chname_too_long: 'Nama channel bisa memiliki paling banyak {0} karakter.'
+  chtopic_bad_channel: Perintah ini hanya mengubah topik channel teks dan channel pengumuman.
+  chtopic_removed: 'Topik {0} dihapus.'
+  chtopic_set: 'Topik {0} diubah.'
+  chtopic_too_long: 'Topik channel bisa memiliki paling banyak {0} karakter.'
   createtextchan: 'Channel teks {0} dibuat.'
   deltextchan: 'Channel teks {0} dihapus.'
   set_channel_name: Nama channel baru sudah dipasang.
   set_topic: Topik channel baru sudah dipasang.
 
 ja-JP:
+  channel_change_ratelimited: Discordはチャンネル名やトピックを変更できる頻度を制限しています。しばらくしてからもう一度お試しください。
+  channel_change_refused: Discordが変更を拒否しました。
+  channel_cmd_obsolete: 'このコマンドは廃止予定です。最初にチャンネルを指定する{0}を使ってください。'
+  chname_bad_channel: このコマンドではスレッドの名前を変更できません。
+  chname_set: '{0}の名前を{1}に変更しました。'
+  chname_too_long: 'チャンネル名は最大{0}文字までです。'
+  chtopic_bad_channel: このコマンドで変更できるのは、テキストチャンネルとアナウンスチャンネルのトピックだけです。
+  chtopic_removed: '{0}のトピックを削除しました。'
+  chtopic_set: '{0}のトピックを変更しました。'
+  chtopic_too_long: 'チャンネルトピックは最大{0}文字までです。'
   createtextchan: 'テキストチャンネル《{0}》が作成されました。'
   deltextchan: 'テキストチャンネル《{0}》が削除されました。'
   set_channel_name: 新しいチャンネル名が設定されました。
   set_topic: 新しいチャンネルトピックが設定されました。
 
 ko-KR:
+  channel_change_ratelimited: Discord는 채널 이름이나 주제를 변경할 수 있는 빈도를 제한해요. 나중에 다시 시도해 주세요.
+  channel_change_refused: Discord가 변경을 거부했어요.
+  channel_cmd_obsolete: '이 명령어는 더 이상 사용되지 않아요. 채널을 먼저 받는 {0}을(를) 사용해 주세요.'
+  chname_bad_channel: 이 명령어로는 스레드의 이름을 바꿀 수 없어요.
+  chname_set: '{0}의 이름을 {1}(으)로 바꿨어요.'
+  chname_too_long: '채널 이름은 최대 {0}자까지 가능해요.'
+  chtopic_bad_channel: 이 명령어는 텍스트 채널과 공지 채널의 주제만 변경해요.
+  chtopic_removed: '{0}의 주제를 삭제했어요.'
+  chtopic_set: '{0}의 주제를 변경했어요.'
+  chtopic_too_long: '채널 주제는 최대 {0}자까지 가능해요.'
   createtextchan: '텍스트 채널 {0}이(가) 생성되었어요.'
   deltextchan: '텍스트 채널 {0}이(가) 삭제되었어요.'
   set_channel_name: 새 채널 이름이 설정되었어요.
   set_topic: 새 채널 주제가 설정되었어요.
 
 pl-PL:
+  channel_change_ratelimited: Discord ogranicza, jak często można zmieniać nazwę lub temat kanału. Spróbuj ponownie później.
+  channel_change_refused: Discord odrzucił zmianę.
+  channel_cmd_obsolete: 'Ta komenda jest przestarzała. Użyj {0}, która przyjmuje najpierw kanał.'
+  chname_bad_channel: Ta komenda nie może zmienić nazwy wątku.
+  chname_set: 'Zmieniono nazwę {0} na {1}.'
+  chname_too_long: 'Nazwa kanału może mieć maksymalnie {0} znaków.'
+  chtopic_bad_channel: Ta komenda zmienia tylko temat kanałów tekstowych i kanałów ogłoszeń.
+  chtopic_removed: 'Usunięto temat kanału {0}.'
+  chtopic_set: 'Zmieniono temat kanału {0}.'
+  chtopic_too_long: 'Maksymalna liczba znaków w temacie kanału to {0}.'
   createtextchan: 'Utworzono kanał tekstowy {0}.'
   deltextchan: 'Usunięto kanał tekstowy {0}.'
   set_channel_name: Ustawiono nową nazwę kanału.
   set_topic: Ustawiono nowy temat kanału.
 
 pt-BR:
+  channel_change_ratelimited: O Discord limita a frequência com que o nome ou o tópico de um canal pode ser alterado. Tente novamente mais tarde.
+  channel_change_refused: O Discord recusou a alteração.
+  channel_cmd_obsolete: 'Este comando está obsoleto. Use {0}, que recebe o canal primeiro.'
+  chname_bad_channel: Este comando não pode renomear uma thread.
+  chname_set: '{0} foi renomeado para {1}.'
+  chname_too_long: 'O nome de um canal pode ter no máximo {0} caracteres.'
+  chtopic_bad_channel: Este comando altera apenas o tópico de canais de texto e de anúncios.
+  chtopic_removed: 'Tópico de {0} removido.'
+  chtopic_set: 'Tópico de {0} alterado.'
+  chtopic_too_long: 'O tópico de um canal pode ter no máximo {0} caracteres.'
   createtextchan: 'O canal de texto {0} foi criado.'
   deltextchan: 'O canal de texto {0} foi excluído.'
   set_channel_name: Nome de canal redefinido com sucesso.
   set_topic: Novo tópico do canal selecionado.
 
 ru-RU:
+  channel_change_ratelimited: Discord ограничивает, как часто можно менять название или тему канала. Попробуйте позже.
+  channel_change_refused: Discord отклонил изменение.
+  channel_cmd_obsolete: 'Эта команда устарела. Используйте {0}, где канал указывается первым.'
+  chname_bad_channel: Эта команда не может переименовать ветку.
+  chname_set: '{0} переименован в {1}.'
+  chname_too_long: 'Название канала может содержать не более {0} символов.'
+  chtopic_bad_channel: Эта команда меняет тему только текстовых каналов и каналов объявлений.
+  chtopic_removed: 'Тема канала {0} удалена.'
+  chtopic_set: 'Тема канала {0} изменена.'
+  chtopic_too_long: 'Тема канала может содержать не более {0} символов.'
   createtextchan: 'Текстовый канал {0} создан.'
   deltextchan: 'Текстовый канал {0} удален.'
   set_channel_name: Установлено новое имя канала.
   set_topic: Новая тема канала установлена.
 
 sr-Cyrl-RS:
+  channel_change_ratelimited: Discord ограничава колико често може да се мења име или тема канала. Покушајте поново касније.
+  channel_change_refused: Discord је одбио измену.
+  channel_cmd_obsolete: 'Ова команда је застарела. Користите {0}, где се канал наводи први.'
+  chname_bad_channel: Ова команда не може да преименује нит.
+  chname_set: '{0} је преименован у {1}.'
+  chname_too_long: 'Највећи број знакова у имену канала је {0}.'
+  chtopic_bad_channel: Ова команда мења тему само текстуалних канала и канала за обавештења.
+  chtopic_removed: 'Тема за {0} је уклоњена.'
+  chtopic_set: 'Тема за {0} је промењена.'
+  chtopic_too_long: 'Највећи број знакова у теми канала је {0}.'
   createtextchan: 'Текстуални канал {0} креиран.'
   deltextchan: 'Текстуални канал {0} обрисан.'
   set_channel_name: Ново име канала постављено.
   set_topic: Нова тема канала постављена.
 
 tr-TR:
+  channel_change_ratelimited: Discord bir kanalın adının veya konusunun ne sıklıkla değiştirilebileceğini sınırlar. Daha sonra tekrar dene.
+  channel_change_refused: Discord değişikliği reddetti.
+  channel_cmd_obsolete: 'Bu komut artık kullanılmıyor. Önce kanalı alan {0} komutunu kullan.'
+  chname_bad_channel: Bu komut bir alt başlığın adını değiştiremez.
+  chname_set: '{0} adı {1} olarak değiştirildi.'
+  chname_too_long: 'Bir kanal adı en fazla {0} karakter olabilir.'
+  chtopic_bad_channel: Bu komut yalnızca metin ve duyuru kanallarının konusunu değiştirir.
+  chtopic_removed: '{0} konusu kaldırıldı.'
+  chtopic_set: '{0} konusu değiştirildi.'
+  chtopic_too_long: 'Bir kanal konusu en fazla {0} karakter olabilir.'
   createtextchan: 'Yazı kanalı {0} oluşturuldu.'
   deltextchan: 'Yazı kanalı {0} silindi.'
   set_channel_name: Yeni kanal adı ayarlandı.
   set_topic: Yeni kanal konusu ayarlandı.
 
 ts-TS:
+  channel_change_ratelimited: D-Discord limits how often a channel name or topic can change, okay?! Try again later, baka.
+  channel_change_refused: Discord refused the change. D-don't blame me!
+  channel_cmd_obsolete: 'This command is obsolete, dummy. Use {0}, which takes the channel first. N-not that I care!'
+  chname_bad_channel: I can't rename a thread with this command! Hmph.
+  chname_set: 'Renamed {0} to {1}. It''s not like I did it for you!'
+  chname_too_long: 'A channel name can have at most {0} characters, baka!'
+  chtopic_bad_channel: This command only changes the topic of text and announcement channels. Everyone knows that!
+  chtopic_removed: 'Topic of {0} removed. Hmph.'
+  chtopic_set: 'Topic of {0} changed. D-don''t thank me!'
+  chtopic_too_long: 'A channel topic can have at most {0} characters, baka!'
   createtextchan: 'Text channel {0} created.'
   deltextchan: 'Text channel {0} deleted. I-it''s not like I''ll miss it!'
   set_channel_name: New channel name set.
   set_topic: New channel topic set.
 
 uk-UA:
+  channel_change_ratelimited: Discord обмежує, як часто можна змінювати назву або тему каналу. Спробуйте пізніше.
+  channel_change_refused: Discord відхилив зміну.
+  channel_cmd_obsolete: 'Ця команда застаріла. Використовуйте {0}, де канал вказується першим.'
+  chname_bad_channel: Ця команда не може перейменувати гілку.
+  chname_set: '{0} перейменовано на {1}.'
+  chname_too_long: 'Назва каналу може містити не більше {0} символів.'
+  chtopic_bad_channel: Ця команда змінює тему лише текстових каналів і каналів оголошень.
+  chtopic_removed: 'Тему каналу {0} видалено.'
+  chtopic_set: 'Тему каналу {0} змінено.'
+  chtopic_too_long: 'Тема каналу може містити не більше {0} символів.'
   createtextchan: 'Текстовий канал {0} створено.'
   deltextchan: 'Текстовий канал {0} видалено.'
   set_channel_name: Нову назву каналу встановлено.
   set_topic: Нову тему каналу встановлено.
 
 vi-VN:
+  channel_change_ratelimited: Discord giới hạn tần suất thay đổi tên hoặc chủ đề của một kênh. Hãy thử lại sau.
+  channel_change_refused: Discord đã từ chối thay đổi.
+  channel_cmd_obsolete: 'Lệnh này đã lỗi thời. Hãy dùng {0}, lệnh này nhận kênh trước.'
+  chname_bad_channel: Lệnh này không thể đổi tên luồng.
+  chname_set: 'Đã đổi tên {0} thành {1}.'
+  chname_too_long: 'Tên kênh có thể dài tối đa {0} ký tự.'
+  chtopic_bad_channel: Lệnh này chỉ đổi chủ đề của kênh văn bản và kênh thông báo.
+  chtopic_removed: 'Đã xóa chủ đề của {0}.'
+  chtopic_set: 'Đã đổi chủ đề của {0}.'
+  chtopic_too_long: 'Chủ đề kênh có thể dài tối đa {0} ký tự.'
   createtextchan: 'Đã tạo kênh văn bản {0}.'
   deltextchan: 'Đã xóa kênh văn bản {0}.'
   set_channel_name: Đã đặt tên kênh mới.
   set_topic: Đã đặt chủ đề kênh mới.
 
 zh-CN:
+  channel_change_ratelimited: Discord 限制了频道名称或主题的修改频率。请稍后再试。
+  channel_change_refused: Discord 拒绝了此更改。
+  channel_cmd_obsolete: '此命令已过时。请使用 {0}，它先接收频道。'
+  chname_bad_channel: 此命令无法重命名子区。
+  chname_set: '已将 {0} 重命名为 {1}。'
+  chname_too_long: '频道名称最多可包含 {0} 个字符。'
+  chtopic_bad_channel: 此命令只能更改文字频道和公告频道的主题。
+  chtopic_removed: '已删除 {0} 的主题。'
+  chtopic_set: '已更改 {0} 的主题。'
+  chtopic_too_long: '频道主题最多可包含 {0} 个字符。'
   createtextchan: '成功創建文字頻道 {0}'
   deltextchan: '文字頻道 {0} 已刪除。'
   set_channel_name: 新的頻道名稱已設定

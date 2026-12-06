@@ -1,3 +1,25 @@
+chname:
+  desc: |-
+    Renames a channel or a category of this server. Give the channel first, as a mention, an ID or a name.
+    A name can have at most 100 characters. This command cannot rename a thread.
+  ex:
+    - '#general main-chat'
+  params:
+    - channel:
+        desc: The channel or category to rename, as a mention, an ID or a name.
+      name:
+        desc: The new name of the channel.
+chtopic:
+  desc: |-
+    Changes the topic of a text or announcement channel. Give the channel first, as a mention, an ID or a name.
+    Leave out the topic to remove it. A topic can have at most 1024 characters.
+  ex:
+    - '#suggestions One suggestion, one message.'
+  params:
+    - channel:
+        desc: The text or announcement channel to change, as a mention, an ID or a name.
+      topic:
+        desc: The new topic. Leave it out to remove the topic.
 creatxtchanl:
   desc: Creates a new text channel with a given name.
   ex:
@@ -13,14 +35,18 @@ deltxtchanl:
     - toDelete:
         desc: The channel to be deleted, specified by its object reference.
 setchanlname:
-  desc: Changes the name of the current channel.
+  desc: |-
+    Obsolete. Use `{0}chname` / `{0}chn`, which takes the channel first.
+    Changes the name of the current channel.
   ex:
     - NewName
   params:
     - name:
         desc: The new name for the channel.
 settopic:
-  desc: Sets a topic on the current channel.
+  desc: |-
+    Obsolete. Use `{0}chtopic` / `{0}cht`, which takes the channel first.
+    Sets a topic on the current channel.
   ex:
     - My new topic
   params:

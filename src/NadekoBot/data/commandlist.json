@@ -2374,7 +2374,7 @@
         ".settopic",
         ".st"
       ],
-      "Description": "Sets a topic on the current channel.",
+      "Description": "Obsolete. Use `.chtopic` / `.cht`, which takes the channel first.\nSets a topic on the current channel.",
       "Usage": [
         ".settopic My new topic"
       ],
@@ -2396,13 +2396,59 @@
         ".setchanlname",
         ".schn"
       ],
-      "Description": "Changes the name of the current channel.",
+      "Description": "Obsolete. Use `.chname` / `.chn`, which takes the channel first.\nChanges the name of the current channel.",
       "Usage": [
         ".setchanlname NewName"
       ],
       "Params": [
         {
           "name": "The new name for the channel."
+        }
+      ],
+      "Submodule": "TextChannelCommands",
+      "Module": "Administration",
+      "Options": null,
+      "Requirements": [
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels Server Permission"
+      ]
+    },
+    {
+      "Aliases": [
+        ".chtopic",
+        ".cht"
+      ],
+      "Description": "Changes the topic of a text or announcement channel. Give the channel first, as a mention, an ID or a name.\nLeave out the topic to remove it. A topic can have at most 1024 characters.",
+      "Usage": [
+        ".chtopic #suggestions One suggestion, one message."
+      ],
+      "Params": [
+        {
+          "channel": "The text or announcement channel to change, as a mention, an ID or a name.",
+          "topic": "The new topic. Leave it out to remove the topic."
+        }
+      ],
+      "Submodule": "TextChannelCommands",
+      "Module": "Administration",
+      "Options": null,
+      "Requirements": [
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels Server Permission"
+      ]
+    },
+    {
+      "Aliases": [
+        ".chname",
+        ".chn"
+      ],
+      "Description": "Renames a channel or a category of this server. Give the channel first, as a mention, an ID or a name.\nA name can have at most 100 characters. This command cannot rename a thread.",
+      "Usage": [
+        ".chname #general main-chat"
+      ],
+      "Params": [
+        {
+          "channel": "The channel or category to rename, as a mention, an ID or a name.",
+          "name": "The new name of the channel."
         }
       ],
       "Submodule": "TextChannelCommands",

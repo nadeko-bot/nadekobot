@@ -16,6 +16,8 @@
     - the bot needs the View Audit Log permission
     - run `.logserver enable` again to add kicks to an existing server log
 - `.emojiroles` / `.emr` / `.er` limits a server emoji to roles, and `.emojirolesreset` / `.emrreset` removes the limit.
+- `.chtopic` / `.cht` changes or removes the topic of any text or announcement channel.
+- `.chname` / `.chn` renames any channel or category.
 
 ### Changed
 
@@ -39,6 +41,11 @@
 
 - `.remind` reads a date in your time zone, not in UTC.
 - `.userinfo` / `.uinfo` shows the highest roles first.
+
+### Obsolete
+
+- `.settopic` / `.st` is obsolete. Use `.chtopic` / `.cht`.
+- `.setchanlname` / `.schn` is obsolete. Use `.chname` / `.chn`.
 
 ### Dev
 

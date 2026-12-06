@@ -1,3 +1,13 @@
+channel_change_ratelimited: Discord limits how often a channel name or topic can change. Try again later.
+channel_change_refused: Discord refused the change.
+channel_cmd_obsolete: This command is obsolete. Use {0}, which takes the channel first.
+chname_bad_channel: This command cannot rename a thread.
+chname_set: Renamed {0} to {1}.
+chname_too_long: A channel name can have at most {0} characters.
+chtopic_bad_channel: This command changes the topic of text and announcement channels only.
+chtopic_removed: Topic of {0} removed.
+chtopic_set: Topic of {0} changed.
+chtopic_too_long: A channel topic can have at most {0} characters.
 createtextchan: Text channel {0} created.
 deltextchan: Text channel {0} deleted.
 set_channel_name: New channel name set.
