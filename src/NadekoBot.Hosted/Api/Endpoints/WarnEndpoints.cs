@@ -32,21 +32,52 @@ public static class WarnEndpoints
         return guild;
     }
 
-    private static async Task<IResult> GetWarnings(GuildRef guild, int? page, string? userId, UserPunishService svc)
+    private static async Task<IResult> GetWarnings(
+        GuildRef guildRef,
+        int? page,
+        string? userId,
+        UserPunishService svc,
+        DbService db)
     {
         ulong uid = 0;
         if (userId is not null && !ApiLimits.TryParseId(userId, out uid))
             return ApiErrors.InvalidValue;
 
+        var guild = guildRef.Guild;
         var pageNum = ApiLimits.Page(page, 1);
         var (warnings, total) = userId is not null
             ? await svc.GetUserWarnings(guild.Id, uid, pageNum)
             : await svc.GetLatestWarnings(guild.Id, pageNum);
 
-        var items = new WarningDto[warnings.Count];
+        // The name which Discord shows in the server: the nickname, then the global name, then the user name.
+        var names = new string?[warnings.Count];
+        var avatars = new string?[warnings.Count];
+        var uncached = new List<ulong>(warnings.Count);
         var i = 0;
         foreach (var w in warnings)
-            items[i++] = ToWarningDto(w);
+        {
+            if (guild.GetUser(w.UserId) is { } member
+                && (member.Nickname ?? member.GlobalName ?? member.Username) is { } name)
+            {
+                names[i] = name;
+                avatars[i] = StoredUsers.MemberAvatarUrl(member);
+            }
+            else if (!uncached.Contains(w.UserId))
+                uncached.Add(w.UserId);
+
+            i++;
+        }
+
+        var stored = await StoredUsers.ReadAsync(db, uncached);
+
+        var items = new WarningDto[warnings.Count];
+        i = 0;
+        foreach (var w in warnings)
+        {
+            var known = stored.GetValueOrDefault(w.UserId);
+            items[i] = ToWarningDto(w, names[i] ?? known.Username, avatars[i] ?? known.AvatarUrl);
+            i++;
+        }
 
         return Results.Json(new WarningListDto(total, items), ApiJsonContext.Default.WarningListDto);
     }
@@ -149,7 +180,7 @@ public static class WarnEndpoints
         return false;
     }
 
-    public static WarningDto ToWarningDto(Warning w)
+    public static WarningDto ToWarningDto(Warning w, string? username = null, string? avatarUrl = null)
         => new(
             w.Id,
             w.UserId.ToString(),
@@ -159,7 +190,9 @@ public static class WarnEndpoints
             w.Moderator ?? string.Empty,
             w.Weight,
             w.DateAdded is { } added ? DateTime.SpecifyKind(added, DateTimeKind.Utc) : null,
-            w.Kind.ToKey());
+            w.Kind.ToKey(),
+            username,
+            avatarUrl);
 
     public static WarnPunishmentDto ToWarnPunishmentDto(WarningPunishment p)
         => new(

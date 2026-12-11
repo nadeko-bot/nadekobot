@@ -6,13 +6,20 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Discord;
+using Discord.WebSocket;
+using LinqToDB;
+using LinqToDB.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Time.Testing;
+using NadekoBot.Common;
 using NadekoBot.Db.Models;
 using NadekoBot.Hosted;
 using NadekoBot.Hosted.Endpoints;
+using NadekoBot.Modules.Administration;
+using NadekoBot.Modules.Administration.Services;
 using NadekoBot.Services;
 using NadekoBot.Tests.Waifu;
+using NSubstitute;
 using NUnit.Framework;
 
 namespace NadekoBot.Tests;
@@ -250,6 +257,76 @@ public sealed class ApiHealthActivityTests
         var counts = await ActivityEndpoints.CountWarningsPerDayAsync(_db, GUILD, unixDay, ActivityEndpoints.DEFAULT_DAYS);
 
         Assert.That(counts, Is.EqualTo(new long[] { 2, 0, 0, 0, 0, 0, 1 }));
+    }
+
+    [Test]
+    public async Task JoinRoles_RefuseWhatAarRefusesAndReadWhatTheServicesSaveInOrder()
+    {
+        const ulong ROLE_A = 10, ROLE_B = 11, TOO_HIGH = 12, MANAGED = 13, EVERYONE = 14;
+        var roles = new Dictionary<ulong, HealthRole>
+        {
+            [ROLE_A] = new(5, false, false),
+            [ROLE_B] = new(6, false, false),
+            [TOO_HIGH] = new(BOT_HIERARCHY, false, false),
+            [MANAGED] = new(1, true, false),
+            [EVERYONE] = new(0, false, true)
+        };
+        var guild = new FakeGuild(new GuildPermissions(manageRoles: true), topRoleId: null, roles, new());
+        var noManageRoles = new FakeGuild(new GuildPermissions(viewChannel: true), topRoleId: null, roles, new());
+
+        (FakeGuild Guild, string?[] Ids, ulong[] Saved, object? Error)[] cases =
+        [
+            (guild, ["11", "10"], [], null),
+            (guild, [], [], null),
+            (guild, ["10", "11", "12", "99"], [], ApiErrors.LimitReached),
+            (guild, ["10", "x"], [], ApiErrors.InvalidValue),
+            (guild, [" 10"], [], ApiErrors.InvalidValue),
+            (guild, [null], [], ApiErrors.InvalidValue),
+            (guild, ["10", "10"], [], ApiErrors.InvalidValue),
+            (guild, ["14"], [], ApiErrors.InvalidValue),
+            (guild, ["13"], [], ApiErrors.InvalidValue),
+            (guild, ["99"], [], ApiErrors.RoleNotFound),
+            (guild, ["12"], [], ApiErrors.MissingPermissions),
+            (guild, ["12", "10"], [TOO_HIGH], null),
+            (noManageRoles, ["10"], [], ApiErrors.MissingPermissions),
+            (noManageRoles, ["10"], [ROLE_A], null),
+            (noManageRoles, [], [ROLE_A], null)
+        ];
+        foreach (var (g, ids, saved, error) in cases)
+            Assert.That(JoinRoleEndpoints.CheckRoles(g, ids, [..saved], out _), Is.SameAs(error), string.Join(',', ids));
+
+        // A body without one of the fields does not bind, which the API answers with 400 bad_request.
+        foreach (var body in new[] { """{"roleIds":[]}""", """{"stickyRoles":true}""", """{"roleIds":null,"stickyRoles":true}""" })
+            Assert.Throws<System.Text.Json.JsonException>(() => System.Text.Json.JsonSerializer.Deserialize(body, ApiJsonContext.Default.SetJoinRolesRequest), body);
+        Assert.That(System.Text.Json.JsonSerializer.Deserialize("""{"roleIds":["1"],"stickyRoles":false}""", ApiJsonContext.Default.SetJoinRolesRequest)!.RoleIds,
+            Is.EqualTo(new[] { "1" }));
+
+        JoinRoleEndpoints.CheckRoles(guild, ["11", "10"], [], out var parsed);
+        Assert.That(parsed, Is.EqualTo(new[] { ROLE_B, ROLE_A }));
+
+        // A read must not insert the GuildConfig row.
+        var (none, noneSticky) = await JoinRoleEndpoints.ReadAsync(_db, GUILD);
+        Assert.That((none.Count, noneSticky), Is.EqualTo((0, false)));
+        await using (var ctx = _db.GetDbContext())
+            Assert.That(await ctx.GetTable<GuildConfig>().CountAsyncLinqToDB(), Is.Zero);
+
+        var client = Substitute.For<DiscordSocketClient>();
+        var creds = Substitute.For<IBotCreds>();
+        creds.TotalShards.Returns(1);
+        var aar = new AutoAssignRoleService(client, _db, new ShardData(client, creds));
+        var sticky = new StickyRolesService(client, creds, _db);
+
+        await aar.SetAarRolesAsync(GUILD, parsed);
+        await sticky.ToggleStickyRoles(GUILD, true);
+        var (savedIds, savedSticky) = await JoinRoleEndpoints.ReadAsync(_db, GUILD);
+        Assert.That(savedIds, Is.EqualTo(new[] { ROLE_B, ROLE_A }));
+        Assert.That(savedSticky, Is.True);
+        Assert.That(aar.TryGetRoles(GUILD, out var cached) ? cached : null, Is.EqualTo(new[] { ROLE_B, ROLE_A }));
+
+        await aar.SetAarRolesAsync(GUILD, []);
+        var (cleared, stillSticky) = await JoinRoleEndpoints.ReadAsync(_db, GUILD);
+        Assert.That((cleared.Count, stillSticky), Is.EqualTo((0, true)));
+        Assert.That(aar.TryGetRoles(GUILD, out _), Is.False);
     }
 
     [Test]

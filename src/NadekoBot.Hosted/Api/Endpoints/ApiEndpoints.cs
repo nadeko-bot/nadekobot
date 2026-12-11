@@ -49,6 +49,7 @@ public static class ApiEndpoints
         guild.MapQuoteEndpoints();
         guild.MapWarnEndpoints();
         guild.MapXpEndpoints();
+        guild.MapJoinRoleEndpoints();
         guild.MapHealthEndpoints();
         return guild;
     }

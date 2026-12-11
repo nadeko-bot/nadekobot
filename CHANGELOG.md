@@ -2,6 +2,12 @@
 
 *a,c,f,r,o,d*
 
+## [7.13.1] - TBD
+
+### Dev
+
+- The hosted API reads and sets join roles, and sends member names and avatars in more lists.
+
 ## [7.13.0] - 06.12.2026
 
 ### Added

@@ -122,6 +122,8 @@ public static class ApiHost
         AddBotService<UserPunishService>(services);
         AddBotService<XpService>(services);
         AddBotService<XpFormulaService>(services);
+        AddBotService<NadekoBot.Modules.Administration.Services.AutoAssignRoleService>(services);
+        AddBotService<NadekoBot.Modules.Administration.StickyRolesService>(services);
         AddBotService<DbService>(services);
         AddBotService<IBotCredsProvider>(services);
         AddBotService<BotActivityService>(services);

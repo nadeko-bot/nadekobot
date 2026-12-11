@@ -167,7 +167,9 @@ public sealed record WarningDto(
     string Moderator,
     long Weight,
     DateTime? DateAdded,
-    string Kind);
+    string Kind,
+    string? Username = null,
+    string? AvatarUrl = null);
 
 public sealed record WarningListDto(int Total, IReadOnlyList<WarningDto> Items);
 
@@ -188,7 +190,8 @@ public sealed record XpUserDto(
     long Level,
     long LevelXp,
     long RequiredXp,
-    long TotalXp);
+    long TotalXp,
+    string? AvatarUrl = null);
 
 public sealed record XpLeaderboardDto(int Total, IReadOnlyList<XpUserDto> Items);
 
@@ -210,13 +213,19 @@ public sealed record AddXpRequest(long Amount);
 
 public sealed record SetXpLevelRequest(int Level);
 
+public sealed record JoinRolesDto(IReadOnlyList<string> RoleIds, int Max, bool StickyRoles);
+
+// Both fields must be in the body; an empty list turns auto-assign off.
+public sealed record SetJoinRolesRequest(string?[] RoleIds, bool StickyRoles);
+
 public sealed record ErrorDto(string Error);
 
 public sealed record SetCredsRequest(string ApiKey, string? Token = null, string?[]? OwnerIds = null);
 
 public sealed record OwnerDto(
     string Id,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Name = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Name = null,
+    string? AvatarUrl = null);
 
 public sealed record OwnersDto(IReadOnlyList<OwnerDto> Owners);
 

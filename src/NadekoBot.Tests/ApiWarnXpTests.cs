@@ -71,6 +71,13 @@ public sealed class ApiWarnXpTests
         Assert.That(json, Does.Contain("\"userId\":\"123456789012345678\""));
         Assert.That(json, Does.Contain("\"dateAdded\":\"2024-01-02T03:04:05Z\""));
         Assert.That(json, Does.Contain("\"kind\":\"warning\""));
+        Assert.That(json, Does.Contain("\"username\":null,\"avatarUrl\":null"));
+
+        var named = WarnEndpoints.ToWarningDto(warn, "Bob", StoredUsers.StoredAvatarUrl(warn.UserId, "a_0123456789abcdef0123456789abcdef"));
+        Assert.That((named.Username, named.AvatarUrl), Is.EqualTo(("Bob",
+            "https://cdn.discordapp.com/avatars/123456789012345678/a_0123456789abcdef0123456789abcdef.gif?size=64")));
+        foreach (var bad in new[] { null, "", "../../x", "abc?size=4096", "a b", new string('a', 65) })
+            Assert.That(StoredUsers.StoredAvatarUrl(warn.UserId, bad), Is.Null, bad);
 
         warn.Kind = WarningKind.Softban;
         Assert.That(WarnEndpoints.ToWarningDto(warn).Kind, Is.EqualTo("softban"));

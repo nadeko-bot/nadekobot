@@ -34,7 +34,6 @@ public static class OwnerEndpoints
         return Results.Json(await ReadOwnersInternalAsync(credsProvider, client, db), ApiJsonContext.Default.OwnersDto);
     }
 
-    // Names come from the cache or the names the bot stored; the bot never calls Discord only for a name.
     private static async Task<OwnersDto> ReadOwnersInternalAsync(
         IBotCredsProvider credsProvider,
         DiscordSocketClient client,
@@ -45,17 +44,26 @@ public static class OwnerEndpoints
         ownerIds.CopyTo(ids, 0);
 
         var names = new string?[ids.Length];
+        var avatars = new string?[ids.Length];
         var uncached = new List<ulong>(ids.Length);
         for (var i = 0; i < ids.Length; i++)
         {
-            if ((names[i] = client.GetUser(ids[i])?.Username) is null)
+            if (client.GetUser(ids[i]) is { Username: not null } user)
+            {
+                names[i] = user.Username;
+                avatars[i] = StoredUsers.UserAvatarUrl(user);
+            }
+            else
                 uncached.Add(ids[i]);
         }
 
-        var stored = await XpEndpoints.ReadStoredUsernamesAsync(db, uncached);
+        var stored = await StoredUsers.ReadAsync(db, uncached);
         var owners = new OwnerDto[ids.Length];
         for (var i = 0; i < ids.Length; i++)
-            owners[i] = new(ids[i].ToString(), names[i] ?? stored.GetValueOrDefault(ids[i]));
+        {
+            var known = stored.GetValueOrDefault(ids[i]);
+            owners[i] = new(ids[i].ToString(), names[i] ?? known.Username, avatars[i] ?? known.AvatarUrl);
+        }
 
         return new(owners);
     }

@@ -55,6 +55,8 @@ namespace NadekoBot.Hosted;
 [JsonSerializable(typeof(SetXpCurrencyRewardRequest))]
 [JsonSerializable(typeof(AddXpRequest))]
 [JsonSerializable(typeof(SetXpLevelRequest))]
+[JsonSerializable(typeof(JoinRolesDto))]
+[JsonSerializable(typeof(SetJoinRolesRequest))]
 [JsonSerializable(typeof(ErrorDto))]
 [JsonSerializable(typeof(SetCredsRequest))]
 [JsonSerializable(typeof(OwnersDto))]

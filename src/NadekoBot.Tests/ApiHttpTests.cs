@@ -44,6 +44,7 @@ public sealed class ApiHttpTests
     private const string API_KEY = "placeholder-key-xxxxxxxxxxxxxxxx";
     private const string OWNER_A = "105635576866156544";
     private const string OWNER_B = "145521851676884992";
+    private const string AVATAR_HASH = "0123456789abcdef0123456789abcdef";
 
     private string _dir = null!;
     private HostPaths _paths = null!;
@@ -221,7 +222,10 @@ public sealed class ApiHttpTests
         var creds = new FileCredsProvider(_paths.Creds);
         using var db = new TestDbService();
         await using (var ctx = db.GetDbContext())
-            await ctx.GetTable<DiscordUser>().InsertAsync(() => new DiscordUser { UserId = ulong.Parse(OWNER_B), Username = "stored" });
+        {
+            await ctx.GetTable<DiscordUser>().InsertAsync(() => new DiscordUser { UserId = ulong.Parse(OWNER_B), Username = "stored", AvatarId = AVATAR_HASH });
+            await ctx.GetTable<DiscordUser>().InsertAsync(() => new DiscordUser { UserId = ulong.Parse(OWNER_A), Username = DiscordUser.DEFAULT_USERNAME, AvatarId = "" });
+        }
 
         using var client = new DiscordSocketClient();
         var services = new ServiceCollection()
@@ -235,7 +239,7 @@ public sealed class ApiHttpTests
         await StartAsync(API_KEY, bridge);
         Authorize();
 
-        Assert.That(await _http!.GetStringAsync("/api/owners"), Is.EqualTo($$"""{"owners":[{"id":"{{OWNER_A}}"}]}"""));
+        Assert.That(await _http!.GetStringAsync("/api/owners"), Is.EqualTo($$"""{"owners":[{"id":"{{OWNER_A}}","avatarUrl":null}]}"""));
 
         object[] refused =
         [
@@ -257,7 +261,7 @@ public sealed class ApiHttpTests
         using var ok = await _http.PutAsync("/api/owners", Json(new { ids = new[] { OWNER_B, OWNER_A, OWNER_B } }));
         Assert.That(ok.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(await ok.Content.ReadAsStringAsync(),
-            Is.EqualTo($$"""{"owners":[{"id":"{{OWNER_B}}","name":"stored"},{"id":"{{OWNER_A}}"}]}"""));
+            Is.EqualTo($$"""{"owners":[{"id":"{{OWNER_B}}","name":"stored","avatarUrl":"https://cdn.discordapp.com/avatars/{{OWNER_B}}/{{AVATAR_HASH}}.png?size=64"},{"id":"{{OWNER_A}}","avatarUrl":null}]}"""));
 
         var expected = new[] { ulong.Parse(OWNER_B), ulong.Parse(OWNER_A) };
         Assert.That(creds.GetCreds().OwnerIds, Is.EqualTo(expected));

@@ -109,6 +109,8 @@ public sealed class ApiContractTests
         "PUT /api/guilds/{guildId}/xp/users/{userId}/level",
         "DELETE /api/guilds/{guildId}/xp/users/{userId}",
         "DELETE /api/guilds/{guildId}/xp",
+        "GET /api/guilds/{guildId}/join-roles",
+        "PUT /api/guilds/{guildId}/join-roles",
         "GET /api/guilds/{guildId}/health",
         "GET /api/guilds/{guildId}/activity",
         "GET /api/guilds/{guildId}/music",

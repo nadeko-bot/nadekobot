@@ -55,39 +55,35 @@ public static class XpEndpoints
         var formula = formulaSvc.GetFormula(guild.Id);
 
         var names = new string?[users.Count];
+        var avatars = new string?[users.Count];
         var uncached = new List<ulong>(users.Count);
         var i = 0;
         foreach (var u in users)
         {
-            if ((names[i++] = guild.GetUser(u.UserId)?.Username) is null)
+            if (guild.GetUser(u.UserId) is { Username: not null } member)
+            {
+                names[i] = member.Username;
+                avatars[i] = StoredUsers.MemberAvatarUrl(member);
+            }
+            else
                 uncached.Add(u.UserId);
+
+            i++;
         }
 
-        var stored = await ReadStoredUsernamesAsync(db, uncached);
+        var stored = await StoredUsers.ReadAsync(db, uncached);
 
         var items = new XpUserDto[users.Count];
         i = 0;
         foreach (var u in users)
         {
             var rank = (pageIndex * PAGE_SIZE) + i + 1;
-            var name = names[i] ?? stored.GetValueOrDefault(u.UserId);
-            items[i++] = ToXpUserDto(u, formula, rank, name);
+            var known = stored.GetValueOrDefault(u.UserId);
+            items[i] = ToXpUserDto(u, formula, rank, names[i] ?? known.Username, avatars[i] ?? known.AvatarUrl);
+            i++;
         }
 
         return Results.Json(new XpLeaderboardDto(total, items), ApiJsonContext.Default.XpLeaderboardDto);
-    }
-
-    // Members who left or are not cached on large servers still have the name the bot stored last.
-    public static async Task<Dictionary<ulong, string?>> ReadStoredUsernamesAsync(DbService db, List<ulong> userIds)
-    {
-        if (userIds.Count == 0)
-            return [];
-
-        await using var ctx = db.GetDbContext();
-        return await ctx.GetTable<DiscordUser>()
-                        .Where(x => userIds.Contains(x.UserId))
-                        .Select(x => new { x.UserId, x.Username })
-                        .ToDictionaryAsyncLinqToDB(static x => x.UserId, static x => x.Username);
     }
 
     private static async Task<IResult> GetRewards(GuildRef guild, DbService db)
@@ -258,7 +254,7 @@ public static class XpEndpoints
     public static bool IsRewardLevel(int level)
         => level is >= ApiLimits.MIN_REWARD_LEVEL and <= ApiLimits.MAX_XP_LEVEL;
 
-    public static XpUserDto ToXpUserDto(UserXpStats stats, XpFormula formula, int rank, string? username)
+    public static XpUserDto ToXpUserDto(UserXpStats stats, XpFormula formula, int rank, string? username, string? avatarUrl = null)
     {
         var levelStats = new LevelStats(stats.Xp, formula.A, formula.C);
         return new XpUserDto(
@@ -268,6 +264,7 @@ public static class XpEndpoints
             levelStats.Level,
             levelStats.LevelXp,
             levelStats.RequiredXp,
-            levelStats.TotalXp);
+            levelStats.TotalXp,
+            avatarUrl);
     }
 }
