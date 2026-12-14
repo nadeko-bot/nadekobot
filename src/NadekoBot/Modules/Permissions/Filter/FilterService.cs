@@ -1,5 +1,6 @@
 #nullable disable
 using System.Collections.Frozen;
+using System.Net;
 using LinqToDB;
 using LinqToDB.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -30,24 +31,40 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
     public int Priority
         => int.MaxValue - 1;
 
+    private const int MAX_PAUSED_CHANNELS = 1_000;
+    private static readonly TimeSpan _deletePause = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan _deleteTimeout = TimeSpan.FromSeconds(30);
+
+    // channel id, the end of the pause after a 403 which the cached permissions did not predict
+    private readonly ConcurrentDictionary<ulong, DateTimeOffset> _deletePausedUntil = new();
+
     private readonly DbService _db;
     private readonly ShardData _shardData;
+    private readonly TimeProvider _time;
 
-    public FilterService(DiscordSocketClient client, DbService db, ShardData shardData)
+    public FilterService(DiscordSocketClient client, DbService db, ShardData shardData, TimeProvider timeProvider = null)
     {
         _db = db;
         _shardData = shardData;
+        _time = timeProvider ?? TimeProvider.System;
 
         client.MessageUpdated += (oldData, newMsg, channel) =>
         {
             _ = Task.Run(async () =>
             {
-                var guild = (channel as ITextChannel)?.Guild;
+                try
+                {
+                    var guild = (channel as ITextChannel)?.Guild;
 
-                if (guild is null || newMsg is not IUserMessage usrMsg)
-                    return;
+                    if (guild is null || newMsg is not IUserMessage usrMsg)
+                        return;
 
-                await ExecOnMessageAsync(guild, usrMsg);
+                    await ExecOnMessageAsync(guild, usrMsg);
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning(ex, "The filter failed on an edited message in {ChannelId}", channel.Id);
+                }
             });
             return Task.CompletedTask;
         };
@@ -145,18 +162,137 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
 
         if (invites || words || links)
         {
-            try
-            {
-                await msg.DeleteAsync();
-            }
-            catch (HttpException)
-            {
-            }
-
+            await DeleteFilteredAsync(guild, msg);
             return true;
         }
 
         return false;
+    }
+
+    // A 403 counts toward Discord's limit of invalid requests, so the bot reads its cached permissions first.
+    private async Task DeleteFilteredAsync(IGuild guild, IUserMessage msg)
+    {
+        var now = _time.GetUtcNow();
+        var skip = GetDeleteBlock(await guild.GetCurrentUserAsync(), msg.Channel, now);
+        if (skip is null && _deletePausedUntil.TryGetValue(msg.Channel.Id, out var pausedUntil))
+        {
+            if (pausedUntil > now)
+                skip = "an earlier delete got 403";
+            else
+                _deletePausedUntil.TryRemove(msg.Channel.Id, out _);
+        }
+
+        if (skip is not null)
+        {
+            Log.Information("The filter did not delete a message in {GuildId} {ChannelId}: {Reason}",
+                guild.Id,
+                msg.Channel.Id,
+                skip);
+            return;
+        }
+
+        // A full rate-limit bucket waits past the request timeout, and only the token stops the wait.
+        using var cts = new CancellationTokenSource(_deleteTimeout, _time);
+        try
+        {
+            await msg.DeleteAsync(new RequestOptions { CancelToken = cts.Token });
+        }
+        catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.NotFound)
+        {
+            // someone else already deleted the message
+        }
+        catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.Forbidden)
+        {
+            PauseDeletes(msg.Channel.Id, now);
+            Log.Warning("The filter got 403 ({DiscordCode}) for a delete in {GuildId} {ChannelId} and stops deleting there for {Minutes} minutes",
+                ex.DiscordCode,
+                guild.Id,
+                msg.Channel.Id,
+                _deletePause.TotalMinutes);
+        }
+        catch (HttpException ex)
+        {
+            Log.Warning(ex, "The filter could not delete a message in {GuildId} {ChannelId}", guild.Id, msg.Channel.Id);
+        }
+        catch (Exception ex) when (ex is TimeoutException or OperationCanceledException)
+        {
+            Log.Warning("The filter delete in {GuildId} {ChannelId} timed out", guild.Id, msg.Channel.Id);
+        }
+    }
+
+    // The reason why the bot cannot delete messages in the channel, or null when it can.
+    private static string GetDeleteBlock(IGuildUser bot, IMessageChannel channel, DateTimeOffset now)
+    {
+        if (bot is null)
+            return "the cache has no member for the bot";
+
+        if (channel is not IGuildChannel guildChannel || !PermissionsIn(bot, guildChannel).ManageMessages)
+            return "the bot lacks Manage Messages";
+
+        // Discord answers each delete of a bot with a timeout with 403.
+        if (bot.TimedOutUntil is { } until && until > now)
+            return "the bot has a timeout";
+
+        return null;
+    }
+
+    // A 403 which the cached permissions did not predict is rare, so the map stays small; the cap keeps it bounded.
+    private void PauseDeletes(ulong channelId, DateTimeOffset now)
+    {
+        if (_deletePausedUntil.Count >= MAX_PAUSED_CHANNELS)
+        {
+            foreach (var (id, until) in _deletePausedUntil)
+            {
+                if (until <= now)
+                    _deletePausedUntil.TryRemove(id, out _);
+            }
+        }
+
+        if (_deletePausedUntil.Count < MAX_PAUSED_CHANNELS)
+            _deletePausedUntil[channelId] = now + _deletePause;
+    }
+
+    // A thread reads its overwrites from its parent channel, so a thread whose parent is not in the cache allows nothing.
+    public static ChannelPermissions PermissionsIn(IGuildUser user, IGuildChannel channel)
+        => channel is SocketThreadChannel { ParentChannel: null }
+            ? ChannelPermissions.None
+            : user.GetPermissions(channel);
+
+    // The channels where a filter is on and the bot cannot delete messages, sorted by their position.
+    public static IReadOnlyList<ulong> FindChannelsWithoutDelete(SocketGuild guild, ServerFilterSettings settings)
+    {
+        var bot = guild.CurrentUser;
+        if (bot is null)
+            return [];
+
+        var found = new List<SocketGuildChannel>();
+        var seen = new HashSet<ulong>();
+
+        // A server-wide filter acts only where the bot can read the messages.
+        if (settings.FilterInvitesEnabled || settings.FilterLinksEnabled || settings.FilterWordsEnabled)
+        {
+            foreach (var ch in guild.TextChannels)
+            {
+                if (ch is not SocketThreadChannel
+                    && PermissionsIn(bot, ch) is { ViewChannel: true, ManageMessages: false }
+                    && seen.Add(ch.Id))
+                    found.Add(ch);
+            }
+        }
+
+        foreach (var id in settings.FilterInvitesChannels
+                     .Concat(settings.FilterLinksChannels)
+                     .Concat(settings.FilterWordsChannels))
+        {
+            if (guild.GetChannel(id) is not { } ch || seen.Contains(id))
+                continue;
+
+            var perms = PermissionsIn(bot, ch);
+            if ((!perms.ViewChannel || !perms.ManageMessages) && seen.Add(id))
+                found.Add(ch);
+        }
+
+        return found.OrderBy(static x => x.Position).Select(static x => x.Id).ToList();
     }
 
     private bool HasAnyFilter(ulong guildId, ulong channelId)
@@ -179,7 +315,7 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
         if (words.IsEmpty)
             return false;
 
-        if (usrMsg.Channel is ITextChannel ch && gu.GetPermissions(ch).ManageMessages)
+        if (usrMsg.Channel is ITextChannel ch && PermissionsIn(gu, ch).ManageMessages)
             return false;
 
         if (words.Matches(usrMsg.Content) || ForwardedHasFilteredWord(usrMsg.ForwardedMessages, words))
@@ -216,7 +352,7 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
         if (!InviteFilteringChannels.Contains(usrMsg.Channel.Id) && !InviteFilteringServers.Contains(guild.Id))
             return false;
 
-        if (usrMsg.Channel is ITextChannel ch && usrMsg.Author is IGuildUser gu && gu.GetPermissions(ch).ManageMessages)
+        if (usrMsg.Channel is ITextChannel ch && usrMsg.Author is IGuildUser gu && PermissionsIn(gu, ch).ManageMessages)
             return false;
 
         if (usrMsg.Content.IsDiscordInvite() || ForwardedHasInvite(usrMsg.ForwardedMessages))
@@ -242,7 +378,7 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
         if (!LinkFilteringChannels.Contains(usrMsg.Channel.Id) && !LinkFilteringServers.Contains(guild.Id))
             return false;
 
-        if (usrMsg.Channel is ITextChannel ch && usrMsg.Author is IGuildUser gu && gu.GetPermissions(ch).ManageMessages)
+        if (usrMsg.Channel is ITextChannel ch && usrMsg.Author is IGuildUser gu && PermissionsIn(gu, ch).ManageMessages)
             return false;
 
         var allowed = _allowedDomains.TryGetValue(guild.Id, out var set) ? set.Domains : null;
@@ -371,14 +507,18 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
             .Where(fi => fi.GuildId == guildId)
             .LoadWith(x => x.FilterInvitesChannelIds)
             .LoadWith(x => x.FilterLinksChannelIds)
+            .LoadWith(x => x.FilterWordsChannelIds)
             .FirstOrDefaultAsyncLinqToDB();
 
         return new()
         {
             FilterInvitesChannels = conf?.FilterInvitesChannelIds.Select(x => x.ChannelId).ToArray() ?? [],
             FilterLinksChannels = conf?.FilterLinksChannelIds.Select(x => x.ChannelId).ToArray() ?? [],
+            FilterWordsChannels = conf?.FilterWordsChannelIds.Select(x => x.ChannelId).ToArray() ?? [],
             FilterInvitesEnabled = conf?.FilterInvites ?? InviteFilteringServers.Contains(guildId),
             FilterLinksEnabled = conf?.FilterLinks ?? LinkFilteringServers.Contains(guildId),
+            FilterWordsEnabled = conf?.FilterWords ?? WordFilteringServers.Contains(guildId),
+            FilteredWordCount = GetFilteredWords(guildId).All.Count,
         };
     }
 

@@ -21,7 +21,7 @@ chnlfilterwords:
   params:
     - {}
 filterlist:
-  desc: Lists invite and link filter channels and status.
+  desc: Shows the status and the channels of the invite, link and word filters. Also lists the channels where the bot cannot delete filtered messages.
   ex:
     - ''
   params:

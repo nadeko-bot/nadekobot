@@ -26,6 +26,17 @@ ar:
   link_allow_list: نطاقات الروابط المسموح بها
   link_allow_none: تصفية الروابط لا تسمح بأي نطاق في هذا الخادم.
   link_allow_cleared: تصفية الروابط لا تسمح بأي نطاق في هذا الخادم الآن.
+  filter_list_title: 'إعدادات التصفية في الخادم'
+  filter_list_links: 'تصفية الروابط'
+  filter_list_invites: 'تصفية الدعوات'
+  filter_list_words: 'تصفية الكلمات'
+  filter_list_word_count: 'الكلمات المفلترة: {0}'
+  filter_list_more: 'و{0} أخرى'
+  filter_list_cannot_delete: 'لا يمكن للبوت حذف الرسائل المفلترة في هذه القنوات'
+  filter_list_cannot_delete_fix: 'امنح البوت صلاحيتي "عرض القنوات" و"إدارة الرسائل" في هذه القنوات.'
+  filter_list_channel_missing: '{0} (القناة غير موجودة)'
+  filter_bot_cannot_delete_server: 'لا يملك البوت صلاحية "إدارة الرسائل" في هذا الخادم. استخدم {0} لمعرفة القنوات التي لا يمكنه حذف الرسائل المفلترة فيها.'
+  filter_bot_cannot_delete_channel: 'لا يملك البوت صلاحية "إدارة الرسائل" في هذه القناة، لذلك لا يمكنه حذف الرسائل المفلترة.'
 
 de-DE:
   filter_word_add: 'Das Wort {0} wurde zu der Liste an gefilterten Wörtern hinzugefügt.'
@@ -55,6 +66,17 @@ de-DE:
   link_allow_list: Erlaubte Link-Domains
   link_allow_none: Der Link-Filter erlaubt auf diesem Server keine Domains.
   link_allow_cleared: Der Link-Filter erlaubt auf diesem Server jetzt keine Domains.
+  filter_list_title: 'Filtereinstellungen des Servers'
+  filter_list_links: 'Link-Filter'
+  filter_list_invites: 'Einladungsfilter'
+  filter_list_words: 'Wortfilter'
+  filter_list_word_count: 'Gefilterte Wörter: {0}'
+  filter_list_more: 'und {0} weitere'
+  filter_list_cannot_delete: 'Der Bot kann in diesen Kanälen gefilterte Nachrichten nicht löschen'
+  filter_list_cannot_delete_fix: 'Gib dem Bot in diesen Kanälen die Berechtigungen Kanäle ansehen und Nachrichten verwalten.'
+  filter_list_channel_missing: '{0} (Kanal nicht gefunden)'
+  filter_bot_cannot_delete_server: 'Der Bot hat auf diesem Server nicht die Berechtigung Nachrichten verwalten. Führe {0} aus, um die Kanäle zu sehen, in denen er gefilterte Nachrichten nicht löschen kann.'
+  filter_bot_cannot_delete_channel: 'Der Bot hat in diesem Kanal nicht die Berechtigung Nachrichten verwalten und kann gefilterte Nachrichten deshalb nicht löschen.'
 
 es-ES:
   filter_word_add: 'Se ha añadido la palabra {0} a la lista de palabras filtradas.'
@@ -84,6 +106,17 @@ es-ES:
   link_allow_list: Dominios de enlaces permitidos
   link_allow_none: El filtro de enlaces no permite ningún dominio en este servidor.
   link_allow_cleared: El filtro de enlaces ya no permite ningún dominio en este servidor.
+  filter_list_title: 'Configuración del filtro del servidor'
+  filter_list_links: 'Filtro de enlaces'
+  filter_list_invites: 'Filtro de invitaciones'
+  filter_list_words: 'Filtro de palabras'
+  filter_list_word_count: 'Palabras filtradas: {0}'
+  filter_list_more: 'y {0} más'
+  filter_list_cannot_delete: 'El bot no puede eliminar los mensajes filtrados en estos canales'
+  filter_list_cannot_delete_fix: 'Concede al bot los permisos Ver canales y Gestionar mensajes en estos canales.'
+  filter_list_channel_missing: '{0} (canal no encontrado)'
+  filter_bot_cannot_delete_server: 'El bot no tiene el permiso Gestionar mensajes en este servidor. Ejecuta {0} para ver los canales donde no puede eliminar los mensajes filtrados.'
+  filter_bot_cannot_delete_channel: 'El bot no tiene el permiso Gestionar mensajes en este canal, así que no puede eliminar los mensajes filtrados.'
 
 fr-FR:
   filter_word_add: 'Le mot {0} a été ajouté à la liste des mots filtrés.'
@@ -113,6 +146,17 @@ fr-FR:
   link_allow_list: Domaines de liens autorisés
   link_allow_none: Le filtre de liens n'autorise aucun domaine sur ce serveur.
   link_allow_cleared: Désormais, le filtre de liens n'autorise aucun domaine sur ce serveur.
+  filter_list_title: 'Réglages du filtre du serveur'
+  filter_list_links: 'Filtre de liens'
+  filter_list_invites: 'Filtre d''invitation'
+  filter_list_words: 'Filtre de mots'
+  filter_list_word_count: 'Mots filtrés : {0}'
+  filter_list_more: 'et {0} autres'
+  filter_list_cannot_delete: 'Le bot ne peut pas supprimer les messages filtrés dans ces salons'
+  filter_list_cannot_delete_fix: 'Donne au bot les permissions Voir les salons et Gérer les messages dans ces salons.'
+  filter_list_channel_missing: '{0} (salon introuvable)'
+  filter_bot_cannot_delete_server: 'Le bot n''a pas la permission Gérer les messages sur ce serveur. Lance {0} pour voir les salons où il ne peut pas supprimer les messages filtrés.'
+  filter_bot_cannot_delete_channel: 'Le bot n''a pas la permission Gérer les messages dans ce salon, il ne peut donc pas supprimer les messages filtrés.'
 
 id-ID:
   filter_word_add: 'Kata {0} ditambahkan ke daftar kata yang difilter.'
@@ -142,6 +186,17 @@ id-ID:
   link_allow_list: Domain link yang diizinkan
   link_allow_none: Filter link tidak mengizinkan domain apa pun di server ini.
   link_allow_cleared: Filter link sekarang tidak mengizinkan domain apa pun di server ini.
+  filter_list_title: 'Pengaturan filter server'
+  filter_list_links: 'Filter link'
+  filter_list_invites: 'Filter undangan'
+  filter_list_words: 'Filter kata'
+  filter_list_word_count: 'Kata yang difilter: {0}'
+  filter_list_more: 'dan {0} lainnya'
+  filter_list_cannot_delete: 'Bot tidak dapat menghapus pesan yang difilter di channel berikut'
+  filter_list_cannot_delete_fix: 'Beri bot izin Lihat Saluran dan Kelola Pesan di channel tersebut.'
+  filter_list_channel_missing: '{0} (channel tidak ditemukan)'
+  filter_bot_cannot_delete_server: 'Bot tidak memiliki izin Kelola Pesan di server ini. Jalankan {0} untuk melihat channel tempat bot tidak dapat menghapus pesan yang difilter.'
+  filter_bot_cannot_delete_channel: 'Bot tidak memiliki izin Kelola Pesan di channel ini, jadi bot tidak dapat menghapus pesan yang difilter.'
 
 ja-JP:
   filter_word_add: 'フィルター対象語句一覧に「{0}」を追加しました。'
@@ -171,6 +226,17 @@ ja-JP:
   link_allow_list: 許可されたリンクドメイン
   link_allow_none: このサーバーではリンクフィルターがドメインを許可していません。
   link_allow_cleared: このサーバーではリンクフィルターがドメインを許可しなくなりました。
+  filter_list_title: 'サーバーのフィルター設定'
+  filter_list_links: 'リンクフィルター'
+  filter_list_invites: '招待フィルター'
+  filter_list_words: '語句フィルター'
+  filter_list_word_count: 'フィルター対象語句: {0}'
+  filter_list_more: '他{0}件'
+  filter_list_cannot_delete: 'ボットはこれらのチャンネルでフィルター対象のメッセージを削除できません'
+  filter_list_cannot_delete_fix: 'ボットにこれらのチャンネルでの「チャンネルを見る」と「メッセージの管理」の権限を付与してください。'
+  filter_list_channel_missing: '{0}（チャンネルが見つかりません）'
+  filter_bot_cannot_delete_server: 'ボットにはこのサーバーで「メッセージの管理」権限がありません。フィルター対象のメッセージを削除できないチャンネルを確認するには、{0}を実行してください。'
+  filter_bot_cannot_delete_channel: 'ボットにはこのチャンネルで「メッセージの管理」権限がないため、フィルター対象のメッセージを削除できません。'
 
 ko-KR:
   filter_word_add: '필터링 단어 목록에 {0} 단어를 추가했어요.'
@@ -200,6 +266,17 @@ ko-KR:
   link_allow_list: 허용된 링크 도메인
   link_allow_none: 이 서버의 링크 필터는 어떤 도메인도 허용하지 않아요.
   link_allow_cleared: 이 서버의 링크 필터는 이제 어떤 도메인도 허용하지 않아요.
+  filter_list_title: '서버 필터 설정'
+  filter_list_links: '링크 필터'
+  filter_list_invites: '초대 링크 필터'
+  filter_list_words: '단어 필터'
+  filter_list_word_count: '필터링 단어: {0}'
+  filter_list_more: '외 {0}개'
+  filter_list_cannot_delete: '봇이 이 채널들에서 필터링된 메시지를 삭제할 수 없어요'
+  filter_list_cannot_delete_fix: '이 채널들에서 봇에게 채널 보기, 메시지 관리 권한을 부여하세요.'
+  filter_list_channel_missing: '{0} (채널을 찾을 수 없음)'
+  filter_bot_cannot_delete_server: '봇에게 이 서버의 메시지 관리 권한이 없어요. 필터링된 메시지를 삭제할 수 없는 채널을 보려면 {0} 명령어를 실행하세요.'
+  filter_bot_cannot_delete_channel: '봇에게 이 채널의 메시지 관리 권한이 없어서 필터링된 메시지를 삭제할 수 없어요.'
 
 pl-PL:
   filter_word_add: 'Dodano słowo {0} do listy filtrowanych słów.'
@@ -229,6 +306,17 @@ pl-PL:
   link_allow_list: Dozwolone domeny linków
   link_allow_none: Filtr linków nie pozwala na żadne domeny na tym serwerze.
   link_allow_cleared: Filtr linków nie pozwala teraz na żadne domeny na tym serwerze.
+  filter_list_title: 'Ustawienia filtrów serwera'
+  filter_list_links: 'Filtr linków'
+  filter_list_invites: 'Filtr zaproszeń'
+  filter_list_words: 'Filtr słów'
+  filter_list_word_count: 'Filtrowane słowa: {0}'
+  filter_list_more: 'i {0} więcej'
+  filter_list_cannot_delete: 'Bot nie może usuwać filtrowanych wiadomości na tych kanałach'
+  filter_list_cannot_delete_fix: 'Daj botowi uprawnienia Wyświetlanie kanałów i Zarządzanie wiadomościami na tych kanałach.'
+  filter_list_channel_missing: '{0} (nie znaleziono kanału)'
+  filter_bot_cannot_delete_server: 'Bot nie ma uprawnienia Zarządzanie wiadomościami na tym serwerze. Uruchom {0}, aby zobaczyć kanały, na których nie może usuwać filtrowanych wiadomości.'
+  filter_bot_cannot_delete_channel: 'Bot nie ma uprawnienia Zarządzanie wiadomościami na tym kanale, więc nie może usuwać filtrowanych wiadomości.'
 
 pt-BR:
   filter_word_add: 'A palavra {0} foi adicionada à lista de palavras filtradas.'
@@ -258,6 +346,17 @@ pt-BR:
   link_allow_list: Domínios de links permitidos
   link_allow_none: O filtro de links não permite nenhum domínio neste servidor.
   link_allow_cleared: O filtro de links não permite mais nenhum domínio neste servidor.
+  filter_list_title: 'Configurações do filtro do servidor'
+  filter_list_links: 'Filtro de links'
+  filter_list_invites: 'Filtro de convites'
+  filter_list_words: 'Filtro de palavras'
+  filter_list_word_count: 'Palavras filtradas: {0}'
+  filter_list_more: 'e mais {0}'
+  filter_list_cannot_delete: 'O bot não pode excluir mensagens filtradas nesses canais'
+  filter_list_cannot_delete_fix: 'Dê ao bot as permissões Ver canais e Gerenciar mensagens nesses canais.'
+  filter_list_channel_missing: '{0} (canal não encontrado)'
+  filter_bot_cannot_delete_server: 'O bot não tem a permissão Gerenciar mensagens neste servidor. Execute {0} para ver os canais onde ele não pode excluir mensagens filtradas.'
+  filter_bot_cannot_delete_channel: 'O bot não tem a permissão Gerenciar mensagens neste canal, então não pode excluir mensagens filtradas.'
 
 ru-RU:
   filter_word_add: 'Слово {0} было добавлено в список фильтрующихся слов.'
@@ -287,6 +386,17 @@ ru-RU:
   link_allow_list: Разрешённые домены ссылок
   link_allow_none: Фильтр ссылок не разрешает ни одного домена на этом сервере.
   link_allow_cleared: Теперь фильтр ссылок не разрешает ни одного домена на этом сервере.
+  filter_list_title: 'Настройки фильтров сервера'
+  filter_list_links: 'Фильтр ссылок'
+  filter_list_invites: 'Фильтр приглашений'
+  filter_list_words: 'Фильтр слов'
+  filter_list_word_count: 'Слов в фильтре: {0}'
+  filter_list_more: 'и ещё {0}'
+  filter_list_cannot_delete: 'Бот не может удалять отфильтрованные сообщения в этих каналах'
+  filter_list_cannot_delete_fix: 'Дай боту права «Просматривать каналы» и «Управлять сообщениями» в этих каналах.'
+  filter_list_channel_missing: '{0} (канал не найден)'
+  filter_bot_cannot_delete_server: 'У бота нет права «Управлять сообщениями» на этом сервере. Запусти {0}, чтобы увидеть каналы, в которых он не может удалять отфильтрованные сообщения.'
+  filter_bot_cannot_delete_channel: 'У бота нет права «Управлять сообщениями» в этом канале, поэтому он не может удалять отфильтрованные сообщения.'
 
 sr-Cyrl-RS:
   filter_word_add: 'Реч {0} додата на листу филтрираних речи.'
@@ -316,6 +426,17 @@ sr-Cyrl-RS:
   link_allow_list: Дозвољени домени линкова
   link_allow_none: Филтер линкова не дозвољава ниједан домен на овом серверу.
   link_allow_cleared: Филтер линкова сада не дозвољава ниједан домен на овом серверу.
+  filter_list_title: 'Подешавања филтера сервера'
+  filter_list_links: 'Филтер линкова'
+  filter_list_invites: 'Филтер позивница'
+  filter_list_words: 'Филтер речи'
+  filter_list_word_count: 'Филтриране речи: {0}'
+  filter_list_more: 'и још {0}'
+  filter_list_cannot_delete: 'Бот не може да брише филтриране поруке на овим каналима'
+  filter_list_cannot_delete_fix: 'Дај боту дозволе Преглед канала и Управљање порукама на овим каналима.'
+  filter_list_channel_missing: '{0} (канал није пронађен)'
+  filter_bot_cannot_delete_server: 'Бот нема дозволу Управљање порукама на овом серверу. Користи {0} да видиш канале на којима бот не може да брише филтриране поруке.'
+  filter_bot_cannot_delete_channel: 'Бот нема дозволу Управљање порукама на овом каналу, па не може да брише филтриране поруке.'
 
 tr-TR:
   filter_word_add: '{0} kelimesi filtrelenen kelimeler listesine eklendi.'
@@ -345,6 +466,17 @@ tr-TR:
   link_allow_list: İzin verilen bağlantı alan adları
   link_allow_none: Bağlantı filtresi bu sunucuda hiçbir alan adına izin vermiyor.
   link_allow_cleared: Bağlantı filtresi bu sunucuda artık hiçbir alan adına izin vermiyor.
+  filter_list_title: 'Sunucu filtre ayarları'
+  filter_list_links: 'Bağlantı filtresi'
+  filter_list_invites: 'Davet filtresi'
+  filter_list_words: 'Kelime filtresi'
+  filter_list_word_count: 'Filtrelenen kelimeler: {0}'
+  filter_list_more: 've {0} tane daha'
+  filter_list_cannot_delete: 'Bot bu kanallarda filtrelenen mesajları silemez'
+  filter_list_cannot_delete_fix: 'Bota bu kanallarda Kanalları Görüntüle ve Mesajları Yönet izinlerini ver.'
+  filter_list_channel_missing: '{0} (kanal bulunamadı)'
+  filter_bot_cannot_delete_server: 'Botun bu sunucuda Mesajları Yönet izni yok. Filtrelenen mesajları silemediği kanalları görmek için {0} komutunu çalıştır.'
+  filter_bot_cannot_delete_channel: 'Botun bu kanalda Mesajları Yönet izni yok, bu yüzden filtrelenen mesajları silemez.'
 
 ts-TS:
   filter_word_add: 'Added word {0} to the filtered words list.'
@@ -374,6 +506,17 @@ ts-TS:
   link_allow_list: Allowed link domains
   link_allow_none: The link filter allows no domains on this server.
   link_allow_cleared: The link filter allows no domains on this server now.
+  filter_list_title: 'Server filter settings'
+  filter_list_links: 'Link filter'
+  filter_list_invites: 'Invite filter'
+  filter_list_words: 'Word filter'
+  filter_list_word_count: 'Filtered words: {0}'
+  filter_list_more: 'and {0} more'
+  filter_list_cannot_delete: 'The bot cannot delete filtered messages in these channels'
+  filter_list_cannot_delete_fix: 'Give the bot the View Channel and Manage Messages permissions in these channels, baka.'
+  filter_list_channel_missing: '{0} (channel not found)'
+  filter_bot_cannot_delete_server: 'The bot does not have the Manage Messages permission on this server. Run {0} to see the channels where it cannot delete filtered messages. N-not that I care.'
+  filter_bot_cannot_delete_channel: 'The bot does not have the Manage Messages permission in this channel, so it cannot delete filtered messages.'
 
 uk-UA:
   filter_word_add: 'Слово {0} додано до списку відфільтрованих слів.'
@@ -403,6 +546,17 @@ uk-UA:
   link_allow_list: Дозволені домени посилань
   link_allow_none: Фільтр посилань не дозволяє жодного домену на цьому сервері.
   link_allow_cleared: Тепер фільтр посилань не дозволяє жодного домену на цьому сервері.
+  filter_list_title: 'Налаштування фільтрів сервера'
+  filter_list_links: 'Фільтр посилань'
+  filter_list_invites: 'Фільтр запрошень'
+  filter_list_words: 'Фільтр слів'
+  filter_list_word_count: 'Відфільтровані слова: {0}'
+  filter_list_more: 'і ще {0}'
+  filter_list_cannot_delete: 'Бот не може видаляти відфільтровані повідомлення в цих каналах'
+  filter_list_cannot_delete_fix: 'Дай боту дозволи Перегляд каналів і Керування повідомленнями в цих каналах.'
+  filter_list_channel_missing: '{0} (канал не знайдено)'
+  filter_bot_cannot_delete_server: 'Бот не має дозволу Керування повідомленнями на цьому сервері. Запусти {0}, щоб побачити канали, де він не може видаляти відфільтровані повідомлення.'
+  filter_bot_cannot_delete_channel: 'Бот не має дозволу Керування повідомленнями в цьому каналі, тому не може видаляти відфільтровані повідомлення.'
 
 vi-VN:
   filter_word_add: 'Đã thêm từ {0} vào danh sách từ bị lọc.'
@@ -432,6 +586,17 @@ vi-VN:
   link_allow_list: Tên miền liên kết được phép
   link_allow_none: Bộ lọc liên kết không cho phép tên miền nào trên máy chủ này.
   link_allow_cleared: Bộ lọc liên kết hiện không cho phép tên miền nào trên máy chủ này.
+  filter_list_title: 'Cài đặt lọc của máy chủ'
+  filter_list_links: 'Bộ lọc liên kết'
+  filter_list_invites: 'Bộ lọc lời mời'
+  filter_list_words: 'Bộ lọc từ'
+  filter_list_word_count: 'Số từ bị lọc: {0}'
+  filter_list_more: 'và {0} kênh khác'
+  filter_list_cannot_delete: 'Bot không thể xóa tin nhắn bị lọc trong các kênh này'
+  filter_list_cannot_delete_fix: 'Hãy cấp cho bot quyền Xem kênh và Quản lý tin nhắn trong các kênh này.'
+  filter_list_channel_missing: '{0} (không tìm thấy kênh)'
+  filter_bot_cannot_delete_server: 'Bot không có quyền Quản lý tin nhắn trên máy chủ này. Chạy {0} để xem các kênh mà bot không thể xóa tin nhắn bị lọc.'
+  filter_bot_cannot_delete_channel: 'Bot không có quyền Quản lý tin nhắn trong kênh này nên không thể xóa tin nhắn bị lọc.'
 
 zh-CN:
   filter_word_add: '{0} 已加入過濾詞彙列表'
@@ -461,3 +626,14 @@ zh-CN:
   link_allow_list: 允许的链接域名
   link_allow_none: 此服务器的链接过滤不允许任何域名。
   link_allow_cleared: 此服务器的链接过滤现在不允许任何域名。
+  filter_list_title: '服务器过滤设置'
+  filter_list_links: '链接过滤'
+  filter_list_invites: '邀请过滤'
+  filter_list_words: '词汇过滤'
+  filter_list_word_count: '过滤词汇：{0}'
+  filter_list_more: '以及另外 {0} 个'
+  filter_list_cannot_delete: '机器人无法在这些频道中删除已过滤的消息'
+  filter_list_cannot_delete_fix: '请在这些频道中为机器人授予查看频道和管理消息权限。'
+  filter_list_channel_missing: '{0}（频道未找到）'
+  filter_bot_cannot_delete_server: '机器人在此服务器上没有管理消息权限。运行 {0} 可查看机器人无法在其中删除已过滤消息的频道。'
+  filter_bot_cannot_delete_channel: '机器人在此频道上没有管理消息权限，因此无法删除已过滤的消息。'

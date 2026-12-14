@@ -4,8 +4,20 @@
 
 ## [7.13.1] - TBD
 
+### Changed
+
+- `.filterlist` / `.fl` shows more filter settings
+    - the word filter, with its word count and channels
+    - the channels where the bot cannot delete filtered messages
+    - long channel lists end with "and N more"
+- The commands that turn on a filter warn when the bot lacks the Manage Messages permission
+    - `.srvrfilterwords` / `.sfw` and `.chnlfilterwords` / `.cfw`
+    - `.srvrfilterinv` / `.sfi` and `.chnlfilterinv` / `.cfi`
+    - `.srvrfilterlin` / `.sfl` and `.chnlfilterlin` / `.cfl`
+
 ### Dev
 
+- The filters skip the delete call when the bot lacks Manage Messages or has a timeout.
 - The hosted API reads and sets join roles, and sends member names and avatars in more lists.
 
 ## [7.13.0] - 06.12.2026

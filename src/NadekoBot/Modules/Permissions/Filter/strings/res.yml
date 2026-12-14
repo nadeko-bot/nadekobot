@@ -25,3 +25,14 @@ link_allow_limit: "This server already allows {0} domains. Remove one before you
 link_allow_list: "Allowed link domains"
 link_allow_none: "The link filter allows no domains on this server."
 link_allow_cleared: "The link filter allows no domains on this server now."
+filter_list_title: Server filter settings
+filter_list_links: Link filter
+filter_list_invites: Invite filter
+filter_list_words: Word filter
+filter_list_word_count: "Filtered words: {0}"
+filter_list_more: "and {0} more"
+filter_list_cannot_delete: The bot cannot delete filtered messages in these channels
+filter_list_cannot_delete_fix: Give the bot the View Channel and Manage Messages permissions in these channels.
+filter_list_channel_missing: "{0} (channel not found)"
+filter_bot_cannot_delete_server: The bot does not have the Manage Messages permission on this server. Run {0} to see the channels where it cannot delete filtered messages.
+filter_bot_cannot_delete_channel: The bot does not have the Manage Messages permission in this channel, so it cannot delete filtered messages.

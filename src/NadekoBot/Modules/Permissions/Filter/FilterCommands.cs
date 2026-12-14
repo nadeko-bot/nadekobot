@@ -22,45 +22,93 @@ public partial class Permissions
             await Response().Confirm(strs.fw_cleared).SendAsync();
         }
 
+        // An embed field holds at most 1,024 characters, and a channel mention takes about 22.
+        private const int MAX_LISTED_CHANNELS = 20;
+        private const int MAX_LISTED_UNDELETABLE = 10;
+
         [Cmd]
         [RequireContext(ContextType.Guild)]
         public async Task FilterList()
         {
             var embed = CreateEmbed()
                         .WithOkColor()
-                        .WithTitle("Server filter settings");
+                        .WithTitle(GetText(strs.filter_list_title));
 
             var config = await _service.GetFilterSettings(ctx.Guild.Id);
 
             string GetEnabledEmoji(bool value)
                 => value ? "\\🟢" : "\\🔴";
 
-            async Task<string> GetChannelListAsync(IReadOnlyCollection<ulong> channels)
+            List<string> CapLines(IEnumerable<string> lines, int count, int max)
             {
-                var toReturn = (await channels
-                                      .Select(async cid =>
-                                      {
-                                          var ch = await ctx.Guild.GetChannelAsync(cid);
-                                          return ch is null
-                                              ? $"{cid} *missing*"
-                                              : $"<#{cid}>";
-                                      })
-                                      .WhenAll())
-                    .Join('\n');
+                var shown = lines.Take(max).ToList();
+                if (count > max)
+                    shown.Add(GetText(strs.filter_list_more(count - max)));
 
-                if (string.IsNullOrWhiteSpace(toReturn))
-                    return GetText(strs.no_channel_found);
-
-                return toReturn;
+                return shown;
             }
 
-            embed.AddField($"{GetEnabledEmoji(config.FilterLinksEnabled)} Filter Links",
+            async Task<string> GetChannelListAsync(IReadOnlyCollection<ulong> channels)
+            {
+                if (channels.Count == 0)
+                    return GetText(strs.no_channel_found);
+
+                var names = await channels
+                                  .Take(MAX_LISTED_CHANNELS)
+                                  .Select(async cid =>
+                                  {
+                                      var ch = await ctx.Guild.GetChannelAsync(cid);
+                                      return ch is null
+                                          ? GetText(strs.filter_list_channel_missing(cid))
+                                          : $"<#{cid}>";
+                                  })
+                                  .WhenAll();
+
+                return CapLines(names, channels.Count, MAX_LISTED_CHANNELS).Join('\n');
+            }
+
+            embed.AddField($"{GetEnabledEmoji(config.FilterLinksEnabled)} {GetText(strs.filter_list_links)}",
                 await GetChannelListAsync(config.FilterLinksChannels));
 
-            embed.AddField($"{GetEnabledEmoji(config.FilterInvitesEnabled)} Filter Invites",
+            embed.AddField($"{GetEnabledEmoji(config.FilterInvitesEnabled)} {GetText(strs.filter_list_invites)}",
                 await GetChannelListAsync(config.FilterInvitesChannels));
 
+            embed.AddField($"{GetEnabledEmoji(config.FilterWordsEnabled)} {GetText(strs.filter_list_words)}",
+                GetText(strs.filter_list_word_count(config.FilteredWordCount))
+                + "\n"
+                + await GetChannelListAsync(config.FilterWordsChannels));
+
+            var undeletable = FilterService.FindChannelsWithoutDelete((SocketGuild)ctx.Guild, config);
+            if (undeletable.Count > 0)
+            {
+                var lines = CapLines(undeletable.Select(static id => $"<#{id}>"),
+                    undeletable.Count,
+                    MAX_LISTED_UNDELETABLE);
+                lines.Add(GetText(strs.filter_list_cannot_delete_fix));
+                embed.AddField(GetText(strs.filter_list_cannot_delete), lines.Join('\n'));
+            }
+
             await Response().Embed(embed).SendAsync();
+        }
+
+        // The filters delete nothing without Manage Messages, so the admin learns it when a filter turns on.
+        private async Task WarnIfBotCannotDeleteAsync(bool serverWide)
+        {
+            if (((SocketGuild)ctx.Guild).CurrentUser is not { } bot)
+                return;
+
+            var canDelete = serverWide
+                ? bot.GuildPermissions.ManageMessages
+                : FilterService.PermissionsIn(bot, (IGuildChannel)ctx.Channel).ManageMessages;
+
+            if (canDelete)
+                return;
+
+            await Response()
+                  .Pending(serverWide
+                      ? strs.filter_bot_cannot_delete_server(Format.Code(prefix + "filterlist"))
+                      : strs.filter_bot_cannot_delete_channel)
+                  .SendAsync();
         }
 
         [Cmd]
@@ -74,6 +122,7 @@ public partial class Permissions
             if (enabled)
             {
                 await Response().Confirm(strs.invite_filter_server_on).SendAsync();
+                await WarnIfBotCannotDeleteAsync(serverWide: true);
                 await WarnIfNoMessageContentAsync("srvrfilterinv");
             }
             else
@@ -93,6 +142,7 @@ public partial class Permissions
             if (enabled)
             {
                 await Response().Confirm(strs.invite_filter_channel_on).SendAsync();
+                await WarnIfBotCannotDeleteAsync(serverWide: false);
                 await WarnIfNoMessageContentAsync("chnlfilterinv");
             }
             else
@@ -112,6 +162,7 @@ public partial class Permissions
             if (enabled)
             {
                 await Response().Confirm(strs.link_filter_server_on).SendAsync();
+                await WarnIfBotCannotDeleteAsync(serverWide: true);
                 await WarnIfNoMessageContentAsync("srvrfilterlin");
             }
             else
@@ -131,6 +182,7 @@ public partial class Permissions
             if (enabled)
             {
                 await Response().Confirm(strs.link_filter_channel_on).SendAsync();
+                await WarnIfBotCannotDeleteAsync(serverWide: false);
                 await WarnIfNoMessageContentAsync("chnlfilterlin");
             }
             else
@@ -212,6 +264,7 @@ public partial class Permissions
             if (enabled)
             {
                 await Response().Confirm(strs.word_filter_server_on).SendAsync();
+                await WarnIfBotCannotDeleteAsync(serverWide: true);
                 await WarnIfNoMessageContentAsync("srvrfilterwords");
             }
             else
@@ -231,6 +284,7 @@ public partial class Permissions
             if (enabled)
             {
                 await Response().Confirm(strs.word_filter_channel_on).SendAsync();
+                await WarnIfBotCannotDeleteAsync(serverWide: false);
                 await WarnIfNoMessageContentAsync("chnlfilterwords");
             }
             else
