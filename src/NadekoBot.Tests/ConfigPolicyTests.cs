@@ -149,7 +149,7 @@ public sealed class ConfigPolicyTests
         [
             ["bot", "checkforupdates"], ["BOT", "Console.Type"], ["patron", "enabled"], ["music", "maxcachesizegb"],
             ["searches", "WEBENGINE"], ["searches", "imgEngine"],
-            ["searches", "ytProvider"]
+            ["searches", "ytProvider"], ["searches", "ytdlpStreamChecks"]
         ];
 
         foreach (var pair in locked)

@@ -5,7 +5,7 @@ namespace NadekoBot.Modules.Searches;
 public sealed class SearchesConfig
 {
     [Comment("DO NOT CHANGE THE VERSION MANUALLY")]
-    public int Version { get; set; } = 7;
+    public int Version { get; set; } = 8;
 
     [Comment("""
              Which engine should .search command
@@ -72,6 +72,13 @@ public sealed class SearchesConfig
              You check that by opening an api endpoint in your browser. For example: https://my-invidious-instance.mydomain.com/api/v1/trending
              """)]
     public List<string> InvidiousInstances { get; set; } = new List<string>();
+
+    [Comment("""
+             Whether a self-hosted bot checks YouTube live streams for .streamadd with yt-dlp.
+             The bot uses the first source which is set: an instance in 'invidiousInstances', the music service, then yt-dlp.
+             yt-dlp must be installed. A bot of a hosting service ignores this setting.
+             """)]
+    public bool YtdlpStreamChecks { get; set; } = true;
 
     [Comment("Maximum number of followed streams per server")]
     public FollowedStreamConfig FollowedStreams { get; set; } = new FollowedStreamConfig();

@@ -45,6 +45,13 @@ public class SearchesConfigService : ConfigServiceBase<SearchesConfig>
             "Url of the NadekoBot music service which the 'service' ytProvider uses",
             static v => v.Length == 0 || MusicServiceClient.ParseBaseUrl(v) is not null);
 
+        AddParsedProp("ytdlpStreamChecks",
+            static sc => sc.YtdlpStreamChecks,
+            static (sc, v) => sc.YtdlpStreamChecks = v,
+            bool.TryParse,
+            ConfigPrinters.ToString,
+            "Whether a self-hosted bot checks YouTube live streams with yt-dlp when it has no Invidious instance and no music service");
+
         AddNumberProp("followedStreams.maxCount",
             static sc => sc.FollowedStreams.MaxCount,
             static (sc, v) => sc.FollowedStreams.MaxCount = v,
@@ -90,6 +97,15 @@ public class SearchesConfigService : ConfigServiceBase<SearchesConfig>
             ModifyConfig(c =>
             {
                 c.Version = 7;
+            });
+        }
+
+        if (Data.Version < 8)
+        {
+            ModifyConfig(c =>
+            {
+                c.Version = 8;
+                c.YtdlpStreamChecks = true;
             });
         }
     }

@@ -19,12 +19,14 @@ public class NotifChecker
         IHttpClientFactory httpClientFactory,
         IBotCredsProvider credsProvider,
         SearchesConfigService scs,
-        MusicServiceClient music)
+        MusicServiceClient music,
+        BotPolicy policy,
+        PublicOnlyProxy proxy)
         : this([
             new TwitchHelixProvider(httpClientFactory, credsProvider),
             new PicartoProvider(httpClientFactory),
             new TrovoProvider(httpClientFactory, credsProvider),
-            new YouTubeProvider(httpClientFactory, scs, music),
+            new YouTubeProvider(httpClientFactory, scs, music, YtdlLiveChecker.CreateFor(policy, proxy)),
             new TikTokProvider(httpClientFactory, music)
         ])
     {

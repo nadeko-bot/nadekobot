@@ -9,21 +9,24 @@ using System.Text.Json.Serialization;
 
 namespace NadekoBot.Modules.Searches.Common.StreamNotifications.Providers;
 
-// Tracks YouTube livestreams through Invidious when searches.yml lists an instance, else through the music service.
+// Tracks YouTube livestreams through Invidious when searches.yml lists an instance, else through the music service,
+// else with yt-dlp on a self-hosted bot.
 public sealed partial class YouTubeProvider : Provider
 {
-    private const string LIVE_GAME = "Livestream";
+    public const string LIVE_GAME = "Livestream";
+    public const string WATCH_URL = "https://youtube.com/watch?v=";
+    public const string CHANNEL_URL = "https://www.youtube.com/channel/";
     private const string STATUS_LIVE = "live";
     private const string STATUS_OFFLINE = "offline";
     private const string STATUS_MISSING = "missing";
-    private const string WATCH_URL = "https://youtube.com/watch?v=";
-    private const string CHANNEL_URL = "https://www.youtube.com/channel/";
 
     private readonly IHttpClientFactory _httpFactory;
     private readonly SearchesConfigService _scs;
     private readonly MusicServiceClient _music;
+    private readonly YtdlLiveChecker? _ytdl;
     private readonly NadekoRandom _rng = new();
     private readonly ConcurrentDictionary<string, byte> _loggedNonIds = new();
+    private volatile string? _loggedSource;
 
     /// <summary>
     /// Regex to match YouTube handles
@@ -42,18 +45,33 @@ public sealed partial class YouTubeProvider : Provider
     public override FollowedStream.FType Platform
         => FollowedStream.FType.Youtube;
 
+    // ytdl is null on a managed bot (YtdlLiveChecker.CreateFor).
     public YouTubeProvider(
         IHttpClientFactory httpFactory,
         SearchesConfigService scs,
-        MusicServiceClient music)
+        MusicServiceClient music,
+        YtdlLiveChecker? ytdl = null)
     {
         _httpFactory = httpFactory;
         _scs = scs;
         _music = music;
+        _ytdl = ytdl;
     }
 
     private bool UseInvidious
         => _scs.Data.InvidiousInstances is { Count: > 0 };
+
+    private YtdlLiveChecker? Ytdl
+        => _scs.Data.YtdlpStreamChecks ? _ytdl : null;
+
+    private void LogSourceOnce(string source)
+    {
+        if (_loggedSource == source)
+            return;
+
+        _loggedSource = source;
+        Log.Information("YouTube stream alerts use {Source}", source);
+    }
 
     /// <summary>
     /// Checks whether the specified url is a valid YouTube url.
@@ -78,7 +96,7 @@ public sealed partial class YouTubeProvider : Provider
         }
 
         if (!_music.IsConfigured)
-            return StreamLookup.Unavailable;
+            return Ytdl is { } ytdl ? await ytdl.LookupAsync(url) : StreamLookup.Unavailable;
 
         var resolved = await _music.ResolveChannelAsync(url);
         if (resolved.Status == MusicServiceStatus.NotFound)
@@ -249,8 +267,24 @@ public sealed partial class YouTubeProvider : Provider
     public override async Task<IReadOnlyCollection<StreamData>> GetStreamDataAsync(List<string> channelIds)
     {
         if (!UseInvidious)
-            return await GetServiceDataInternalAsync(channelIds);
+        {
+            if (_music.IsConfigured)
+            {
+                LogSourceOnce("the music service");
+                return await GetServiceDataInternalAsync(channelIds);
+            }
 
+            if (Ytdl is { } ytdl)
+            {
+                LogSourceOnce("yt-dlp");
+                return await GetYtdlDataInternalAsync(ytdl, channelIds);
+            }
+
+            LogSourceOnce(_ytdl is null ? "no source" : "no source, because ytdlpStreamChecks in data/searches.yml is false");
+            return [];
+        }
+
+        LogSourceOnce("Invidious");
         var results = new List<StreamData>(channelIds.Count);
         foreach (var group in channelIds.Chunk(5))
         {
@@ -294,6 +328,38 @@ public sealed partial class YouTubeProvider : Provider
 
         if (batch.Count > 0)
             await AddServiceBatchInternalAsync(batch, results);
+
+        return results;
+    }
+
+    // A channel which is not due gives no news, so the last known state stays.
+    private async Task<List<StreamData>> GetYtdlDataInternalAsync(YtdlLiveChecker ytdl, List<string> channelIds)
+    {
+        var ids = new List<string>(channelIds.Count);
+        foreach (var id in channelIds)
+        {
+            if (MusicServiceClient.IsChannelId(id))
+                ids.Add(id);
+            else if (_loggedNonIds.TryAdd(id, 0))
+                Log.Warning("YouTube follow {Name} is not a channel id, so yt-dlp cannot check it", id);
+        }
+
+        var results = new List<StreamData>();
+        if (ids.Count == 0)
+            return results;
+
+        foreach (var r in await ytdl.CheckAsync(ids))
+        {
+            if (r.Missing)
+            {
+                _failingStreams.TryAdd(r.Id, UtcNow);
+            }
+            else if (r.Data is { } data)
+            {
+                _failingStreams.TryRemove(r.Id, out _);
+                results.Add(data);
+            }
+        }
 
         return results;
     }

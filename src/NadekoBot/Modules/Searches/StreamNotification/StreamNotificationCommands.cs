@@ -171,6 +171,7 @@ public partial class Searches
 
         [Cmd]
         [RequireContext(ContextType.Guild)]
+        [Ratelimit(10)]
         public async Task StreamCheck(string url)
         {
             try

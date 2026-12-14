@@ -4,6 +4,12 @@
 
 ## [7.13.1] - TBD
 
+### Added
+
+- `.streamadd` / `.sta` / `.stadd` and `.streamcheck` / `.stc` check YouTube streams with yt-dlp on self-hosted bots
+    - only when `searches.yml` sets no Invidious instance and no music service
+    - `ytdlpStreamChecks: false` in `searches.yml` turns this off
+
 ### Changed
 
 - `.filterlist` / `.fl` shows more filter settings
@@ -14,6 +20,7 @@
     - `.srvrfilterwords` / `.sfw` and `.chnlfilterwords` / `.cfw`
     - `.srvrfilterinv` / `.sfi` and `.chnlfilterinv` / `.cfi`
     - `.srvrfilterlin` / `.sfl` and `.chnlfilterlin` / `.cfl`
+- `.streamcheck` / `.stc` has a 10 second cooldown for each member.
 
 ### Dev
 

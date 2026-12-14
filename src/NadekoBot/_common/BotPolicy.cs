@@ -16,6 +16,7 @@ public sealed record BotPolicy(bool Managed)
         ("searches", "imgEngine"),
         ("searches", "ytProvider"),
         ("searches", "musicServiceUrl"),
+        ("searches", "ytdlpStreamChecks"),
     ];
 
     // The owner of a self-hosted bot owns its network.

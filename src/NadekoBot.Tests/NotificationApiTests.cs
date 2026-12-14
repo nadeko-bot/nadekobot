@@ -104,6 +104,8 @@ public sealed class NotificationApiTests
         {
             c.MusicServiceUrl = string.Empty;
             c.MaxFeeds = _oldMaxFeeds;
+            c.InvidiousInstances = [];
+            c.YtdlpStreamChecks = true;
         });
         _client.Dispose();
         _handler.Dispose();
@@ -112,6 +114,28 @@ public sealed class NotificationApiTests
 
     private static string ChannelId(char c)
         => "UC" + new string(c, 22);
+
+    // Real channel ids and the shape of yt-dlp 2026.12.12 output for --flat-playlist -J of a Live tab, trimmed.
+    private const string LOFI_ID = "UCSJ4gkVC6NrvII8umztf0Ow";
+    private const string NASA_ID = "UCLA_DiR1FfKNvjuUpBHmylQ";
+    private const string MATH_ID = "UCYO_jab_esuFRV4b17AJtAw";
+    private const string KURZ_ID = "UCsXVk37bltHxD1rDPwtNM8Q";
+    private static readonly string _gone = ChannelId('g');
+
+    private static string YtTab(string id, string name, params string[] entries)
+        => $$"""{"id":"{{id}}","channel":"{{name}}","channel_id":"{{id}}","title":"{{name}} - Live","uploader":"{{name}}","_type":"playlist","extractor":"youtube:tab","thumbnails":[{"url":"https://yt3.googleusercontent.com/banner=w1060","id":"banner_uncropped"},{"url":"https://yt3.googleusercontent.com/avatar-{{id}}=s0","id":"avatar_uncropped"}],"entries":[{{string.Join(',', entries)}}]}""";
+
+    private static string YtEntry(string videoId, string status, long? timestamp)
+        => $$"""{"_type":"url","ie_key":"Youtube","id":"{{videoId}}","url":"https://www.youtube.com/watch?v={{videoId}}","title":"Stream {{videoId}}","live_status":"{{status}}","timestamp":{{timestamp?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "null"}},"duration":null,"concurrent_view_count":null}""";
+
+    private static string LiveTabUrl(string id)
+        => YouTubeProvider.CHANNEL_URL + id + "/streams";
+
+    private static YtdlRun YtOk(string json)
+        => new(YtdlRunStatus.Ok, json, string.Empty);
+
+    private static YtdlRun YtFail(string stderr)
+        => new(YtdlRunStatus.Failed, "null\n", stderr);
 
     private static HttpResponseMessage Json(HttpStatusCode status, string json)
         => new(status) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
@@ -143,7 +167,10 @@ public sealed class NotificationApiTests
             _config,
             new ShardData(_client, creds ?? Substitute.For<IBotCreds>()),
             Substitute.For<IReplacementService>(),
-            _music);
+            _music,
+            // Managed, so no test starts yt-dlp.
+            new BotPolicy(true),
+            PublicOnlyProxy.WithAddressCheck(static _ => false));
 
     [Test]
     public async Task Feeds_AddRefusesDuplicatesAndTheLimitAndEditsAndRemovesByIdWithTheLoopCacheAndTheMessageField()
@@ -553,6 +580,127 @@ public sealed class NotificationApiTests
         var unconfigured = new NotifChecker([new YouTubeProvider(_factory, _config, noService)]);
         Assert.That(await unconfigured.LookupByUrlAsync(link),
             Is.EqualTo(new StreamLookup(StreamLookupStatus.Unavailable, null, FollowedStream.FType.Youtube)));
+
+        // A self-hosted bot without a music service uses yt-dlp, unless the owner turns it off. Invidious comes first.
+        var runs = 0;
+        var ytdl = new YtdlLiveChecker((_, _) =>
+        {
+            Interlocked.Increment(ref runs);
+            return Task.FromResult(YtOk(YtTab(LOFI_ID, "Lofi Girl", YtEntry("4t4AQ15yj1M", "is_live", null))));
+        });
+        var selfHosted = new NotifChecker([new YouTubeProvider(_factory, _config, noService, ytdl)]);
+        var viaYtdl = await selfHosted.LookupByUrlAsync(link);
+        Assert.That((viaYtdl.Status, viaYtdl.Data?.UniqueName, viaYtdl.Data?.IsLive, runs),
+            Is.EqualTo((StreamLookupStatus.Found, LOFI_ID, (bool?)true, 1)));
+
+        _config.ModifyConfig(static c => c.YtdlpStreamChecks = false);
+        Assert.That((await selfHosted.LookupByUrlAsync(link)).Status, Is.EqualTo(StreamLookupStatus.Unavailable));
+
+        _config.ModifyConfig(static c =>
+        {
+            c.YtdlpStreamChecks = true;
+            c.InvidiousInstances = [BASE_URL];
+        });
+        Assert.That((await selfHosted.LookupByUrlAsync(link)).Status, Is.EqualTo(StreamLookupStatus.NotFound));
+        Assert.That(runs, Is.EqualTo(1));
+
+        // Bots of a host share its IP, so a managed bot never gets a yt-dlp checker.
+        using var proxy = PublicOnlyProxy.WithAddressCheck(static _ => false);
+        Assert.That(YtdlLiveChecker.CreateFor(new BotPolicy(true), proxy), Is.Null);
+        Assert.That(YtdlLiveChecker.CreateFor(new BotPolicy(false), proxy), Is.Not.Null);
+    }
+
+    [Test]
+    public async Task YouTubeLive_YtdlpReadsTheLiveTabOfDueChannelsAndPausesWhenYoutubeRefuses()
+    {
+        var start = DateTimeOffset.UtcNow;
+        var time = new FakeTimeProvider(start);
+        var answers = new Dictionary<string, YtdlRun>
+        {
+            [LiveTabUrl(LOFI_ID)] = YtOk(YtTab(LOFI_ID, "Lofi Girl", YtEntry("4t4AQ15yj1M", "is_live", null), YtEntry("0sfDth4lMLc", "is_live", null))),
+            [LiveTabUrl(NASA_ID)] = YtOk(YtTab(NASA_ID, "NASA", YtEntry("sdqmf-ZuWJ4", "was_live", start.AddDays(-2).ToUnixTimeSeconds()))),
+            [LiveTabUrl(MATH_ID)] = YtOk(YtTab(MATH_ID, "3Blue1Brown", YtEntry("QvuQH4_05LI", "was_live", 1607904000))),
+            [LiveTabUrl(KURZ_ID)] = YtFail($"ERROR: [youtube:tab] {KURZ_ID}: This channel does not have a streams tab"),
+            [LiveTabUrl(_gone)] = YtFail($"ERROR: [youtube:tab] {_gone}: Unable to download API page: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)"),
+            ["https://www.youtube.com/@LofiGirl/streams"] = YtOk(YtTab(LOFI_ID, "Lofi Girl", YtEntry("4t4AQ15yj1M", "is_live", null))),
+            ["https://www.youtube.com/@kurzgesagt/streams"] = YtFail("ERROR: [youtube:tab] @kurzgesagt: This channel does not have a streams tab"),
+            ["https://www.youtube.com/@kurzgesagt#root"] = YtOk($$"""{"id":"@kurzgesagt","channel":"Kurzgesagt","channel_id":"{{KURZ_ID}}","title":"Kurzgesagt","uploader":"Kurzgesagt","thumbnails":[{"url":"https://yt3.googleusercontent.com/k=s0","id":"avatar_uncropped"}],"entries":[]}"""),
+            ["https://www.youtube.com/@gone/streams"] = YtFail("ERROR: [youtube:tab] @gone/streams: Unable to download API page: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)")
+        };
+
+        var calls = new List<string>();
+        var ytdl = new YtdlLiveChecker((url, channelRoot) =>
+        {
+            var key = channelRoot ? url + "#root" : url;
+            lock (calls)
+                calls.Add(key);
+
+            return Task.FromResult(answers.TryGetValue(key, out var answer) ? answer : YtFail("ERROR: unexpected " + key));
+        }, time);
+
+        var noService = new MusicServiceClient(_factory, _config, new BotPolicy(false)) { Key = string.Empty };
+        var provider = new YouTubeProvider(_factory, _config, noService, ytdl);
+        List<string> all = [LOFI_ID, NASA_ID, MATH_ID, KURZ_ID, _gone, "not-a-channel"];
+
+        // One round checks at most 4 channels, and the next round checks the rest.
+        var data = (await provider.GetStreamDataAsync(all)).ToList();
+        Assert.That(calls, Has.Count.EqualTo(4));
+        data.AddRange(await provider.GetStreamDataAsync(all));
+        Assert.That(calls, Is.EquivalentTo(new[] { LOFI_ID, NASA_ID, MATH_ID, KURZ_ID, _gone }.Select(LiveTabUrl)));
+
+        var live = data.Single(static d => d.IsLive);
+        Assert.That((live.UniqueName, live.Name, live.StreamUrl, live.Preview, live.AvatarUrl),
+            Is.EqualTo((LOFI_ID, "Lofi Girl", "https://youtube.com/watch?v=4t4AQ15yj1M", "https://i.ytimg.com/vi/4t4AQ15yj1M/hqdefault.jpg",
+                $"https://yt3.googleusercontent.com/avatar-{LOFI_ID}=s240")));
+        Assert.That(data.Where(static d => !d.IsLive).Select(static d => (d.UniqueName, d.StreamUrl)),
+            Is.EquivalentTo(new[] { NASA_ID, MATH_ID, KURZ_ID }.Select(static id => (id, "https://www.youtube.com/channel/" + id))));
+        Assert.That(provider.FailingStreams.Keys, Is.EqualTo(new[] { _gone }));
+
+        async Task<string[]> RoundAt(TimeSpan after)
+        {
+            time.SetUtcNow(start + after);
+            calls.Clear();
+            await provider.GetStreamDataAsync(all);
+            return calls.ToArray();
+        }
+
+        // Live: again after 2 minutes. A stream this week: after 5. Others: after 15. Each with up to 1 minute of jitter.
+        Assert.That(await RoundAt(new(0, 1, 59)), Is.Empty);
+        Assert.That(await RoundAt(new(0, 3, 1)), Is.EqualTo(new[] { LiveTabUrl(LOFI_ID) }));
+        Assert.That(await RoundAt(new(0, 4, 59)), Is.Empty);
+        Assert.That(await RoundAt(new(0, 6, 2)), Is.EquivalentTo(new[] { LOFI_ID, NASA_ID }.Select(LiveTabUrl)));
+        Assert.That(await RoundAt(new(0, 14, 59)), Is.EquivalentTo(new[] { LOFI_ID, NASA_ID }.Select(LiveTabUrl)));
+        Assert.That(await RoundAt(new(0, 16, 2)), Is.EquivalentTo(new[] { MATH_ID, KURZ_ID, _gone }.Select(LiveTabUrl)));
+
+        // A lookup builds the link itself: a channel without a Live tab is read from its page, and other links run nothing.
+        calls.Clear();
+        var found = await ytdl.LookupAsync("https://www.youtube.com/@LofiGirl");
+        Assert.That((found.Status, found.Data?.UniqueName, found.Data?.IsLive), Is.EqualTo((StreamLookupStatus.Found, LOFI_ID, (bool?)true)));
+        var quiet = await ytdl.LookupAsync("https://m.youtube.com/@kurzgesagt/featured");
+        Assert.That((quiet.Status, quiet.Data?.UniqueName, quiet.Data?.Name, quiet.Data?.IsLive, quiet.Data?.AvatarUrl),
+            Is.EqualTo((StreamLookupStatus.Found, KURZ_ID, "Kurzgesagt", (bool?)false, "https://yt3.googleusercontent.com/k=s240")));
+        Assert.That((await ytdl.LookupAsync("https://www.youtube.com/@gone")).Status, Is.EqualTo(StreamLookupStatus.NotFound));
+        foreach (var bad in new[]
+                 {
+                     "https://youtube.com.evil.example/@x", "https://www.youtube.com/watch?v=4t4AQ15yj1M", "https://www.youtube.com/@a%20b",
+                     "https://www.youtube.com/c/%2E%2E"
+                 })
+            Assert.That((await ytdl.LookupAsync(bad)).Status, Is.EqualTo(StreamLookupStatus.NotFound), bad);
+
+        Assert.That(calls, Is.EqualTo(new[]
+        {
+            "https://www.youtube.com/@LofiGirl/streams", "https://www.youtube.com/@kurzgesagt/streams",
+            "https://www.youtube.com/@kurzgesagt#root", "https://www.youtube.com/@gone/streams"
+        }));
+
+        // A bot check pauses every check and lookup for 30 minutes.
+        answers[LiveTabUrl(LOFI_ID)] = YtFail($"ERROR: [youtube:tab] {LOFI_ID}: Sign in to confirm you're not a bot. Use --cookies-from-browser or --cookies for the authentication.");
+        Assert.That(await RoundAt(new(0, 18, 0)), Is.EqualTo(new[] { LiveTabUrl(LOFI_ID) }));
+        Assert.That(await RoundAt(new(0, 47, 59)), Is.Empty);
+        Assert.That((await ytdl.LookupAsync("https://www.youtube.com/@LofiGirl")).Status, Is.EqualTo(StreamLookupStatus.Unavailable));
+        Assert.That(calls, Is.Empty);
+        answers[LiveTabUrl(LOFI_ID)] = YtOk(YtTab(LOFI_ID, "Lofi Girl"));
+        Assert.That(await RoundAt(new(0, 48, 1)), Has.Length.EqualTo(YtdlLiveChecker.MAX_PER_ROUND));
     }
 
     private static string NameOf((HttpMethod Method, string PathAndQuery, string? Body) r)

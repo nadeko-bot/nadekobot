@@ -56,7 +56,9 @@ public sealed class StreamNotificationService : INService, IReadyExecutor
         SearchesConfigService config,
         ShardData shardData,
         IReplacementService repSvc,
-        MusicServiceClient music)
+        MusicServiceClient music,
+        BotPolicy policy,
+        PublicOnlyProxy proxy)
     {
         _db = db;
         _client = client;
@@ -67,7 +69,7 @@ public sealed class StreamNotificationService : INService, IReadyExecutor
         _repSvc = repSvc;
         _shardData = shardData;
 
-        _streamTracker = new(httpFactory, creds, config, music);
+        _streamTracker = new(httpFactory, creds, config, music, policy, proxy);
 
         StreamsOnlineKey = new("streams.online");
         StreamsOfflineKey = new("streams.offline");

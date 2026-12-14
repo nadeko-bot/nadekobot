@@ -6,9 +6,23 @@ using NadekoBot.Modules.Music;
 
 namespace NadekoBot.Services;
 
+public enum YtdlRunStatus
+{
+    Ok,
+    Failed,
+    TimedOut,
+    NotInstalled,
+    Refused
+}
+
+public sealed record YtdlRun(YtdlRunStatus Status, string Stdout, string Stderr);
+
 public sealed class YtdlOperation
 {
     private const string COOKIES_PATH = "data/ytcookies.txt";
+    private const int MAX_RUN_OUTPUT_CHARS = 2 * 1024 * 1024;
+    private static readonly TimeSpan _exitWait = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan _killGrace = TimeSpan.FromSeconds(3);
 
     private readonly string[] _baseArgs;
     private readonly bool _bareHostIsUrl;
@@ -183,6 +197,101 @@ public sealed class YtdlOperation
         {
             Log.Error(ex, "Exception running yt-dlp: {ErrorMessage}", ex.Message);
             return default;
+        }
+    }
+
+    // Kills yt-dlp at the timeout and gives stderr to the caller, which tells the kinds of errors apart.
+    public async Task<YtdlRun> RunAsync(string[] args, TimeSpan timeout)
+    {
+        if (!AreAllowedTargets(args))
+            return new(YtdlRunStatus.Refused, string.Empty, string.Empty);
+
+        using var process = CreateProcess(args, false);
+        if (process is null)
+            return new(YtdlRunStatus.Refused, string.Empty, string.Empty);
+
+        try
+        {
+            Log.Debug("Executing {FileName} {Arguments}", process.StartInfo.FileName, process.StartInfo.Arguments);
+            process.Start();
+        }
+        catch (Win32Exception ex)
+        {
+            return new(YtdlRunStatus.NotInstalled, string.Empty, ex.Message);
+        }
+
+        using var cts = new CancellationTokenSource(timeout);
+        // A program which yt-dlp started can keep a pipe open after the kill, so the reads stop a little later anyway.
+        using var readCts = new CancellationTokenSource(timeout + _killGrace);
+        await using (cts.Token.Register(static p => KillQuietly((Process)p), process))
+        {
+            string stdout, stderr;
+            try
+            {
+                var stderrTask = ReadLimitedAsync(process.StandardError, process);
+                stdout = await ReadLimitedAsync(process.StandardOutput, process).WaitAsync(readCts.Token);
+                stderr = await stderrTask.WaitAsync(readCts.Token) ?? string.Empty;
+            }
+            catch (OperationCanceledException)
+            {
+                KillQuietly(process);
+                return new(YtdlRunStatus.TimedOut, string.Empty, string.Empty);
+            }
+
+            using var exitCts = new CancellationTokenSource(_exitWait);
+            try
+            {
+                await process.WaitForExitAsync(exitCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                KillQuietly(process);
+                return new(YtdlRunStatus.TimedOut, string.Empty, stderr);
+            }
+
+            if (cts.IsCancellationRequested)
+                return new(YtdlRunStatus.TimedOut, string.Empty, stderr);
+
+            var ok = stdout is not null && process.ExitCode == 0;
+            YoutubeStats.Shared.RecordYtdl(stderr, ok);
+            return new(ok ? YtdlRunStatus.Ok : YtdlRunStatus.Failed, stdout ?? string.Empty, stderr);
+        }
+    }
+
+    // Null when the output is longer than the limit; then the process is stopped, so it cannot block on a full pipe.
+    private static async Task<string> ReadLimitedAsync(StreamReader reader, Process process)
+    {
+        var sb = new StringBuilder();
+        var buffer = new char[8192];
+        int read;
+        while ((read = await reader.ReadAsync(buffer)) > 0)
+        {
+            if (sb.Length + read > MAX_RUN_OUTPUT_CHARS)
+            {
+                KillQuietly(process);
+                return null;
+            }
+
+            sb.Append(buffer, 0, read);
+        }
+
+        return sb.ToString();
+    }
+
+    private static void KillQuietly(Process process)
+    {
+        try
+        {
+            if (!process.HasExited)
+                process.Kill(entireProcessTree: true);
+        }
+        catch (InvalidOperationException)
+        {
+            // It exited after the check.
+        }
+        catch (Exception ex) when (ex is Win32Exception or AggregateException)
+        {
+            Log.Warning(ex, "Unable to stop yt-dlp");
         }
     }
 
