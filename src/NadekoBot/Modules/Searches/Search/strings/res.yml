@@ -1,3 +1,5 @@
 no_results: No results found.
 results_in: '{0} results in {1}s'
 search_for: ''
+tiktok_query_too_long: A TikTok search can have a maximum of {0} characters.
+tiktok_server_busy: This server searched TikTok a moment ago. Try again in a few seconds.

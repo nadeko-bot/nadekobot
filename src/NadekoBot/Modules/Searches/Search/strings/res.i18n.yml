@@ -2,78 +2,110 @@ ar:
   no_results: لم يتم العثور على نتائج.
   results_in: '{0} نتيجة في {1} ثانية'
   search_for: ''
+  tiktok_query_too_long: 'يمكن أن يحتوي بحث TikTok على {0} حرف كحد أقصى.'
+  tiktok_server_busy: 'أجرى هذا الخادم بحثًا في TikTok قبل لحظات. حاول مرة أخرى بعد بضع ثوانٍ.'
 
 de-DE:
   no_results: Keine Ergebnisse.
   results_in: '{0} Ergebnisse in {1}s'
   search_for: ''
+  tiktok_query_too_long: 'Eine TikTok-Suche darf höchstens {0} Zeichen haben.'
+  tiktok_server_busy: 'Dieser Server hat gerade TikTok durchsucht. Versuche es in ein paar Sekunden erneut.'
 
 es-ES:
   no_results: Sin resultados.
   results_in: '{0} resultados en {1}s'
   search_for: ''
+  tiktok_query_too_long: 'Una búsqueda de TikTok puede tener un máximo de {0} caracteres.'
+  tiktok_server_busy: 'Este servidor buscó en TikTok hace un momento. Inténtalo de nuevo en unos segundos.'
 
 fr-FR:
   no_results: Aucun résultats.
   results_in: '{0} résulte en {1}s'
   search_for: ''
+  tiktok_query_too_long: 'Une recherche TikTok peut contenir au maximum {0} caractères.'
+  tiktok_server_busy: 'Ce serveur a fait une recherche TikTok il y a un instant. Réessayez dans quelques secondes.'
 
 id-ID:
   no_results: Tidak ada hasil ditemukan.
   results_in: '{0} hasil dalam {1} detik'
   search_for: ''
+  tiktok_query_too_long: 'Pencarian TikTok bisa berisi maksimal {0} karakter.'
+  tiktok_server_busy: 'Server ini baru saja mencari di TikTok. Coba lagi dalam beberapa detik.'
 
 ja-JP:
   no_results: 結果が見つかりません。
   results_in: '{0}件の結果（{1}秒）'
   search_for: ''
+  tiktok_query_too_long: 'TikTok検索は最大{0}文字までです。'
+  tiktok_server_busy: 'このサーバーは少し前にTikTokを検索しました。数秒後にもう一度お試しください。'
 
 ko-KR:
   no_results: 결과를 찾을 수 없어요.
   results_in: '{0}개의 결과 ({1}초)'
   search_for: ''
+  tiktok_query_too_long: 'TikTok 검색어는 최대 {0}자까지 입력할 수 있어요.'
+  tiktok_server_busy: '이 서버에서 방금 TikTok을 검색했어요. 몇 초 후에 다시 시도해 주세요.'
 
 pl-PL:
   no_results: Brak wyników.
   results_in: '{0} wyników w {1}s'
   search_for: ''
+  tiktok_query_too_long: 'Wyszukiwanie w TikToku może mieć maksymalnie {0} znaków.'
+  tiktok_server_busy: 'Ten serwer przed chwilą szukał w TikToku. Spróbuj ponownie za kilka sekund.'
 
 pt-BR:
   no_results: Nenhum resultado encontrado.
   results_in: '{0} resultados em {1}s'
   search_for: ''
+  tiktok_query_too_long: 'Uma busca no TikTok pode ter no máximo {0} caracteres.'
+  tiktok_server_busy: 'Este servidor pesquisou no TikTok há pouco. Tente novamente em alguns segundos.'
 
 ru-RU:
   no_results: Нет результатов.
   results_in: '{0} результатов за {1} сек.'
   search_for: ''
+  tiktok_query_too_long: 'Поиск в TikTok может содержать не более {0} символов.'
+  tiktok_server_busy: 'Этот сервер только что искал в TikTok. Попробуйте снова через несколько секунд.'
 
 sr-Cyrl-RS:
   no_results: Нема резултата.
   results_in: '{0} резултата за {1}с'
   search_for: ''
+  tiktok_query_too_long: 'Претрага TikTok-а може имати највише {0} карактера.'
+  tiktok_server_busy: 'Овај сервер је малопре претраживао TikTok. Покушајте поново за неколико секунди.'
 
 tr-TR:
   no_results: Sonuç bulunamadı.
   results_in: '{0} sonuç {1} saniyede'
   search_for: ''
+  tiktok_query_too_long: 'Bir TikTok araması en fazla {0} karakter olabilir.'
+  tiktok_server_busy: 'Bu sunucu az önce TikTok''ta arama yaptı. Birkaç saniye sonra tekrar deneyin.'
 
 ts-TS:
   no_results: No results found. Hmph.
   results_in: '{0} results in {1}s'
   search_for: ''
+  tiktok_query_too_long: 'A TikTok search can have a maximum of {0} characters. Hmph.'
+  tiktok_server_busy: 'This server searched TikTok a moment ago. Try again in a few seconds, baka.'
 
 uk-UA:
   no_results: Нічого не знайдено.
   results_in: '{0} результатів за {1}с'
   search_for: ''
+  tiktok_query_too_long: 'Пошук у TikTok може містити не більше {0} символів.'
+  tiktok_server_busy: 'Цей сервер щойно шукав у TikTok. Спробуйте знову за кілька секунд.'
 
 vi-VN:
   no_results: Không tìm thấy kết quả nào.
   results_in: '{0} kết quả trong {1}s'
   search_for: ''
+  tiktok_query_too_long: 'Tìm kiếm TikTok chỉ được tối đa {0} ký tự.'
+  tiktok_server_busy: 'Máy chủ này vừa tìm kiếm TikTok. Hãy thử lại sau vài giây.'
 
 zh-CN:
   no_results: 沒有結果
   results_in: '{0} 个结果,用时 {1} 秒'
   search_for: ''
+  tiktok_query_too_long: 'TikTok 搜索最多 {0} 个字符。'
+  tiktok_server_busy: '此服务器刚刚搜索过 TikTok。请几秒后再试。'

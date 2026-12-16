@@ -8,13 +8,16 @@ public partial class Searches
     {
         private readonly ISearchServiceFactory _searchFactory;
         private readonly IBotCache _cache;
+        private readonly TikTokSearchService _tiktok;
 
         public SearchCommands(
             ISearchServiceFactory searchFactory,
-            IBotCache cache)
+            IBotCache cache,
+            TikTokSearchService tiktok)
         {
             _searchFactory = searchFactory;
             _cache = cache;
+            _tiktok = tiktok;
         }
 
         [Cmd]
@@ -161,6 +164,59 @@ public partial class Searches
             await AddYoutubeUrlToCacheAsync(query, result.Map(x => x.Url));
 
             await Response().Text(result[0].Url).SendAsync();
+        }
+
+        [Cmd]
+        [Ratelimit(10)]
+        public async Task TikTok([Leftover] string? query = null)
+        {
+            query = query?.Trim();
+            if (string.IsNullOrWhiteSpace(query))
+            {
+                await Response().Error(strs.specify_search_params).SendAsync();
+                return;
+            }
+
+            if (query.Length > TikTokSearchService.MAX_QUERY_LENGTH)
+            {
+                await Response().Error(strs.tiktok_query_too_long(TikTokSearchService.MAX_QUERY_LENGTH)).SendAsync();
+                return;
+            }
+
+            var result = await _tiktok.SearchAsync(query,
+                ctx.Guild?.Id,
+                () => _ = ctx.Channel.TriggerTypingAsync());
+            if (result.Status == TikTokSearchStatus.ServerBusy)
+            {
+                await Response().Error(strs.tiktok_server_busy).SendAsync();
+                return;
+            }
+
+            var videos = result.Videos;
+            if (videos.Count == 0)
+            {
+                await Response().Error(strs.no_results).SendAsync();
+                return;
+            }
+
+            // The captions come from strangers, so the pages ping no one.
+            await Response()
+                  .Mentions(AllowedMentions.None)
+                  .Paginated()
+                  .Items(videos)
+                  .PageSize(1)
+                  .PageText((items, page) =>
+                  {
+                      if (items.Count == 0)
+                          return GetText(strs.no_results);
+
+                      var video = items[0];
+                      var counter = $"**{page + 1}/{videos.Count}**";
+                      return video.Caption.Length == 0
+                          ? $"{counter}\n{video.Url}"
+                          : $"{counter} · {video.Caption}\n{video.Url}";
+                  })
+                  .SendAsync();
         }
 
 //     [Cmd]

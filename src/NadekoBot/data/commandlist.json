@@ -9343,6 +9343,24 @@
     },
     {
       "Aliases": [
+        ".tiktok"
+      ],
+      "Description": "Searches TikTok and shows the videos one at a time.\nUse the arrow buttons to show the previous or the next video.",
+      "Usage": [
+        ".tiktok xqc vibecoding"
+      ],
+      "Params": [
+        {
+          "query": "The search terms, with a maximum of 100 characters."
+        }
+      ],
+      "Submodule": "SearchCommands",
+      "Module": "Searches",
+      "Options": null,
+      "Requirements": []
+    },
+    {
+      "Aliases": [
         ".streamadd",
         ".sta",
         ".stadd"

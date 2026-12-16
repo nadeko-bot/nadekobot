@@ -19,3 +19,12 @@ youtube:
   params:
     - query:
         desc: The search term or phrase to look for.
+tiktok:
+  desc: |-
+    Searches TikTok and shows the videos one at a time.
+    Use the arrow buttons to show the previous or the next video.
+  ex:
+    - xqc vibecoding
+  params:
+    - query:
+        desc: The search terms, with a maximum of 100 characters.

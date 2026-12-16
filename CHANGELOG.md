@@ -9,6 +9,7 @@
 - `.streamadd` / `.sta` / `.stadd` and `.streamcheck` / `.stc` check YouTube streams with yt-dlp on self-hosted bots
     - only when `searches.yml` sets no Invidious instance and no music service
     - `ytdlpStreamChecks: false` in `searches.yml` turns this off
+- `.tiktok` searches TikTok and shows the videos one at a time.
 
 ### Changed
 
