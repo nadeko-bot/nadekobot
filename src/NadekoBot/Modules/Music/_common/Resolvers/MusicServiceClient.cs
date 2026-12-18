@@ -13,6 +13,8 @@ public sealed record MusicServicePlaylist(string? Id, string? Title, MusicServic
 
 public sealed record MusicServicePlaylistRef(string? Id, string? Title, string? Url);
 
+public sealed record MusicServiceShort(string? Id, string? Title, string? Url);
+
 public sealed record MusicServiceChannel(string? Id, string? Name, string? Avatar);
 
 public sealed record MusicServiceLiveVideo(string? VideoId, string? Title, string? Thumbnail, int? Viewers);
@@ -64,6 +66,7 @@ public sealed class MusicServiceClient(
     public const int MAX_RELATED_LIMIT = 25;
     public const int MAX_LIVE_CHANNELS = 50;
     public const int MAX_TIKTOK_USERS = 50;
+    public const int MAX_SHORTS_LIMIT = 20;
 
     private const int MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
     private const int MAX_QUERY_LENGTH = 200;
@@ -79,6 +82,8 @@ public sealed class MusicServiceClient(
     private sealed record TrackList(MusicServiceTrack[]? Tracks);
 
     private sealed record PlaylistList(MusicServicePlaylistRef[]? Playlists);
+
+    private sealed record ShortsList(MusicServiceShort[]? Shorts);
 
     private sealed record ErrorBody(string? Error);
 
@@ -215,6 +220,21 @@ public sealed class MusicServiceClient(
             return null;
 
         return list[0];
+    }
+
+    // Null when the service did not answer 200. Each Short has a valid video id.
+    public async Task<MusicServiceShort[]?> SearchShortsAsync(string query, int limit)
+    {
+        var q = TrimQuery(query);
+        if (q.IsEmpty)
+            return [];
+
+        var res = await GetInternalAsync<ShortsList>(
+            $"/v1/search/shorts?q={Uri.EscapeDataString(q.ToString())}&limit={Math.Clamp(limit, 1, MAX_SHORTS_LIMIT)}",
+            "shorts search");
+        return res is null
+            ? null
+            : Array.FindAll(res.Shorts ?? [], static s => s is { Id: { } id } && IsVideoId(id));
     }
 
     public async Task<MusicServiceTrack?> GetTrackAsync(string videoId)

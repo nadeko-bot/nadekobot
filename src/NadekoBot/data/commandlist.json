@@ -9343,11 +9343,11 @@
     },
     {
       "Aliases": [
-        ".tiktok"
+        ".shorts"
       ],
-      "Description": "Searches TikTok and shows the videos one at a time.\nUse the arrow buttons to show the previous or the next video.",
+      "Description": "Searches YouTube Shorts and shows the first result.\nThe Next button shows the next Short only to the member who clicks it.\nThe Reveal button shares that Short with the channel, with a Next button for the other members.\nThe search uses the restricted mode of YouTube, which hides mature videos.",
       "Usage": [
-        ".tiktok xqc vibecoding"
+        ".shorts xqc vibecoding"
       ],
       "Params": [
         {

@@ -8,16 +8,16 @@ public partial class Searches
     {
         private readonly ISearchServiceFactory _searchFactory;
         private readonly IBotCache _cache;
-        private readonly TikTokSearchService _tiktok;
+        private readonly YoutubeShortsService _shorts;
 
         public SearchCommands(
             ISearchServiceFactory searchFactory,
             IBotCache cache,
-            TikTokSearchService tiktok)
+            YoutubeShortsService shorts)
         {
             _searchFactory = searchFactory;
             _cache = cache;
-            _tiktok = tiktok;
+            _shorts = shorts;
         }
 
         [Cmd]
@@ -168,7 +168,7 @@ public partial class Searches
 
         [Cmd]
         [Ratelimit(10)]
-        public async Task TikTok([Leftover] string? query = null)
+        public async Task Shorts([Leftover] string? query = null)
         {
             query = query?.Trim();
             if (string.IsNullOrWhiteSpace(query))
@@ -177,46 +177,43 @@ public partial class Searches
                 return;
             }
 
-            if (query.Length > TikTokSearchService.MAX_QUERY_LENGTH)
+            if (query.Length > YoutubeShortsService.MAX_QUERY_LENGTH)
             {
-                await Response().Error(strs.tiktok_query_too_long(TikTokSearchService.MAX_QUERY_LENGTH)).SendAsync();
+                await Response().Error(strs.shorts_query_too_long(YoutubeShortsService.MAX_QUERY_LENGTH)).SendAsync();
                 return;
             }
 
-            var result = await _tiktok.SearchAsync(query,
+            var result = await _shorts.SearchAsync(query,
                 ctx.Guild?.Id,
                 () => _ = ctx.Channel.TriggerTypingAsync());
-            if (result.Status == TikTokSearchStatus.ServerBusy)
+            if (result.Status == ShortsSearchStatus.ServerBusy)
             {
-                await Response().Error(strs.tiktok_server_busy).SendAsync();
+                await Response().Error(strs.shorts_server_busy).SendAsync();
                 return;
             }
 
-            var videos = result.Videos;
-            if (videos.Count == 0)
+            if (result.Status == ShortsSearchStatus.Failed)
+            {
+                await Response().Error(strs.shorts_search_failed).SendAsync();
+                return;
+            }
+
+            var shorts = result.Shorts;
+            if (shorts.Count == 0)
             {
                 await Response().Error(strs.no_results).SendAsync();
                 return;
             }
 
-            // The captions come from strangers, so the pages ping no one.
-            await Response()
-                  .Mentions(AllowedMentions.None)
-                  .Paginated()
-                  .Items(videos)
-                  .PageSize(1)
-                  .PageText((items, page) =>
-                  {
-                      if (items.Count == 0)
-                          return GetText(strs.no_results);
+            // The titles come from strangers, so the message pings no one.
+            var response = Response()
+                           .Mentions(AllowedMentions.None)
+                           .Text(YoutubeShortsService.FormatPage(shorts[0], 0, shorts.Count));
 
-                      var video = items[0];
-                      var counter = $"**{page + 1}/{videos.Count}**";
-                      return video.Caption.Length == 0
-                          ? $"{counter}\n{video.Url}"
-                          : $"{counter} · {video.Caption}\n{video.Url}";
-                  })
-                  .SendAsync();
+            if (shorts.Count > 1)
+                response = response.Components(ShortsButtons.CreatePublic(GetText(strs.shorts_next), result.SessionId, 1));
+
+            await response.SendAsync();
         }
 
 //     [Cmd]

@@ -19,10 +19,12 @@ youtube:
   params:
     - query:
         desc: The search term or phrase to look for.
-tiktok:
+shorts:
   desc: |-
-    Searches TikTok and shows the videos one at a time.
-    Use the arrow buttons to show the previous or the next video.
+    Searches YouTube Shorts and shows the first result.
+    The Next button shows the next Short only to the member who clicks it.
+    The Reveal button shares that Short with the channel, with a Next button for the other members.
+    The search uses the restricted mode of YouTube, which hides mature videos.
   ex:
     - xqc vibecoding
   params:

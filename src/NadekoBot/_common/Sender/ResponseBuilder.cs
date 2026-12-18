@@ -575,9 +575,6 @@ public sealed class SourcedPaginatedResponseBuilder<T> : PaginatedResponseBuilde
 
     public Func<int, Task<NadekoInteractionBase?>>? InteractionFunc { get; private set; }
 
-    // When set, each page is message text without an embed, so Discord unfurls a link in it.
-    public Func<IReadOnlyList<T>, int, string>? PageTextFunc { get; private set; }
-
     public int? Elems { get; private set; } = 1;
     public int ItemsPerPage { get; private set; } = 9;
     public bool AddPaginatedFooter { get; private set; } = true;
@@ -634,12 +631,6 @@ public sealed class SourcedPaginatedResponseBuilder<T> : PaginatedResponseBuilde
     public SourcedPaginatedResponseBuilder<T> Page(Func<IReadOnlyList<T>, int, Task<EmbedBuilder>> pageFunc)
     {
         PageFunc = pageFunc;
-        return this;
-    }
-
-    public SourcedPaginatedResponseBuilder<T> PageText(Func<IReadOnlyList<T>, int, string> pageTextFunc)
-    {
-        PageTextFunc = pageTextFunc;
         return this;
     }
 

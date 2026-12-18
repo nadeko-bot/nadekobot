@@ -1,5 +1,15 @@
 no_results: No results found.
 results_in: '{0} results in {1}s'
 search_for: ''
-tiktok_query_too_long: A TikTok search can have a maximum of {0} characters.
-tiktok_server_busy: This server searched TikTok a moment ago. Try again in a few seconds.
+shorts_query_too_long: A YouTube Shorts search can have a maximum of {0} characters.
+shorts_server_busy: This server searched YouTube Shorts a moment ago. Try again in a few seconds.
+shorts_search_failed: The YouTube search did not work. Try again later.
+shorts_next: Next
+shorts_reveal: Reveal
+shorts_revealed: Revealed
+shorts_shared: '{0} shared a Short'
+shorts_expired: These Shorts expired. Search again to keep scrolling.
+shorts_reveal_cooldown: You shared a Short a moment ago. Try again in a few seconds.
+shorts_reveal_busy: Someone in this server shared a Short a moment ago. Try again in a few seconds.
+shorts_reveal_no_perm: You cannot send messages in this channel, so you cannot share a Short here.
+shorts_reveal_failed: The bot cannot share this Short here.
