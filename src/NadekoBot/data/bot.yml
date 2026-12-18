@@ -1,5 +1,5 @@
 # DO NOT CHANGE THE VERSION MANUALLY
-version: 12
+version: 15
 # Most commands, when executed, have a small colored line
 # next to the response. The color depends whether the command
 # is completed, errored or in progress (pending)
@@ -90,3 +90,10 @@ prefix: .
 # This setting can be changed via .ropl command.
 # See RotatingStatuses submodule in Administration.
 rotateStatuses: false
+# The status and the activity which the bot shows beside its name.
+# Set them with .setstatus, .setactivity and .setstream, or on the dashboard.
+presence:
+  # Online, Idle, DoNotDisturb or Invisible
+  status: Online
+  # The activity line. Empty for none. While RotateStatuses is true, the rotation replaces it
+  activity: 
