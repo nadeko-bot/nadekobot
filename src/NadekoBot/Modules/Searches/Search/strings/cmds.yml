@@ -1,10 +1,10 @@
 google:
-  desc: Get a Google search link for some terms.
+  desc: Searches the web and shows the first results.
   ex:
     - query
   params:
     - query:
-        desc: The search terms to look up on Google.
+        desc: The search terms to look up on the web.
 image:
   desc: Pulls a random image using a search parameter.
   ex:

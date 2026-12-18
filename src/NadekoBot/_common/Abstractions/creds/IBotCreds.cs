@@ -25,7 +25,6 @@ public interface IBotCreds
     string CoordinatorUrl { get; set; }
     string TwitchClientId { get; set; }
     string TwitchClientSecret { get; set; }
-    GoogleApiConfig Google { get; set; }
     BotCacheImplemenation BotCache { get; set; }
     SeqConfig Seq { get; set; }
     string SteamApiKey { get; }
@@ -70,10 +69,4 @@ public interface IDbOptions
 {
     string Type { get; set; }
     string ConnectionString { get; set; }
-}
-
-public interface IGoogleApiConfig
-{
-    string SearchId { get; init; }
-    string ImageSearchId { get; init; }
 }

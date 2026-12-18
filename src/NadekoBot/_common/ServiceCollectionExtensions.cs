@@ -161,7 +161,7 @@ public static class ServiceCollectionExtensions
                 AllowAutoRedirect = false
             });
 
-        proxySvcs.AddHttpClient("google:search")
+        proxySvcs.AddHttpClient("bing", static c => c.Timeout = TimeSpan.FromSeconds(15))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler()
             {
                 AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate

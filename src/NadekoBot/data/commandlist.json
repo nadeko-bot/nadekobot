@@ -9288,13 +9288,13 @@
         ".search",
         ".g"
       ],
-      "Description": "Get a Google search link for some terms.",
+      "Description": "Searches the web and shows the first results.",
       "Usage": [
         ".google query"
       ],
       "Params": [
         {
-          "query": "The search terms to look up on Google."
+          "query": "The search terms to look up on the web."
         }
       ],
       "Submodule": "SearchCommands",

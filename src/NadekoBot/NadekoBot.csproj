@@ -28,7 +28,6 @@
         <PackageReference Include="Discord.Net" Version="3.19.0" />
         <PackageReference Include="Google.Apis.Urlshortener.v1" Version="1.41.1.138" />
         <PackageReference Include="Google.Apis.YouTube.v3" Version="1.68.0.3653" />
-        <PackageReference Include="Google.Apis.Customsearch.v1" Version="1.49.0.2084" />
 
 
         <PackageReference Include="Microsoft.Extensions.Configuration" Version="9.0.1" />

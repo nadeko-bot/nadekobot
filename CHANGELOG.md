@@ -24,11 +24,18 @@
     - `.srvrfilterinv` / `.sfi` and `.chnlfilterinv` / `.cfi`
     - `.srvrfilterlin` / `.sfl` and `.chnlfilterlin` / `.cfl`
 - `.streamcheck` / `.stc` has a 10 second cooldown for each member.
+- `.google` / `.search` / `.g` and `.image` / `.img` / `.rimg` search Bing by default.
+    - the `google` and `google_scrape` engines in `searches.yml` change to `bing`
+
+### Removed
+
+- The `google` search engine and the `google.searchId` / `google.imageSearchId` creds.
 
 ### Dev
 
 - The filters skip the delete call when the bot lacks Manage Messages or has a timeout.
 - The hosted API reads and sets join roles, and sends member names and avatars in more lists.
+- The bot no longer references the `Google.Apis.Customsearch.v1` package.
 
 ## [7.13.0] - 06.12.2026
 

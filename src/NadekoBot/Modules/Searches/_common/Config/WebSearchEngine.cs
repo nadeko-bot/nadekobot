@@ -8,4 +8,5 @@ public enum WebSearchEngine
     Searx,
     Brave,
     DuckDuckGo,
+    Bing,
 }

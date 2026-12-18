@@ -20,16 +20,18 @@ public class SearchesConfigService : ConfigServiceBase<SearchesConfig>
         AddParsedProp("webEngine",
             static sc => sc.WebSearchEngine,
             static (sc, v) => sc.WebSearchEngine = v,
-            ConfigParsers.InsensitiveEnum,
+            ParseWebEngine,
             ConfigPrinters.ToString,
-            "Which engine should .search command use");
+            "Which engine should .search command use",
+            options: [.. Enum.GetNames<WebSearchEngine>().Where(static n => n != nameof(WebSearchEngine.Google))]);
 
         AddParsedProp("imgEngine",
             static sc => sc.ImgSearchEngine,
             static (sc, v) => sc.ImgSearchEngine = v,
-            ConfigParsers.InsensitiveEnum,
+            ParseImgEngine,
             ConfigPrinters.ToString,
-            "Which engine should .image command use");
+            "Which engine should .image command use",
+            options: [.. Enum.GetNames<ImgSearchEngine>().Where(static n => n != nameof(ImgSearchEngine.Google))]);
 
         AddParsedProp("ytProvider",
             static sc => sc.YtProvider,
@@ -73,6 +75,12 @@ public class SearchesConfigService : ConfigServiceBase<SearchesConfig>
         Migrate();
     }
 
+    private static bool ParseWebEngine(string input, out WebSearchEngine output)
+        => ConfigParsers.InsensitiveEnum(input, out output) && output != WebSearchEngine.Google;
+
+    private static bool ParseImgEngine(string input, out ImgSearchEngine output)
+        => ConfigParsers.InsensitiveEnum(input, out output) && output != ImgSearchEngine.Google;
+
     private void Migrate()
     {
         if (Data.Version < 1)
@@ -106,6 +114,18 @@ public class SearchesConfigService : ConfigServiceBase<SearchesConfig>
             {
                 c.Version = 8;
                 c.YtdlpStreamChecks = true;
+            });
+        }
+
+        if (Data.Version < 9)
+        {
+            ModifyConfig(c =>
+            {
+                c.Version = 9;
+                if (c.WebSearchEngine is WebSearchEngine.Google or WebSearchEngine.Google_Scrape)
+                    c.WebSearchEngine = WebSearchEngine.Bing;
+                if (c.ImgSearchEngine == ImgSearchEngine.Google)
+                    c.ImgSearchEngine = ImgSearchEngine.Bing;
             });
         }
     }

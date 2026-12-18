@@ -163,9 +163,17 @@ public sealed class ConfigPolicyTests
         Assert.That(managed.IsLocked("searches", "feeds.maxCount"), Is.False);
 
         Assert.That(SearchEngineChoice.Img(new SearchesConfig { ImgSearchEngine = ImgSearchEngine.Google }, managed),
-            Is.EqualTo(ImgSearchEngine.DuckDuckGo));
+            Is.EqualTo(ImgSearchEngine.Bing));
         Assert.That(SearchEngineChoice.Img(new SearchesConfig { ImgSearchEngine = ImgSearchEngine.Google }, selfHosted),
             Is.EqualTo(ImgSearchEngine.Google));
+
+        var searches = new SearchesConfigService(new YamlSeria(), Substitute.For<IPubSub>(), selfHosted);
+        Assert.That(searches.SetSetting("webEngine", "google"), Is.False);
+        Assert.That(searches.SetSetting("imgEngine", "google"), Is.False);
+        Assert.That(searches.GetPropInfo("webEngine")!.Options, Does.Contain("Bing"));
+        Assert.That(searches.GetPropInfo("webEngine")!.Options, Does.Not.Contain("Google"));
+        Assert.That(searches.GetPropInfo("imgEngine")!.Options, Does.Contain("Bing"));
+        Assert.That(searches.GetPropInfo("imgEngine")!.Options, Does.Not.Contain("Google"));
         Assert.That(Patron(true).IsEnabled, Is.False);
 
         var bot = Bot();

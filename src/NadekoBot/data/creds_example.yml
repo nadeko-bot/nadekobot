@@ -23,16 +23,6 @@ nadekoAiToken:
 # Then, go to APIs and Services -> Credentials and click Create credentials -> API key.
 # Used only for Youtube Data Api (at the moment).
 googleApiKey: ''
-# Create a new custom search here https://programmablesearchengine.google.com/cse/create/new
-# Enable SafeSearch
-# Remove all Sites to Search
-# Enable Search the entire web
-# Copy the 'Search Engine ID' to the SearchId field
-# 
-# Do all steps again but enable image search for the ImageSearchId
-google:
-  searchId: 
-  imageSearchId: 
 # Server count reports to discordbotlist.com and discords.com. Meant for use on global Nadeko.
 # Vote rewards come from NadekoBot.VotesApi through NadekoBot.Coordinator.
 votes:

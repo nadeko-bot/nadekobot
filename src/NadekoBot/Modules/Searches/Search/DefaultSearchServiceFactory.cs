@@ -1,4 +1,5 @@
-﻿using NadekoBot.Modules.Searches.Brave;
+﻿using NadekoBot.Modules.Searches.Bing;
+using NadekoBot.Modules.Searches.Brave;
 using NadekoBot.Modules.Searches.DuckDuckGo;
 using NadekoBot.Modules.Searches.GoogleScrape;
 using NadekoBot.Modules.Searches.Youtube;
@@ -10,7 +11,7 @@ public sealed class DefaultSearchServiceFactory : ISearchServiceFactory, INServi
     private readonly SearchesConfigService _scs;
     private readonly SearxSearchService _sss;
     private readonly YtDlpSearchService _ytdlp;
-    private readonly GoogleSearchService _gss;
+    private readonly BingScrapeService _bing;
     private readonly YoutubeDataApiSearchService _ytdata;
     private readonly InvidiousYtSearchService _iYtSs;
     private readonly ServiceYtSearchService _serviceYt;
@@ -21,7 +22,7 @@ public sealed class DefaultSearchServiceFactory : ISearchServiceFactory, INServi
 
     public DefaultSearchServiceFactory(
         SearchesConfigService scs,
-        GoogleSearchService gss,
+        BingScrapeService bing,
         GoogleScrapeService gscs,
         SearxSearchService sss,
         YtDlpSearchService ytdlp,
@@ -35,7 +36,7 @@ public sealed class DefaultSearchServiceFactory : ISearchServiceFactory, INServi
         _scs = scs;
         _sss = sss;
         _ytdlp = ytdlp;
-        _gss = gss;
+        _bing = bing;
         _gscs = gscs;
         _iYtSs = iYtSs;
         _serviceYt = serviceYt;
@@ -48,22 +49,22 @@ public sealed class DefaultSearchServiceFactory : ISearchServiceFactory, INServi
     public ISearchService GetSearchService(string? hint = null)
         => SearchEngineChoice.Web(_scs.Data, _policy) switch
         {
-            WebSearchEngine.Google => _gss,
+            WebSearchEngine.Google or WebSearchEngine.Bing => _bing,
             WebSearchEngine.Google_Scrape => _gscs,
             WebSearchEngine.Searx => _sss,
             WebSearchEngine.Brave => _brave,
             WebSearchEngine.DuckDuckGo => _ddg,
-            _ => _gss
+            _ => _bing
         };
 
     public ISearchService GetImageSearchService(string? hint = null)
         => SearchEngineChoice.Img(_scs.Data, _policy) switch
         {
-            ImgSearchEngine.Google => _gss,
+            ImgSearchEngine.Google or ImgSearchEngine.Bing => _bing,
             ImgSearchEngine.Searx => _sss,
             ImgSearchEngine.Brave => _brave,
             ImgSearchEngine.DuckDuckGo => _ddg,
-            _ => _gss
+            _ => _bing
         };
 
     public IYoutubeSearchService GetYoutubeSearchService(string? hint = null)

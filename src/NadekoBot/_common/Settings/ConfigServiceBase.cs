@@ -124,7 +124,8 @@ public abstract class ConfigServiceBase<TSettings> : IConfigService
         Func<TProp, string> printer,
         string? comment = null,
         Func<TProp, bool>? checker = null,
-        ConfigPropType? type = null)
+        ConfigPropType? type = null,
+        IReadOnlyList<string>? options = null)
         => AddPropInternal(key,
             getter,
             setter,
@@ -134,7 +135,7 @@ public abstract class ConfigServiceBase<TSettings> : IConfigService
             checker,
             null,
             null,
-            type is { } t ? new(t) : InferInfoInternal<TProp>());
+            type is { } t ? new(t, Options: options) : InferInfoInternal<TProp>(options));
 
     protected void AddTextProp(
         string key,
@@ -248,7 +249,7 @@ public abstract class ConfigServiceBase<TSettings> : IConfigService
             nullIsInvalid: true);
     }
 
-    private static ConfigPropInfo InferInfoInternal<TProp>()
+    private static ConfigPropInfo InferInfoInternal<TProp>(IReadOnlyList<string>? options = null)
     {
         var t = typeof(TProp);
         if (t == typeof(bool))
@@ -260,7 +261,7 @@ public abstract class ConfigServiceBase<TSettings> : IConfigService
         if (t == typeof(TimeZoneInfo))
             return new(ConfigPropType.Timezone);
         if (t.IsEnum)
-            return new(ConfigPropType.Choice, Options: Enum.GetNames(t));
+            return new(ConfigPropType.Choice, Options: options ?? Enum.GetNames(t));
         if (t == typeof(decimal) || t == typeof(double) || t == typeof(float))
             return new(ConfigPropType.Decimal);
         if (t == typeof(int) || t == typeof(long) || t == typeof(uint) || t == typeof(ulong) || t == typeof(short))

@@ -38,18 +38,6 @@ public sealed class Creds : IBotCreds
         """)]
     public string GoogleApiKey { get; set; }
 
-    [Comment(
-        """
-        Create a new custom search here https://programmablesearchengine.google.com/cse/create/new
-        Enable SafeSearch
-        Remove all Sites to Search
-        Enable Search the entire web
-        Copy the 'Search Engine ID' to the SearchId field
-
-        Do all steps again but enable image search for the ImageSearchId
-        """)]
-    public GoogleApiConfig Google { get; set; }
-
     [Comment("""
              Server count reports to discordbotlist.com and discords.com. Meant for use on global Nadeko.
              Vote rewards come from NadekoBot.VotesApi through NadekoBot.Coordinator.
@@ -194,7 +182,6 @@ public sealed class Creds : IBotCreds
         CoordinatorUrl = "http://localhost:3442";
 
         RestartCommand = new RestartConfig();
-        Google = new GoogleApiConfig();
 
         Seq = new();
         SteamApiKey = string.Empty;
@@ -257,10 +244,4 @@ public sealed class SeqConfig
 {
     public string Url { get; init; }
     public string ApiKey { get; init; }
-}
-
-public class GoogleApiConfig : IGoogleApiConfig
-{
-    public string SearchId { get; init; }
-    public string ImageSearchId { get; init; }
 }

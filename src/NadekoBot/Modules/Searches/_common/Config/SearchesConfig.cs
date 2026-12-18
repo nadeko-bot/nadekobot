@@ -5,26 +5,26 @@ namespace NadekoBot.Modules.Searches;
 public sealed class SearchesConfig
 {
     [Comment("DO NOT CHANGE THE VERSION MANUALLY")]
-    public int Version { get; set; } = 8;
+    public int Version { get; set; } = 9;
 
     [Comment("""
              Which engine should .search command
-             'google_scrape' - default. Scrapes the webpage for results. May break. Requires no api keys.
-             'google' - official google api. Requires googleApiKey and google.searchId set in creds.yml
+             'bing' - default. Scrapes the Bing webpage for results. May break. Requires no api keys.
+             'google_scrape' - scrapes the Google webpage for results. May break. Requires no api keys.
              'searx' - requires at least one searx instance specified in the 'searxInstances' property below
              'brave' - Brave Search API. Requires braveSearchApiKey set in creds.yml
              'duckduckgo' - scrapes DuckDuckGo HTML results. Requires no api keys. May break.
              """)]
-    public WebSearchEngine WebSearchEngine { get; set; } = WebSearchEngine.Google_Scrape;
+    public WebSearchEngine WebSearchEngine { get; set; } = WebSearchEngine.Bing;
 
     [Comment("""
              Which engine should .image command use
-             'google'- official google api. googleApiKey and google.imageSearchId set in creds.yml
+             'bing' - default. Scrapes the Bing webpage for image results. May break. Requires no api keys.
              'searx' requires at least one searx instance specified in the 'searxInstances' property below
              'brave' - Brave Search API. Requires braveSearchApiKey set in creds.yml
              'duckduckgo' - scrapes DuckDuckGo image results. Requires no api keys. May break.
              """)]
-    public ImgSearchEngine ImgSearchEngine { get; set; } = ImgSearchEngine.Google;
+    public ImgSearchEngine ImgSearchEngine { get; set; } = ImgSearchEngine.Bing;
 
 
     [Comment("""

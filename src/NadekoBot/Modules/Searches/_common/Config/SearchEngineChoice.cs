@@ -6,8 +6,8 @@ namespace NadekoBot.Modules.Searches;
 // manager's music service.
 public static class SearchEngineChoice
 {
-    public const WebSearchEngine MANAGED_WEB = WebSearchEngine.Google_Scrape;
-    public const ImgSearchEngine MANAGED_IMG = ImgSearchEngine.DuckDuckGo;
+    public const WebSearchEngine MANAGED_WEB = WebSearchEngine.Bing;
+    public const ImgSearchEngine MANAGED_IMG = ImgSearchEngine.Bing;
     public const YoutubeSearcher MANAGED_YT = YoutubeSearcher.Ytdlp;
 
     public static WebSearchEngine Web(SearchesConfig config, BotPolicy policy)

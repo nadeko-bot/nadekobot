@@ -6,4 +6,5 @@ public enum ImgSearchEngine
     Searx,
     Brave,
     DuckDuckGo,
+    Bing,
 }
