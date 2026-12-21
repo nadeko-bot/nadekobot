@@ -132,22 +132,6 @@ public partial class Help
                 => new(tier, false, userId, username);
         }
 
-        [Cmd]
-        [Priority(0)]
-        [OwnerOnly]
-        public async Task PatronMessage(PatronTier tierAndHigher, string message)
-        {
-            _ = ctx.Channel.TriggerTypingAsync();
-            var result = await _service.SendMessageToPatronsAsync(tierAndHigher, message);
-
-            await Response()
-                .Confirm(strs.patron_msg_sent(
-                    Format.Code(tierAndHigher.ToString()),
-                    Format.Bold(result.Success.ToString()),
-                    Format.Bold(result.Failed.ToString())))
-                .SendAsync();
-        }
-
         // [OwnerOnly]
         // public async Task PatronGift(IUser user, int amount)
         // {

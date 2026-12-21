@@ -1,6 +1,7 @@
 #nullable disable
 using NadekoBot.Modules.Help.Common;
 using NadekoBot.Modules.Help.Services;
+using NadekoBot.Modules.Patronage;
 using Nadeko.Common.Medusa;
 
 namespace NadekoBot.Modules.Help;
@@ -22,6 +23,7 @@ public sealed partial class Help : NadekoModule<HelpService>
     private readonly AsyncLazy<ulong> _lazyClientId;
     private readonly IMedusaLoaderService _medusae;
     private readonly CommandListGenerator _cmdListGen;
+    private readonly IPatronageService _patronage;
 
     public Help(
         ICommandsUtilityService _cus,
@@ -31,7 +33,8 @@ public sealed partial class Help : NadekoModule<HelpService>
         DiscordSocketClient client,
         IBotStrings strings,
         IMedusaLoaderService medusae,
-        CommandListGenerator cmdListGen)
+        CommandListGenerator cmdListGen,
+        IPatronageService patronage)
     {
         this._cus = _cus;
         _cmds = cmds;
@@ -41,6 +44,7 @@ public sealed partial class Help : NadekoModule<HelpService>
         _strings = strings;
         _medusae = medusae;
         _cmdListGen = cmdListGen;
+        _patronage = patronage;
 
         _lazyClientId = new(async () => (await _client.GetApplicationInfoAsync()).Id);
     }
@@ -350,10 +354,12 @@ public sealed partial class Help : NadekoModule<HelpService>
                             if (isOwnerOnly)
                                 prepend = " \\👑";
 
-                            var isPatronOnly = x.Preconditions.Any(static p => p is PatronOnlyAttribute)
-                                || x.Module.Preconditions.Any(static p => p is PatronOnlyAttribute)
-                                || x.Module.GetTopLevelModule()
-                                    .Preconditions.Any(static p => p is PatronOnlyAttribute);
+                            // PatronOnlyAttribute lets everyone through when the patron system is off.
+                            var isPatronOnly = _patronage.IsEnabled
+                                && (x.Preconditions.Any(static p => p is PatronOnlyAttribute)
+                                    || x.Module.Preconditions.Any(static p => p is PatronOnlyAttribute)
+                                    || x.Module.GetTopLevelModule()
+                                        .Preconditions.Any(static p => p is PatronOnlyAttribute));
                             if (isPatronOnly)
                                 prepend += " \\❤️";
 

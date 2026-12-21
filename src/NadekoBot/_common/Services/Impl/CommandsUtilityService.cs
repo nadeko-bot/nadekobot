@@ -1,5 +1,6 @@
 using CommandLine;
 using Nadeko.Common.Medusa;
+using NadekoBot.Modules.Patronage;
 
 namespace NadekoBot.Common;
 
@@ -11,6 +12,7 @@ public sealed class CommandsUtilityService : ICommandsUtilityService, INService
     private readonly IMessageSenderService _sender;
     private readonly ILocalization _loc;
     private readonly IMedusaLoaderService _medusae;
+    private readonly IPatronageService _patronage;
 
     public CommandsUtilityService(
         CommandHandler ch,
@@ -18,7 +20,8 @@ public sealed class CommandsUtilityService : ICommandsUtilityService, INService
         DiscordPermOverrideService dpos,
         IMessageSenderService sender,
         ILocalization loc,
-        IMedusaLoaderService medusae)
+        IMedusaLoaderService medusae,
+        IPatronageService patronage)
     {
         _ch = ch;
         _strings = strings;
@@ -26,6 +29,7 @@ public sealed class CommandsUtilityService : ICommandsUtilityService, INService
         _sender = sender;
         _loc = loc;
         _medusae = medusae;
+        _patronage = patronage;
     }
 
     public EmbedBuilder GetCommandHelp(CommandInfo com, IGuild guild)
@@ -43,7 +47,7 @@ public sealed class CommandsUtilityService : ICommandsUtilityService, INService
                         .AddField(str, $"{com.RealSummary(_strings, _medusae, culture, prefix)}", true);
 
         _dpos.TryGetOverrides(guild?.Id ?? 0, com.PermKey(), out var overrides);
-        var reqs = GetCommandRequirements(com, (GuildPermission?)overrides);
+        var reqs = GetCommandRequirements(com, _patronage.IsEnabled, (GuildPermission?)overrides);
         if (reqs.Any())
             em.AddField(GetText(strs.requires, guild), string.Join("\n", reqs));
 
@@ -131,7 +135,7 @@ public sealed class CommandsUtilityService : ICommandsUtilityService, INService
         return false;
     }
 
-    public static string[] GetCommandRequirements(CommandInfo cmd, GuildPerm? overrides = null)
+    public static string[] GetCommandRequirements(CommandInfo cmd, bool patronageEnabled, GuildPerm? overrides = null)
     {
         var toReturn = new List<string>();
 
@@ -141,13 +145,16 @@ public sealed class CommandsUtilityService : ICommandsUtilityService, INService
         if (HasPreconditionInternal<BotProfilePermAttribute>(cmd))
             toReturn.Add(BotProfilePermAttribute.REQUIREMENT);
 
-        var patronAttr = GetPreconditionsInternal(cmd)
-                         .OfType<PatronOnlyAttribute>()
-                         .FirstOrDefault();
+        // PatronOnlyAttribute lets everyone through when the patron system is off.
+        var patronAttr = patronageEnabled
+            ? GetPreconditionsInternal(cmd)
+              .OfType<PatronOnlyAttribute>()
+              .FirstOrDefault()
+            : null;
 
         if (patronAttr is not null)
         {
-            if (patronAttr.MinTier != NadekoBot.Modules.Patronage.PatronTier.None)
+            if (patronAttr.MinTier != PatronTier.None)
                 toReturn.Add($"Patron Tier {patronAttr.MinTier}+");
             else
                 toReturn.Add("Patron Only");

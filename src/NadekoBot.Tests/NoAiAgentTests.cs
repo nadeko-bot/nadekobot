@@ -7,6 +7,7 @@ using Discord.Commands;
 using NadekoBot.Common;
 using NadekoBot.Common.Attributes;
 using NadekoBot.Modules.Administration;
+using NadekoBot.Modules.Patronage;
 using NadekoBot.Modules.Utility.AiAgent;
 using NSubstitute;
 using NUnit.Framework;
@@ -65,8 +66,9 @@ public sealed class NoAiAgentTests
 
         var inner = cmds.Commands.Single(x => x.Name == "inner");
         var open = cmds.Commands.Single(x => x.Name == "open");
+        var patron = cmds.Commands.Single(x => x.Name == "patron");
 
-        Assert.That(CommandsUtilityService.GetCommandRequirements(inner), Is.EqualTo(new[]
+        Assert.That(CommandsUtilityService.GetCommandRequirements(inner, true), Is.EqualTo(new[]
         {
             "Bot Owner Only",
             NoAiAgentAttribute.REQUIREMENT,
@@ -76,7 +78,7 @@ public sealed class NoAiAgentTests
         }));
 
         // .dpo bypasses only UserPerm, so the plain attribute of the group stays, once for both groups
-        Assert.That(CommandsUtilityService.GetCommandRequirements(inner, GuildPermission.Administrator), Is.EqualTo(new[]
+        Assert.That(CommandsUtilityService.GetCommandRequirements(inner, true, GuildPermission.Administrator), Is.EqualTo(new[]
         {
             "Bot Owner Only",
             NoAiAgentAttribute.REQUIREMENT,
@@ -85,13 +87,21 @@ public sealed class NoAiAgentTests
             "User: Administrator Server Permission",
             "Bot: ManageRoles Server Permission"
         }));
-        Assert.That(CommandsUtilityService.GetCommandRequirements(open), Is.Empty);
+        Assert.That(CommandsUtilityService.GetCommandRequirements(open, true), Is.Empty);
+
+        Assert.That(CommandsUtilityService.GetCommandRequirements(patron, true), Is.EqualTo(new[] { "Patron Tier X+" }));
+        Assert.That(CommandsUtilityService.GetCommandRequirements(patron, false), Is.Empty);
     }
 
     public sealed class TopModule : ModuleBase<ICommandContext>
     {
         [Command("open")]
         public Task Open()
+            => Task.CompletedTask;
+
+        [Command("patron")]
+        [PatronOnly(PatronTier.X)]
+        public Task Patron()
             => Task.CompletedTask;
 
         [Group("mid")]

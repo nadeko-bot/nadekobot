@@ -2,6 +2,17 @@
 
 *a,c,f,r,o,d*
 
+## [7.14.1] - TBD
+
+### Fixed
+
+- `.h` / `.help` and `.commands` / `.cmds` show the patron requirement only when the patron system is on
+    - `.gencmdlist` and the AI agent omit the patron requirement too
+
+### Removed
+
+- `.patronmessage` / `.patronmsg`
+
 ## [7.14.0] - 19.12.2026
 
 ### Added

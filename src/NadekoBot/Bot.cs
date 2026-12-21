@@ -492,7 +492,8 @@ public sealed class Bot : IBot
             foreach (var a in bot._loadedAssemblies)
                 await bot._commandService.AddModulesAsync(a, bot.Services);
 
-            await bot.Services.GetRequiredService<Modules.Help.CommandListGenerator>().WriteCommandListFileAsync(fullPath);
+            // The repo file is what nadeko.bot shows for the public bot, so it always includes patron requirements.
+            await bot.Services.GetRequiredService<Modules.Help.CommandListGenerator>().WriteCommandListFileAsync(fullPath, true);
             Log.Information("Wrote {Count} commands to {Path}", bot._commandService.Commands.Count(), fullPath);
         }
         finally

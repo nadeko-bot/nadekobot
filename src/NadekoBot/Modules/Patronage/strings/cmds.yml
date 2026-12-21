@@ -16,15 +16,3 @@ patrons:
     - {}
     - page:
         desc: "The page number to display."
-patronmessage:
-  desc: |-
-    Sends a message to all patrons of the specified tier and higher.
-    Supports [embeds](https://eb.nadeko.bot/)
-  ex:
-    - x hello
-  params:
-    - tierAndHigher:
-        desc: |-
-          The tier or level of membership that determines which patrons receive the message.
-      message:
-        desc: The text content of the message being sent to patrons.

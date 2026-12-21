@@ -442,37 +442,6 @@ public sealed class PatronageService
         }
     }
 
-    public async Task<(int Success, int Failed)> SendMessageToPatronsAsync(PatronTier tierAndHigher, string message)
-    {
-        await using var ctx = _db.GetDbContext();
-
-        var patrons = await ctx.GetTable<PatronUser>()
-            .Where(x => x.ValidThru > DateTime.UtcNow)
-            .ToArrayAsync();
-
-        var text = SmartText.CreateFrom(message);
-
-        var succ = 0;
-        var fail = 0;
-        foreach (var patron in patrons)
-        {
-            try
-            {
-                var user = await _client.GetUserAsync(patron.UserId);
-                await _sender.Response(user).Text(text).SendAsync();
-                ++succ;
-            }
-            catch
-            {
-                ++fail;
-            }
-
-            await Task.Delay(1000);
-        }
-
-        return (succ, fail);
-    }
-
     public bool IsEnabled
         => _pConf.IsEnabled;
 }

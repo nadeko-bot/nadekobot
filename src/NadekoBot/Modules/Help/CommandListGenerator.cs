@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using Nadeko.Common.Medusa;
 using NadekoBot.Common.ModuleBehaviors;
+using NadekoBot.Modules.Patronage;
 using NadekoBot.Modules.Utility.AiAgent;
 using Newtonsoft.Json;
 
@@ -13,7 +14,8 @@ public sealed partial class CommandListGenerator(
     IMedusaLoaderService medusae,
     IBotStrings strings,
     ShardData shardData,
-    IPubSub pubSub
+    IPubSub pubSub,
+    IPatronageService patronage
 ) : INService, IReadyExecutor
 {
     public async Task OnReadyAsync()
@@ -33,7 +35,7 @@ public sealed partial class CommandListGenerator(
     // Persisted list consumed by the AI agent's command search (and external docs).
     public async Task RefreshCommandListFileAsync()
     {
-        await WriteCommandListFileAsync("data/commandlist.json");
+        await WriteCommandListFileAsync("data/commandlist.json", patronage.IsEnabled);
 
         // Shards which became ready before this write indexed the previous list.
         await pubSub.Pub(CommandSearchService.ReloadKey, true);
@@ -41,9 +43,9 @@ public sealed partial class CommandListGenerator(
 
     // The same bytes on every OS, so the copy in the repository (which nadeko.bot shows and CI
     // compares with `NadekoBot --commandlist`) changes only when a command or its strings change.
-    public async Task WriteCommandListFileAsync(string path)
+    public async Task WriteCommandListFileAsync(string path, bool patronageEnabled)
     {
-        var readableData = BuildCommandListJsonInternal(DefaultPrefix, CultureInfo.InvariantCulture)
+        var readableData = BuildCommandListJsonInternal(DefaultPrefix, CultureInfo.InvariantCulture, patronageEnabled)
             .ReplaceLineEndings("\n") + "\n";
 
         var tempPath = path + ".tmp";
@@ -53,9 +55,9 @@ public sealed partial class CommandListGenerator(
 
     // Human-readable downloadable list for .commandlist. Includes the prefix; not persisted.
     public Stream GenerateCommandListStream(string prefix, CultureInfo culture)
-        => new MemoryStream(Encoding.ASCII.GetBytes(BuildCommandListJsonInternal(prefix, culture)));
+        => new MemoryStream(Encoding.ASCII.GetBytes(BuildCommandListJsonInternal(prefix, culture, patronage.IsEnabled)));
 
-    private string BuildCommandListJsonInternal(string prefix, CultureInfo culture)
+    private string BuildCommandListJsonInternal(string prefix, CultureInfo culture, bool patronageEnabled)
     {
         // order commands by top level module name
         // and make a dictionary of <ModuleName, Array<JsonCommandData>>
@@ -80,7 +82,7 @@ public sealed partial class CommandListGenerator(
                             Submodule = com.Module.Name,
                             Module = com.Module.GetTopLevelModule().Name,
                             Options = optHelpStr,
-                            Requirements = CommandsUtilityService.GetCommandRequirements(com)
+                            Requirements = CommandsUtilityService.GetCommandRequirements(com, patronageEnabled)
                         };
                     })
                     .ToList());

@@ -5991,29 +5991,6 @@
         "Bot Owner Only",
         "Only Public Bot"
       ]
-    },
-    {
-      "Aliases": [
-        ".patronmessage",
-        ".patronmsg"
-      ],
-      "Description": "Sends a message to all patrons of the specified tier and higher.\nSupports [embeds](https://eb.nadeko.bot/)",
-      "Usage": [
-        ".patronmessage x hello"
-      ],
-      "Params": [
-        {
-          "tierAndHigher": "The tier or level of membership that determines which patrons receive the message.",
-          "message": "The text content of the message being sent to patrons."
-        }
-      ],
-      "Submodule": "Patronage",
-      "Module": "Help",
-      "Options": null,
-      "Requirements": [
-        "Bot Owner Only",
-        "Only Public Bot"
-      ]
     }
   ],
   "Music": [
