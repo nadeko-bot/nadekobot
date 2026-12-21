@@ -59,4 +59,4 @@ A server keeps the bot online all day. [Get a Linux server](guides/linux-server.
 [discord-server]: https://discord.nadeko.bot/
 [github]: https://github.com/nadeko-bot/nadekobot
 [issues]: https://github.com/nadeko-bot/nadekobot/issues
-[donate]: donate.md
+[donate]: https://nadeko.bot/donate

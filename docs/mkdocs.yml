@@ -57,6 +57,20 @@ plugins:
           # Pages for members are feature pages on nadeko.bot; the docs keep what a bot owner needs.
           'waifu-guide.md': 'https://nadeko.bot/features/waifus'
           'ai-agent/overview.md': 'https://nadeko.bot/features/ai-agent'
+          # Old docs.nadeko.bot paths from before the guides were renamed (v5 and earlier).
+          'guides/windows-guide.md': 'guides/desktop-guide.md'
+          'guides/macos-guide.md': 'guides/cli-guide.md'
+          'guides/osx-guide.md': 'guides/source-guide.md'
+          'guides/linux-guide.md': 'guides/cli-guide.md'
+          'guides/windows-source-guide.md': 'guides/source-guide.md'
+          'jsons-explained.md': 'creds-guide.md'
+          'config-guide.md': 'guides/config.md'
+          'commands-readme.md': 'https://nadeko.bot/commands'
+          'contribution-guide.md': 'https://github.com/nadeko-bot/nadekobot/blob/v6/CONTRIBUTING.md'
+          'permissions-system.md': 'https://nadeko.bot/features/permissions'
+          'custom-reactions.md': 'https://nadeko.bot/features/expressions'
+          # nadeko.bot/donate has the donation goals, Patreon and PayPal; one page for that search.
+          'donate.md': 'https://nadeko.bot/donate'
 
 # Each page's sitemap date is the date of its last Git commit (needs the full history in CI).
 hooks:
@@ -104,4 +118,4 @@ nav:
         - Medusa plugins:
             - Getting started: medusa/getting-started.md
             - Create a medusa: medusa/creating-a-medusa.md
-    - Donate: donate.md
+    - Donate: https://nadeko.bot/donate
