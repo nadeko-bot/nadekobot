@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -96,6 +97,89 @@ public sealed class AiMessagingToolTests
         Assert.That(question, Does.Contain("**1.** " + new string('a', 80) + "...").And.Contain("**10.** " + new string('j', 80) + "...")
             .And.Not.Contain("**11.**"));
         Assert.That(SessionAiAdapter.BuildQuestion("Which one?", [" "]), Is.EqualTo("Which one?"));
+
+        // Reads report the author ID, keep 2,000 characters of a searched message, and mark system messages.
+        adapter = CreateAdapter(sender);
+        var searchAuthor = Substitute.For<IGuildUser>();
+        searchAuthor.Id.Returns(USER_ID);
+        searchAuthor.Username.Returns("Alice");
+
+        var longMessage = Substitute.For<IUserMessage>();
+        longMessage.Id.Returns(OWN_MESSAGE_ID);
+        longMessage.Author.Returns(searchAuthor);
+        longMessage.Source.Returns(MessageSource.User);
+        longMessage.Content.Returns(new string('a', 2500));
+
+        var systemNotice = Substitute.For<IUserMessage>();
+        systemNotice.Id.Returns(SYSTEM_MESSAGE_ID);
+        systemNotice.Author.Returns(searchAuthor);
+        systemNotice.Source.Returns(MessageSource.System);
+        systemNotice.Content.Returns("started a thread");
+
+        member.SourceChannel
+              .GetMessagesAsync(Arg.Any<int>(), Arg.Any<CacheMode>(), Arg.Any<RequestOptions>())
+              .Returns(PagesInternal(longMessage, systemNotice));
+
+        var search = await adapter.SearchMessages(member, CHANNEL_ID);
+        Assert.That(search, Does.Contain($"message {OWN_MESSAGE_ID} by Alice (user {USER_ID}):")
+            .And.Contain(new string('a', 2000) + "... (cut; get_message reads all of it)")
+            .And.Not.Contain(new string('a', 2001))
+            .And.Contain($"[system] message {SYSTEM_MESSAGE_ID}"));
+
+        var read = await adapter.GetMessage(member, CHANNEL_ID, MESSAGE_ID);
+        Assert.That(read, Does.Contain($"Message ID: {MESSAGE_ID}").And.Contain($"Author ID: {BOT_ID}"));
+
+        // A name lookup reads the cache, then makes one member search and never downloads all members.
+        var guild = member.Guild;
+        guild.GetUsersAsync(CacheMode.CacheOnly, Arg.Any<RequestOptions>()).Returns(Array.Empty<IGuildUser>());
+        guild.Roles.Returns(Array.Empty<IRole>());
+
+        var bob = Substitute.For<IGuildUser>();
+        bob.Id.Returns(70UL);
+        bob.Username.Returns("bob");
+        bob.DisplayName.Returns("Bob");
+        bob.RoleIds.Returns(Array.Empty<ulong>());
+        bob.Activities.Returns(Array.Empty<IActivity>());
+        bob.Guild.Returns(guild);
+
+        guild.SearchUsersAsync("bob", 100, Arg.Any<CacheMode>(), Arg.Any<RequestOptions>()).Returns(new[] { bob });
+
+        var members = new MembersAiAdapter(new AgentLimiter(), IntentState.All);
+        var info = await members.GetUserInfo(member, "bob");
+        Assert.That(info.Id, Is.EqualTo(70UL));
+        Assert.That(info.Username, Is.EqualTo("bob"));
+        _ = guild.Received(1).SearchUsersAsync("bob", 100, Arg.Any<CacheMode>(), Arg.Any<RequestOptions>());
+        _ = guild.DidNotReceive().GetUsersAsync(CacheMode.AllowDownload, Arg.Any<RequestOptions>());
+
+        // A result that is too long stops at 40,000 characters and says how many messages it left out.
+        var many = new IMessage[100];
+        for (var i = 0; i < many.Length; i++)
+        {
+            var message = Substitute.For<IUserMessage>();
+            message.Id.Returns((ulong)(100 + i));
+            message.Author.Returns(searchAuthor);
+            message.Source.Returns(MessageSource.User);
+            message.Content.Returns(new string('b', 2000));
+            many[i] = message;
+        }
+        member.SourceChannel
+              .GetMessagesAsync(Arg.Any<int>(), Arg.Any<CacheMode>(), Arg.Any<RequestOptions>())
+              .Returns(PagesInternal(many));
+        var capped = await adapter.SearchMessages(member, CHANNEL_ID, count: 100);
+        Assert.That(capped.Length, Is.LessThanOrEqualTo(40_000));
+        Assert.That(capped, Does.Contain("more matching message(s) left out."));
+
+        // Without the Server Members intent, a name lookup searches nothing.
+        guild.ClearReceivedCalls();
+        var noMembers = new MembersAiAdapter(new AgentLimiter(), new IntentState(true, false, true));
+        Assert.That((await noMembers.GetUserInfo(member, "bob")).Error, Is.Not.Null);
+        _ = guild.DidNotReceive().SearchUsersAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<CacheMode>(), Arg.Any<RequestOptions>());
+    }
+
+    private static async IAsyncEnumerable<IReadOnlyCollection<IMessage>> PagesInternal(params IMessage[] messages)
+    {
+        await Task.Yield();
+        yield return messages;
     }
 
     private static MessagingAiAdapter CreateAdapter(IMessageSenderService sender)
@@ -119,6 +203,7 @@ public sealed class AiMessagingToolTests
         msg.Id.Returns(MESSAGE_ID);
         msg.Author.Returns(bot);
         msg.Source.Returns(MessageSource.Bot);
+        msg.Embeds.Returns(Array.Empty<IEmbed>());
 
         var own = Substitute.For<IUserMessage>();
         own.Id.Returns(OWN_MESSAGE_ID);

@@ -18,7 +18,7 @@ public sealed class AgentLimiter(TimeProvider? timeProvider = null) : INService
     public static readonly TimeSpan GuildSendsRefill = TimeSpan.FromSeconds(6);
     public static readonly TimeSpan SendMaxWait = TimeSpan.FromSeconds(12);
 
-    // Reads, edits and deletes of the message tools.
+    // Reads, edits, deletes of the message tools and member name searches.
     public const int GUILD_REST_BURST = 10;
     public static readonly TimeSpan GuildRestRefill = TimeSpan.FromSeconds(1);
     public static readonly TimeSpan RestMaxWait = TimeSpan.FromSeconds(10);

@@ -3,8 +3,10 @@ using System.Text.RegularExpressions;
 
 namespace NadekoBot.Modules.Utility.AiAgent.Adapters;
 
-public sealed partial class MembersAiAdapter : IAiToolGroup, INService
+public sealed partial class MembersAiAdapter(AgentLimiter limiter, IntentState intents) : IAiToolGroup, INService
 {
+    private const int MEMBER_SEARCH_LIMIT = 100;
+
     public string GroupName => "members";
     public string GroupDescription => "Server members: profile, roles, join date, status.";
 
@@ -64,28 +66,53 @@ public sealed partial class MembersAiAdapter : IAiToolGroup, INService
         return new(member.Id, roles, null);
     }
 
-    private static async Task<IGuildUser?> ResolveUserInternalAsync(AiToolContext ctx, string input)
+    private async Task<IGuildUser?> ResolveUserInternalAsync(AiToolContext ctx, string input)
     {
         input = input.Trim();
+        if (input.Length == 0)
+            return null;
+
+        var options = new RequestOptions { CancelToken = ctx.CancellationToken };
 
         var mentionMatch = UserMentionRegex().Match(input);
         if (mentionMatch.Success && ulong.TryParse(mentionMatch.Groups[1].Value, out var mentionId))
-            return await ctx.Guild.GetUserAsync(mentionId);
+            return await ctx.Guild.GetUserAsync(mentionId, options: options);
 
         if (ulong.TryParse(input, out var rawId))
-            return await ctx.Guild.GetUserAsync(rawId);
+            return await ctx.Guild.GetUserAsync(rawId, options: options);
 
-        var users = await ctx.Guild.GetUsersAsync();
-        foreach (var u in users)
+        // GetUsersAsync() without CacheOnly downloads every member of the server.
+        var cached = await ctx.Guild.GetUsersAsync(CacheMode.CacheOnly, options);
+        foreach (var u in cached)
         {
-            if (string.Equals(u.Username, input, StringComparison.InvariantCultureIgnoreCase)
-                || string.Equals(u.DisplayName, input, StringComparison.InvariantCultureIgnoreCase)
-                || string.Equals(u.Nickname, input, StringComparison.InvariantCultureIgnoreCase))
+            if (MatchesInternal(u, input))
+                return u;
+        }
+
+        // Discord's member search rejects a query over 100 characters; no Discord name is that long.
+        if (input.Length > 100)
+            return null;
+
+        if (!intents.Members)
+            return null;
+
+        if (!await limiter.TakeRestAsync(ctx.Guild.Id, 1, ctx.CancellationToken))
+            throw new ToolException("busy", "The agents in this server used Discord too much just now. Do not try again in this request.");
+
+        var searched = await ctx.Guild.SearchUsersAsync(input, MEMBER_SEARCH_LIMIT, options: options);
+        foreach (var u in searched)
+        {
+            if (MatchesInternal(u, input))
                 return u;
         }
 
         return null;
     }
+
+    private static bool MatchesInternal(IGuildUser user, string input)
+        => string.Equals(user.Username, input, StringComparison.InvariantCultureIgnoreCase)
+           || string.Equals(user.DisplayName, input, StringComparison.InvariantCultureIgnoreCase)
+           || string.Equals(user.Nickname, input, StringComparison.InvariantCultureIgnoreCase);
 }
 
 public sealed record UserInfoDto(

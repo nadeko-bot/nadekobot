@@ -6,6 +6,8 @@
 
 ### Fixed
 
+- The AI agent sees the author id and up to 2,000 characters of each searched message
+- The AI agent finds a member by name without a long wait
 - `.h` / `.help` and `.commands` / `.cmds` show the patron requirement only when the patron system is on
     - `.gencmdlist` and the AI agent omit the patron requirement too
 

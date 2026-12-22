@@ -12,8 +12,9 @@ public sealed partial class MessagingAiAdapter(IMessageSenderService sender, Int
     public string GroupDescription => "Send, edit, read, delete, and search Discord messages.";
 
     private const int SEARCH_DEFAULT_COUNT = 20;
-    private const int SEARCH_MAX_COUNT = 50;
-    private const int SEARCH_MAX_CONTENT_LENGTH = 300;
+    private const int SEARCH_MAX_COUNT = 100;
+    private const int SEARCH_MAX_CONTENT_LENGTH = 2000;
+    private const int SEARCH_MAX_RESULT_LENGTH = 40_000;
     private const string TEXT_UNAVAILABLE = "not available, because the bot does not have the Message Content intent";
     private const int MESSAGES_PER_PAGE = 100;
 
@@ -133,7 +134,7 @@ public sealed partial class MessagingAiAdapter(IMessageSenderService sender, Int
     [AiTool(
         "get_message",
         "Fetch the content of a Discord message by channel ID and message ID. "
-        + "Returns the message text, author, and timestamp.")]
+        + "Returns the message text, message ID, author, author ID, and timestamp.")]
     public async Task<string> GetMessage(
         AiToolContext ctx,
         [AiParam("The ID of the channel containing the message")]
@@ -151,7 +152,9 @@ public sealed partial class MessagingAiAdapter(IMessageSenderService sender, Int
                   ?? throw ToolException.NotFound("Message not found.");
 
         var sb = new StringBuilder();
+        sb.AppendLine($"Message ID: {msg.Id}");
         sb.AppendLine($"Author: {msg.Author.Username}");
+        sb.AppendLine($"Author ID: {msg.Author.Id}");
         sb.AppendLine($"Timestamp: {msg.Timestamp:yyyy-MM-dd HH:mm:ss UTC}");
 
         if (!string.IsNullOrWhiteSpace(msg.Content))
@@ -212,8 +215,11 @@ public sealed partial class MessagingAiAdapter(IMessageSenderService sender, Int
 
     [AiTool(
         "search_messages",
-        "Search recent messages in a channel. Optionally filter by text content (case-insensitive) "
-        + "and/or user ID. Returns matching messages with author, timestamp, and content.")]
+        "Search recent messages in a channel, newest first. Optionally filter by text content (case-insensitive) "
+        + "and/or user ID. Returns each matching message with its timestamp, message ID, author username and author user ID, "
+        + "and up to 2,000 characters of its text. A cut text says so; get_message reads all of it. "
+        + "A system message is marked [system]. The count defaults to 20 and is at most 100. "
+        + "The result stops at 40,000 characters and reports how many matching messages it left out.")]
     public async Task<string> SearchMessages(
         AiToolContext ctx,
         [AiParam("The ID of the channel to search in")]
@@ -222,7 +228,7 @@ public sealed partial class MessagingAiAdapter(IMessageSenderService sender, Int
         string? query = null,
         [AiParam("Optional user ID to filter messages by author")]
         ulong? userId = null,
-        [AiParam("Maximum number of results (default 20, max 50)")]
+        [AiParam("Maximum number of results (default 20, max 100)")]
         int count = SEARCH_DEFAULT_COUNT)
     {
         var bot = await ctx.Guild.GetCurrentUserAsync();
@@ -245,7 +251,7 @@ public sealed partial class MessagingAiAdapter(IMessageSenderService sender, Int
         await TakeInternalAsync(limiter.TakeRestAsync(ctx.Guild.Id, pages, ctx.CancellationToken));
         var messages = await ch.GetMessagesAsync(fetchLimit).FlattenAsync();
 
-        var filtered = messages.Where(m =>
+        var matched = messages.Where(m =>
         {
             if (userId.HasValue && m.Author.Id != userId.Value)
                 return false;
@@ -255,24 +261,40 @@ public sealed partial class MessagingAiAdapter(IMessageSenderService sender, Int
                 return false;
 
             return true;
-        }).Take(count).ToList();
+        }).ToList();
 
-        if (filtered.Count == 0)
+        if (matched.Count == 0)
             return "No messages found matching the criteria.";
 
-        var sb = new StringBuilder();
-        sb.AppendLine($"Found {filtered.Count} message(s):");
+        var header = $"Found {matched.Count} message(s):\n";
+        // Space for the header and the longest possible last line keeps the whole result within the limit.
+        var rowBudget = SEARCH_MAX_RESULT_LENGTH - header.Length - $"... {matched.Count} more matching message(s) left out.\n".Length;
 
-        foreach (var msg in filtered)
+        var sb = new StringBuilder();
+        var included = 0;
+        foreach (var msg in matched.Take(count))
         {
             var content = msg.Content ?? string.Empty;
             if (content.Length > SEARCH_MAX_CONTENT_LENGTH)
-                content = content[..SEARCH_MAX_CONTENT_LENGTH] + "...";
+                content = content[..SEARCH_MAX_CONTENT_LENGTH] + "... (cut; get_message reads all of it)";
 
-            sb.AppendLine($"[{msg.Timestamp:yyyy-MM-dd HH:mm:ss UTC}] {msg.Author.Username} (ID: {msg.Id}): {content}");
+            var system = msg.Source == MessageSource.System ? "[system] " : string.Empty;
+            var row = $"[{msg.Timestamp:yyyy-MM-dd HH:mm:ss UTC}] {system}message {msg.Id} by {msg.Author.Username} (user {msg.Author.Id}): {content}";
+
+            if (included > 0 && sb.Length + row.Length + 1 > rowBudget)
+                break;
+
+            sb.Append(row).Append('\n');
+            included++;
         }
 
-        return sb.ToString();
+        var omitted = matched.Count - included;
+        var result = new StringBuilder(header);
+        result.Append(sb);
+        if (omitted > 0)
+            result.Append("... ").Append(omitted).Append(" more matching message(s) left out.\n");
+
+        return result.ToString();
     }
 
     private static async Task TakeInternalAsync(Task<bool> take)
