@@ -679,6 +679,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Update the database to 5.3.9">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#make-a-second-safe-copy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Make a second safe copy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1201,6 +1218,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Update the database to 5.3.9">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#make-a-second-safe-copy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Make a second safe copy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1304,16 +1338,21 @@
 <ol>
 <li>Stop the bot. In Discord, type <code>.die</code>. In Upeko, click <strong>Stop Instance</strong>. On a Linux server with systemd, type <code>sudo systemctl stop nadeko</code>. In Docker, type <code>docker stop nadeko</code>.</li>
 <li>Open your <code>creds.yml</code>. If <code>botCache</code> is <code>Redis</code> or <code>redis</code>, change the value to <code>Memory</code>. Keep Redis only if <code>NadekoBot.Coordinator</code> starts more than one shard of your bot. The bot cannot start with Redis when no Redis server runs.</li>
-<li>Copy the whole bot folder to a safe place. The folder holds the bot program, the <code>data</code> folder and <code>creds.yml</code>. In Docker, copy the <code>data</code> folder and your <code>creds.yml</code>.</li>
+<li>Copy the whole bot folder to a safe place outside the bot folder. The folder holds the bot program, the <code>data</code> folder and <code>creds.yml</code>. In Docker, copy the <code>data</code> folder and your <code>creds.yml</code>. Keep this safe copy until the new bot runs with all your data.</li>
 <li>Open the <code>data</code> folder and find <code>NadekoBot.db</code>. If <code>NadekoBot.db-wal</code> and <code>NadekoBot.db-shm</code> are next to it, they are part of the database. Keep the three files together in every copy.</li>
 </ol>
-<p>The <a href="../database/">database guide</a> shows where <code>data</code> is for each install method.</p>
+<p>The <a href="../database/">database guide</a> shows where <code>data</code> is for each install method. In a bot of the old Windows updater (NadekoBotUpdater), <code>data</code> and <code>creds.yml</code> are in the <code>system</code> folder of the bot.</p>
+<div class="admonition warning">
+<p class="admonition-title">Old Windows updater: do not start Upeko yet</p>
+<p>The first start of Upeko deletes the old program of these bots. Make the safe copy first. If your bot is older than 5.3.9, also update the database to 5.3.9 first.</p>
+</div>
 <h2 id="update-from-v6-or-7x">Update from v6 or 7.x<a class="headerlink" href="#update-from-v6-or-7x" title="Permanent link">&para;</a></h2>
-<p>Use the update steps of your install guide: <a href="../desktop-guide/">Desktop (Upeko)</a>, <a href="../cli-guide/">CLI</a>, <a href="../docker-guide/">Docker</a> or <a href="../source-guide/">source</a>. The update keeps your <code>data</code> folder and <code>creds.yml</code>.</p>
+<p>Use the update steps of your install guide: <a href="../desktop-guide/">Desktop (Upeko)</a>, <a href="../cli-guide/">CLI</a>, <a href="../docker-guide/">Docker</a> or <a href="../source-guide/">source</a>. A successful update keeps your <code>data</code> folder and <code>creds.yml</code>.</p>
 <p>The bot updates the database when it starts. You need no other step.</p>
+<p>If an update in Upeko fails, do not try again. Do the steps in <a href="../desktop-guide/#if-upeko-fails-during-an-install-or-update">If Upeko fails during an install or update</a> first.</p>
 <h2 id="update-the-database-to-539">Update the database to 5.3.9<a class="headerlink" href="#update-the-database-to-539" title="Permanent link">&para;</a></h2>
 <p>The latest bot can update a database of v5.3.9 or later. The database updates of v6 and later start from the tables of v5.3.9. If your bot is older than 5.3.9, run a 5.3.9 bot on your database once.</p>
-<p>Use your old installer or updater to install 5.3.9, if it still works. Start the bot once, and stop it when it is online in your server. Then continue with <a href="#move-your-data-to-the-latest-version">Move your data to the latest version</a>.</p>
+<p>Use your old installer or updater to install 5.3.9, if it still works. Start the bot once, and stop it when it is online in your server. Then make a <a href="#make-a-second-safe-copy">second safe copy</a>.</p>
 <p>If the old installer no longer works, run the 5.3.9 build once on a copy of your database:</p>
 <ol>
 <li>Download the 5.3.9 build for your system from the <a href="https://gitlab.com/Kwoth/nadekobot/-/releases/5.3.9">5.3.9 release page</a>. Under <strong>Other</strong>, select the build file, for example <code>5.3.9-linux-x64-build.tar</code> or <code>5.3.9-windows-x64-build.zip</code>.</li>
@@ -1323,27 +1362,39 @@
 <li>Start the bot from the extracted folder. On Windows, double-click <code>NadekoBot.exe</code>. On Linux and macOS, open a terminal in the folder and type <code>./NadekoBot</code>.</li>
 <li>Wait until the bot is online in your server, then stop it with <code>Ctrl+C</code> or close the window. The bot updates the database to 5.3.9 before it goes online.</li>
 <li>In the <code>data</code> folder of your old bot, delete <code>NadekoBot.db-wal</code> and <code>NadekoBot.db-shm</code>, if they exist. Replace <code>NadekoBot.db</code> there with the updated file. If the 5.3.9 build also has <code>NadekoBot.db-wal</code> and <code>NadekoBot.db-shm</code>, copy them too.</li>
-<li>Continue with <a href="#move-your-data-to-the-latest-version">Move your data to the latest version</a>.</li>
 </ol>
 <p>This works for v3, v4 and v5 bots. For a Docker bot, run the 5.3.9 build outside Docker, on the computer that holds the <code>data</code> folder.</p>
+<h3 id="make-a-second-safe-copy">Make a second safe copy<a class="headerlink" href="#make-a-second-safe-copy" title="Permanent link">&para;</a></h3>
+<p>Make a safe copy again, as in step 3 of <a href="#before-you-start">Before you start</a>. Keep the first copy too. Use the second copy as your safe copy in the next steps. The latest bot cannot update the older database in the first copy.</p>
+<p>Then continue with <a href="#move-your-data-to-the-latest-version">Move your data to the latest version</a>.</p>
 <h2 id="move-your-data-to-the-latest-version">Move your data to the latest version<a class="headerlink" href="#move-your-data-to-the-latest-version" title="Permanent link">&para;</a></h2>
 <p>Install the latest NadekoBot, then move your database and config files from the old bot. The tabs below show the steps for each install method. The bot updates the database and the config files when it starts.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Upeko</label><label for="__tabbed_1_2">CLI</label><label for="__tabbed_1_3">Docker</label><label for="__tabbed_1_4">Source</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<p>If Upeko never ran on this computer, it imports the bots of the old Windows updater (NadekoBotUpdater) when it starts. Upeko also moves <code>system\creds.yml</code> and <code>system\data</code> into the <code>data</code> folder of each bot.</p>
+<p>If Upeko never ran on this computer, it imports the bots of the old Windows updater when it starts. For each bot, it moves <code>system\creds.yml</code> and <code>system\data</code> into the <code>data</code> folder of the bot. Then it deletes the <code>system</code> folder, so the old updater cannot start the bot again.</p>
+<div class="admonition warning">
+<p class="admonition-title">If Upeko fails, do not try again</p>
+<p>A second try can delete the only complete copy of your data. Do the steps in <a href="../desktop-guide/#if-upeko-fails-during-an-install-or-update">If Upeko fails during an install or update</a> first.</p>
+</div>
+<p><strong>If Upeko lists your bot:</strong></p>
 <ol>
-<li>Start Upeko and click your bot in the list.</li>
-<li>Click <strong>Download &amp; Install</strong>, then click <strong>Start</strong>. The bot updates the database when it starts.</li>
+<li>Click the bot in the list. <strong>INSTALL PATH</strong> shows the bot folder.</li>
+<li>Open that folder in your file manager. Make sure that its <code>data</code> folder has <code>NadekoBot.db</code> and <code>creds.yml</code>. If one is missing, do not install. Use the steps for a bot that Upeko does not list.</li>
+<li>Make sure that the disk has enough free space. You need the space that Upeko shows, plus the size of your <code>data</code> folder.</li>
+<li>Click <strong>Download &amp; Install</strong> and wait until the status is <strong>Ready</strong>. Do not close Upeko during this step.</li>
+<li>Click <strong>Start</strong>. The bot updates the database when it starts.</li>
 </ol>
-<p>If Upeko does not list your bot, copy the files by hand:</p>
+<p><strong>If Upeko does not list your bot, or if a file is missing:</strong></p>
 <ol>
-<li>Click <strong>Create Instance</strong>, then click <strong>Download &amp; Install</strong>.</li>
-<li>Do not click <strong>Start</strong> yet. Click <strong>Data Folder</strong> in <strong>Shortcuts</strong>.</li>
-<li>Copy your <code>creds.yml</code> into this <code>data</code> folder.</li>
-<li>Copy every file and folder of your old <code>data</code> folder into this <code>data</code> folder. Do not copy the <code>lib</code> and <code>strings</code> folders.</li>
-<li>Click <strong>Start</strong>.</li>
+<li>Click <strong>Add Instance</strong>. If the list is empty, click <strong>Create Instance</strong>.</li>
+<li>Click the new bot in the list, then click <strong>Download &amp; Install</strong>. Do not start the bot yet.</li>
+<li>Click <strong>Data Folder</strong> in <strong>Shortcuts</strong>.</li>
+<li>Copy <code>creds.yml</code> from your safe copy into this <code>data</code> folder. Replace the file there.</li>
+<li>Copy every file and folder of the <code>data</code> folder in your safe copy into this <code>data</code> folder. Replace the files there. Do not copy the <code>lib</code> and <code>strings</code> folders.</li>
+<li>Click <strong>Back to Instances</strong>, open the bot again, then click <strong>Start</strong>. Upeko reads the token only when you open the bot page.</li>
 </ol>
+<p>If you started the new bot before the copy, stop it. Delete <code>NadekoBot.db</code>, <code>NadekoBot.db-wal</code> and <code>NadekoBot.db-shm</code> in the new <code>data</code> folder, then do steps 4 to 6.</p>
 </div>
 <div class="tabbed-block">
 <ol>
@@ -1390,6 +1441,8 @@
 </ol>
 <p>To keep the data of the v2 bot, follow the <a href="https://gitlab.com/Kwoth/nadekobot/-/blob/v3/docs/guides/migration-guide.md">v3 migration guide</a>. Then continue with <a href="#update-the-database-to-539">Update the database to 5.3.9</a>.</p>
 <h2 id="if-the-update-fails">If the update fails<a class="headerlink" href="#if-the-update-fails" title="Permanent link">&para;</a></h2>
+<p>If you use Upeko, do not put the old bot folder back. Do the steps in <a href="../desktop-guide/#if-upeko-fails-during-an-install-or-update">If Upeko fails during an install or update</a>. If the bot still does not work, ask in the <a href="https://discord.nadeko.bot/">NadekoBot Discord server</a>.</p>
+<p>For the other install methods:</p>
 <ol>
 <li>Stop the new bot.</li>
 <li>In the <code>data</code> folder of your old bot, delete <code>NadekoBot.db-wal</code> and <code>NadekoBot.db-shm</code>, if they exist.</li>

@@ -514,6 +514,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#if-upeko-fails-during-an-install-or-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If Upeko fails during an install or update
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#next-step" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1182,6 +1193,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#if-upeko-fails-during-an-install-or-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If Upeko fails during an install or update
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#next-step" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1312,11 +1334,44 @@
 <h2 id="update-the-bot">Update the bot<a class="headerlink" href="#update-the-bot" title="Permanent link">&para;</a></h2>
 <ol>
 <li>If the bot runs, click <strong>Stop Instance</strong>.</li>
-<li>Click <strong>Check Updates</strong> on the bot page.</li>
-<li>If a new version is available, click <strong>Update</strong>. Upeko installs the new version and keeps your <code>data</code> folder.</li>
+<li>Click <strong>Data Folder</strong> in <strong>Shortcuts</strong>. Copy this <code>data</code> folder to a safe place outside the bot folder.</li>
+<li>If the button on the bot page shows <strong>Check Updates</strong>, click it.</li>
+<li>If a new version is available, click <strong>Update</strong>. Do not close Upeko during the update. A successful update keeps your <code>data</code> folder.</li>
 <li>Click <strong>Start</strong>.</li>
 </ol>
-<p>If the update fails, close each program that has a bot file open, then try again.</p>
+<h2 id="if-upeko-fails-during-an-install-or-update">If Upeko fails during an install or update<a class="headerlink" href="#if-upeko-fails-during-an-install-or-update" title="Permanent link">&para;</a></h2>
+<div class="admonition danger">
+<p class="admonition-title">Do not try again</p>
+<p>Do not click <strong>Download &amp; Install</strong>, <strong>Download</strong> or <strong>Update</strong> again before you do these steps. A second try can delete the only complete copy of your data.</p>
+</div>
+<p>If this is a new bot which has no data yet, you can try again. For all other bots, find out first if the failure changed your data:</p>
+<ol>
+<li>Write down the <strong>INSTALL PATH</strong> from the bot page. If the bot runs, click <strong>Stop Instance</strong>.</li>
+<li>Close Upeko with <strong>Exit</strong> in the menu of its tray icon. The close button of the window can leave Upeko running.</li>
+<li>Open the bot folder and show hidden files. Look for a folder <code>.tmp-lib</code>, and for <code>NadekoBot.db</code> in the <code>data</code> folder.</li>
+</ol>
+<p><strong>Your data is complete</strong> if all of these are true:</p>
+<ul>
+<li>The bot folder has no <code>.tmp-lib</code> folder.</li>
+<li>The <code>data</code> folder has <code>NadekoBot.db</code>.</li>
+<li>You did not try again after the failure.</li>
+<li>The bot did not start without your old data.</li>
+</ul>
+<p>Then do not copy or delete data. Free disk space, or close each program that has a bot file open. Start Upeko and update the bot again.</p>
+<p><strong>In all other cases, put your data back:</strong></p>
+<ol>
+<li>Open the folder that contains your bot folder. If it has a folder <code>.old-</code> with the name of your bot, rename that folder to <code>rescue</code>. On Linux and macOS, this folder is hidden.</li>
+<li>If a <code>rescue</code> folder exists already, use the name <code>rescue-2</code>. Do not merge the two folders. Ask in the <a href="https://discord.nadeko.bot/">NadekoBot Discord server</a> before you continue.</li>
+<li>Find a complete copy of your data: the <code>rescue</code> folder, or the safe copy that you made. In <code>rescue</code>, the data is in <code>data</code> or in <code>system\data</code>. If you tried again after the failure, use the safe copy.</li>
+<li>Make sure that this copy has <code>NadekoBot.db</code>. If no copy has it, stop here and ask in the Discord server.</li>
+<li>Free disk space, or close each program that has a bot file open.</li>
+<li>Start Upeko and open the bot page. If the page shows <strong>Download &amp; Install</strong> or <strong>Update</strong>, click it. If the bot runs after that, click <strong>Stop Instance</strong>.</li>
+<li>In the <code>data</code> folder of the bot, delete <code>NadekoBot.db</code>, <code>NadekoBot.db-wal</code> and <code>NadekoBot.db-shm</code>, if they exist.</li>
+<li>Copy the files and folders of the <code>data</code> folder in the complete copy into this <code>data</code> folder. Replace the files there. Do not copy the <code>lib</code> and <code>strings</code> folders. If <code>creds.yml</code> is next to <code>data</code> in the complete copy, copy it into this <code>data</code> folder too.</li>
+<li>If the bot folder has a <code>.tmp-lib</code> folder, delete <code>data/lib</code>, if it exists. Then move <code>.tmp-lib</code> into <code>data</code> and rename it to <code>lib</code>.</li>
+<li>Click <strong>Back to Instances</strong>, open the bot again, then click <strong>Start</strong>.</li>
+</ol>
+<p>Keep the safe copy and the <code>rescue</code> folder until the bot runs with all your data.</p>
 <h2 id="next-step">Next step<a class="headerlink" href="#next-step" title="Permanent link">&para;</a></h2>
 <p>To keep the bot online all day, use the <a href="../cli-guide/">CLI guide</a> or the <a href="../docker-guide/">Docker guide</a> on a <a href="../linux-server/">Linux server</a>.</p>
 
