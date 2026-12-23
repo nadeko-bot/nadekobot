@@ -42,7 +42,7 @@ Use the update steps of your install guide: [Desktop (Upeko)](desktop-guide.md),
 
 The bot updates the database when it starts. You need no other step.
 
-If an update in Upeko fails, do not try again. Do the steps in [If Upeko fails during an install or update](desktop-guide.md#if-upeko-fails-during-an-install-or-update) first.
+If you use Upeko, install [Upeko 1.3.1 or later](desktop-guide.md#update-the-bot) before you update the bot. Older versions can lose your data when an update fails.
 
 ## Update the database to 5.3.9
 
@@ -76,8 +76,8 @@ Install the latest NadekoBot, then move your database and config files from the 
 
 If Upeko never ran on this computer, it imports the bots of the old Windows updater when it starts. For each bot, it moves `system\creds.yml` and `system\data` into the `data` folder of the bot. Then it deletes the `system` folder, so the old updater cannot start the bot again.
 
-!!! warning "If Upeko fails, do not try again"
-    A second try can delete the only complete copy of your data. Do the steps in [If Upeko fails during an install or update](desktop-guide.md#if-upeko-fails-during-an-install-or-update) first.
+!!! warning "Use Upeko 1.3.1 or later"
+    Make your safe copy, then install [Upeko 1.3.1 or later](desktop-guide.md#update-the-bot). Older versions can lose your data when an update fails. If an update failed in an older version, or if the bot starts without your old data, do not try again. Do the steps in [If Upeko fails during an install or update](desktop-guide.md#if-upeko-fails-during-an-install-or-update) first.
 
 **If Upeko lists your bot:**
 
