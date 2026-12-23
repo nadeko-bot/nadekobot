@@ -8,8 +8,8 @@ ar:
   server_export_dm: |-
     هذا هو تصدير بيانات **{0}**. استورد هذا الملف على بوت NadeKloud الخاص بك.
     بعد الاستيراد، أزل هذا البوت من الخادم حتى لا يعمل البوتان في الوقت نفسه.
-  server_export_xp_omitted: 'لا يحتوي الملف على XP، لأن ملف XP كبير جداً على Discord. للحصول على تصدير كامل، تواصل مع `@br.eaker` أو المشرفين في خادم NadekoLog: {0}'
-  server_export_too_large: 'التصدير كبير جداً على Discord، حتى بدون XP. تواصل مع `@br.eaker` أو المشرفين في خادم NadekoLog: {0}'
+  server_export_xp_omitted: 'لا يحتوي الملف على XP، لأن ملف XP كبير جداً على Discord. للحصول على تصدير كامل، تواصل مع `@kwoth` أو المشرفين في خادم NadekoLog: {0}'
+  server_export_too_large: 'التصدير كبير جداً على Discord، حتى بدون XP. تواصل مع `@kwoth` أو المشرفين في خادم NadekoLog: {0}'
   server_export_sent: أرسل البوت تصدير البيانات إلى رسائلك الخاصة.
   server_export_failed: فشل التصدير. حاول مرة أخرى بعد 10 دقائق.
   server_export_saved: 'حفظ البوت التصدير في {0}'
@@ -25,8 +25,8 @@ de-DE:
   server_export_dm: |-
     Das ist der Datenexport von **{0}**. Importiere diese Datei in deinen NadeKloud Bot.
     Entferne danach diesen Bot vom Server, damit nicht beide Bots gleichzeitig arbeiten.
-  server_export_xp_omitted: 'Die Datei enthält kein XP, weil die XP-Datei zu groß für Discord ist. Für einen vollständigen Export wende dich an `@br.eaker` oder die Admins auf dem NadekoLog Server: {0}'
-  server_export_too_large: 'Der Export ist zu groß für Discord, auch ohne XP. Wende dich an `@br.eaker` oder die Admins auf dem NadekoLog Server: {0}'
+  server_export_xp_omitted: 'Die Datei enthält kein XP, weil die XP-Datei zu groß für Discord ist. Für einen vollständigen Export wende dich an `@kwoth` oder die Admins auf dem NadekoLog Server: {0}'
+  server_export_too_large: 'Der Export ist zu groß für Discord, auch ohne XP. Wende dich an `@kwoth` oder die Admins auf dem NadekoLog Server: {0}'
   server_export_sent: Der Bot hat den Datenexport an deine DMs gesendet.
   server_export_failed: Der Export ist fehlgeschlagen. Versuche es in 10 Minuten erneut.
   server_export_saved: 'Der Bot hat den Export in {0} gespeichert.'
@@ -42,8 +42,8 @@ es-ES:
   server_export_dm: |-
     Esta es la exportación de los datos de **{0}**. Importa este archivo en tu bot de NadeKloud.
     Después de la importación, quita este bot del servidor, para que los dos bots no actúen a la vez.
-  server_export_xp_omitted: 'El archivo no contiene xp, porque el archivo con xp es demasiado grande para Discord. Para una exportación completa, contacta con `@br.eaker` o con los admins del servidor NadekoLog: {0}'
-  server_export_too_large: 'La exportación es demasiado grande para Discord, incluso sin xp. Contacta con `@br.eaker` o con los admins del servidor NadekoLog: {0}'
+  server_export_xp_omitted: 'El archivo no contiene xp, porque el archivo con xp es demasiado grande para Discord. Para una exportación completa, contacta con `@kwoth` o con los admins del servidor NadekoLog: {0}'
+  server_export_too_large: 'La exportación es demasiado grande para Discord, incluso sin xp. Contacta con `@kwoth` o con los admins del servidor NadekoLog: {0}'
   server_export_sent: El bot te ha enviado la exportación de los datos por MD.
   server_export_failed: La exportación ha fallado. Inténtalo de nuevo en 10 minutos.
   server_export_saved: 'El bot ha guardado la exportación en {0}'
@@ -59,8 +59,8 @@ fr-FR:
   server_export_dm: |-
     Voici l'export des données de **{0}**. Importe ce fichier sur ton bot NadeKloud.
     Après l'import, retire ce bot du serveur pour que les deux bots n'agissent pas en même temps.
-  server_export_xp_omitted: 'Le fichier ne contient pas l''XP, car le fichier XP est trop volumineux pour Discord. Pour un export complet, contacte `@br.eaker` ou les admins du serveur NadekoLog : {0}'
-  server_export_too_large: 'L''export est trop volumineux pour Discord, même sans l''XP. Contacte `@br.eaker` ou les admins du serveur NadekoLog : {0}'
+  server_export_xp_omitted: 'Le fichier ne contient pas l''XP, car le fichier XP est trop volumineux pour Discord. Pour un export complet, contacte `@kwoth` ou les admins du serveur NadekoLog : {0}'
+  server_export_too_large: 'L''export est trop volumineux pour Discord, même sans l''XP. Contacte `@kwoth` ou les admins du serveur NadekoLog : {0}'
   server_export_sent: Le bot a envoyé l'export des données dans tes MP.
   server_export_failed: L'export a échoué. Réessaie dans 10 minutes.
   server_export_saved: 'Le bot a enregistré l''export dans {0}'
@@ -76,8 +76,8 @@ id-ID:
   server_export_dm: |-
     Ini adalah ekspor data **{0}**. Impor file ini di bot NadeKloud kamu.
     Setelah impor, keluarkan bot ini dari server, agar kedua bot tidak sama-sama bertindak.
-  server_export_xp_omitted: 'File ini tidak berisi xp, karena file dengan xp terlalu besar untuk Discord. Untuk ekspor penuh, hubungi `@br.eaker` atau admin di server NadekoLog: {0}'
-  server_export_too_large: 'Ekspor terlalu besar untuk Discord, bahkan tanpa xp. Hubungi `@br.eaker` atau admin di server NadekoLog: {0}'
+  server_export_xp_omitted: 'File ini tidak berisi xp, karena file dengan xp terlalu besar untuk Discord. Untuk ekspor penuh, hubungi `@kwoth` atau admin di server NadekoLog: {0}'
+  server_export_too_large: 'Ekspor terlalu besar untuk Discord, bahkan tanpa xp. Hubungi `@kwoth` atau admin di server NadekoLog: {0}'
   server_export_sent: Bot sudah mengirim ekspor data ke DM kamu.
   server_export_failed: Ekspor gagal. Coba lagi dalam 10 menit.
   server_export_saved: 'Bot menyimpan ekspor ke {0}'
@@ -93,8 +93,8 @@ ja-JP:
   server_export_dm: |-
     これは**{0}**のデータエクスポートです。このファイルをNadeKloudのボットにインポートしてください。
     インポートしたら、このボットをサーバーから外してください。2つのボットが同時に動かないようにするためです。
-  server_export_xp_omitted: 'ファイルにxpが含まれていません。xpを含むファイルがDiscordには大きすぎるためです。完全なエクスポートが必要なら、`@br.eaker`かNadekoLogサーバーの管理者に連絡してください: {0}'
-  server_export_too_large: 'エクスポートはxpなしでもDiscordには大きすぎます。`@br.eaker`かNadekoLogサーバーの管理者に連絡してください: {0}'
+  server_export_xp_omitted: 'ファイルにxpが含まれていません。xpを含むファイルがDiscordには大きすぎるためです。完全なエクスポートが必要なら、`@kwoth`かNadekoLogサーバーの管理者に連絡してください: {0}'
+  server_export_too_large: 'エクスポートはxpなしでもDiscordには大きすぎます。`@kwoth`かNadekoLogサーバーの管理者に連絡してください: {0}'
   server_export_sent: ボットがデータエクスポートをDMに送りました。
   server_export_failed: エクスポートに失敗しました。10分後にもう一度試してください。
   server_export_saved: 'ボットはエクスポートを{0}に保存しました。'
@@ -110,8 +110,8 @@ ko-KR:
   server_export_dm: |-
     **{0}**의 데이터 내보내기 파일이에요. 이 파일을 NadeKloud 봇에 가져오세요.
     가져온 뒤에는 이 봇을 서버에서 제거해 주세요. 두 봇이 동시에 동작하지 않게 하기 위해서예요.
-  server_export_xp_omitted: 'xp가 포함된 파일이 Discord에 보내기엔 너무 커서 파일에 xp가 없어요. 전체 내보내기가 필요하면 `@br.eaker`나 NadekoLog 서버의 관리자에게 연락해 주세요: {0}'
-  server_export_too_large: 'xp 없이도 내보내기 파일이 Discord에 보내기엔 너무 커요. `@br.eaker`나 NadekoLog 서버의 관리자에게 연락해 주세요: {0}'
+  server_export_xp_omitted: 'xp가 포함된 파일이 Discord에 보내기엔 너무 커서 파일에 xp가 없어요. 전체 내보내기가 필요하면 `@kwoth`나 NadekoLog 서버의 관리자에게 연락해 주세요: {0}'
+  server_export_too_large: 'xp 없이도 내보내기 파일이 Discord에 보내기엔 너무 커요. `@kwoth`나 NadekoLog 서버의 관리자에게 연락해 주세요: {0}'
   server_export_sent: 봇이 데이터 내보내기를 DM으로 보냈어요.
   server_export_failed: 내보내기에 실패했어요. 10분 후에 다시 시도해 주세요.
   server_export_saved: '봇이 내보내기를 {0}에 저장했어요.'
@@ -127,8 +127,8 @@ pl-PL:
   server_export_dm: |-
     To jest eksport danych **{0}**. Zaimportuj ten plik na swoim bocie NadeKloud.
     Po imporcie usuń tego bota z serwera, żeby oba boty nie działały naraz.
-  server_export_xp_omitted: 'Plik nie zawiera xp, bo plik z xp jest za duży dla Discorda. Aby uzyskać pełny eksport, skontaktuj się z `@br.eaker` lub adminami na serwerze NadekoLog: {0}'
-  server_export_too_large: 'Eksport jest za duży dla Discorda, nawet bez xp. Skontaktuj się z `@br.eaker` lub adminami na serwerze NadekoLog: {0}'
+  server_export_xp_omitted: 'Plik nie zawiera xp, bo plik z xp jest za duży dla Discorda. Aby uzyskać pełny eksport, skontaktuj się z `@kwoth` lub adminami na serwerze NadekoLog: {0}'
+  server_export_too_large: 'Eksport jest za duży dla Discorda, nawet bez xp. Skontaktuj się z `@kwoth` lub adminami na serwerze NadekoLog: {0}'
   server_export_sent: Bot wysłał eksport danych na twoje DM-y.
   server_export_failed: Eksport nie powiódł się. Spróbuj ponownie za 10 minut.
   server_export_saved: 'Bot zapisał eksport w {0}'
@@ -144,8 +144,8 @@ pt-BR:
   server_export_dm: |-
     Esta é a exportação dos dados de **{0}**. Importe este arquivo no seu bot NadeKloud.
     Depois da importação, remova este bot do servidor, para que os dois bots não ajam ao mesmo tempo.
-  server_export_xp_omitted: 'O arquivo não contém xp, porque o arquivo com xp é grande demais para o Discord. Para uma exportação completa, fale com `@br.eaker` ou com os admins no servidor NadekoLog: {0}'
-  server_export_too_large: 'A exportação é grande demais para o Discord, mesmo sem xp. Fale com `@br.eaker` ou com os admins no servidor NadekoLog: {0}'
+  server_export_xp_omitted: 'O arquivo não contém xp, porque o arquivo com xp é grande demais para o Discord. Para uma exportação completa, fale com `@kwoth` ou com os admins no servidor NadekoLog: {0}'
+  server_export_too_large: 'A exportação é grande demais para o Discord, mesmo sem xp. Fale com `@kwoth` ou com os admins no servidor NadekoLog: {0}'
   server_export_sent: O bot enviou a exportação dos dados para as suas DMs.
   server_export_failed: A exportação falhou. Tente de novo em 10 minutos.
   server_export_saved: 'O bot salvou a exportação em {0}'
@@ -161,8 +161,8 @@ ru-RU:
   server_export_dm: |-
     Это экспорт данных **{0}**. Импортируй этот файл в своего бота NadeKloud.
     После импорта удали этого бота с сервера, чтобы оба бота не работали одновременно.
-  server_export_xp_omitted: 'В файле нет xp, потому что файл с xp слишком большой для Discord. Для полного экспорта напиши `@br.eaker` или админам на сервере NadekoLog: {0}'
-  server_export_too_large: 'Экспорт слишком большой для Discord, даже без xp. Напиши `@br.eaker` или админам на сервере NadekoLog: {0}'
+  server_export_xp_omitted: 'В файле нет xp, потому что файл с xp слишком большой для Discord. Для полного экспорта напиши `@kwoth` или админам на сервере NadekoLog: {0}'
+  server_export_too_large: 'Экспорт слишком большой для Discord, даже без xp. Напиши `@kwoth` или админам на сервере NadekoLog: {0}'
   server_export_sent: Бот отправил экспорт данных тебе в личные сообщения.
   server_export_failed: Экспорт не удался. Попробуй снова через 10 минут.
   server_export_saved: 'Бот сохранил экспорт в {0}'
@@ -178,8 +178,8 @@ sr-Cyrl-RS:
   server_export_dm: |-
     Ovo je izvoz podataka **{0}**. Uvezi ovaj fajl na svog NadeKloud bota.
     Posle uvoza, ukloni ovog bota sa servera, da oba bota ne rade istovremeno.
-  server_export_xp_omitted: 'Fajl ne sadrži xp, jer je fajl sa xp prevelik za Discord. Za potpun izvoz, kontaktiraj `@br.eaker` ili admine na NadekoLog serveru: {0}'
-  server_export_too_large: 'Izvoz je prevelik za Discord, čak i bez xp. Kontaktiraj `@br.eaker` ili admine na NadekoLog serveru: {0}'
+  server_export_xp_omitted: 'Fajl ne sadrži xp, jer je fajl sa xp prevelik za Discord. Za potpun izvoz, kontaktiraj `@kwoth` ili admine na NadekoLog serveru: {0}'
+  server_export_too_large: 'Izvoz je prevelik za Discord, čak i bez xp. Kontaktiraj `@kwoth` ili admine na NadekoLog serveru: {0}'
   server_export_sent: Bot je poslao izvoz podataka u tvoje DM.
   server_export_failed: Izvoz nije uspeo. Pokušaj ponovo za 10 minuta.
   server_export_saved: 'Bot je sačuvao izvoz u {0}'
@@ -195,8 +195,8 @@ tr-TR:
   server_export_dm: |-
     Bu, **{0}** sunucusunun veri dışa aktarımı. Bu dosyayı NadeKloud botunda içe aktar.
     İçe aktardıktan sonra bu botu sunucudan çıkar, böylece iki bot birlikte hareket etmez.
-  server_export_xp_omitted: 'Dosya xp içermiyor, çünkü xp içeren dosya Discord için çok büyük. Tam bir dışa aktarım için `@br.eaker` ile veya NadekoLog sunucusundaki yöneticilerle iletişime geç: {0}'
-  server_export_too_large: 'Dışa aktarım, xp olmadan da Discord için çok büyük. `@br.eaker` ile veya NadekoLog sunucusundaki yöneticilerle iletişime geç: {0}'
+  server_export_xp_omitted: 'Dosya xp içermiyor, çünkü xp içeren dosya Discord için çok büyük. Tam bir dışa aktarım için `@kwoth` ile veya NadekoLog sunucusundaki yöneticilerle iletişime geç: {0}'
+  server_export_too_large: 'Dışa aktarım, xp olmadan da Discord için çok büyük. `@kwoth` ile veya NadekoLog sunucusundaki yöneticilerle iletişime geç: {0}'
   server_export_sent: Bot veri dışa aktarımını DM'lerine gönderdi.
   server_export_failed: Dışa aktarma başarısız oldu. 10 dakika sonra tekrar dene.
   server_export_saved: 'Bot dışa aktarımı {0} konumuna kaydetti'
@@ -212,8 +212,8 @@ ts-TS:
   server_export_dm: |-
     This is the data export of **{0}**. Import this file on your NadeKloud bot.
     After the import, remove this bot from the server, so that the two bots do not both act.
-  server_export_xp_omitted: 'The file does not contain xp. It is not like I wanted to leave it out, but the file with xp is too large for Discord. For a full export, contact `@br.eaker` or the admins on the NadekoLog server: {0}'
-  server_export_too_large: 'The export is too large for Discord, also without xp. Contact `@br.eaker` or the admins on the NadekoLog server: {0}'
+  server_export_xp_omitted: 'The file does not contain xp. It is not like I wanted to leave it out, but the file with xp is too large for Discord. For a full export, contact `@kwoth` or the admins on the NadekoLog server: {0}'
+  server_export_too_large: 'The export is too large for Discord, also without xp. Contact `@kwoth` or the admins on the NadekoLog server: {0}'
   server_export_sent: Fine, the bot sent the data export to your DMs. Go check it yourself.
   server_export_failed: The export failed. Try again in 10 minutes.
   server_export_saved: 'The bot saved the export to {0}'
@@ -229,8 +229,8 @@ uk-UA:
   server_export_dm: |-
     Це експорт даних **{0}**. Імпортуй цей файл у свого бота NadeKloud.
     Після імпорту прибери цього бота із сервера, щоб обидва боти не діяли одночасно.
-  server_export_xp_omitted: 'Файл не містить xp, бо файл із xp завеликий для Discord. Для повного експорту звернися до `@br.eaker` або адмінів на сервері NadekoLog: {0}'
-  server_export_too_large: 'Експорт завеликий для Discord, навіть без xp. Звернися до `@br.eaker` або адмінів на сервері NadekoLog: {0}'
+  server_export_xp_omitted: 'Файл не містить xp, бо файл із xp завеликий для Discord. Для повного експорту звернися до `@kwoth` або адмінів на сервері NadekoLog: {0}'
+  server_export_too_large: 'Експорт завеликий для Discord, навіть без xp. Звернися до `@kwoth` або адмінів на сервері NadekoLog: {0}'
   server_export_sent: Бот надіслав експорт даних у твої особисті повідомлення.
   server_export_failed: Експорт не вдався. Спробуй знову через 10 хвилин.
   server_export_saved: 'Бот зберіг експорт у {0}'
@@ -246,8 +246,8 @@ vi-VN:
   server_export_dm: |-
     Đây là bản xuất dữ liệu của **{0}**. Hãy nhập tệp này vào bot NadeKloud của bạn.
     Sau khi nhập, hãy xóa bot này khỏi server để hai bot không cùng hoạt động.
-  server_export_xp_omitted: 'Tệp không chứa xp vì tệp có xp quá lớn đối với Discord. Để có bản xuất đầy đủ, hãy liên hệ `@br.eaker` hoặc các admin trên server NadekoLog: {0}'
-  server_export_too_large: 'Bản xuất quá lớn đối với Discord, ngay cả khi không có xp. Hãy liên hệ `@br.eaker` hoặc các admin trên server NadekoLog: {0}'
+  server_export_xp_omitted: 'Tệp không chứa xp vì tệp có xp quá lớn đối với Discord. Để có bản xuất đầy đủ, hãy liên hệ `@kwoth` hoặc các admin trên server NadekoLog: {0}'
+  server_export_too_large: 'Bản xuất quá lớn đối với Discord, ngay cả khi không có xp. Hãy liên hệ `@kwoth` hoặc các admin trên server NadekoLog: {0}'
   server_export_sent: Bot đã gửi bản xuất dữ liệu vào tin nhắn riêng của bạn.
   server_export_failed: Xuất dữ liệu thất bại. Thử lại sau 10 phút.
   server_export_saved: 'Bot đã lưu bản xuất vào {0}'
@@ -263,8 +263,8 @@ zh-CN:
   server_export_dm: |-
     这是 **{0}** 的数据导出文件。请在你的 NadeKloud 机器人上导入此文件。
     导入后，请将此机器人移出服务器，以免两个机器人同时工作。
-  server_export_xp_omitted: '文件中不包含 XP，因为 XP 文件对 Discord 来说太大了。如需完整导出，请联系 `@br.eaker` 或 NadekoLog 服务器的管理员：{0}'
-  server_export_too_large: '导出文件对 Discord 来说太大了，即使不含 XP 也一样。请联系 `@br.eaker` 或 NadekoLog 服务器的管理员：{0}'
+  server_export_xp_omitted: '文件中不包含 XP，因为 XP 文件对 Discord 来说太大了。如需完整导出，请联系 `@kwoth` 或 NadekoLog 服务器的管理员：{0}'
+  server_export_too_large: '导出文件对 Discord 来说太大了，即使不含 XP 也一样。请联系 `@kwoth` 或 NadekoLog 服务器的管理员：{0}'
   server_export_sent: 机器人已将数据导出发送到你的私信。
   server_export_failed: 导出失败。请在 10 分钟后重试。
   server_export_saved: '机器人已将导出保存到 {0}'
