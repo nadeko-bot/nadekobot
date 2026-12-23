@@ -64,11 +64,45 @@ Click **Start**. The bot comes online in your server after a few seconds.
 ## Update the bot
 
 1. If the bot runs, click **Stop Instance**.
-2. Click **Check Updates** on the bot page.
-3. If a new version is available, click **Update**. Upeko installs the new version and keeps your `data` folder.
-4. Click **Start**.
+2. Click **Data Folder** in **Shortcuts**. Copy this `data` folder to a safe place outside the bot folder.
+3. If the button on the bot page shows **Check Updates**, click it.
+4. If a new version is available, click **Update**. Do not close Upeko during the update. A successful update keeps your `data` folder.
+5. Click **Start**.
 
-If the update fails, close each program that has a bot file open, then try again.
+## If Upeko fails during an install or update
+
+!!! danger "Do not try again"
+    Do not click **Download & Install**, **Download** or **Update** again before you do these steps. A second try can delete the only complete copy of your data.
+
+If this is a new bot which has no data yet, you can try again. For all other bots, find out first if the failure changed your data:
+
+1. Write down the **INSTALL PATH** from the bot page. If the bot runs, click **Stop Instance**.
+2. Close Upeko with **Exit** in the menu of its tray icon. The close button of the window can leave Upeko running.
+3. Open the bot folder and show hidden files. Look for a folder `.tmp-lib`, and for `NadekoBot.db` in the `data` folder.
+
+**Your data is complete** if all of these are true:
+
+- The bot folder has no `.tmp-lib` folder.
+- The `data` folder has `NadekoBot.db`.
+- You did not try again after the failure.
+- The bot did not start without your old data.
+
+Then do not copy or delete data. Free disk space, or close each program that has a bot file open. Start Upeko and update the bot again.
+
+**In all other cases, put your data back:**
+
+1. Open the folder that contains your bot folder. If it has a folder `.old-` with the name of your bot, rename that folder to `rescue`. On Linux and macOS, this folder is hidden.
+2. If a `rescue` folder exists already, use the name `rescue-2`. Do not merge the two folders. Ask in the [NadekoBot Discord server](https://discord.nadeko.bot/) before you continue.
+3. Find a complete copy of your data: the `rescue` folder, or the safe copy that you made. In `rescue`, the data is in `data` or in `system\data`. If you tried again after the failure, use the safe copy.
+4. Make sure that this copy has `NadekoBot.db`. If no copy has it, stop here and ask in the Discord server.
+5. Free disk space, or close each program that has a bot file open.
+6. Start Upeko and open the bot page. If the page shows **Download & Install** or **Update**, click it. If the bot runs after that, click **Stop Instance**.
+7. In the `data` folder of the bot, delete `NadekoBot.db`, `NadekoBot.db-wal` and `NadekoBot.db-shm`, if they exist.
+8. Copy the files and folders of the `data` folder in the complete copy into this `data` folder. Replace the files there. Do not copy the `lib` and `strings` folders. If `creds.yml` is next to `data` in the complete copy, copy it into this `data` folder too.
+9. If the bot folder has a `.tmp-lib` folder, delete `data/lib`, if it exists. Then move `.tmp-lib` into `data` and rename it to `lib`.
+10. Click **Back to Instances**, open the bot again, then click **Start**.
+
+Keep the safe copy and the `rescue` folder until the bot runs with all your data.
 
 ## Next step
 

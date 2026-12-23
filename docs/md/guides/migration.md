@@ -28,22 +28,27 @@ If your v5 or older bot uses a PostgreSQL database, ask in the [NadekoBot Discor
 
 1. Stop the bot. In Discord, type `.die`. In Upeko, click **Stop Instance**. On a Linux server with systemd, type `sudo systemctl stop nadeko`. In Docker, type `docker stop nadeko`.
 2. Open your `creds.yml`. If `botCache` is `Redis` or `redis`, change the value to `Memory`. Keep Redis only if `NadekoBot.Coordinator` starts more than one shard of your bot. The bot cannot start with Redis when no Redis server runs.
-3. Copy the whole bot folder to a safe place. The folder holds the bot program, the `data` folder and `creds.yml`. In Docker, copy the `data` folder and your `creds.yml`.
+3. Copy the whole bot folder to a safe place outside the bot folder. The folder holds the bot program, the `data` folder and `creds.yml`. In Docker, copy the `data` folder and your `creds.yml`. Keep this safe copy until the new bot runs with all your data.
 4. Open the `data` folder and find `NadekoBot.db`. If `NadekoBot.db-wal` and `NadekoBot.db-shm` are next to it, they are part of the database. Keep the three files together in every copy.
 
-The [database guide](database.md) shows where `data` is for each install method.
+The [database guide](database.md) shows where `data` is for each install method. In a bot of the old Windows updater (NadekoBotUpdater), `data` and `creds.yml` are in the `system` folder of the bot.
+
+!!! warning "Old Windows updater: do not start Upeko yet"
+    The first start of Upeko deletes the old program of these bots. Make the safe copy first. If your bot is older than 5.3.9, also update the database to 5.3.9 first.
 
 ## Update from v6 or 7.x
 
-Use the update steps of your install guide: [Desktop (Upeko)](desktop-guide.md), [CLI](cli-guide.md), [Docker](docker-guide.md) or [source](source-guide.md). The update keeps your `data` folder and `creds.yml`.
+Use the update steps of your install guide: [Desktop (Upeko)](desktop-guide.md), [CLI](cli-guide.md), [Docker](docker-guide.md) or [source](source-guide.md). A successful update keeps your `data` folder and `creds.yml`.
 
 The bot updates the database when it starts. You need no other step.
+
+If an update in Upeko fails, do not try again. Do the steps in [If Upeko fails during an install or update](desktop-guide.md#if-upeko-fails-during-an-install-or-update) first.
 
 ## Update the database to 5.3.9
 
 The latest bot can update a database of v5.3.9 or later. The database updates of v6 and later start from the tables of v5.3.9. If your bot is older than 5.3.9, run a 5.3.9 bot on your database once.
 
-Use your old installer or updater to install 5.3.9, if it still works. Start the bot once, and stop it when it is online in your server. Then continue with [Move your data to the latest version](#move-your-data-to-the-latest-version).
+Use your old installer or updater to install 5.3.9, if it still works. Start the bot once, and stop it when it is online in your server. Then make a [second safe copy](#make-a-second-safe-copy).
 
 If the old installer no longer works, run the 5.3.9 build once on a copy of your database:
 
@@ -54,9 +59,14 @@ If the old installer no longer works, run the 5.3.9 build once on a copy of your
 5. Start the bot from the extracted folder. On Windows, double-click `NadekoBot.exe`. On Linux and macOS, open a terminal in the folder and type `./NadekoBot`.
 6. Wait until the bot is online in your server, then stop it with `Ctrl+C` or close the window. The bot updates the database to 5.3.9 before it goes online.
 7. In the `data` folder of your old bot, delete `NadekoBot.db-wal` and `NadekoBot.db-shm`, if they exist. Replace `NadekoBot.db` there with the updated file. If the 5.3.9 build also has `NadekoBot.db-wal` and `NadekoBot.db-shm`, copy them too.
-8. Continue with [Move your data to the latest version](#move-your-data-to-the-latest-version).
 
 This works for v3, v4 and v5 bots. For a Docker bot, run the 5.3.9 build outside Docker, on the computer that holds the `data` folder.
+
+### Make a second safe copy
+
+Make a safe copy again, as in step 3 of [Before you start](#before-you-start). Keep the first copy too. Use the second copy as your safe copy in the next steps. The latest bot cannot update the older database in the first copy.
+
+Then continue with [Move your data to the latest version](#move-your-data-to-the-latest-version).
 
 ## Move your data to the latest version
 
@@ -64,18 +74,29 @@ Install the latest NadekoBot, then move your database and config files from the 
 
 /// tab | Upeko
 
-If Upeko never ran on this computer, it imports the bots of the old Windows updater (NadekoBotUpdater) when it starts. Upeko also moves `system\creds.yml` and `system\data` into the `data` folder of each bot.
+If Upeko never ran on this computer, it imports the bots of the old Windows updater when it starts. For each bot, it moves `system\creds.yml` and `system\data` into the `data` folder of the bot. Then it deletes the `system` folder, so the old updater cannot start the bot again.
 
-1. Start Upeko and click your bot in the list.
-2. Click **Download & Install**, then click **Start**. The bot updates the database when it starts.
+!!! warning "If Upeko fails, do not try again"
+    A second try can delete the only complete copy of your data. Do the steps in [If Upeko fails during an install or update](desktop-guide.md#if-upeko-fails-during-an-install-or-update) first.
 
-If Upeko does not list your bot, copy the files by hand:
+**If Upeko lists your bot:**
 
-1. Click **Create Instance**, then click **Download & Install**.
-2. Do not click **Start** yet. Click **Data Folder** in **Shortcuts**.
-3. Copy your `creds.yml` into this `data` folder.
-4. Copy every file and folder of your old `data` folder into this `data` folder. Do not copy the `lib` and `strings` folders.
-5. Click **Start**.
+1. Click the bot in the list. **INSTALL PATH** shows the bot folder.
+2. Open that folder in your file manager. Make sure that its `data` folder has `NadekoBot.db` and `creds.yml`. If one is missing, do not install. Use the steps for a bot that Upeko does not list.
+3. Make sure that the disk has enough free space. You need the space that Upeko shows, plus the size of your `data` folder.
+4. Click **Download & Install** and wait until the status is **Ready**. Do not close Upeko during this step.
+5. Click **Start**. The bot updates the database when it starts.
+
+**If Upeko does not list your bot, or if a file is missing:**
+
+1. Click **Add Instance**. If the list is empty, click **Create Instance**.
+2. Click the new bot in the list, then click **Download & Install**. Do not start the bot yet.
+3. Click **Data Folder** in **Shortcuts**.
+4. Copy `creds.yml` from your safe copy into this `data` folder. Replace the file there.
+5. Copy every file and folder of the `data` folder in your safe copy into this `data` folder. Replace the files there. Do not copy the `lib` and `strings` folders.
+6. Click **Back to Instances**, open the bot again, then click **Start**. Upeko reads the token only when you open the bot page.
+
+If you started the new bot before the copy, stop it. Delete `NadekoBot.db`, `NadekoBot.db-wal` and `NadekoBot.db-shm` in the new `data` folder, then do steps 4 to 6.
 
 ///
 
@@ -127,6 +148,10 @@ A bot on v2 has a database format which the latest bot cannot read. A new instal
 To keep the data of the v2 bot, follow the [v3 migration guide](https://gitlab.com/Kwoth/nadekobot/-/blob/v3/docs/guides/migration-guide.md). Then continue with [Update the database to 5.3.9](#update-the-database-to-539).
 
 ## If the update fails
+
+If you use Upeko, do not put the old bot folder back. Do the steps in [If Upeko fails during an install or update](desktop-guide.md#if-upeko-fails-during-an-install-or-update). If the bot still does not work, ask in the [NadekoBot Discord server](https://discord.nadeko.bot/).
+
+For the other install methods:
 
 1. Stop the new bot.
 2. In the `data` folder of your old bot, delete `NadekoBot.db-wal` and `NadekoBot.db-shm`, if they exist.
