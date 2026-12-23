@@ -22,7 +22,7 @@ You can set up a monthly pledge on [Patreon][patreon] and support the project's 
 
 ## PayPal
 
-You can also donate to us through [PayPal][paypal] for one-time donations using the button below, or by donating to `nadekodiscordbot@gmail.com`.
+You can also donate to us through [PayPal][paypal] for one-time donations using the button below, or by donating to `polar.modulator404@aleeas.com`.
 
 !!! Note
     Mention your Discord username or user id in the payment note to receive flower rewards.
