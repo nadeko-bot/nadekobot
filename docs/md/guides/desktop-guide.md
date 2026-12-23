@@ -96,12 +96,15 @@ If this is a new bot which has no data yet, you can try again. For all other bot
 
 **Your data is complete** if all of these are true:
 
+- The failure happened in Upeko 1.1.6 or later.
 - The bot folder has no `.tmp-lib` folder.
 - The `data` folder has `NadekoBot.db`.
 - You did not try again after the failure.
 - The bot did not start without your old data.
 
-Then do not copy or delete data. Free disk space, or close each program that has a bot file open. Install Upeko 1.3.1 or later and start it. Then update the bot again.
+Then do not copy or delete data. Free disk space, or close each program that has a bot file open. Install [Upeko 1.3.1 or later](#update-the-bot) and start it. Then update the bot again.
+
+**If the failure happened in Upeko 1.1.5 or older, or you do not know the version,** these files do not show which copy is complete. If you made a safe copy just before the update, do the steps below with that copy, and do not use `rescue`. If you have no such copy, do not delete anything. Copy the bot folder and the `.old-` folder next to it to a safe place. Then ask in the [NadekoBot Discord server](https://discord.nadeko.bot/).
 
 **In all other cases, put your data back:**
 
