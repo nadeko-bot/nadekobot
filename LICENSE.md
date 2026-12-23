@@ -13,4 +13,4 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-Contact: br.eaker on Discord or nadekodiscordbot@gmail.com
+Contact: kwoth on Discord or polar.modulator404@aleeas.com
