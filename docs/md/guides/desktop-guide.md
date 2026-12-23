@@ -63,7 +63,7 @@ Click **Start**. The bot comes online in your server after a few seconds.
 
 ## Update the bot
 
-Use Upeko 1.3.1 or later. Older versions can lose your data when an update fails. The bottom right corner of the window shows your version. If it shows the button **Newer Version**, your Upeko is not the latest one. Upeko does not update itself:
+Use Upeko 1.3.2 or later. Older versions can lose your data when an update or an import fails. The bottom right corner of the window shows your version. If it shows the button **Newer Version**, your Upeko is not the latest one. Upeko does not update itself:
 
 1. Close Upeko with **Exit** in the menu of its tray icon.
 2. Download the [latest release](https://github.com/nadeko-bot/upeko/releases/latest) and use the new file in place of the old one. Your bots stay in the list.
@@ -102,7 +102,7 @@ If this is a new bot which has no data yet, you can try again. For all other bot
 - You did not try again after the failure.
 - The bot did not start without your old data.
 
-Then do not copy or delete data. Free disk space, or close each program that has a bot file open. Install [Upeko 1.3.1 or later](#update-the-bot) and start it. Then update the bot again.
+Then do not copy or delete data. Free disk space, or close each program that has a bot file open. Install [Upeko 1.3.2 or later](#update-the-bot) and start it. Then update the bot again.
 
 **If the failure happened in Upeko 1.1.5 or older, or you do not know the version,** these files do not show which copy is complete. If you made a safe copy just before the update, do the steps below with that copy, and do not use `rescue`. If you have no such copy, do not delete anything. Copy the bot folder and the `.old-` folder next to it to a safe place. Then ask in the [NadekoBot Discord server](https://discord.nadeko.bot/).
 
@@ -113,7 +113,7 @@ Then do not copy or delete data. Free disk space, or close each program that has
 3. Find a complete copy of your data: the `rescue` folder, or the safe copy that you made. In `rescue`, the data is in `data` or in `system\data`. If you tried again after the failure, use the safe copy.
 4. Make sure that this copy has `NadekoBot.db`. If no copy has it, stop here and ask in the Discord server.
 5. Free disk space, or close each program that has a bot file open.
-6. Install Upeko 1.3.1 or later and start it. Open the bot page. If the page shows **Download & Install** or **Update**, click it. If the bot runs after that, click **Stop Instance**.
+6. Install Upeko 1.3.2 or later and start it. Open the bot page. If the page shows **Download & Install** or **Update**, click it. If the bot runs after that, click **Stop Instance**.
 7. In the `data` folder of the bot, delete `NadekoBot.db`, `NadekoBot.db-wal` and `NadekoBot.db-shm`, if they exist.
 8. Copy the files and folders of the `data` folder in the complete copy into this `data` folder. Replace the files there. Do not copy the `lib` and `strings` folders. If `creds.yml` is next to `data` in the complete copy, copy it into this `data` folder too.
 9. If the bot folder has a `.tmp-lib` folder, delete `data/lib`, if it exists. Then move `.tmp-lib` into `data` and rename it to `lib`.
