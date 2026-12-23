@@ -44,13 +44,12 @@ Upeko is a desktop app which installs, starts and updates NadekoBot. Use it on y
 
     ![The bot page with the install path and the Download & Install button](../assets/upeko-download-install.png)
 
-7. When the status is **Ready**, click **creds.yml** in **Shortcuts**. The file opens in your text editor. If no app opens, click **Data Folder** and open `creds.yml` with a text editor.
+7. When the status is **Ready**, paste your token into **BOT TOKEN** on the bot page.
+8. Click **Save**. Upeko writes the token to `creds.yml`, and you can click **Start**.
 
-    ![The bot page after the install: status Ready, the Start button and the creds.yml shortcut](../assets/upeko-start.png)
+For other settings, for example `ownerIds`, click **creds.yml** in **Shortcuts**. The file opens in your text editor. If no app opens, click **Data Folder** and open `creds.yml` with a text editor.
 
-8. Put your token between the quotes of the `token` field, then save the file.
-
-    ![creds.yml open in a text editor, with YOUR_BOT_TOKEN in the token field](../assets/upeko-creds.png)
+If you change the token in `creds.yml` by hand, click **Back to Instances** and open the bot again. Upeko reads the token only when you open the bot page.
 
 ## Start the bot
 

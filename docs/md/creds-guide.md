@@ -16,7 +16,7 @@ Before you install NadekoBot, you need a Discord bot account and its token. This
 5. On the left, click **Bot**.
 6. Click **Reset Token**, then click **Yes, do it!**.
 7. Copy the token.
-8. Put the token in the `token` field of `creds.yml`. Your install guide tells you where this file is.
+8. In Upeko, paste the token into **BOT TOKEN** on the bot page. For other install methods, put it in the `token` field of `creds.yml`. Your install guide tells you where this file is.
 
 !!! warning "Keep the token secret"
     The token is the password of your bot. A person with the token can control the bot. If someone sees your token, reset it immediately. A reset stops the old token, so put the new token in `creds.yml`.
