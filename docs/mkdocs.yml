@@ -108,6 +108,7 @@ nav:
         - Source guide: guides/source-guide.md
         - Bot settings (.config): guides/config.md
         - Database: guides/database.md
+        - Migrate an old bot: guides/migration.md
     - Commands: https://nadeko.bot/commands/
     - Features:
         - Waifu system: https://nadeko.bot/features/waifus

@@ -4,6 +4,10 @@
 
 ## [7.14.1] - TBD
 
+### Added
+
+- The docs have a guide to migrate a v2 to v6 bot.
+
 ### Fixed
 
 - The AI agent sees the author id and up to 2,000 characters of each searched message
