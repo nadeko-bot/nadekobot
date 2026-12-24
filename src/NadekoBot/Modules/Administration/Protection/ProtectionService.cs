@@ -138,38 +138,30 @@ public class ProtectionService : IReadyExecutor, INService
 
             try
             {
-                if (maybeStats is not { } stats || !stats.RaidUsers.Add(user))
+                if (maybeStats is not { } stats)
                     return;
 
-                var count = stats.IncrementUsers();
-                var didPunish = false;
+                var users = stats.AddJoin(user);
+                if (users is null)
+                    return;
 
-                if (count >= stats.AntiRaidSettings.UserThreshold)
+                if (users.Length > 0)
                 {
-                    var users = stats.RaidUsers.ToArray();
-                    foreach (var u in users)
-                        stats.RaidUsers.TryRemove(u);
-                    stats.ResetUsers();
                     var settings = stats.AntiRaidSettings;
 
                     await PunishUsers(settings.Action, ProtectionType.Raiding, settings.PunishDuration, null, users);
                     await _notifySub.NotifyAsync(
                         new ProtectionNotifyModel(user.Guild.Id, ProtectionType.Raiding, users[0].Id)
                     );
-                    didPunish = true;
+                    return;
                 }
 
                 await Task.Delay(1000 * stats.AntiRaidSettings.Seconds);
-
-                if (!didPunish)
-                {
-                    stats.RaidUsers.TryRemove(user);
-                    stats.DecrementUsers();
-                }
+                stats.ExpireJoin(user);
             }
-            catch
+            catch (Exception ex)
             {
-                // ignored
+                Log.Warning(ex, "Error in anti-raid protection in {GuildId}", user.Guild.Id);
             }
         });
         return Task.CompletedTask;

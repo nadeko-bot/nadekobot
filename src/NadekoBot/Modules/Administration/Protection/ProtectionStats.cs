@@ -13,19 +13,33 @@ public enum ProtectionType
 
 public class AntiRaidStats
 {
+    private readonly Lock _lock = new();
+    private readonly HashSet<IGuildUser> _recentJoins = [];
+
     public AntiRaidSetting AntiRaidSettings { get; set; }
-    private int _usersCount;
-    public int UsersCount => _usersCount;
-    public ConcurrentHashSet<IGuildUser> RaidUsers { get; set; } = new();
 
-    public int IncrementUsers()
-        => Interlocked.Increment(ref _usersCount);
+    // Null when the user already waits, the whole wave when this join completes one, otherwise empty.
+    public IGuildUser[] AddJoin(IGuildUser user)
+    {
+        lock (_lock)
+        {
+            if (!_recentJoins.Add(user))
+                return null;
 
-    public int DecrementUsers()
-        => Interlocked.Decrement(ref _usersCount);
+            if (_recentJoins.Count < AntiRaidSettings.UserThreshold)
+                return [];
 
-    public void ResetUsers()
-        => Interlocked.Exchange(ref _usersCount, 0);
+            var wave = _recentJoins.ToArray();
+            _recentJoins.Clear();
+            return wave;
+        }
+    }
+
+    public void ExpireJoin(IGuildUser user)
+    {
+        lock (_lock)
+            _recentJoins.Remove(user);
+    }
 }
 
 public class AntiSpamStats

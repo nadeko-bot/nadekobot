@@ -14,6 +14,7 @@
 - The AI agent finds a member by name without a long wait
 - `.h` / `.help` and `.commands` / `.cmds` show the patron requirement only when the patron system is on
     - `.gencmdlist` and the AI agent omit the patron requirement too
+- `.antiraid` catches each raid at the number of users that you set
 
 ### Removed
 

@@ -1,4 +1,8 @@
+using System.Linq;
+using Discord;
+using NadekoBot.Db.Models;
 using NadekoBot.Modules.Administration;
+using NSubstitute;
 using NUnit.Framework;
 
 namespace NadekoBot.Tests;
@@ -7,20 +11,26 @@ namespace NadekoBot.Tests;
 public sealed class AntiRaidStatsTests
 {
     [Test]
-    public void UserCount_TracksJoinsAndResetsToZero()
+    public void EachRaid_IsCaughtAtTheThreshold()
     {
-        var stats = new AntiRaidStats();
+        const int threshold = 5;
+        var stats = new AntiRaidStats { AntiRaidSettings = new AntiRaidSetting { UserThreshold = threshold } };
 
-        Assert.That(stats.IncrementUsers(), Is.EqualTo(1));
-        Assert.That(stats.IncrementUsers(), Is.EqualTo(2));
-        Assert.That(stats.DecrementUsers(), Is.EqualTo(1));
-        stats.ResetUsers();
-        Assert.That(stats.UsersCount, Is.EqualTo(0));
+        var slow = Substitute.For<IGuildUser>();
+        Assert.That(stats.AddJoin(slow), Is.Empty);
+        Assert.That(stats.AddJoin(slow), Is.Null);
+        stats.ExpireJoin(slow);
 
-        stats.DecrementUsers();
-        stats.DecrementUsers();
-        Assert.That(stats.UsersCount, Is.EqualTo(-2));
-        stats.ResetUsers();
-        Assert.That(stats.UsersCount, Is.EqualTo(0));
+        for (var raid = 0; raid < 3; raid++)
+        {
+            var users = Enumerable.Range(0, threshold).Select(_ => Substitute.For<IGuildUser>()).ToArray();
+
+            foreach (var user in users[..^1])
+                Assert.That(stats.AddJoin(user), Is.Empty);
+            Assert.That(stats.AddJoin(users[^1]), Is.EquivalentTo(users));
+
+            foreach (var user in users)
+                stats.ExpireJoin(user);
+        }
     }
 }
