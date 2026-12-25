@@ -10,14 +10,14 @@ public class AutoPublishService : IExecNoCommand, IReadyExecutor, INService
 {
     private readonly DbService _db;
     private readonly DiscordSocketClient _client;
-    private readonly IBotCredsProvider _creds;
+    private readonly ShardData _shardData;
     private ConcurrentDictionary<ulong, ulong> _enabled = new();
 
-    public AutoPublishService(DbService db, DiscordSocketClient client, IBotCredsProvider creds)
+    public AutoPublishService(DbService db, DiscordSocketClient client, ShardData shardData)
     {
         _db = db;
         _client = client;
-        _creds = creds;
+        _shardData = shardData;
     }
 
     public async ValueTask ExecOnNoCommandAsync(IGuild? guild, IUserMessage msg)
@@ -78,11 +78,10 @@ public class AutoPublishService : IExecNoCommand, IReadyExecutor, INService
 
     public async Task OnReadyAsync()
     {
-        var creds = _creds.GetCreds();
 
         await using var ctx = _db.GetDbContext();
         var items = await ctx.GetTable<AutoPublishChannel>()
-                             .Where(Queries.GuildOnShard<AutoPublishChannel>(x => x.GuildId, creds.TotalShards, _client.ShardId))
+                             .Where(Queries.GuildOnShard<AutoPublishChannel>(x => x.GuildId, _shardData))
                              .ToListAsyncLinqToDB();
 
         _enabled = items

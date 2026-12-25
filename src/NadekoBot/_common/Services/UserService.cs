@@ -3,7 +3,7 @@ using NadekoBot.Db.Models;
 
 namespace NadekoBot.Modules.Xp.Services;
 
-public sealed class UserService(DbService db, DiscordSocketClient client) : IUserService, INService
+public sealed class UserService(DbService db, PlatformClients clients) : IUserService, INService
 {
 
     public async Task<DiscordUser?> GetUserAsync(ulong userId)
@@ -21,7 +21,7 @@ public sealed class UserService(DbService db, DiscordSocketClient client) : IUse
         var result = new Dictionary<ulong, IUserData>();
         
         var cachedUsers = userIds
-            .Select(userId => (userId, user: client.GetUser(userId)))
+            .Select(userId => (userId, user: clients.GetCachedUser(userId)))
             .Where(x => x.user is not null)
             .ToDictionary(x => x.userId, x => (IUserData)new UserData(
                 x.user.Id,

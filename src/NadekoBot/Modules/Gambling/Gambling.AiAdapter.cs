@@ -35,7 +35,7 @@ public sealed class CurrencyAiAdapter(
 
         while (collected.Count < top)
         {
-            var batch = await currency.GetTopRichest(0UL, page, perPage);
+            var batch = await currency.GetTopRichest([], page, perPage);
             if (batch.Count == 0)
                 break;
 

@@ -61,8 +61,7 @@ public sealed class BlackjackService(
                 await SettleRoundsInternalAsync();
 
                 var before = (_time.GetUtcNow() - StaleStakeAge).UtcDateTime;
-                var refunded = await ledger.RefundStaleAsync(shardData.TotalShards,
-                    shardData.ShardId,
+                var refunded = await ledger.RefundStaleAsync(shardData,
                     before,
                     BjRefundReason.Unpaid,
                     IsSeatedCheck);
@@ -85,8 +84,7 @@ public sealed class BlackjackService(
             {
                 await SettleRoundsInternalAsync();
 
-                var refunded = await ledger.RefundStaleAsync(shardData.TotalShards,
-                    shardData.ShardId,
+                var refunded = await ledger.RefundStaleAsync(shardData,
                     _startedAt,
                     BjRefundReason.Restart,
                     IsSeatedCheck);
@@ -117,7 +115,7 @@ public sealed class BlackjackService(
 
         try
         {
-            var states = await ledger.GetRoundStatesAsync(shardData.TotalShards, shardData.ShardId);
+            var states = await ledger.GetRoundStatesAsync(shardData);
             var settled = 0;
 
             foreach (var state in states)

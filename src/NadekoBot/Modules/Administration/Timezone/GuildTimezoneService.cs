@@ -218,7 +218,7 @@ public sealed class GuildTimezoneService : ITimezoneService, IReadyExecutor, INS
         await using (var uow = _db.GetDbContext())
         {
             var rows = await uow.GetTable<GuildConfig>()
-                .Where(Queries.GuildOnShard<GuildConfig>(x => x.GuildId, _shardData.TotalShards, _shardData.ShardId))
+                .Where(Queries.GuildOnShard<GuildConfig>(x => x.GuildId, _shardData))
                 .Where(x => x.TimeZoneId != null)
                 .Select(x => new { x.GuildId, x.TimeZoneId })
                 .ToListAsyncLinqToDB();

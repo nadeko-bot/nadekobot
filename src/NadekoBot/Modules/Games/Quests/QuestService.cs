@@ -9,7 +9,7 @@ public sealed class QuestService(
     DbService db,
     IBotCache botCache,
     IMessageSenderService sender,
-    DiscordSocketClient client
+    PlatformClients clients
 ) : INService, IExecPreCommand
 {
     private readonly IQuest[] _availableQuests =
@@ -92,7 +92,7 @@ public sealed class QuestService(
 
                     try
                     {
-                        var user = await client.GetUserAsync(userId);
+                        var user = await clients.GetUserAsync(userId);
                         await sender
                             .Response(user)
                             .Confirm(strs.dailies_done)

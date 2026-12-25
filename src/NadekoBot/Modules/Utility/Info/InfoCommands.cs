@@ -45,7 +45,7 @@ public partial class Utility
                             {GetText(strs.text_channels(textchn))}
                             {GetText(strs.voice_channels(voicechn))}
                             """;
-            var createdAt = new DateTime(2015, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc).AddMilliseconds(guild.Id >> 22);
+            var createdAt = guild.GetCreationDate().UtcDateTime;
             var features = guild.Features.Value.ToString();
             if (string.IsNullOrWhiteSpace(features))
                 features = "-";
@@ -83,7 +83,7 @@ public partial class Utility
             var ch = channel ?? (ITextChannel)ctx.Channel;
             if (ch is null)
                 return;
-            var createdAt = new DateTime(2015, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc).AddMilliseconds(ch.Id >> 22);
+            var createdAt = ch.GetCreationDate().UtcDateTime;
             var usercount = (await ch.GetUsersAsync().FlattenAsync()).Count();
 
             var users = await ch.GetUsersAsync(CacheMode.CacheOnly).FlattenAsync().Pipe(x => x.ToList());
@@ -118,8 +118,7 @@ public partial class Utility
             if (role.IsEveryone)
                 return;
 
-            var createdAt = new DateTime(2015, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
-                .AddMilliseconds(role.Id >> 22);
+            var createdAt = role.GetCreationDate().UtcDateTime;
             var usercount = role.Members.LongCount();
             var embed = CreateEmbed()
                 .WithTitle(role.Name.TrimTo(128))
@@ -166,7 +165,7 @@ public partial class Utility
 
             embed.AddField(GetText(strs.id), user.Id.ToString(), true)
                 .AddField(GetText(strs.joined_server), $"{joinedAt?.ToString("dd.MM.yyyy HH:mm") ?? "?"}", true)
-                .AddField(GetText(strs.joined_discord), $"{user.CreatedAt:dd.MM.yyyy HH:mm}", true)
+                .AddField(GetText(strs.joined_discord), $"{user.GetCreationDate():dd.MM.yyyy HH:mm}", true)
                 .AddField(GetText(strs.roles),
                     BuildRolesFieldValue(roleMentions, n => GetText(strs.userinfo_roles_more(n))),
                     false)

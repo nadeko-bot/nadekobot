@@ -12,14 +12,17 @@ public sealed class StreamOnlineMessageDeleterService : INService, IReadyExecuto
     private readonly StreamNotificationService _notifService;
     private readonly DbService _db;
     private readonly DiscordSocketClient _client;
+    private readonly ShardData _shardData;
     private readonly IPubSub _pubSub;
 
     public StreamOnlineMessageDeleterService(
         StreamNotificationService notifService,
         DbService db,
         IPubSub pubSub,
-        DiscordSocketClient client)
+        DiscordSocketClient client,
+        ShardData shardData)
     {
+        _shardData = shardData;
         _notifService = notifService;
         _db = db;
         _client = client;
@@ -30,6 +33,7 @@ public sealed class StreamOnlineMessageDeleterService : INService, IReadyExecuto
     {
         _notifService.OnlineMessagesSent += OnOnlineMessagesSent;
 
+        // The first shard of each platform deletes the messages of that platform.
         if (_client.ShardId == 0)
             await _pubSub.Sub(_notifService.StreamsOfflineKey, OnStreamsOffline);
     }
@@ -89,6 +93,7 @@ public sealed class StreamOnlineMessageDeleterService : INService, IReadyExecuto
             // older rows hold the name in lower case
             var name = key.Name.ToLowerInvariant();
             var toDelete = await ctx.GetTable<StreamOnlineMessage>()
+                                    .Where(Queries.OnPlatform<StreamOnlineMessage>(x => x.ChannelId, _shardData))
                                     .Where(x => (x.Type == key.Type && x.Name.ToLower() == name)
                                                 || Sql.DateDiff(Sql.DateParts.Day, x.DateAdded, DateTime.UtcNow) > 1)
                                     .DeleteWithOutputAsync();

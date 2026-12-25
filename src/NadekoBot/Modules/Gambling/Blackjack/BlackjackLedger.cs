@@ -302,11 +302,11 @@ public sealed class BlackjackLedger(
                      () => new BlackjackRoundState { ChannelId = channelId });
     }
 
-    public async Task<BlackjackRoundState[]> GetRoundStatesAsync(int totalShards, int shardId)
+    public async Task<BlackjackRoundState[]> GetRoundStatesAsync(ShardData shardData)
     {
         await using var ctx = db.GetDbContext();
         return await ctx.GetTable<BlackjackRoundState>()
-                        .Where(Queries.GuildOnShard<BlackjackRoundState>(x => x.GuildId, totalShards, shardId))
+                        .Where(Queries.GuildOnShard<BlackjackRoundState>(x => x.GuildId, shardData))
                         .ToArrayAsyncLinqToDB();
     }
 
@@ -323,8 +323,7 @@ public sealed class BlackjackLedger(
     // a live round always holds the seats of its players, so it is never touched. A round which the bot saved
     // is finished instead, so its stakes wait for that.
     public async Task<int> RefundStaleAsync(
-        int totalShards,
-        int shardId,
+        ShardData shardData,
         DateTime before,
         BjRefundReason reason,
         Func<ulong, bool> isSeated)
@@ -335,7 +334,7 @@ public sealed class BlackjackLedger(
         {
             // read and filter outside the transaction, so the write lock of all shards covers only the delete
             var candidates = await ctx.GetTable<BlackjackStake>()
-                .Where(Queries.GuildOnShard<BlackjackStake>(x => x.GuildId, totalShards, shardId))
+                .Where(Queries.GuildOnShard<BlackjackStake>(x => x.GuildId, shardData))
                 .Where(x => x.DateAdded < before)
                 .Where(x => !ctx.GetTable<BlackjackRoundState>()
                                 .Any(r => r.GuildId == x.GuildId && r.ChannelId == x.ChannelId))
@@ -348,7 +347,7 @@ public sealed class BlackjackLedger(
             {
                 Log.Warning("Blackjack found {Count} or more old stakes on shard {ShardId}. The next check refunds the rest",
                     MAX_STALE_PER_CALL,
-                    shardId);
+                    shardData.ShardId);
             }
 
             var ids = new List<int>(candidates.Count);

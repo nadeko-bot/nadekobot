@@ -114,7 +114,7 @@ public sealed class AnimalRaceTests
             _time);
         var restorer = new SavedGameRestoreService(_store, null!, [service], _time);
 
-        Assert.That(await restorer.RestoreAsync(await _store.LoadAsync(1, 0)), Is.Zero);
+        Assert.That(await restorer.RestoreAsync(await _store.LoadAsync(new ShardData(1, 0))), Is.Zero);
         Assert.That(await TransactionsAsync(USER_C), Is.EqualTo(new[]
         {
             (-40L, AnimalRaceTx.BET, ""),
@@ -126,9 +126,9 @@ public sealed class AnimalRaceTests
         await _ledger.JoinAsync(GUILD_SHARD_0, CHANNEL + 2, USER_D, 25);
         await _store.EndAsync(gone.Id);
 
-        Assert.That(await _ledger.RefundOrphansAsync(2, 0), Is.EqualTo(1));
+        Assert.That(await _ledger.RefundOrphansAsync(new ShardData(2, 0)), Is.EqualTo(1));
         Assert.That((await BalanceAsync(USER_C), await BalanceAsync(USER_D)), Is.EqualTo((100L, 100L)));
-        Assert.That(await _store.LoadAsync(1, 0), Is.Empty);
+        Assert.That(await _store.LoadAsync(new ShardData(1, 0)), Is.Empty);
 
         await using var ctx = _db.GetDbContext();
         Assert.That(await ctx.GetTable<AnimalRaceEntry>().CountAsyncLinqToDB(), Is.Zero);

@@ -5,7 +5,12 @@ namespace NadekoBot.Common.TypeReaders;
 
 public sealed class CommandTypeReader : NadekoTypeReader<CommandInfo>
 {
-    private static FrozenDictionary<string, CommandInfo> _lookup;
+    // Each platform has its own commands, and a medusa changes both.
+    private static int _version;
+
+    private sealed record Lookup(int Version, FrozenDictionary<string, CommandInfo> Commands);
+
+    private Lookup _lookup;
 
     private readonly CommandService _cmds;
     private readonly ICommandHandler _handler;
@@ -18,7 +23,7 @@ public sealed class CommandTypeReader : NadekoTypeReader<CommandInfo>
 
     // Medusa adds and removes modules at runtime, and CommandService raises no event for it.
     public static void Invalidate()
-        => Volatile.Write(ref _lookup, null);
+        => Interlocked.Increment(ref _version);
 
     public override ValueTask<TypeReaderResult<CommandInfo>> ReadAsync(ICommandContext ctx, string input)
     {
@@ -28,16 +33,19 @@ public sealed class CommandTypeReader : NadekoTypeReader<CommandInfo>
 
         input = input[prefix.Length..];
 
-        var lookup = Volatile.Read(ref _lookup) ?? Rebuild();
+        var lookup = Volatile.Read(ref _lookup);
+        if (lookup is null || lookup.Version != Volatile.Read(ref _version))
+            lookup = Rebuild();
 
-        if (!lookup.TryGetValue(input, out var cmd))
+        if (!lookup.Commands.TryGetValue(input, out var cmd))
             return new(TypeReaderResult.FromError<CommandInfo>(CommandError.ParseFailed, "No such command found."));
 
         return new(TypeReaderResult.FromSuccess(cmd));
     }
 
-    private FrozenDictionary<string, CommandInfo> Rebuild()
+    private Lookup Rebuild()
     {
+        var version = Volatile.Read(ref _version);
         var builder = new Dictionary<string, CommandInfo>(StringComparer.InvariantCultureIgnoreCase);
 
         foreach (var cmd in _cmds.Commands)
@@ -46,7 +54,7 @@ public sealed class CommandTypeReader : NadekoTypeReader<CommandInfo>
                 builder.TryAdd(alias, cmd);
         }
 
-        var lookup = builder.ToFrozenDictionary(StringComparer.InvariantCultureIgnoreCase);
+        var lookup = new Lookup(version, builder.ToFrozenDictionary(StringComparer.InvariantCultureIgnoreCase));
         Volatile.Write(ref _lookup, lookup);
         return lookup;
     }

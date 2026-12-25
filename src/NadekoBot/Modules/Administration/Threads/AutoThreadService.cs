@@ -40,8 +40,7 @@ public sealed class AutoThreadService(
         await using var uow = db.GetDbContext();
         var items = await uow.GetTable<AutoThreadChannel>()
                              .Where(Queries.GuildOnShard<AutoThreadChannel>(x => x.GuildId,
-                                 shardData.TotalShards,
-                                 shardData.ShardId))
+                                 shardData))
                              .ToListAsyncLinqToDB();
 
         var dict = new ConcurrentDictionary<ulong, AutoThreadSetting>();

@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NadekoBot.Common.Configs;
 using NadekoBot.Common.ModuleBehaviors;
 using System.Diagnostics;
+using System.Net;
 using System.Reflection;
 using System.Text.Json;
 using RunMode = Discord.Commands.RunMode;
@@ -34,16 +35,25 @@ public sealed class Bot : IBot
     private readonly bool _startKnewFlags;
     private int _refusedIntents;
 
+    private readonly ShardData _shard;
+
+    // The Discord side when this is the Fluxer side of the same program. Both use its database, cache and messages.
+    private readonly Bot _main;
+
+    // With a second platform in the program, a failure on this side must not stop the other one.
+    private readonly bool _exitsOnFailure;
+
+    private readonly TaskCompletionSource _servicesLoaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     // A host which read the application's flags passes the privileged intents which Discord allows; null asks for all.
     public Bot(int shardId, int? totalShards, Action<IContainer> configureServices = null, IntentState intents = null)
-        : this(shardId, CreateCredsProvider(shardId, totalShards), configureServices, intents, exitsOnRefusedIntents: false)
+        : this(shardId, CreateCredsProvider(shardId, totalShards, false), configureServices, intents, exitsOnRefusedIntents: false)
     {
     }
 
     // The self-hosted program: asks only for the intents which Discord allows, and exits when Discord refuses one.
-    public static async Task<Bot> CreateAsync(int shardId, int? totalShards)
+    public static async Task<Bot> CreateAsync(int shardId, BotCredsProvider credsProvider, bool exitsOnFailure)
     {
-        var credsProvider = CreateCredsProvider(shardId, totalShards);
         var creds = credsProvider.GetCreds();
 
         // Coordinated shards ask for all intents, so one bad answer from Discord cannot turn off features on a shard.
@@ -52,36 +62,52 @@ public sealed class Bot : IBot
             ? await SelfHostIntents.ReadAsync(creds.Token)
             : null;
 
-        return new Bot(shardId, credsProvider, null, intents, exitsOnRefusedIntents: !coordinated);
+        return new Bot(shardId, credsProvider, null, intents, exitsOnRefusedIntents: !coordinated, exitsOnFailure);
     }
 
-    private static BotCredsProvider CreateCredsProvider(int shardId, int? totalShards)
+    /// <summary>The Fluxer side. Without a Discord side it does all the work of the program.</summary>
+    public static Bot CreateFluxer(BotCredsProvider credsProvider, FluxerInstance instance, Bot main)
+        => new(0, new FluxerCredsProvider(credsProvider), null, null, false, main is null, instance, main);
+
+    public static BotCredsProvider CreateCredsProvider(int shardId, int? totalShards, bool supportsFluxer)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(shardId, 0);
         LogSetup.SetupLogger(shardId, null);
-        return new BotCredsProvider(totalShards);
+        return new BotCredsProvider(totalShards, supportsFluxer);
     }
 
-    private static bool IsCoordinated
+    public static bool IsCoordinated
         => Environment.GetEnvironmentVariable("NADEKOBOT_IS_COORDINATED") == "1";
 
     private Bot(
         int shardId,
-        BotCredsProvider credsProvider,
+        IBotCredsProvider credsProvider,
         Action<IContainer> configureServices,
         IntentState intents,
-        bool exitsOnRefusedIntents)
+        bool exitsOnRefusedIntents,
+        bool exitsOnFailure = true,
+        FluxerInstance fluxer = null,
+        Bot main = null)
     {
         _configureServices = configureServices;
         ShardId = shardId;
         _credsProvider = credsProvider;
         _creds = _credsProvider.GetCreds();
         _startKnewFlags = intents is not null;
+        _exitsOnFailure = exitsOnFailure;
+        _main = main;
+        _shard = new(_creds.TotalShards,
+            shardId,
+            fluxer is null ? BotPlatform.Discord : BotPlatform.Fluxer,
+            shardId == 0 && main is null);
 
-        LogSetup.SetupLogger(shardId, _creds);
-        Log.Information("Pid: {ProcessId}", Environment.ProcessId);
+        if (main is null)
+        {
+            LogSetup.SetupLogger(shardId, _creds);
+            Log.Information("Pid: {ProcessId}", Environment.ProcessId);
+        }
 
-        _db = new NadekoDbService(_credsProvider);
+        _db = main?._db ?? new NadekoDbService(_credsProvider);
 
         var messageCacheSize =
 #if GLOBAL_NADEKO
@@ -100,7 +126,7 @@ public sealed class Bot : IBot
         if (!Intents.MessageContent)
             Log.Information("Without Message Content, users run commands with a mention, for example @Bot help");
 
-        Client = new(new()
+        var config = new DiscordSocketConfig
         {
             MessageCacheSize = messageCacheSize,
             LogLevel = LogSeverity.Warning,
@@ -117,7 +143,12 @@ public sealed class Bot : IBot
 #if GLOBAL_NADEKO
             IncludeRawPayloadOnGatewayErrors = true,
 #endif
-        });
+        };
+
+        if (fluxer is not null)
+            FluxerClient.Apply(config, fluxer);
+
+        Client = new(config);
 
         _commandService = new(new()
         {
@@ -156,6 +187,9 @@ public sealed class Bot : IBot
         svcs.AddSingleton<IBot>(this);
         svcs.AddSingleton(new BotPolicy(false));
         svcs.AddSingleton(Intents);
+        svcs.AddSingleton(_shard);
+
+        svcs.AddSingleton(_main?.Services.GetRequiredService<PlatformClients>() ?? new PlatformClients());
 
         svcs.AddSingleton<ISeria, JsonSeria>();
         svcs.AddSingleton<IConfigSeria, YamlSeria>();
@@ -170,7 +204,7 @@ public sealed class Bot : IBot
         }
 
         svcs.AddMusic()
-            .AddCache(_creds)
+            .AddCache(_creds, _main?.Services)
             .AddHttpClients();
 
         if (!IsCoordinated)
@@ -223,13 +257,17 @@ public sealed class Bot : IBot
         }
     }
 
-    private async Task LoginAsync(string token)
+    // Returns false when this side stays off until the program starts again.
+    private async Task<bool> LoginAsync(string token)
     {
         var clientReady = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         async Task SetClientReady()
         {
             clientReady.TrySetResult(true);
+            if (_shard.IsFluxer)
+                return;
+
             try
             {
                 foreach (var chan in await Client.GetDMChannelsAsync())
@@ -241,35 +279,76 @@ public sealed class Bot : IBot
             }
         }
 
+        // Discord.Net does not check the token at login. It connects again and again when the platform refuses it.
+        var tokenRefused = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reported = false;
+
+        Task OnRefusedToken(Exception ex)
+        {
+            var fluxerStopped = _shard.IsFluxer && GatewayClose.CodeOf(ex) == FluxerSocket.STOP_CODE;
+            if (reported || (!fluxerStopped && ex is not HttpException { HttpCode: HttpStatusCode.Unauthorized }))
+                return Task.CompletedTask;
+
+            reported = true;
+            if (!fluxerStopped)
+                LoginErrorHandler.Handle(ex, _shard.Platform);
+
+            if (!_exitsOnFailure || fluxerStopped)
+                tokenRefused.TrySetResult();
+
+            return Task.CompletedTask;
+        }
+
         //connect
         Log.Information("Shard {ShardId} logging in ...", Client.ShardId);
-        try
+        Client.Ready += SetClientReady;
+        Client.Disconnected += OnRefusedToken;
+        for (var delay = _firstLoginDelay;; delay = NextLoginDelay(delay))
         {
-            Client.Ready += SetClientReady;
+            try
+            {
+                // Discord.Net knows only the format of a Discord token.
+                await Client.LoginAsync(TokenType.Bot, token, validateToken: !_shard.IsFluxer);
+                await Client.StartAsync();
+                break;
+            }
+            catch (Exception ex)
+            {
+                LoginErrorHandler.Handle(ex, _shard.Platform);
+                if (_exitsOnFailure)
+                    Helpers.ReadErrorAndExit(ex is HttpException ? 101 : 5);
 
-            await Client.LoginAsync(TokenType.Bot, token);
-            await Client.StartAsync();
-        }
-        catch (HttpException ex)
-        {
-            LoginErrorHandler.Handle(ex);
-            Helpers.ReadErrorAndExit(101);
-        }
-        catch (Exception ex)
-        {
-            LoginErrorHandler.Handle(ex);
-            Helpers.ReadErrorAndExit(5);
+                Log.Warning("The bot tries to log in to {Platform} again in {Delay}", _shard.Platform, delay);
+                await Task.Delay(delay);
+            }
         }
 
-        await clientReady.Task.ConfigureAwait(false);
+        var refused = await Task.WhenAny(clientReady.Task, tokenRefused.Task).ConfigureAwait(false) == tokenRefused.Task;
         Client.Ready -= SetClientReady;
+        Client.Disconnected -= OnRefusedToken;
+        if (refused)
+        {
+            await Client.StopAsync();
+            if (_exitsOnFailure)
+                Helpers.ReadErrorAndExit(101);
+
+            Log.Error("The bot stays off on {Platform} until you correct the token in creds.yml and restart it", _shard.Platform);
+            return false;
+        }
 
         Client.JoinedGuild += Client_JoinedGuild;
         Client.LeftGuild += Client_LeftGuild;
 
         // _ = Client.SetStatusAsync(UserStatus.Online);
         Log.Information("Shard {ShardId} logged in", Client.ShardId);
+        return true;
     }
+
+    private static readonly TimeSpan _firstLoginDelay = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan _maxLoginDelay = TimeSpan.FromMinutes(30);
+
+    public static TimeSpan NextLoginDelay(TimeSpan delay)
+        => delay * 2 < _maxLoginDelay ? delay * 2 : _maxLoginDelay;
 
     private Task Client_LeftGuild(SocketGuild arg)
     {
@@ -285,7 +364,7 @@ public sealed class Bot : IBot
 
     public async Task RunAsync()
     {
-        if (ShardId == 0)
+        if (ShardId == 0 && _main is null)
             await _db.SetupAsync();
 
         var startTime = Stopwatch.GetTimestamp();
@@ -293,6 +372,10 @@ public sealed class Bot : IBot
         var loginTask = LoginAsync(_creds.Token);
         var servicesTask = Task.Run(async () =>
         {
+            // The database must be ready, and both sides write the same config files when they load.
+            if (_main is not null)
+                await _main._servicesLoaded.Task;
+
             Log.Information("Shard {ShardId} loading services...", ShardId);
             await AddServices();
 
@@ -300,17 +383,26 @@ public sealed class Bot : IBot
             {
                 await _commandService.AddModulesAsync(a, Services);
             }
+
+            _servicesLoaded.TrySetResult();
         });
 
         try
         {
+            // The login can try again without an end, and a failed load of the services must show before that.
+            await await Task.WhenAny(loginTask, servicesTask);
             await Task.WhenAll(loginTask, servicesTask);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (_main is null)
         {
             Log.Error(ex, "Error during startup");
             Helpers.ReadErrorAndExit(103);
         }
+
+        if (!await loginTask)
+            return;
+
+        Services.GetRequiredService<PlatformClients>().Set(_shard.Platform, Client);
 
         await using (var uow = _db.GetDbContext())
         {
@@ -345,6 +437,7 @@ public sealed class Bot : IBot
             Log.Information("Initializing Owner Id...");
             var info = await Client.GetApplicationInfoAsync();
             _credsProvider.ModifyCredsFile(x => x.OwnerIds = [info.Owner.Id]);
+            _credsProvider.Reload();
         }
         catch (Exception ex)
         {
@@ -434,6 +527,12 @@ public sealed class Bot : IBot
         catch (Exception ex)
         {
             Log.Warning(ex, "The gateway did not close cleanly");
+        }
+
+        if (!_exitsOnFailure)
+        {
+            Log.Error("The bot stays off on Discord until you correct the intents and restart it. It continues on Fluxer");
+            return;
         }
 
         var flags = await SelfHostIntents.ReadAsync(_creds.Token);

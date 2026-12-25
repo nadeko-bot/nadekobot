@@ -29,7 +29,7 @@ public class GiveawayRerollTests
         _cache = new MemoryCache(new MemoryCacheOptions());
 
         _svc = new GiveawayService(_db,
-            Substitute.For<IBotCreds>(),
+            new ShardData(1, 0),
             Substitute.For<DiscordSocketClient>(),
             Substitute.For<IMessageSenderService>(),
             Substitute.For<IBotStrings>(),

@@ -16,7 +16,7 @@ public sealed class CurrencyRewardService : INService, IReadyExecutor
     private readonly DbService _db;
     private readonly IMessageSenderService _sender;
     private readonly GamblingConfigService _config;
-    private readonly DiscordSocketClient _client;
+    private readonly PlatformClients _clients;
 
     public CurrencyRewardService(
         ICurrencyService cs,
@@ -24,14 +24,14 @@ public sealed class CurrencyRewardService : INService, IReadyExecutor
         DbService db,
         IMessageSenderService sender,
         GamblingConfigService config,
-        DiscordSocketClient client)
+        PlatformClients clients)
     {
         _cs = cs;
         _ps = ps;
         _db = db;
         _sender = sender;
         _config = config;
-        _client = client;
+        _clients = clients;
     }
 
     public Task OnReadyAsync()
@@ -165,7 +165,7 @@ public sealed class CurrencyRewardService : INService, IReadyExecutor
     {
         try
         {
-            var user = (IUser)_client.GetUser(userId) ?? await _client.Rest.GetUserAsync(userId);
+            var user = await _clients.GetUserAsync(userId);
             if (user is null)
                 return;
 

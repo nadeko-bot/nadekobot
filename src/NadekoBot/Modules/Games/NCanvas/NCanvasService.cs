@@ -15,7 +15,7 @@ public sealed class NCanvasService : INCanvasService, IReadyExecutor, INService
 
     private readonly DbService _db;
     private readonly IBotCache _cache;
-    private readonly DiscordSocketClient _client;
+    private readonly ShardData _shardData;
     private readonly ICurrencyService _cs;
     private readonly QuestService _quests;
 
@@ -26,20 +26,20 @@ public sealed class NCanvasService : INCanvasService, IReadyExecutor, INService
     public NCanvasService(
         DbService db,
         IBotCache cache,
-        DiscordSocketClient client,
+        ShardData shardData,
         ICurrencyService cs,
         QuestService quests)
     {
+        _shardData = shardData;
         _db = db;
         _cache = cache;
-        _client = client;
         _cs = cs;
         _quests = quests;
     }
 
     public async Task OnReadyAsync()
     {
-        if (_client.ShardId != 0)
+        if (!_shardData.RunsBotJobs)
             return;
 
         await using var uow = _db.GetDbContext();

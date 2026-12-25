@@ -82,7 +82,7 @@ public class AliasServiceTests
         handler.GetPrefix(Arg.Any<IGuild>()).Returns(".");
         var svc = new AliasService(db,
             Substitute.For<IMessageSenderService>(),
-            new ShardData(null!, Substitute.For<IBotCreds>()),
+            new ShardData(1, 0),
             cmds,
             handler);
         await svc.AddAliasAsync(1, "pay", ".give %target%");
@@ -113,7 +113,7 @@ public class AliasServiceTests
     private static AliasService CreateService(TestDbService db)
         => new(db,
             Substitute.For<IMessageSenderService>(),
-            new ShardData(null!, Substitute.For<IBotCreds>()),
+            new ShardData(1, 0),
             new CommandService(),
             Substitute.For<ICommandHandler>());
 }

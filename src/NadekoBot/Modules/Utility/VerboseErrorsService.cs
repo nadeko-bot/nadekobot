@@ -84,7 +84,7 @@ public class VerboseErrorsService : IReadyExecutor, INService
     {
         await using var ctx = _db.GetDbContext();
         var disabledOn = ctx.GetTable<GuildConfig>()
-            .Where(Queries.GuildOnShard<GuildConfig>(x => x.GuildId, _shardData.TotalShards, _shardData.ShardId))
+            .Where(Queries.GuildOnShard<GuildConfig>(x => x.GuildId, _shardData))
             .Where(x => !x.VerboseErrors)
             .Select(x => x.GuildId);
 

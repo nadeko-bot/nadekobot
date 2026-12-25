@@ -14,6 +14,8 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, INService
     private readonly DbService _db;
     private readonly IBotStrings _strings;
     private readonly DiscordSocketClient _client;
+    private readonly ShardData _shardData;
+    private readonly PlatformClients _clients;
 
     private readonly IBotCreds _creds;
 
@@ -31,6 +33,8 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, INService
 
     public SelfService(
         DiscordSocketClient client,
+        ShardData shardData,
+        PlatformClients clients,
         CommandHandler cmdHandler,
         DbService db,
         IBotStrings strings,
@@ -39,6 +43,8 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, INService
         IPubSub pubSub,
         IMessageSenderService sender)
     {
+        _shardData = shardData;
+        _clients = clients;
         _cmdHandler = cmdHandler;
         _db = db;
         _strings = strings;
@@ -125,9 +131,9 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, INService
             if (cmd.GuildId is null)
                 return;
 
-            var guildShard = (int)((cmd.GuildId.Value >> 22) % (ulong)_creds.TotalShards);
-            if (guildShard != _client.ShardId)
+            if (!_shardData.OwnsGuild(cmd.GuildId.Value))
                 return;
+
             var prefix = _cmdHandler.GetPrefix(cmd.GuildId);
             //if someone already has .die as their startup command, ignore it
             if (cmd.CommandText.StartsWith(prefix + "die", StringComparison.InvariantCulture))
@@ -180,17 +186,18 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, INService
     {
         var channels = await _creds.OwnerIds.Select(async id =>
             {
-                var user = _client.GetUser(id);
-                if (user is null)
-                    return null;
-
                 try
                 {
+                    // Fluxer does not send the members at startup, so the owner may not be in the cache.
+                    var user = _shardData.IsFluxer ? await _clients.GetUserAsync(id) : _client.GetUser(id);
+                    if (user is null)
+                        return null;
+
                     return await user.CreateDMChannelAsync();
                 }
                 catch (Exception)
                 {
-                    Log.Error("Unable to DM Owner {UserId} - please remove that id from the owner list", user.Id);
+                    Log.Error("Unable to DM Owner {UserId} - please remove that id from the owner list", id);
                     return null;
                 }
             })
@@ -236,7 +243,7 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, INService
                           + string.Join("\n", msg.Attachments.Select(a => a.ProxyUrl));
             }
 
-            if (bs.ForwardToChannel is ulong cid)
+            if (bs.ForwardToChannel is ulong cid && _shardData.Owns(cid))
             {
                 try
                 {

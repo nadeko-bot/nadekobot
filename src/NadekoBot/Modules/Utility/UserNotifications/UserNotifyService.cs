@@ -9,7 +9,7 @@ namespace NadekoBot.Modules.Utility.UserNotifications;
 
 public sealed class UserNotifyService(
     DbService db,
-    DiscordSocketClient client,
+    PlatformClients clients,
     IMessageSenderService mss,
     IBotCache cache,
     IBotStrings bs,
@@ -87,7 +87,7 @@ public sealed class UserNotifyService(
 
         try
         {
-            var user = await client.Rest.GetUserAsync(msg.UserId);
+            var user = await clients.GetUserAsync(msg.UserId);
             if (user is null)
                 return;
 

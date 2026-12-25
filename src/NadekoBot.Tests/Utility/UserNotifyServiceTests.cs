@@ -31,7 +31,7 @@ public class UserNotifyServiceTests
     {
         _db = new TestDbService();
         _svc = new UserNotifyService(_db,
-            Substitute.For<DiscordSocketClient>(),
+            new PlatformClients(),
             Substitute.For<IMessageSenderService>(),
             Substitute.For<IBotCache>(),
             Substitute.For<IBotStrings>(),

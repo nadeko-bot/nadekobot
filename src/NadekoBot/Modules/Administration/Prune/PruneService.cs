@@ -120,7 +120,7 @@ public sealed class PruneService(ILogCommandService logService) : INService
                 if (msg.Id < oldestId)
                     oldestId = msg.Id;
 
-                if (notOlderThan is DateTimeOffset floor && msg.CreatedAt < floor)
+                if (notOlderThan is DateTimeOffset floor && msg.GetCreationDate() < floor)
                 {
                     reachedFloor = true;
                     continue;
@@ -137,7 +137,7 @@ public sealed class PruneService(ILogCommandService logService) : INService
 
                 logService.AddDeleteIgnore(msg.Id);
 
-                if (bulkChannel is not null && msg.CreatedAt > bulkFloor)
+                if (bulkChannel is not null && msg.GetCreationDate() > bulkFloor)
                     bulkDeletable.Add(msg);
                 else
                     singleDeletable.Add(msg);

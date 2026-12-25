@@ -30,13 +30,11 @@ public class GuildTimezoneServiceTests
         _db = new TestDbService();
 
         var client = Substitute.For<DiscordSocketClient>();
-        var creds = Substitute.For<IBotCreds>();
-        creds.TotalShards.Returns(1);
         _bcs = new BotConfigService(new YamlSeria(), Substitute.For<IPubSub>(), new BotPolicy(false));
 
         _svc = new GuildTimezoneService(_db,
             Substitute.For<IReplacementPatternStore>(),
-            new ShardData(client, creds),
+            new ShardData(1, 0),
             client,
             _bcs);
     }

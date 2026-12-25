@@ -38,7 +38,7 @@ public class ConverterServiceTests
             new EventPubSub(),
             new MemoryBotCache(),
             factory,
-            new ShardData(Substitute.For<DiscordSocketClient>(), Substitute.For<IBotCreds>()));
+            new ShardData(1, 0));
     }
 
     [TearDown]

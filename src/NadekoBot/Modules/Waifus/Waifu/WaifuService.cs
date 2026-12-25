@@ -88,7 +88,8 @@ public sealed class WaifuService(
     DbService db,
     IBotCache cache,
     ICurrencyService cs,
-    DiscordSocketClient client,
+    PlatformClients clients,
+    ShardData shardData,
     WaifuConfigService configService,
     IPatronageService ps,
     IBotStrings bs,
@@ -141,7 +142,7 @@ public sealed class WaifuService(
     /// </summary>
     public Task OnReadyAsync()
     {
-        if (client.ShardId != 0)
+        if (!shardData.RunsBotJobs)
             return Task.CompletedTask;
 
         _ = Task.Run(DecayLoopAsync);
@@ -639,12 +640,12 @@ public sealed class WaifuService(
 
         try
         {
-            var buyerName = (await client.Rest.GetUserAsync(buyerUserId))?.ToString() ?? buyerUserId.ToString();
-            var waifuName = (await client.Rest.GetUserAsync(waifuUserId))?.ToString() ?? waifuUserId.ToString();
+            var buyerName = (await clients.GetUserAsync(buyerUserId))?.ToString() ?? buyerUserId.ToString();
+            var waifuName = (await clients.GetUserAsync(waifuUserId))?.ToString() ?? waifuUserId.ToString();
 
             if (oldManagerId.HasValue)
             {
-                var oldManagerName = (await client.Rest.GetUserAsync(oldManagerId.Value))?.ToString()
+                var oldManagerName = (await clients.GetUserAsync(oldManagerId.Value))?.ToString()
                                      ?? oldManagerId.Value.ToString();
 
                 var replacedStr = strs.waifu_dm_manager_replaced(

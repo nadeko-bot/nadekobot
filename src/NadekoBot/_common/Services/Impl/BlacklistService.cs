@@ -15,7 +15,7 @@ public sealed class BlacklistService : IExecOnMessage, IReadyExecutor, INService
     private readonly DbService _db;
     private readonly IPubSub _pubSub;
     private readonly IBotCreds _creds;
-    private readonly DiscordSocketClient _client;
+    private readonly ShardData _shardData;
 
     private FrozenSet<ulong> blacklistedGuilds = new HashSet<ulong>().ToFrozenSet();
     private FrozenSet<ulong> blacklistedUsers = new HashSet<ulong>().ToFrozenSet();
@@ -27,12 +27,12 @@ public sealed class BlacklistService : IExecOnMessage, IReadyExecutor, INService
         DbService db,
         IPubSub pubSub,
         IBotCreds creds,
-        DiscordSocketClient client)
+        ShardData shardData)
     {
+        _shardData = shardData;
         _db = db;
         _pubSub = pubSub;
         _creds = creds;
-        _client = client;
 
         _pubSub.Sub(_blPubKey, async _ => await Reload(false));
     }
@@ -105,9 +105,11 @@ public sealed class BlacklistService : IExecOnMessage, IReadyExecutor, INService
 
     public async Task Reload(bool publish = true)
     {
-        var totalShards = (ulong)_creds.TotalShards;
-        var shardId = (ulong)_client.ShardId;
         await using var uow = _db.GetDbContext();
+        var totalShards = (ulong)_shardData.TotalShards;
+        var shardId = (ulong)_shardData.ShardId;
+
+        // The servers of the other platform can be in the list too. Their ids never match here.
         var items = await uow.GetTable<BlacklistEntry>()
                              .Where(x => x.Type != BlacklistType.Server
                                          || x.ItemId / 4194304 % totalShards == shardId)

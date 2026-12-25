@@ -45,7 +45,7 @@ public sealed class FilterServiceTests
         using var db = new TestDbService();
         var client = Substitute.For<DiscordSocketClient>();
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 11, 12, 0, 0, TimeSpan.Zero));
-        var svc = new FilterService(client, db, new ShardData(client, Substitute.For<IBotCreds>()), time);
+        var svc = new FilterService(client, db, new ShardData(1, 0), time);
 
         Assert.That(await svc.ToggleFilteredWordAsync(GUILD, "*https://t.me/abc*"), Is.EqualTo(FilterWordResult.Added));
         Assert.That(await svc.ToggleServerWordFilteringAsync(GUILD), Is.True);

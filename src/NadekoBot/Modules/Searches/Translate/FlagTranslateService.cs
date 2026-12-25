@@ -9,7 +9,7 @@ namespace NadekoBot.Modules.Searches;
 
 public sealed partial class FlagTranslateService : IReadyExecutor, INService
 {
-    private readonly IBotCreds _creds;
+    private readonly ShardData _shardData;
     private readonly DiscordSocketClient _client;
     private readonly TranslateService _ts;
     private readonly IMessageSenderService _sender;
@@ -23,7 +23,7 @@ public sealed partial class FlagTranslateService : IReadyExecutor, INService
     private readonly ConcurrentHashSet<(ulong, string)> _msgLangs = new();
 
     public FlagTranslateService(
-        IBotCreds creds,
+        ShardData shardData,
         DiscordSocketClient client,
         TranslateService ts,
         IMessageSenderService sender,
@@ -32,7 +32,7 @@ public sealed partial class FlagTranslateService : IReadyExecutor, INService
         IntentState intents)
     {
         _intents = intents;
-        _creds = creds;
+        _shardData = shardData;
         _client = client;
         _ts = ts;
         _sender = sender;
@@ -52,8 +52,7 @@ public sealed partial class FlagTranslateService : IReadyExecutor, INService
         {
             _enabledChannels = (await uow.GetTable<FlagTranslateChannel>()
                                          .Where(Queries.GuildOnShard<FlagTranslateChannel>(x => x.GuildId,
-                                             _creds.TotalShards,
-                                             _client.ShardId))
+                                             _shardData))
                                          .Select(x => new
                                          {
                                              x.ChannelId,

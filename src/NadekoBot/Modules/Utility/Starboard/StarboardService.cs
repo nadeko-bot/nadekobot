@@ -53,8 +53,7 @@ public sealed class StarboardService(
 
         var configs = await uow.GetTable<StarboardConfig>()
                                .Where(Queries.GuildOnShard<StarboardConfig>(x => x.GuildId,
-                                   shardData.TotalShards,
-                                   shardData.ShardId))
+                                   shardData))
                                .ToListAsyncLinqToDB();
 
         var dict = new ConcurrentDictionary<ulong, StarboardSettings>();
@@ -65,8 +64,7 @@ public sealed class StarboardService(
 
         var ignored = await uow.GetTable<StarboardIgnoredChannel>()
                                .Where(Queries.GuildOnShard<StarboardIgnoredChannel>(x => x.GuildId,
-                                   shardData.TotalShards,
-                                   shardData.ShardId))
+                                   shardData))
                                .ToListAsyncLinqToDB();
 
         var ignoredDict = new ConcurrentDictionary<ulong, FrozenSet<ulong>>();
@@ -746,7 +744,7 @@ public sealed class StarboardService(
                            message.Author.GetAvatarUrl() ?? message.Author.GetDefaultAvatarUrl())
                        .WithColor(_starColor)
                        .WithFooter(FormatFooter(footerEmote, starCount, message.Id))
-                       .WithTimestamp(message.CreatedAt)
+                       .WithTimestamp(message.GetCreationDate())
                        .AddField(strings.GetText(strs.starboard_source, channel.GuildId),
                            $"[#{channel.Name}]({message.GetJumpUrl()})");
 

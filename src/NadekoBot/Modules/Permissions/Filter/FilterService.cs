@@ -75,7 +75,7 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
         await using var uow = _db.GetDbContext();
 
         var confs = await uow.GetTable<GuildFilterConfig>()
-            .Where(Queries.GuildOnShard<GuildFilterConfig>(x => x.GuildId, _shardData.TotalShards, _shardData.ShardId))
+            .Where(Queries.GuildOnShard<GuildFilterConfig>(x => x.GuildId, _shardData))
             .LoadWith(x => x.FilterInvitesChannelIds)
             .LoadWith(x => x.FilterWordsChannelIds)
             .LoadWith(x => x.FilterLinksChannelIds)
@@ -111,7 +111,7 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
 
         var version = Interlocked.Increment(ref _allowedDomainsVersion);
         var domains = await uow.GetTable<AllowedLinkDomain>()
-            .Where(Queries.GuildOnShard<AllowedLinkDomain>(x => x.GuildId, _shardData.TotalShards, _shardData.ShardId))
+            .Where(Queries.GuildOnShard<AllowedLinkDomain>(x => x.GuildId, _shardData))
             .Select(x => new { x.GuildId, x.Domain })
             .ToListAsyncLinqToDB();
 

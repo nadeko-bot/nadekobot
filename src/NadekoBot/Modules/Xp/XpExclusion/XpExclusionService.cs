@@ -17,7 +17,7 @@ public sealed class XpExclusionService(DbService db, ShardData shardData) : IRea
     {
         await using var uow = db.GetDbContext();
         var items = await uow.GetTable<XpExcludedItem>()
-            .Where(Queries.GuildOnShard<XpExcludedItem>(x => x.GuildId, shardData.TotalShards, shardData.ShardId))
+            .Where(Queries.GuildOnShard<XpExcludedItem>(x => x.GuildId, shardData))
             .Select(x => new { x.GuildId, x.ItemType, x.ItemId })
             .ToListAsyncLinqToDB();
 

@@ -20,7 +20,7 @@ public sealed partial class CommandListGenerator(
 {
     public async Task OnReadyAsync()
     {
-        if (shardData.ShardId != 0)
+        if (!shardData.RunsBotJobs)
             return;
 
         await Task.Delay(5_000);

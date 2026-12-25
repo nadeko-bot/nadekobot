@@ -98,10 +98,10 @@ public sealed class CurrencyService(DbService db, ITxTracker txTracker) : ICurre
         TxData txData)
         => await RemoveAsync(user.Id, amount, txData);
 
-    public async Task<IReadOnlyList<DiscordUser>> GetTopRichest(ulong ignoreId, int page = 0, int perPage = 9)
+    public async Task<IReadOnlyList<DiscordUser>> GetTopRichest(IReadOnlyList<ulong> ignoreIds, int page = 0, int perPage = 9)
     {
         await using var uow = db.GetDbContext();
-        return await uow.Set<DiscordUser>().GetTopRichest(ignoreId, page, perPage);
+        return await uow.Set<DiscordUser>().GetTopRichest(ignoreIds, page, perPage);
     }
 
     public async Task<IReadOnlyList<CurrencyTransaction>> GetTransactionsAsync(

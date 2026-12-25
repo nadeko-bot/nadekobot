@@ -28,13 +28,11 @@ public class ScheduleCommandServiceTests
     {
         _db = new TestDbService();
         var client = Substitute.For<DiscordSocketClient>();
-        var creds = Substitute.For<IBotCreds>();
-        creds.TotalShards.Returns(1);
 
         _svc = new ScheduleCommandService(_db,
             Substitute.For<ICommandHandler>(),
             client,
-            new ShardData(client, creds),
+            new ShardData(1, 0),
             new UtilityConfigService(new YamlSeria(), Substitute.For<IPubSub>(), new BotPolicy(false)));
     }
 

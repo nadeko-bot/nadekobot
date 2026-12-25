@@ -512,7 +512,7 @@ public sealed class MuteService : INService, IReadyExecutor
         await using (var uow = _db.GetDbContext())
         {
             var configs = await uow.GetTable<GuildConfig>()
-                .Where(Queries.GuildOnShard<GuildConfig>(x => x.GuildId, _shardData.TotalShards, _shardData.ShardId))
+                .Where(Queries.GuildOnShard<GuildConfig>(x => x.GuildId, _shardData))
                 .Where(x => x.MuteRoleId != null || x.MuteRoleName != null)
                 .Select(x => new
                 {
@@ -531,7 +531,7 @@ public sealed class MuteService : INService, IReadyExecutor
                 .ToConcurrent();
 
             _mutedUsers = await uow.GetTable<MutedUserId>()
-                .Where(Queries.GuildOnShard<MutedUserId>(x => x.GuildId, _shardData.TotalShards, _shardData.ShardId))
+                .Where(Queries.GuildOnShard<MutedUserId>(x => x.GuildId, _shardData))
                 .ToListAsyncLinqToDB()
                 .Pipe(x => x.GroupBy(m => m.GuildId)
                     .ToDictionary(g => g.Key, g => new ConcurrentHashSet<ulong>(g.Select(m => m.UserId)))
@@ -580,8 +580,7 @@ public sealed class MuteService : INService, IReadyExecutor
                 {
                     nextAt = await uow.GetTable<UnmuteTimer>()
                         .Where(Queries.GuildOnShard<UnmuteTimer>(x => x.GuildId,
-                            _shardData.TotalShards,
-                            _shardData.ShardId))
+                            _shardData))
                         .OrderBy(x => x.UnmuteAt)
                         .Select(x => (DateTime?)x.UnmuteAt)
                         .FirstOrDefaultAsyncLinqToDB();
@@ -609,8 +608,7 @@ public sealed class MuteService : INService, IReadyExecutor
                 {
                     expired = await uow.GetTable<UnmuteTimer>()
                         .Where(Queries.GuildOnShard<UnmuteTimer>(x => x.GuildId,
-                            _shardData.TotalShards,
-                            _shardData.ShardId))
+                            _shardData))
                         .Where(x => x.UnmuteAt <= now)
                         .DeleteWithOutputAsync();
                 }
@@ -701,8 +699,7 @@ public sealed class MuteService : INService, IReadyExecutor
                 {
                     nextAt = await uow.GetTable<UnbanTimer>()
                         .Where(Queries.GuildOnShard<UnbanTimer>(x => x.GuildId,
-                            _shardData.TotalShards,
-                            _shardData.ShardId))
+                            _shardData))
                         .OrderBy(x => x.UnbanAt)
                         .Select(x => (DateTime?)x.UnbanAt)
                         .FirstOrDefaultAsyncLinqToDB();
@@ -730,8 +727,7 @@ public sealed class MuteService : INService, IReadyExecutor
                 {
                     expired = await uow.GetTable<UnbanTimer>()
                         .Where(Queries.GuildOnShard<UnbanTimer>(x => x.GuildId,
-                            _shardData.TotalShards,
-                            _shardData.ShardId))
+                            _shardData))
                         .Where(x => x.UnbanAt <= now)
                         .ToArrayAsyncLinqToDB();
                 }

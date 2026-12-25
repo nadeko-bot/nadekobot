@@ -26,6 +26,7 @@ public partial class Gambling : GamblingModule<GamblingService>
     private readonly DbService _db;
     private readonly ICurrencyService _cs;
     private readonly DiscordSocketClient _client;
+    private readonly PlatformClients _clients;
     private readonly NumberFormatInfo _enUsCulture;
     private readonly DownloadTracker _tracker;
     private readonly GamblingConfigService _configService;
@@ -49,6 +50,7 @@ public partial class Gambling : GamblingModule<GamblingService>
         DbService db,
         ICurrencyService currency,
         DiscordSocketClient client,
+        PlatformClients clients,
         DownloadTracker tracker,
         GamblingConfigService configService,
         FontProvider fonts,
@@ -70,6 +72,7 @@ public partial class Gambling : GamblingModule<GamblingService>
         _db = db;
         _cs = currency;
         _client = client;
+        _clients = clients;
         _bank = bank;
         _remind = remind;
         _gamblingTxTracker = gamblingTxTracker;
@@ -869,7 +872,7 @@ public partial class Gambling : GamblingModule<GamblingService>
             return;
         }
 
-        var usr = await ((DiscordSocketClient)Context.Client).Rest.GetUserAsync(usrId);
+        var usr = await _clients.GetUserAsync(usrId);
 
         if (usr is null)
         {
@@ -1057,7 +1060,7 @@ public partial class Gambling : GamblingModule<GamblingService>
             else
             {
                 await using var uow = _db.GetDbContext();
-                return await uow.Set<DiscordUser>().GetTopRichest(_client.CurrentUser.Id, curPage);
+                return await uow.Set<DiscordUser>().GetTopRichest(_clients.BotIds, curPage);
             }
         }
 

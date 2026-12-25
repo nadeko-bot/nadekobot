@@ -70,7 +70,7 @@ public sealed partial class FeedsService(
         await using (var uow = db.GetDbContext())
         {
             var subs = await uow.GetTable<FeedSub>()
-                .Where(Queries.GuildOnShard<FeedSub>(x => x.GuildId, shardData.TotalShards, shardData.ShardId))
+                .Where(Queries.GuildOnShard<FeedSub>(x => x.GuildId, shardData))
                 .ToListAsyncLinqToDB();
 
             _subs = subs

@@ -111,7 +111,7 @@ public class ReactionEvent : ICurrencyEvent
             || emote.Name != r.Emote.Name
             || (r.User.IsSpecified ? r.User.Value : null) is not IGuildUser gu // no unknown users, as they could be bots, or alts
             || gu.IsBot
-            || (DateTime.UtcNow - gu.CreatedAt).TotalDays <= MIN_ACCOUNT_AGE_DAYS)
+            || (DateTime.UtcNow - gu.GetCreationDate()).TotalDays <= MIN_ACCOUNT_AGE_DAYS)
             return Task.CompletedTask;
 
         _payout.TryClaim(r.UserId);

@@ -938,11 +938,11 @@ public partial class Utility : NadekoModule
             msgs.AddRange(dled);
 
         var title = $"Chatlog-{ctx.Guild.Name}/#{ctx.Channel.Name}-{DateTime.Now}.txt";
-        var grouping = msgs.GroupBy(x => $"{x.CreatedAt.Date:dd.MM.yyyy}")
+        var grouping = msgs.GroupBy(x => $"{x.GetCreationDate().Date:dd.MM.yyyy}")
             .Select(g => new
             {
                 date = g.Key,
-                messages = g.OrderBy(x => x.CreatedAt)
+                messages = g.OrderBy(x => x.GetCreationDate())
                     .Select(s =>
                     {
                         var msg = $"【{s.Timestamp:HH:mm:ss}】{s.Author}:";
@@ -1008,7 +1008,7 @@ public partial class Utility : NadekoModule
             return;
         }
 
-        var succ = await _afkService.SetAfkAsync(ctx.User.Id, ctx.Message.CreatedAt, text);
+        var succ = await _afkService.SetAfkAsync(ctx.User.Id, ctx.Message.GetCreationDate(), text);
 
         if (succ)
         {

@@ -79,17 +79,15 @@ public partial class ShardFilteredCoverageTests
         // Files allowed to use raw shard-snowflake math:
         // - Linq2DbExpressions.cs: canonical form of Queries.GuildOnShard<T>
         // - ShardIndexReconciler.cs: emits the CREATE INDEX SQL
-        // - SelfService.cs: in-memory filter over already-loaded AutoCommand list
+        // - ShardData.cs: the same check for an id in memory
         // - BlacklistService.cs: non-GuildId shard math (ItemId), already SQL-pushed
-        // - InfoCommands.cs: uses `>> 22` to decode Discord snowflake creation timestamps (unrelated to sharding)
         // - FishService.cs: uses `>> 22` as part of a channel-id RNG hash (unrelated to sharding)
         var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "Linq2DbExpressions.cs",
             "ShardIndexReconciler.cs",
-            "SelfService.cs",
+            "ShardData.cs",
             "BlacklistService.cs",
-            "InfoCommands.cs",
             "FishService.cs",
         };
 

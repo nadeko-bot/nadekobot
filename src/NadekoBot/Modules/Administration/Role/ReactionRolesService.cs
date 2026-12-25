@@ -34,7 +34,7 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
 
     private readonly DbService _db;
     private readonly DiscordSocketClient _client;
-    private readonly IBotCreds _creds;
+    private readonly ShardData _shardData;
     private readonly XpFormulaService _xpFormula;
     private readonly TimeProvider _time;
 
@@ -55,13 +55,13 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
     public ReactionRolesService(
         DiscordSocketClient client,
         DbService db,
-        IBotCreds creds,
+        ShardData shardData,
         XpFormulaService xpFormula,
         TimeProvider? timeProvider = null)
     {
         _db = db;
         _client = client;
-        _creds = creds;
+        _shardData = shardData;
         _xpFormula = xpFormula;
         _time = timeProvider ?? TimeProvider.System;
 
@@ -85,7 +85,7 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
         {
             await using var uow = _db.GetDbContext();
             var reros = await uow.GetTable<ReactionRoleV2>()
-                                 .Where(Queries.GuildOnShard<ReactionRoleV2>(x => x.GuildId, _creds.TotalShards, _client.ShardId))
+                                 .Where(Queries.GuildOnShard<ReactionRoleV2>(x => x.GuildId, _shardData))
                                  .ToListAsyncLinqToDB();
 
             lock (_cacheLock)

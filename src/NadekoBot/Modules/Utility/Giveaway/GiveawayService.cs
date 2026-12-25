@@ -18,7 +18,7 @@ public sealed class GiveawayService : INService, IReadyExecutor
     public const int MAX_WINNERS = 20;
 
     private readonly DbService _db;
-    private readonly IBotCreds _creds;
+    private readonly ShardData _shardData;
     private readonly DiscordSocketClient _client;
     private readonly IMessageSenderService _sender;
     private readonly IBotStrings _strings;
@@ -41,7 +41,7 @@ public sealed class GiveawayService : INService, IReadyExecutor
 
     public GiveawayService(
         DbService db,
-        IBotCreds creds,
+        ShardData shardData,
         DiscordSocketClient client,
         IMessageSenderService sender,
         IBotStrings strings,
@@ -50,7 +50,7 @@ public sealed class GiveawayService : INService, IReadyExecutor
         UserNotifyService? userNotify = null)
     {
         _db = db;
-        _creds = creds;
+        _shardData = shardData;
         _client = client;
         _sender = sender;
         _strings = strings;
@@ -120,7 +120,7 @@ public sealed class GiveawayService : INService, IReadyExecutor
         {
             gas = await ctx
                         .GetTable<GiveawayModel>()
-                        .Where(Queries.GuildOnShard<GiveawayModel>(x => x.GuildId, _creds.TotalShards, _client.ShardId))
+                        .Where(Queries.GuildOnShard<GiveawayModel>(x => x.GuildId, _shardData))
                         .ToArrayAsync();
         }
 

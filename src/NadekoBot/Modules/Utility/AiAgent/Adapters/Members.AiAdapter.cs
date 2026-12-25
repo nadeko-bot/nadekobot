@@ -39,7 +39,7 @@ public sealed partial class MembersAiAdapter(AgentLimiter limiter, IntentState i
             member.Username,
             member.DisplayName,
             member.Nickname,
-            member.CreatedAt,
+            member.GetCreationDate(),
             member.JoinedAt,
             member.Status.ToString(),
             activity,

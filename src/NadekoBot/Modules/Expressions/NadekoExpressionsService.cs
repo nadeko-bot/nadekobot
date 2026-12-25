@@ -112,13 +112,16 @@ public sealed class NadekoExpressionsService : IExecOnMessage, IReadyExecutor, I
 
     private async Task ReloadInternal()
     {
+        // The other platform can ask for a reload before this side is logged in. OnReadyAsync loads them then.
+        if (_client.CurrentUser is null)
+            return;
+
         await using var uow = _db.GetDbContext();
         var guildItems = await uow.GetTable<NadekoExpression>()
                                   .AsNoTracking()
                                   .Where(x => x.GuildId != null)
                                   .Where(Queries.GuildOnShard<NadekoExpression>(x => x.GuildId!.Value,
-                                      _shardData.TotalShards,
-                                      _shardData.ShardId))
+                                      _shardData))
                                   .ToListAsyncLinqToDB();
 
         newguildExpressions = guildItems.GroupBy(k => k.GuildId!.Value)
@@ -395,18 +398,33 @@ public sealed class NadekoExpressionsService : IExecOnMessage, IReadyExecutor, I
         await uow.SaveChangesAsync();
     }
 
-    private Task UpdateInternalAsync(ulong? maybeGuildId, NadekoExpression expr)
+    private async Task UpdateInternalAsync(ulong? maybeGuildId, NadekoExpression expr)
     {
-        // The row comes from the database, which keeps the placeholder; the cache matches against the real mention.
+        // Each platform has its own mention, so the message keeps the placeholder of the database.
+        if (maybeGuildId is null)
+            await _pubSub.Pub(_gexprEditedKey, expr);
+
         expr.Trigger = expr.Trigger.Replace(MENTION_PH, _client.CurrentUser.Mention);
 
         if (maybeGuildId is { } guildId)
             UpdateInternal(guildId, expr);
-        else
-            return _pubSub.Pub(_gexprEditedKey, expr);
-
-        return Task.CompletedTask;
     }
+
+    // On both platforms, the subscribers get the same object.
+    private NadekoExpression ForThisBot(NadekoExpression expr)
+        => new()
+        {
+            Id = expr.Id,
+            DateAdded = expr.DateAdded,
+            GuildId = expr.GuildId,
+            Response = expr.Response,
+            Trigger = expr.Trigger.Replace(MENTION_PH, _client.CurrentUser?.Mention ?? MENTION_PH),
+            AutoDeleteTrigger = expr.AutoDeleteTrigger,
+            DmResponse = expr.DmResponse,
+            ContainsAnywhere = expr.ContainsAnywhere,
+            AllowTarget = expr.AllowTarget,
+            Reactions = expr.Reactions
+        };
 
     private void UpdateInternal(ulong? maybeGuildId, NadekoExpression expr)
     {
@@ -444,17 +462,16 @@ public sealed class NadekoExpressionsService : IExecOnMessage, IReadyExecutor, I
         }
     }
 
-    private Task AddInternalAsync(ulong? maybeGuildId, NadekoExpression expr)
+    private async Task AddInternalAsync(ulong? maybeGuildId, NadekoExpression expr)
     {
+        if (maybeGuildId is null)
+            await _pubSub.Pub(_gexprAddedKey, expr);
+
         // only do this for perf purposes
         expr.Trigger = expr.Trigger.Replace(MENTION_PH, _client.CurrentUser.Mention);
 
         if (maybeGuildId is { } guildId)
             newguildExpressions.AddOrUpdate(guildId, [expr], (_, old) => old.With(expr));
-        else
-            return _pubSub.Pub(_gexprAddedKey, expr);
-
-        return Task.CompletedTask;
     }
 
     private Task DeleteInternalAsync(ulong? maybeGuildId, int id)
@@ -666,7 +683,7 @@ public sealed class NadekoExpressionsService : IExecOnMessage, IReadyExecutor, I
         var old = globalExpressions;
         var newGlobalReactions = new NadekoExpression[old.Length + 1];
         Array.Copy(old, newGlobalReactions, old.Length);
-        newGlobalReactions[old.Length] = c;
+        newGlobalReactions[old.Length] = ForThisBot(c);
         globalExpressions = newGlobalReactions;
 
         return default;
@@ -682,7 +699,7 @@ public sealed class NadekoExpressionsService : IExecOnMessage, IReadyExecutor, I
         {
             if (newExprs[i].Id == c.Id)
             {
-                newExprs[i] = c;
+                newExprs[i] = ForThisBot(c);
                 globalExpressions = newExprs;
                 return default;
             }

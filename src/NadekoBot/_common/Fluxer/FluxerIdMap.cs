@@ -22,8 +22,11 @@ public sealed partial class FluxerIdMap(string webHost)
     public static ulong WithoutPrefix(ulong id)
         => IsFluxer(id) ? id - PREFIX : id;
 
-    public ulong ToBot(ulong id)
+    public static ulong WithPrefix(ulong id)
         => id == 0 || IsFluxer(id) ? id : id + PREFIX;
+
+    public ulong ToBot(ulong id)
+        => WithPrefix(id);
 
     public ulong ToFluxer(ulong id)
         => WithoutPrefix(id);

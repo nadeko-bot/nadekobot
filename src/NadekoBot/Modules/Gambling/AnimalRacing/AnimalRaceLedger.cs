@@ -185,7 +185,7 @@ public sealed class AnimalRaceLedger(
     }
 
     // Refunds the entries of this shard which belong to no race row.
-    public async Task<int> RefundOrphansAsync(int totalShards, int shardId)
+    public async Task<int> RefundOrphansAsync(ShardData shardData)
     {
         var refunded = 0;
         while (true)
@@ -196,7 +196,7 @@ public sealed class AnimalRaceLedger(
             await using (var ctx = db.GetDbContext())
             {
                 var ids = await ctx.GetTable<AnimalRaceEntry>()
-                    .Where(Queries.GuildOnShard<AnimalRaceEntry>(x => x.GuildId, totalShards, shardId))
+                    .Where(Queries.GuildOnShard<AnimalRaceEntry>(x => x.GuildId, shardData))
                     .Where(x => !ctx.GetTable<SavedGame>()
                         .Any(g => g.GuildId == x.GuildId
                                   && g.ChannelId == x.ChannelId

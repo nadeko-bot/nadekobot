@@ -30,6 +30,12 @@ public sealed class Creds : IBotCreds
              """)]
     public int TotalShards { get; set; }
 
+    [Comment("""
+             Runs the bot on Fluxer (https://fluxer.com) too, with the same database.
+             Leave the token empty to use only Discord. Fill in only this token, and not the one above, to use only Fluxer.
+             """)]
+    public FluxerSettings Fluxer { get; set; }
+
     [Comment(
         """
         Login to https://console.cloud.google.com, create a new project, go to APIs & Services -> Library -> YouTube Data API and enable it.
@@ -165,6 +171,7 @@ public sealed class Creds : IBotCreds
         UsePrivilegedIntents = true;
         OwnerIds = new List<ulong>();
         TotalShards = 1;
+        Fluxer = new();
         GoogleApiKey = string.Empty;
         Votes = new VotesSettings();
         Patreon = new PatreonSettings(string.Empty, string.Empty, string.Empty, string.Empty);
@@ -187,6 +194,26 @@ public sealed class Creds : IBotCreds
         SteamApiKey = string.Empty;
         BraveSearchApiKey = string.Empty;
         OmdbApiKey = string.Empty;
+    }
+
+    public sealed class FluxerSettings
+    {
+        public const string DEFAULT_URL = "https://fluxer.com";
+
+        [Comment("""Token of the Fluxer bot. Do not share with anyone ever""")]
+        public string Token { get; set; } = string.Empty;
+
+        [Comment("""
+                 List of Ids of the Fluxer users who have bot owner permissions on Fluxer.
+                 The owners above have no owner permissions on Fluxer.
+                 """)]
+        public ICollection<ulong> OwnerIds { get; set; } = new List<ulong>();
+
+        [Comment("""
+                 Address of the Fluxer server. Change it only if you use another Fluxer server.
+                 It must use https, except for a server on this machine.
+                 """)]
+        public string Url { get; set; } = DEFAULT_URL;
     }
 
     public class DbOptions

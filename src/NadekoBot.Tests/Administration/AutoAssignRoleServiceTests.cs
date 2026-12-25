@@ -20,9 +20,7 @@ public class AutoAssignRoleServiceTests
     {
         _db = new TestDbService();
         var client = Substitute.For<DiscordSocketClient>();
-        var creds = Substitute.For<IBotCreds>();
-        creds.TotalShards.Returns(1);
-        _svc = new AutoAssignRoleService(client, _db, new ShardData(client, creds));
+        _svc = new AutoAssignRoleService(client, _db, new ShardData(1, 0));
     }
 
     [TearDown]

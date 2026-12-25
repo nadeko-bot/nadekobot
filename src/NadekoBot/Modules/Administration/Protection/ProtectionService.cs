@@ -115,9 +115,9 @@ public class ProtectionService : IReadyExecutor, INService
         {
             if (maybeAlts is { } alts)
             {
-                if (user.CreatedAt != default)
+                if (user.GetCreationDate() != default)
                 {
-                    var diff = DateTime.UtcNow - user.CreatedAt.UtcDateTime;
+                    var diff = DateTime.UtcNow - user.GetCreationDate().UtcDateTime;
                     if (diff < alts.MinAge)
                     {
                         alts.Increment();
@@ -556,7 +556,7 @@ public class ProtectionService : IReadyExecutor, INService
             _antiAltGuilds[config.GuildId] = new(config);
 
         var raidConfigs = await uow.GetTable<AntiRaidSetting>()
-            .Where(Queries.GuildOnShard<AntiRaidSetting>(x => x.GuildId, _shardData.TotalShards, _shardData.ShardId))
+            .Where(Queries.GuildOnShard<AntiRaidSetting>(x => x.GuildId, _shardData))
             .ToListAsyncLinqToDB();
 
         foreach (var config in raidConfigs)

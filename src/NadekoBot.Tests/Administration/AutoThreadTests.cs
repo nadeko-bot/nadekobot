@@ -29,10 +29,8 @@ public class AutoThreadTests
         _db = new TestDbService();
 
         var client = Substitute.For<DiscordSocketClient>();
-        var creds = Substitute.For<IBotCreds>();
-        creds.TotalShards.Returns(1);
 
-        _svc = new AutoThreadService(_db, client, new ShardData(client, creds));
+        _svc = new AutoThreadService(_db, client, new ShardData(1, 0));
     }
 
     [TearDown]

@@ -878,8 +878,8 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor
             var auditLogs = await usr.Guild.GetAuditLogsAsync(5, actionType: ActionType.MemberUpdated);
             var entry = auditLogs
                 .Where(e => e.Data is SocketMemberUpdateAuditLogData data && data.Target.Id == usr.Id)
-                .Where(e => e.CreatedAt > DateTimeOffset.UtcNow.AddSeconds(-5))
-                .OrderByDescending(e => e.CreatedAt)
+                .Where(e => e.GetCreationDate() > DateTimeOffset.UtcNow.AddSeconds(-5))
+                .OrderByDescending(e => e.GetCreationDate())
                 .FirstOrDefault();
 
             if (entry is not null)
@@ -966,7 +966,7 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor
                     $"{usr.JoinedAt?.ToString("dd.MM.yyyy HH:mm") ?? "?"}",
                     true)
                 .AddField(GetText(logChannel.Guild, strs.joined_discord),
-                    $"{usr.CreatedAt:dd.MM.yyyy HH:mm}",
+                    $"{usr.GetCreationDate():dd.MM.yyyy HH:mm}",
                     true)
                 .WithFooter(CurrentTime(usr.Guild));
 
@@ -1264,7 +1264,7 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor
         await using (var uow = _db.GetDbContext())
         {
             var channels = await uow.GetTable<LogChannel>()
-                .Where(Queries.GuildOnShard<LogChannel>(x => x.GuildId, _shardData.TotalShards, _shardData.ShardId))
+                .Where(Queries.GuildOnShard<LogChannel>(x => x.GuildId, _shardData))
                 .ToListAsyncLinqToDB();
 
             _logChannels = channels
@@ -1275,7 +1275,7 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor
                 .ToConcurrent();
 
             var ignores = await uow.GetTable<LogIgnore>()
-                .Where(Queries.GuildOnShard<LogIgnore>(x => x.GuildId, _shardData.TotalShards, _shardData.ShardId))
+                .Where(Queries.GuildOnShard<LogIgnore>(x => x.GuildId, _shardData))
                 .ToListAsyncLinqToDB();
 
             _logIgnores = ignores

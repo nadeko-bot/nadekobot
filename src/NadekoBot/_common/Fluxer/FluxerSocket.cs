@@ -12,7 +12,7 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
     private const int MAX_MESSAGE_SIZE = 64 * 1024 * 1024;
 
     // Discord.Net stops only on this code. On the other ones it tries again without an end.
-    private const int STOP_CODE = 4006;
+    public const int STOP_CODE = 4006;
 
     private readonly SemaphoreSlim _connection = new(1, 1);
     private readonly SemaphoreSlim _sending = new(1, 1);

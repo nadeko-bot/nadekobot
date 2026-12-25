@@ -44,7 +44,7 @@ public sealed class ServerExportService(DbService db, IBotCache cache, ShardData
     private readonly SemaphoreSlim _slot = new(1, 1);
 
     private string TempDir
-        => Path.Combine(TEMP_DIR, $"shard-{shardData.ShardId}");
+        => Path.Combine(TEMP_DIR, shardData.IsFluxer ? "fluxer" : $"shard-{shardData.ShardId}");
 
     public Task OnReadyAsync()
     {

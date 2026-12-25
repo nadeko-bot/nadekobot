@@ -31,7 +31,7 @@ public class SarAssignerTests
         _db = new TestDbService();
         var client = Substitute.For<DiscordSocketClient>();
         _svc = new SarAssignerService(_db,
-            new XpFormulaService(_db, new ShardData(client, Substitute.For<IBotCreds>())));
+            new XpFormulaService(_db, new ShardData(1, 0)));
 
         var roles = new Dictionary<ulong, IRole>
         {

@@ -37,7 +37,7 @@ public class LiveChannelService(
         {
             configs = await uow.GetTable<LiveChannelConfig>()
                 .AsNoTracking()
-                .Where(Queries.GuildOnShard<LiveChannelConfig>(x => x.GuildId, shardData.TotalShards, shardData.ShardId))
+                .Where(Queries.GuildOnShard<LiveChannelConfig>(x => x.GuildId, shardData))
                 .ToListAsyncLinqToDB();
         }
 

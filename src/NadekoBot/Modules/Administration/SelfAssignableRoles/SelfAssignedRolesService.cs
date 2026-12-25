@@ -13,16 +13,14 @@ namespace NadekoBot.Modules.Administration.Services;
 public class SelfAssignedRolesService : INService, IReadyExecutor
 {
     private readonly DbService _db;
-    private readonly DiscordSocketClient _client;
-    private readonly IBotCreds _creds;
+    private readonly ShardData _shardData;
 
     private ConcurrentHashSet<ulong> _sarAds = new();
 
-    public SelfAssignedRolesService(DbService db, DiscordSocketClient client, IBotCreds creds)
+    public SelfAssignedRolesService(DbService db, ShardData shardData)
     {
         _db = db;
-        _client = client;
-        _creds = creds;
+        _shardData = shardData;
     }
 
     public async Task AddAsync(ulong guildId, ulong roleId, int groupNumber)
@@ -215,7 +213,7 @@ public class SelfAssignedRolesService : INService, IReadyExecutor
     {
         await using var uow = _db.GetDbContext();
         var guilds = await uow.GetTable<SarAutoDelete>()
-                              .Where(Queries.GuildOnShard<SarAutoDelete>(x => x.GuildId, _creds.TotalShards, _client.ShardId))
+                              .Where(Queries.GuildOnShard<SarAutoDelete>(x => x.GuildId, _shardData))
                               .Where(x => x.IsEnabled)
                               .Select(x => x.GuildId)
                               .ToListAsyncLinqToDB();

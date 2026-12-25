@@ -24,9 +24,7 @@ public sealed class XpExclusionTests
     public void SetUp()
     {
         _db = new TestDbService();
-        var creds = Substitute.For<IBotCreds>();
-        creds.TotalShards.Returns(1);
-        _svc = new XpExclusionService(_db, new ShardData(Substitute.For<DiscordSocketClient>(), creds));
+        _svc = new XpExclusionService(_db, new ShardData(1, 0));
     }
 
     [TearDown]

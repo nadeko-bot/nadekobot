@@ -144,7 +144,7 @@ public sealed class ServerDataTests
             Assert.That(ServerDataIndex.TryParse(bad), Is.Null, bad);
 
         var svc = new ServerExportService(new FileDbService(live), new MemoryBotCache(),
-            new ShardData(Substitute.For<DiscordSocketClient>(), Substitute.For<IBotCreds>()));
+            new ShardData(1, 0));
 
         Assert.That(await svc.TryReserveAsync(GUILD), Is.Null);
         Assert.That(await svc.TryReserveAsync(OTHER_GUILD), Is.Null);

@@ -47,8 +47,7 @@ public sealed class AutoAssignRoleService(
         {
             var configs = await uow.GetTable<GuildConfig>()
                 .Where(Queries.GuildOnShard<GuildConfig>(x => x.GuildId,
-                    shardData.TotalShards,
-                    shardData.ShardId))
+                    shardData))
                 .Where(x => x.AutoAssignRoleIds != null && x.AutoAssignRoleIds != "")
                 .Select(x => new { x.GuildId, x.AutoAssignRoleIds })
                 .ToListAsyncLinqToDB();

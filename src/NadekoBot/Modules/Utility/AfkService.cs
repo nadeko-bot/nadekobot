@@ -70,7 +70,7 @@ public sealed class AfkService(
             if (!result.TryPickT0(out var value, out _))
                 return;
 
-            if (msg.CreatedAt <= Decode(value).SetAt)
+            if (msg.GetCreationDate() <= Decode(value).SetAt)
                 return;
 
             await cache.RemoveAsync(key);

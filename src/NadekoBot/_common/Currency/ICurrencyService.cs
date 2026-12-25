@@ -39,7 +39,7 @@ public interface ICurrencyService
         long amount,
         TxData? txData);
 
-    Task<IReadOnlyList<DiscordUser>> GetTopRichest(ulong ignoreId, int page = 0, int perPage = 9);
+    Task<IReadOnlyList<DiscordUser>> GetTopRichest(IReadOnlyList<ulong> ignoreIds, int page = 0, int perPage = 9);
 
     Task<IReadOnlyList<CurrencyTransaction>> GetTransactionsAsync(
         ulong userId,

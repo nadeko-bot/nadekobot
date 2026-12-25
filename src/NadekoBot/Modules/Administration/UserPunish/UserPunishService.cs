@@ -17,7 +17,7 @@ public class UserPunishService : INService, IReadyExecutor
     private readonly DbService _db;
     private readonly BlacklistService _blacklistService;
     private readonly BotConfigService _bcs;
-    private readonly DiscordSocketClient _client;
+    private readonly ShardData _shardData;
     private readonly IReplacementService _repSvc;
     private readonly TempRoleService _tempRoleService;
 
@@ -32,22 +32,22 @@ public class UserPunishService : INService, IReadyExecutor
         DbService db,
         BlacklistService blacklistService,
         BotConfigService bcs,
-        DiscordSocketClient client,
+        ShardData shardData,
         IReplacementService repSvc,
         TempRoleService tempRoleService)
     {
+        _shardData = shardData;
         _mute = mute;
         _db = db;
         _blacklistService = blacklistService;
         _bcs = bcs;
-        _client = client;
         _repSvc = repSvc;
         _tempRoleService = tempRoleService;
     }
 
     public async Task OnReadyAsync()
     {
-        if (_client.ShardId != 0)
+        if (!_shardData.RunsBotJobs)
             return;
 
         using var expiryTimer = new PeriodicTimer(TimeSpan.FromHours(12));

@@ -61,7 +61,7 @@ public sealed class ConverterService(
         if ((await cache.GetAsync(_ratesKey)).TryGetValue(out var cached))
             ApplyRates(cached);
 
-        if (shardData.ShardId == 0)
+        if (shardData.RunsBotJobs)
             _ = Task.Run(UpdateLoopInternalAsync);
     }
 

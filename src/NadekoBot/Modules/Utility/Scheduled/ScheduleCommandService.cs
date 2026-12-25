@@ -61,8 +61,7 @@ public sealed class ScheduleCommandService(
             scheduledCommand = await ctx
                 .GetTable<ScheduledCommand>()
                 .Where(Queries.GuildOnShard<ScheduledCommand>(x => x.GuildId,
-                    shardData.TotalShards,
-                    shardData.ShardId))
+                    shardData))
                 .OrderBy(x => x.When)
                 .FirstOrDefaultAsyncLinqToDB();
         }

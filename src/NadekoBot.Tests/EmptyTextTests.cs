@@ -27,8 +27,6 @@ public sealed class EmptyTextTests
     {
         using var db = new TestDbService();
         var client = Substitute.For<DiscordSocketClient>();
-        var creds = Substitute.For<IBotCreds>();
-        creds.TotalShards.Returns(1);
 
         var svc = new NadekoExpressionsService(db,
             Substitute.For<IBotStrings>(),
@@ -39,7 +37,7 @@ public sealed class EmptyTextTests
             Substitute.For<IReplacementService>(),
             Substitute.For<IPermissionChecker>(),
             null!,
-            new ShardData(client, creds));
+            new ShardData(1, 0));
 
         const string yaml = """
                             "":

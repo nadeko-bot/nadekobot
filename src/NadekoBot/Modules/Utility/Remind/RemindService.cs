@@ -36,21 +36,25 @@ public class RemindService : INService, IReadyExecutor, IRemindService
 
     private readonly DiscordSocketClient _client;
     private readonly DbService _db;
-    private readonly IBotCreds _creds;
+    private readonly ShardData _shardData;
     private readonly IMessageSenderService _sender;
+    private readonly IPubSub _pubSub;
+    private readonly TypedKey<bool> _addedKey = new("remind.added");
 
     private TaskCompletionSource<bool> _tcs;
 
     public RemindService(
         DiscordSocketClient client,
         DbService db,
-        IBotCreds creds,
-        IMessageSenderService sender)
+        ShardData shardData,
+        IMessageSenderService sender,
+        IPubSub pubSub)
     {
         _client = client;
         _db = db;
-        _creds = creds;
+        _shardData = shardData;
         _sender = sender;
+        _pubSub = pubSub;
     }
 
     private static readonly TimeSpan _loopRetryDelay = TimeSpan.FromSeconds(5);
@@ -59,10 +63,15 @@ public class RemindService : INService, IReadyExecutor, IRemindService
     // Reminders due within this window run together, so the loop never waits for less than it.
     private static readonly TimeSpan _dueWindow = TimeSpan.FromSeconds(2);
 
-    public Task OnReadyAsync()
+    public async Task OnReadyAsync()
     {
+        await _pubSub.Sub(_addedKey,
+            _ =>
+            {
+                _tcs?.TrySetResult(true);
+                return default;
+            });
         _ = Task.Run(ReminderLoopInternalAsync);
-        return Task.CompletedTask;
     }
 
     private async Task ReminderLoopInternalAsync()
@@ -132,8 +141,7 @@ public class RemindService : INService, IReadyExecutor, IRemindService
             {
                 earliest = await uow.GetTable<Reminder>()
                     .Where(Queries.GuildOnShard<Reminder>(x => x.GuildId,
-                        _creds.TotalShards,
-                        _client.ShardId))
+                        _shardData))
                     .OrderBy(x => x.When)
                     .Select(x => (DateTime?)x.When)
                     .FirstOrDefaultAsyncLinqToDB();
@@ -158,8 +166,7 @@ public class RemindService : INService, IReadyExecutor, IRemindService
             {
                 return await uow.GetTable<Reminder>()
                     .Where(Queries.GuildOnShard<Reminder>(x => x.GuildId,
-                        _creds.TotalShards,
-                        _client.ShardId))
+                        _shardData))
                     .Where(x => x.When <= cutoff)
                     .DeleteWithOutputAsync();
             }
@@ -417,7 +424,9 @@ public class RemindService : INService, IReadyExecutor, IRemindService
         string message,
         ReminderType reminderType)
     {
-        var gid = guildId ?? 0;
+        // A reminder from a DM has no server. The prefix alone gives it to the Fluxer side.
+        var isDm = guildId is null or 0;
+        var gid = isDm ? (FluxerIdMap.IsFluxer(targetId) ? FluxerIdMap.PREFIX : 0) : guildId!.Value;
         var now = DateTime.UtcNow;
         int inserted;
         await using (var ctx = _db.GetDbContext())
@@ -440,13 +449,13 @@ public class RemindService : INService, IReadyExecutor, IRemindService
             else
             {
                 // The count and the insert are one statement, so parallel commands cannot pass the caps.
-                // DM reminders all have server id 0, so the server cap does not apply to them.
+                // DM reminders all have the same server id, so the server cap does not apply to them.
                 await using var lctx = ctx.CreateLinqToDBContext();
                 var reminders = lctx.GetTable<Reminder>();
                 inserted = await lctx.SelectQuery(() => 1)
                     .Where(_ => reminders.Count(r => r.UserId == userId && r.Type == ReminderType.User)
                                 < MAX_REMINDERS_PER_USER
-                                && (gid == 0
+                                && (isDm
                                     || reminders.Count(r => r.GuildId == gid && r.Type == ReminderType.User)
                                     < MAX_REMINDERS_PER_SERVER))
                     .InsertAsync(reminders,
@@ -468,6 +477,11 @@ public class RemindService : INService, IReadyExecutor, IRemindService
             return false;
 
         _tcs?.TrySetResult(true);
+
+        // A linked member can write on one platform and get the DM on the other one.
+        if (!_shardData.OwnsGuild(gid))
+            await _pubSub.Pub(_addedKey, true);
+
         return true;
     }
 

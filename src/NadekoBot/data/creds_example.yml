@@ -13,6 +13,17 @@ usePrivilegedIntents: true
 # note: If you are planning to have more than one shard, then you must change botCache to 'redis'.
 # Also, in that case you should be using NadekoBot.Coordinator to start the bot, and it will correctly override this value.
 totalShards: 1
+# Runs the bot on Fluxer (https://fluxer.com) too, with the same database.
+# Leave the token empty to use only Discord. Fill in only this token, and not the one above, to use only Fluxer.
+fluxer:
+  # Token of the Fluxer bot. Do not share with anyone ever
+  token: ""
+  # List of Ids of the Fluxer users who have bot owner permissions on Fluxer.
+  # The owners above have no owner permissions on Fluxer.
+  ownerIds: []
+  # Address of the Fluxer server. Change it only if you use another Fluxer server.
+  # It must use https, except for a server on this machine.
+  url: https://fluxer.com
 # Pledge 5$ or more on https://patreon.com/nadekobot and connect your discord account to Patreon.
 # Go to https://dashy.nadeko.bot/me and login with your discord account
 # Go to the Keys page and click "Generate New Key" and copy it here

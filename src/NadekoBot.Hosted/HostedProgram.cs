@@ -105,6 +105,7 @@ public static class HostedProgram
         musicService.DeleteStaleTempFiles();
         logs?.AddSecret(musicService.Current?.Key);
         logs?.AddSecrets(creds.Token, settings.ApiKey);
+        logs?.AddSecret(creds.Fluxer?.Token);
         logs?.AddSecret(creds.OmdbApiKey);
         logs?.AddSecret(creds.TwitchClientSecret);
         logs?.AddSecret(Environment.GetEnvironmentVariable(NadekoBot.Modules.Searches.Services.MovieService.KEY_ENV_VAR));

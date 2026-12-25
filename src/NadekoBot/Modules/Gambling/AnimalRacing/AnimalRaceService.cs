@@ -68,7 +68,7 @@ public sealed class AnimalRaceService(
     {
         try
         {
-            var refunded = await ledger.RefundOrphansAsync(shardData.TotalShards, shardData.ShardId);
+            var refunded = await ledger.RefundOrphansAsync(shardData);
             if (refunded > 0)
                 Log.Information("Animal race refunded {Count} bets of races which no longer exist", refunded);
         }

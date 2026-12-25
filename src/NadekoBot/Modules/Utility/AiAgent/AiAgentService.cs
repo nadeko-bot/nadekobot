@@ -22,6 +22,7 @@ public sealed class AiAgentService(
     AiAgentWhitelistService whitelist,
     IBotCredsProvider credsProvider,
     DiscordSocketClient client,
+    ShardData shardData,
     IMessageSenderService sender,
     IBotStrings strings,
     ICommandHandler cmdHandler,
@@ -118,10 +119,9 @@ public sealed class AiAgentService(
 
     private async Task LoadSkillCacheAsync()
     {
-        var creds = credsProvider.GetCreds();
         await using var ctx = db.GetDbContext();
         var skills = await ctx.GetTable<AiAgentGuildSkill>()
-            .Where(Queries.GuildOnShard<AiAgentGuildSkill>(x => x.GuildId, creds.TotalShards, client.ShardId))
+            .Where(Queries.GuildOnShard<AiAgentGuildSkill>(x => x.GuildId, shardData))
             .ToListAsyncLinqToDB();
 
         foreach (var group in skills.GroupBy(x => x.GuildId))

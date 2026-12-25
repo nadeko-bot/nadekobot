@@ -1,4 +1,5 @@
 #nullable enable
+using NadekoBot.Common.Fluxer;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -68,13 +69,19 @@ public sealed class SavedGameTests
         _time.Advance(TimeSpan.FromSeconds(3));
         _store.Update(first.Id, [2]);
         _store.Update(first.Id, [3]);
-        Assert.That((await _store.LoadAsync(2, 0)).Single(x => x.Id == first.Id).State, Is.EqualTo(new byte[] { 1 }));
+        Assert.That((await _store.LoadAsync(new ShardData(2, 0))).Single(x => x.Id == first.Id).State, Is.EqualTo(new byte[] { 1 }));
         Assert.That(await _store.FlushAsync(), Is.EqualTo(1));
 
-        var shardGames = await _store.LoadAsync(2, 0);
+        var shardGames = await _store.LoadAsync(new ShardData(2, 0));
         Assert.That(shardGames, Has.Length.EqualTo(3));
         Assert.That(shardGames.Single(x => x.Id == first.Id).State, Is.EqualTo(new byte[] { 3 }));
         Assert.That(shardGames.Single(x => x.Id == first.Id).DateAdded, Is.EqualTo(_time.GetUtcNow().UtcDateTime));
+
+        // a Fluxer server is on no Discord shard, and the Fluxer side sees only its own servers
+        var fluxerGuild = FluxerIdMap.WithPrefix(GUILD_SHARD_0);
+        await _store.AddAsync(fluxerGuild, CHANNEL + 4, SavedGameKind.Hangman, limit, [1]);
+        Assert.That(await _store.LoadAsync(new ShardData(2, 0)), Has.Length.EqualTo(3));
+        Assert.That((await _store.LoadAsync(new ShardData(1, 0, BotPlatform.Fluxer, false))).Single().GuildId, Is.EqualTo(fluxerGuild));
 
         // an end pays one time, and a late update does not bring the game back
         var txData = new TxData("hangman", "win");
@@ -84,7 +91,7 @@ public sealed class SavedGameTests
         await _store.FlushAsync();
 
         Assert.That(await BalanceAsync(USER_A), Is.EqualTo(50));
-        Assert.That((await _store.LoadAsync(1, 0)).Any(x => x.Id == first.Id), Is.False);
+        Assert.That((await _store.LoadAsync(new ShardData(1, 0))).Any(x => x.Id == first.Id), Is.False);
     }
 
     [Test]
@@ -102,7 +109,7 @@ public sealed class SavedGameTests
         _store.Update(hangmanRow.Id, hangman.Save());
         await _store.FlushAsync();
 
-        var rows = await _store.LoadAsync(1, 0);
+        var rows = await _store.LoadAsync(new ShardData(1, 0));
         var loaded = HangmanGame.Load(rows.Single().State);
         Assert.That(loaded, Is.Not.Null);
         Assert.That(loaded!.GetState().Word, Is.EqualTo("C a _ "));
@@ -120,7 +127,7 @@ public sealed class SavedGameTests
         Assert.That(await ageRestorer.RestoreAsync(rows), Is.EqualTo(1));
         _time.Advance(SavedGameRestoreService.MaxAge + TimeSpan.FromMinutes(1));
         Assert.That(await ageRestorer.RestoreAsync(rows), Is.Zero);
-        Assert.That(await _store.LoadAsync(1, 0), Is.Empty);
+        Assert.That(await _store.LoadAsync(new ShardData(1, 0)), Is.Empty);
 
         // the saved scores count and the open question comes first
         var triviaState = SavedGameJson.Write(new TriviaSave
@@ -184,8 +191,8 @@ public sealed class SavedGameTests
             IntentState.None);
         var restorer = new SavedGameRestoreService(_store, null!, [triviaService], _time);
 
-        Assert.That(await restorer.RestoreAsync(await _store.LoadAsync(1, 0)), Is.Zero);
-        Assert.That(await _store.LoadAsync(1, 0), Is.Empty);
+        Assert.That(await restorer.RestoreAsync(await _store.LoadAsync(new ShardData(1, 0))), Is.Zero);
+        Assert.That(await _store.LoadAsync(new ShardData(1, 0)), Is.Empty);
     }
     private async Task<long> BalanceAsync(ulong userId)
     {

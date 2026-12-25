@@ -9,6 +9,7 @@ namespace NadekoBot.Modules.Owner.Services;
 public sealed class BotActivityService(
     IPubSub pubSub,
     DiscordSocketClient client,
+    ShardData shardData,
     DbService db,
     IReplacementService rep,
     BotConfigService bss) : IBotActivityService, IReadyExecutor, INService
@@ -233,7 +234,7 @@ public sealed class BotActivityService(
         // Discord.Net sends the presence again in each identify, so a reconnect keeps it.
         await ApplySavedAsync();
 
-        if (client.ShardId == 0)
+        if (shardData.RunsBotJobs)
             _ = Task.Run(RotateLoopInternalAsync);
     }
 

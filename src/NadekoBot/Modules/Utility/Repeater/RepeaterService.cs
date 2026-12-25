@@ -12,7 +12,7 @@ public sealed class RepeaterService : IReadyExecutor, INService
 {
     private readonly DbService _db;
     private readonly IReplacementService _repSvc;
-    private readonly IBotCreds _creds;
+    private readonly ShardData _shardData;
     private readonly DiscordSocketClient _client;
     private readonly LinkedList<RunningRepeater> _repeaterQueue;
     private readonly ConcurrentHashSet<int> _noRedundant;
@@ -29,13 +29,13 @@ public sealed class RepeaterService : IReadyExecutor, INService
         DiscordSocketClient client,
         DbService db,
         IReplacementService repSvc,
-        IBotCreds creds,
+        ShardData shardData,
         IMessageSenderService sender,
         UtilityConfigService ucs)
     {
         _db = db;
         _repSvc = repSvc;
-        _creds = creds;
+        _shardData = shardData;
         _client = client;
         _sender = sender;
         _ucs = ucs;
@@ -44,8 +44,7 @@ public sealed class RepeaterService : IReadyExecutor, INService
         var shardRepeaters = uow.GetTable<Repeater>()
                                 .Where(Queries.GuildOnShard<Repeater>(
                                     x => x.GuildId,
-                                    _creds.TotalShards,
-                                    _client.ShardId))
+                                    _shardData))
                                 .ToList();
 
         _noRedundant = new(shardRepeaters.Where(x => x.NoRedundant).Select(x => x.Id));

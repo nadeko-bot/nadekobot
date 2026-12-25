@@ -51,7 +51,7 @@ public sealed class AgentMessageTracker : INService
         var cutoff = SnowflakeUtils.ToSnowflake(now - TrackDuration);
         foreach (var (id, _) in _messages)
         {
-            if (id < cutoff)
+            if (FluxerIdMap.WithoutPrefix(id) < cutoff)
                 _messages.TryRemove(id, out _);
         }
 

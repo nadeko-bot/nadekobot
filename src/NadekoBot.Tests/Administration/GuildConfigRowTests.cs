@@ -29,9 +29,7 @@ public class GuildConfigRowTests
     {
         _db = new TestDbService();
         _client = Substitute.For<DiscordSocketClient>();
-        var creds = Substitute.For<IBotCreds>();
-        creds.TotalShards.Returns(1);
-        _shardData = new ShardData(_client, creds);
+        _shardData = new ShardData(1, 0);
     }
 
     [TearDown]

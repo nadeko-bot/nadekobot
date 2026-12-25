@@ -58,7 +58,7 @@ public sealed class CommandSearchService(
         _ = pubSub.Sub(ReloadKey, OnReloadRequestedInternalAsync);
         _ = Task.Run(InitializeInternalAsync);
 
-        if (shardData.ShardId == 0)
+        if (shardData.RunsBotJobs)
             _ = Task.Run(WatchForChangesInternalAsync);
 
         return Task.CompletedTask;

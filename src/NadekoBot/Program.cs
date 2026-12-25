@@ -42,4 +42,4 @@ if (args.Length > 0 && args[0] != "run")
     }
 }
 
-await (await Bot.CreateAsync(shardId, totalShards)).RunAndBlockAsync();
+await BotHost.RunAsync(shardId, totalShards);

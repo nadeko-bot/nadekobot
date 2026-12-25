@@ -192,7 +192,7 @@ public sealed class StatsService : IStatsService, IReadyExecutor, INService
             Name = g.Name,
             Owner = (await ig.GetUserAsync(g.OwnerId))?.Username ?? "??Unknown",
             OwnerId = g.OwnerId,
-            CreatedAt = g.CreatedAt.UtcDateTime,
+            CreatedAt = g.GetCreationDate().UtcDateTime,
             VoiceChannels = g.VoiceChannels.Count,
             TextChannels = g.TextChannels.Count,
             Features = g.Features.Value.ToString().Split(","),

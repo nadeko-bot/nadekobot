@@ -274,11 +274,11 @@ public sealed class SavedGameStore(DbService db, ITxTracker txTracker, TimeProvi
         }
     }
 
-    public async Task<SavedGame[]> LoadAsync(int totalShards, int shardId)
+    public async Task<SavedGame[]> LoadAsync(ShardData shardData)
     {
         await using var ctx = db.GetDbContext();
         return await ctx.GetTable<SavedGame>()
-            .Where(Queries.GuildOnShard<SavedGame>(x => x.GuildId, totalShards, shardId))
+            .Where(Queries.GuildOnShard<SavedGame>(x => x.GuildId, shardData))
             .OrderBy(x => x.Id)
             .ToArrayAsyncLinqToDB();
     }

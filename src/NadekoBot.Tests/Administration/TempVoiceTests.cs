@@ -28,11 +28,9 @@ public class TempVoiceTests
         _db = new TestDbService();
 
         var client = Substitute.For<DiscordSocketClient>();
-        var creds = Substitute.For<IBotCreds>();
-        creds.TotalShards.Returns(1);
 
         _time = new FakeTimeProvider();
-        _svc = new TempVoiceService(_db, client, new ShardData(client, creds), Substitute.For<IBotStrings>(), _time);
+        _svc = new TempVoiceService(_db, client, new ShardData(1, 0), Substitute.For<IBotStrings>(), _time);
     }
 
     [TearDown]

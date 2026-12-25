@@ -74,9 +74,18 @@ public static class ServiceCollectionExtensions
         return svcs;
     }
 
-    public static IContainer AddCache(this IContainer cont, IBotCreds creds)
+    // The second side of one program uses the cache and the messages of the first one.
+    public static IContainer AddCache(this IContainer cont, IBotCreds creds, IContainer? main = null)
     {
-        if (creds.BotCache == BotCacheImplemenation.Redis)
+        if (main is not null)
+        {
+            if (creds.BotCache == BotCacheImplemenation.Redis)
+                cont.AddSingleton<ConnectionMultiplexer>(main.GetRequiredService<ConnectionMultiplexer>());
+
+            cont.AddSingleton<IBotCache>(main.GetRequiredService<IBotCache>());
+            cont.AddSingleton<IPubSub>(main.GetRequiredService<IPubSub>());
+        }
+        else if (creds.BotCache == BotCacheImplemenation.Redis)
         {
             var conf = ConfigurationOptions.Parse(creds.RedisOptions);
             cont.AddSingleton<ConnectionMultiplexer>(ConnectionMultiplexer.Connect(conf));

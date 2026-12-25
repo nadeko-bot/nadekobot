@@ -74,7 +74,7 @@ public sealed class BotPresenceTests
                    : new ValueTask<string?>(input.Replace("%bot.name%", "Nadeko"));
            });
 
-        return new BotActivityService(new EventPubSub(), client, db, rep, bss);
+        return new BotActivityService(new EventPubSub(), client, new ShardData(1, 0), db, rep, bss);
     }
 
     [Test]

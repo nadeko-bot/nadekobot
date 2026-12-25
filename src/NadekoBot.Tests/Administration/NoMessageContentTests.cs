@@ -60,15 +60,13 @@ public sealed class NoMessageContentTests
     private async Task<bool> SpamPunishesAsync(IntentState intents)
     {
         var client = Substitute.For<DiscordSocketClient>();
-        var creds = Substitute.For<IBotCreds>();
-        creds.TotalShards.Returns(1);
 
         var svc = new ProtectionService(client,
             null!,
             _db,
             null!,
             Substitute.For<INotifySubscriber>(),
-            new ShardData(client, creds),
+            new ShardData(1, 0),
             intents);
 
         var punished = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);

@@ -19,7 +19,7 @@ public partial class LinkFixerService(DbService db, ShardData shardData) : IRead
     {
         await using var uow = db.GetDbContext();
         var linkFixes = await uow.GetTable<LinkFix>()
-            .Where(Queries.GuildOnShard<LinkFix>(x => x.GuildId, shardData.TotalShards, shardData.ShardId))
+            .Where(Queries.GuildOnShard<LinkFix>(x => x.GuildId, shardData))
             .ToListAsyncLinqToDB();
 
         foreach (var fix in linkFixes)

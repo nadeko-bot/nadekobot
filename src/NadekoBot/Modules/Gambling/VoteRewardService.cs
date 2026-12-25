@@ -54,7 +54,7 @@ public sealed class ServerCountRewardService(
             });
         }
 
-        if (shardData.ShardId != 0 || string.IsNullOrWhiteSpace(creds.Votes.DiscordsApiKey))
+        if (!shardData.RunsBotJobs || string.IsNullOrWhiteSpace(creds.Votes.DiscordsApiKey))
             return Task.CompletedTask;
 
         discordsTask = Task.Run(async () =>
@@ -114,7 +114,7 @@ public class VoteRewardService(
 
     public async Task OnReadyAsync()
     {
-        if (shardData.ShardId != 0)
+        if (!shardData.RunsBotJobs)
             return;
 
         // NadekoBot.VotesApi gives each vote to the coordinator, and shard 0 takes them from there.

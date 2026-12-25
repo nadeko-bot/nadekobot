@@ -7,11 +7,9 @@ namespace NadekoBot.Common.Fluxer;
 /// <summary>The addresses of one Fluxer server, from its discovery document.</summary>
 public sealed record FluxerInstance(Uri Origin, string Api, string Gateway, string Media, string StaticCdn, string Invite, string WebApp)
 {
-    public const string DEFAULT_URL = "https://fluxer.com";
-
     public static async Task<FluxerInstance> LoadAsync(string? url, CancellationToken cancel = default)
     {
-        var origin = ParseOrigin(string.IsNullOrWhiteSpace(url) ? DEFAULT_URL : url);
+        var origin = ParseOrigin(string.IsNullOrWhiteSpace(url) ? Creds.FluxerSettings.DEFAULT_URL : url);
 
         // The token goes to the addresses in the answer, so a redirect to another host is not accepted.
         using var http = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false })

@@ -13,17 +13,17 @@ public sealed class StickyRolesService : INService, IReadyExecutor
     private static readonly TimeSpan _retention = TimeSpan.FromDays(30);
 
     private readonly DiscordSocketClient _client;
-    private readonly IBotCreds _creds;
+    private readonly ShardData _shardData;
     private readonly DbService _db;
     private ConcurrentHashSet<ulong> _stickyRoles = new();
 
     public StickyRolesService(
         DiscordSocketClient client,
-        IBotCreds creds,
+        ShardData shardData,
         DbService db)
     {
         _client = client;
-        _creds = creds;
+        _shardData = shardData;
         _db = db;
     }
 
@@ -36,8 +36,7 @@ public sealed class StickyRolesService : INService, IReadyExecutor
                                   .Set<GuildConfig>()
                                   .ToLinqToDBTable()
                                   .Where(Queries.GuildOnShard<GuildConfig>(x => x.GuildId,
-                                      _creds.TotalShards,
-                                      _client.ShardId))
+                                      _shardData))
                                   .Where(x => x.StickyRoles)
                                   .Select(x => x.GuildId)
                                   .ToListAsync());
@@ -46,7 +45,7 @@ public sealed class StickyRolesService : INService, IReadyExecutor
         _client.UserJoined += ClientOnUserJoined;
         _client.UserLeft += ClientOnUserLeft;
 
-        if (_client.ShardId == 0)
+        if (_shardData.RunsBotJobs)
             _ = Task.Run(CleanupLoopInternalAsync);
     }
 

@@ -60,7 +60,7 @@ public class BlackjackTests
         var quests = new QuestService(_db,
             Substitute.For<IBotCache>(),
             Substitute.For<IMessageSenderService>(),
-            Substitute.For<DiscordSocketClient>());
+            new PlatformClients());
 
         _ledger = new BlackjackLedger(_db, Substitute.For<ITxTracker>(), quests, _strings, _time);
     }
@@ -343,7 +343,7 @@ public class BlackjackTests
         var cutoff = _time.GetUtcNow().UtcDateTime;
 
         // the seats whose round was saved keep their stakes, the other one goes back
-        Assert.That(await _ledger.RefundStaleAsync(2, 0, cutoff, BjRefundReason.Restart, static _ => false),
+        Assert.That(await _ledger.RefundStaleAsync(new ShardData(2, 0), cutoff, BjRefundReason.Restart, static _ => false),
             Is.EqualTo(1));
         Assert.That((await BalanceAsync(USER_A), await BalanceAsync(USER_D), await BalanceAsync(USER_C)),
             Is.EqualTo((120L, 100L, 80L)));
@@ -357,7 +357,7 @@ public class BlackjackTests
 
         // a saved round which cannot be read is deleted, and the next sweep refunds its stake
         await _ledger.DeleteRoundAsync(GUILD_SHARD_0, CHANNEL + 2);
-        Assert.That(await _ledger.RefundStaleAsync(2, 0, cutoff, BjRefundReason.Restart, static _ => false),
+        Assert.That(await _ledger.RefundStaleAsync(new ShardData(2, 0), cutoff, BjRefundReason.Restart, static _ => false),
             Is.EqualTo(1));
         Assert.That(await BalanceAsync(USER_C), Is.EqualTo(100));
         Assert.That(await StakeCountAsync(), Is.Zero);
@@ -403,8 +403,8 @@ public class BlackjackTests
         static bool IsSeated(ulong userId)
             => userId == USER_D;
 
-        Assert.That(await _ledger.RefundStaleAsync(2, 0, cutoff, BjRefundReason.Unpaid, IsSeated), Is.EqualTo(3));
-        Assert.That(await _ledger.RefundStaleAsync(2, 0, cutoff, BjRefundReason.Unpaid, IsSeated), Is.Zero);
+        Assert.That(await _ledger.RefundStaleAsync(new ShardData(2, 0), cutoff, BjRefundReason.Unpaid, IsSeated), Is.EqualTo(3));
+        Assert.That(await _ledger.RefundStaleAsync(new ShardData(2, 0), cutoff, BjRefundReason.Unpaid, IsSeated), Is.Zero);
 
         Assert.That(
             (await BalanceAsync(USER_A), await BalanceAsync(USER_B), await BalanceAsync(USER_C), await BalanceAsync(USER_D)),
@@ -418,7 +418,7 @@ public class BlackjackTests
         Assert.That(await StakeCountAsync(), Is.EqualTo(3));
 
         // after a restart nobody sits at a table, so D's old stake goes back with the restart note
-        Assert.That(await _ledger.RefundStaleAsync(2, 0, cutoff, BjRefundReason.Restart, static _ => false), Is.EqualTo(1));
+        Assert.That(await _ledger.RefundStaleAsync(new ShardData(2, 0), cutoff, BjRefundReason.Restart, static _ => false), Is.EqualTo(1));
         Assert.That(await BalanceAsync(USER_D), Is.EqualTo(100));
         Assert.That((await TransactionsAsync(USER_D)).Last(),
             Is.EqualTo((30L, BlackjackTx.BET_REFUND, strs.bj_note_restart.Key)));

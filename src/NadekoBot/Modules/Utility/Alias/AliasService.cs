@@ -210,8 +210,7 @@ public class AliasService : IInputTransformer, IReadyExecutor, INService
 
         var aliases = await ctx.GetTable<CommandAlias>()
                                .Where(Queries.GuildOnShard<CommandAlias>(x => x.GuildId,
-                                   _shardData.TotalShards,
-                                   _shardData.ShardId))
+                                   _shardData))
                                .ToListAsyncLinqToDB();
 
         _aliases = new();

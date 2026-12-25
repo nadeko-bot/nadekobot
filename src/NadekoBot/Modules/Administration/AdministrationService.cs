@@ -40,7 +40,7 @@ public class AdministrationService : INService, IReadyExecutor
     {
         await using var uow = _db.GetDbContext();
         _deleteMessagesOnCommand = new(await uow.GetTable<GuildConfig>()
-            .Where(Queries.GuildOnShard<GuildConfig>(x => x.GuildId, _shardData.TotalShards, _shardData.ShardId))
+            .Where(Queries.GuildOnShard<GuildConfig>(x => x.GuildId, _shardData))
             .Where(x => x.DeleteMessageOnCommand)
             .Select(x => x.GuildId)
             .ToListAsyncLinqToDB());

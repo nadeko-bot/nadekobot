@@ -13,7 +13,7 @@ public sealed class NotifyService : IReadyExecutor, INotifySubscriber, INService
     private readonly DbService _db;
     private readonly IMessageSenderService _mss;
     private readonly DiscordSocketClient _client;
-    private readonly IBotCreds _creds;
+    private readonly ShardData _shardData;
     private readonly IReplacementService _repSvc;
     private readonly IPubSub _pubSub;
 
@@ -26,14 +26,14 @@ public sealed class NotifyService : IReadyExecutor, INotifySubscriber, INService
         DbService db,
         IMessageSenderService mss,
         DiscordSocketClient client,
-        IBotCreds creds,
+        ShardData shardData,
         IReplacementService repSvc,
         IPubSub pubSub)
     {
         _db = db;
         _mss = mss;
         _client = client;
-        _creds = creds;
+        _shardData = shardData;
         _repSvc = repSvc;
         _pubSub = pubSub;
     }
@@ -54,8 +54,7 @@ public sealed class NotifyService : IReadyExecutor, INotifySubscriber, INService
         await using var uow = _db.GetDbContext();
         _events = (await uow.GetTable<Notify>()
                 .Where(Queries.GuildOnShard<Notify>(x => x.GuildId,
-                    _creds.TotalShards,
-                    _client.ShardId))
+                    _shardData))
                 .ToListAsyncLinqToDB())
             .GroupBy(x => x.Type)
             .ToDictionary(x => x.Key, x => x.ToDictionary(x => x.GuildId).ToConcurrent())
@@ -119,6 +118,10 @@ public sealed class NotifyService : IReadyExecutor, INotifySubscriber, INService
 
             return;
         }
+
+        // Both platforms get the event of a member without a server, and only one of them knows the member.
+        if (model.TryGetUserId(out var userId) && !_shardData.Owns(userId))
+            return;
 
         // todo optimize this
         foreach (var key in subs.Keys)

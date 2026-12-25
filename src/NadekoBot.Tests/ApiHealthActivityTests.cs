@@ -311,10 +311,8 @@ public sealed class ApiHealthActivityTests
             Assert.That(await ctx.GetTable<GuildConfig>().CountAsyncLinqToDB(), Is.Zero);
 
         var client = Substitute.For<DiscordSocketClient>();
-        var creds = Substitute.For<IBotCreds>();
-        creds.TotalShards.Returns(1);
-        var aar = new AutoAssignRoleService(client, _db, new ShardData(client, creds));
-        var sticky = new StickyRolesService(client, creds, _db);
+        var aar = new AutoAssignRoleService(client, _db, new ShardData(1, 0));
+        var sticky = new StickyRolesService(client, new ShardData(1, 0), _db);
 
         await aar.SetAarRolesAsync(GUILD, parsed);
         await sticky.ToggleStickyRoles(GUILD, true);
