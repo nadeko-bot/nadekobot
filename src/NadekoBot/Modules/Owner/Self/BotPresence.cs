@@ -9,7 +9,8 @@ public enum PresenceError
     Status,
     Type,
     Text,
-    Url
+    Url,
+    TooMany
 }
 
 public readonly record struct BotPresenceState(UserStatus Status, PresenceActivity? Activity, bool Rotating);
@@ -18,6 +19,7 @@ public static partial class BotPresence
 {
     public const int MAX_TEXT_LENGTH = 128;
     public const int MAX_URL_LENGTH = 512;
+    public const int MAX_ROTATING = 50;
 
     // Discord shows a stream only for a Twitch or YouTube page. NadeKloud checks links with the same pattern.
     [GeneratedRegex(@"^https://(?:www\.|m\.)?(?:twitch\.tv|youtube\.com)/\S+$",

@@ -1,3 +1,4 @@
+using LinqToDB;
 using LinqToDB.EntityFrameworkCore;
 using NadekoBot.Common.Configs;
 using NadekoBot.Db.Models;
@@ -94,6 +95,19 @@ public sealed partial class CommandHandler : INService, ICommandHandler
         _prefixes[guild.Id] = prefix;
 
         return prefix;
+    }
+
+    public async Task RemovePrefixAsync(ulong guildId)
+    {
+        await using (var ctx = _db.GetDbContext())
+        {
+            await ctx.GetTable<GuildConfig>()
+                .Where(x => x.GuildId == guildId)
+                .Set(x => x.Prefix, (string?)null)
+                .UpdateAsync();
+        }
+
+        _prefixes.TryRemove(guildId, out _);
     }
 
     public async Task ExecuteExternal(ulong? guildId, ulong channelId, string commandText)

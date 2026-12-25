@@ -24,6 +24,8 @@ public static class PresenceEndpoints
     {
         owner.MapGet("/presence", GetPresence);
         owner.MapPut("/presence", SetPresence).RequireRateLimiting(ApiHost.PRESENCE_POLICY);
+        owner.MapGet("/presence/rotation", GetRotation);
+        owner.MapPut("/presence/rotation", SetRotation).RequireRateLimiting(ApiHost.PRESENCE_POLICY);
         return owner;
     }
 
@@ -51,6 +53,41 @@ public static class PresenceEndpoints
 
         Log.Information("The bot's presence was set over the API");
         return Results.Json(ToDto(activity.GetPresence()), ApiJsonContext.Default.PresenceDto);
+    }
+
+    private static IResult GetRotation(BotActivityService activity)
+        => Results.Json(ToRotationDto(activity), ApiJsonContext.Default.RotationDto);
+
+    private static async Task<IResult> SetRotation(SetRotationRequest body, BotActivityService activity)
+    {
+        if (body.Statuses.Length > BotPresence.MAX_ROTATING)
+            return ApiErrors.LimitReached;
+
+        var statuses = new (ActivityType Type, string? Text)[body.Statuses.Length];
+        for (var i = 0; i < statuses.Length; i++)
+        {
+            if (body.Statuses[i] is not { } s || !TryParseType(s.Type, out var type))
+                return ApiErrors.InvalidValue;
+
+            statuses[i] = (type, s.Text);
+        }
+
+        if (await activity.SetRotationAsync(body.Enabled, statuses) != PresenceError.None)
+            return ApiErrors.InvalidValue;
+
+        Log.Information("The rotating status was set over the API");
+        return Results.Json(ToRotationDto(activity), ApiJsonContext.Default.RotationDto);
+    }
+
+    // Sends each saved row, also one which a PUT refuses, so the owner sees what to change.
+    private static RotationDto ToRotationDto(BotActivityService activity)
+    {
+        var saved = activity.GetRotatingStatuses();
+        var statuses = new RotationStatusDto[saved.Count];
+        for (var i = 0; i < statuses.Length; i++)
+            statuses[i] = new(TypeName((ActivityType)saved[i].Type), saved[i].Status ?? string.Empty);
+
+        return new(activity.GetPresence().Rotating, BotPresence.MAX_ROTATING, statuses);
     }
 
     private static PresenceDto ToDto(in BotPresenceState state)

@@ -88,18 +88,14 @@ public sealed class NoMessageContentTests
     }
 
     [Test]
-    public async Task AntiSpam_DoesNotPunishEmptyMessagesWithoutMessageContent()
+    public async Task AntiSpamAndImageOnlyChannel_IgnoreEmptyMessagesWithoutMessageContent()
     {
         Assert.That(await SpamPunishesAsync(_noMessageContent), Is.False);
         Assert.That(await SpamPunishesAsync(IntentState.All), Is.True);
 
-        await using var ctx = _db.GetDbContext();
-        Assert.That(await ctx.GetTable<AntiSpamSetting>().CountAsyncLinqToDB(x => x.GuildId == GUILD), Is.EqualTo(1));
-    }
+        await using (var ctx = _db.GetDbContext())
+            Assert.That(await ctx.GetTable<AntiSpamSetting>().CountAsyncLinqToDB(x => x.GuildId == GUILD), Is.EqualTo(1));
 
-    [Test]
-    public async Task ImageOnlyChannel_KeepsMessagesAndSettingWithoutMessageContent()
-    {
         var svc = new SomethingOnlyChannelService(new MemoryCache(new MemoryCacheOptions()),
             Substitute.For<DiscordSocketClient>(),
             _db,

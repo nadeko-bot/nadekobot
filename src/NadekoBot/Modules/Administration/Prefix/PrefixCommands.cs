@@ -29,8 +29,14 @@ public partial class Administration
         [Priority(0)]
         public async Task Prefix([Leftover] string toSet)
         {
-            if (string.IsNullOrWhiteSpace(prefix))
+            if (string.IsNullOrWhiteSpace(toSet))
                 return;
+
+            if (toSet.Length > BotConfigService.MAX_PREFIX_LENGTH)
+            {
+                await Response().Error(strs.prefix_too_long(BotConfigService.MAX_PREFIX_LENGTH)).SendAsync();
+                return;
+            }
 
             var oldPrefix = prefix;
             var newPrefix = _cmdHandler.SetPrefix(ctx.Guild, toSet);

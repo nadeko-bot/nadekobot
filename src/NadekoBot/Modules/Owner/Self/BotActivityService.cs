@@ -1,4 +1,5 @@
 ﻿using LinqToDB;
+using LinqToDB.Data;
 using LinqToDB.EntityFrameworkCore;
 using NadekoBot.Common.Configs;
 using NadekoBot.Common.ModuleBehaviors;
@@ -39,15 +40,62 @@ public sealed class BotActivityService(
         return toRemove.Status;
     }
 
-    public async Task AddPlaying(ActivityType activityType, string status)
+    public async Task<PresenceError> AddPlaying(ActivityType activityType, string status)
     {
+        var error = BotPresence.TryCreateActivity(activityType, status, null, out var activity);
+        if (error != PresenceError.None)
+            return error;
+
+        var text = activity!.Text;
+        var type = (DbActivityType)activityType;
+
         await using var ctx = db.GetDbContext();
-        await ctx.GetTable<RotatingPlayingStatus>()
-                 .InsertAsync(() => new()
-                 {
-                     Status = status,
-                     Type = (DbActivityType)activityType
-                 });
+        await using var lctx = ctx.CreateLinqToDBConnection();
+        var statuses = lctx.GetTable<RotatingPlayingStatus>();
+        var inserted = await lctx.SelectQuery(() => 1)
+                                 .Where(_ => statuses.Count() < BotPresence.MAX_ROTATING)
+                                 .InsertAsync(statuses,
+                                     _ => new RotatingPlayingStatus
+                                     {
+                                         Status = text,
+                                         Type = type
+                                     });
+
+        return inserted > 0 ? PresenceError.None : PresenceError.TooMany;
+    }
+
+    public async Task<PresenceError> SetRotationAsync(bool enabled, IReadOnlyList<(ActivityType Type, string? Text)> statuses)
+    {
+        if (statuses.Count > BotPresence.MAX_ROTATING)
+            return PresenceError.TooMany;
+
+        var rows = new RotatingPlayingStatus[statuses.Count];
+        for (var i = 0; i < rows.Length; i++)
+        {
+            var error = BotPresence.TryCreateActivity(statuses[i].Type, statuses[i].Text, null, out var activity);
+            if (error != PresenceError.None)
+                return error;
+
+            rows[i] = new() { Status = activity!.Text, Type = (DbActivityType)activity.Type };
+        }
+
+        await using (var ctx = db.GetDbContext())
+        {
+            await using var tx = await ctx.Database.BeginTransactionAsync();
+            await ctx.GetTable<RotatingPlayingStatus>().DeleteAsync();
+            if (rows.Length > 0)
+                await ctx.GetTable<RotatingPlayingStatus>().BulkCopyAsync(rows);
+
+            await tx.CommitAsync();
+        }
+
+        bss.ModifyConfig(bs => { bs.RotateStatuses = enabled; });
+
+        // The last entry of the old list would stay until a restart.
+        if (!enabled || rows.Length == 0)
+            await PublishSavedInternalAsync();
+
+        return PresenceError.None;
     }
 
     public async Task<bool> ToggleRotatePlayingAsync()

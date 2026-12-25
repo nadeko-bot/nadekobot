@@ -28,6 +28,7 @@ using NadekoBot.Hosted;
 using NadekoBot.Hosted.Endpoints;
 using NadekoBot.Modules.Music;
 using NadekoBot.Modules.Music.Services;
+using NadekoBot.Modules.Owner.Services;
 using NadekoBot.Services;
 using NadekoBot.Tests.Owner;
 using NadekoBot.Tests.Waifu;
@@ -313,6 +314,68 @@ public sealed class ApiHttpTests
 
             using (var read = await _http.GetAsync("/api/presence"))
                 Assert.That(read.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        }
+        finally
+        {
+            BotPresenceTests.ResetConfig(bss);
+        }
+    }
+
+    [Test]
+    public async Task Rotation_ReplacesTheListRefusesBadBodiesAndSharesTheRulesOfTheCommand()
+    {
+        using var db = new TestDbService();
+        using var client = new DiscordSocketClient();
+        var bss = await StartPresenceApiAsync(db, client);
+
+        try
+        {
+            const string saved = """{"enabled":true,"max":50,"statuses":[{"type":"watching","text":"b"},{"type":"custom","text":"a"}]}""";
+            object[] rows = [new { type = "watching", text = " b " }, new { type = "custom", text = "a" }];
+
+            // The same request two times must not turn the rotation off.
+            for (var i = 0; i < 2; i++)
+            {
+                using var ok = await _http!.PutAsync("/api/presence/rotation", Json(new { enabled = true, statuses = rows }));
+                Assert.That(ok.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+                Assert.That(await ok.Content.ReadAsStringAsync(), Is.EqualTo(saved));
+            }
+
+            var tooLong = new { type = "playing", text = new string('a', 129) };
+            using (var res = await _http!.PutAsync("/api/presence/rotation", Json(new { enabled = false, statuses = new[] { rows[0], tooLong } })))
+                await AssertErrorAsync(res, HttpStatusCode.BadRequest, "invalid_value");
+
+            using (var res = await _http.PutAsync("/api/presence/rotation", Json(new { enabled = true, statuses = Enumerable.Repeat(rows[0], 51) })))
+                await AssertErrorAsync(res, HttpStatusCode.Conflict, "limit_reached");
+
+            using (var res = await _http.PutAsync("/api/presence/rotation", Json(new { statuses = rows })))
+                await AssertErrorAsync(res, HttpStatusCode.BadRequest, "bad_request");
+
+            Assert.That(await _http.GetStringAsync("/api/presence/rotation"), Is.EqualTo(saved));
+
+            using (var limited = await _http.PutAsync("/api/presence", Json(new { status = "online", activity = (object?)null })))
+                await AssertErrorAsync(limited, (HttpStatusCode)429, "rate_limited");
+
+            var svc = BotPresenceTests.CreateService(db, bss, client);
+            Assert.That(await svc.AddPlaying(ActivityType.Streaming, "live"), Is.EqualTo(PresenceError.Url));
+            Assert.That(await svc.AddPlaying(ActivityType.Playing, tooLong.text), Is.EqualTo(PresenceError.Text));
+            Assert.That(await svc.AddPlaying(ActivityType.Competing, "c"), Is.EqualTo(PresenceError.None));
+            Assert.That(svc.GetRotatingStatuses().Select(static x => x.Status), Is.EqualTo(new[] { "b", "a", "c" }));
+
+            var full = Enumerable.Repeat((ActivityType.Playing, (string?)"x"), BotPresence.MAX_ROTATING).ToArray();
+            Assert.That(await svc.SetRotationAsync(true, full), Is.EqualTo(PresenceError.None));
+            Assert.That(await svc.AddPlaying(ActivityType.Playing, "y"), Is.EqualTo(PresenceError.TooMany));
+
+            // An empty list and a stopped rotation both show the saved activity again.
+            await svc.OnReadyAsync();
+            await svc.SetActivityAsync(ActivityType.Playing, "saved");
+            foreach (var enabled in new[] { true, false })
+            {
+                await client.SetGameAsync("old entry");
+                Assert.That(await svc.SetRotationAsync(enabled, enabled ? [] : full), Is.EqualTo(PresenceError.None));
+                Assert.That(client.Activity?.Name, Is.EqualTo("saved"), $"enabled: {enabled}");
+                Assert.That(svc.GetPresence().Rotating, Is.EqualTo(enabled));
+            }
         }
         finally
         {
@@ -848,6 +911,9 @@ public sealed class ApiHttpTests
 
         public string SetPrefix(IGuild ctxGuild, string toSet)
             => toSet;
+
+        public Task RemovePrefixAsync(ulong guildId)
+            => Task.CompletedTask;
 
         public Task<CommandRunResult> TryRunCommand(SocketGuild? guild, ISocketMessageChannel channel, IUserMessage usrMsg)
             => Task.FromResult(new CommandRunResult(CommandRunStatus.NotFound));

@@ -34,7 +34,7 @@ public sealed class XpExclusionTests
         => _db.Dispose();
 
     [Test]
-    public async Task HasRoleExclusions_FollowsTheRoleToggles()
+    public async Task HasRoleExclusions_FollowsTheRoleTogglesAndLoadsOnlyServersWhichHaveThem()
     {
         await _svc.ToggleExclusionAsync(GUILD_ID, XpExcludedItemType.User, 5);
         Assert.That(_svc.HasRoleExclusions(GUILD_ID), Is.False);
@@ -49,11 +49,7 @@ public sealed class XpExclusionTests
 
         await _svc.ToggleExclusionAsync(GUILD_ID, XpExcludedItemType.Role, 2);
         Assert.That(_svc.HasRoleExclusions(GUILD_ID), Is.False);
-    }
 
-    [Test]
-    public async Task OnReady_LoadsRoleExclusionsOnlyForServersWhichHaveThem()
-    {
         await using (var ctx = _db.GetDbContext())
         {
             await ctx.GetTable<XpExcludedItem>().InsertAsync(() => new() { GuildId = GUILD_ID, ItemType = XpExcludedItemType.Role, ItemId = 1 });

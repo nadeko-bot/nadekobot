@@ -1,4 +1,5 @@
 ﻿using LinqToDB;
+using LinqToDB.Data;
 using LinqToDB.EntityFrameworkCore;
 using NadekoBot.Common.ModuleBehaviors;
 using NadekoBot.Db.Models;
@@ -12,6 +13,9 @@ namespace NadekoBot.Modules.Administration.Services;
 
 public class SelfAssignedRolesService : INService, IReadyExecutor
 {
+    public const int MAX_GROUPS = 50;
+    public const int MAX_GROUP_NAME_LENGTH = 100;
+
     private readonly DbService _db;
     private readonly DiscordSocketClient _client;
     private readonly IBotCreds _creds;
@@ -206,6 +210,66 @@ public class SelfAssignedRolesService : INService, IReadyExecutor
 
         _sarAds.Add(guildId);
         return true;
+    }
+
+    public async Task ReplaceAsync(ulong guildId, bool autoDelete, IReadOnlyCollection<SarGroup> groups)
+    {
+        await using (var ctx = _db.GetDbContext())
+        {
+            await using var tx = await ctx.Database.BeginTransactionAsync();
+
+            await ctx.GetTable<Sar>().Where(x => x.GuildId == guildId).DeleteAsync();
+            await ctx.GetTable<SarGroup>().Where(x => x.GuildId == guildId).DeleteAsync();
+
+            if (groups.Count > 0)
+            {
+                await ctx.GetTable<SarGroup>()
+                         .BulkCopyAsync(groups.OrderBy(static g => g.GroupNumber)
+                                              .Select(g => new SarGroup
+                                              {
+                                                  GuildId = guildId,
+                                                  GroupNumber = g.GroupNumber,
+                                                  Name = g.Name,
+                                                  IsExclusive = g.IsExclusive,
+                                                  RoleReq = g.RoleReq
+                                              }));
+
+                var ids = await ctx.GetTable<SarGroup>()
+                                   .Where(x => x.GuildId == guildId)
+                                   .Select(x => new { x.GroupNumber, x.Id })
+                                   .ToListAsyncLinqToDB();
+                var idByNumber = ids.ToDictionary(static x => x.GroupNumber, static x => x.Id);
+
+                var roles = groups.SelectMany(g => g.Roles.Select(r => new Sar
+                                  {
+                                      GuildId = guildId,
+                                      RoleId = r.RoleId,
+                                      LevelReq = r.LevelReq,
+                                      SarGroupId = idByNumber[g.GroupNumber]
+                                  }))
+                                  .ToList();
+                if (roles.Count > 0)
+                    await ctx.GetTable<Sar>().BulkCopyAsync(roles);
+            }
+
+            await ctx.GetTable<SarAutoDelete>().Where(x => x.GuildId == guildId).DeleteAsync();
+            if (autoDelete)
+            {
+                await ctx.GetTable<SarAutoDelete>()
+                         .InsertAsync(() => new()
+                         {
+                             GuildId = guildId,
+                             IsEnabled = true
+                         });
+            }
+
+            await tx.CommitAsync();
+        }
+
+        if (autoDelete)
+            _sarAds.Add(guildId);
+        else
+            _sarAds.TryRemove(guildId);
     }
 
     public bool GetAutoDelete(ulong guildId)

@@ -9,6 +9,7 @@ public interface ICommandHandler
     string GetPrefix(ulong? id = null);
     string SetDefaultPrefix(string toSet);
     string SetPrefix(IGuild ctxGuild, string toSet);
+    Task RemovePrefixAsync(ulong guildId);
 
     Task<CommandRunResult> TryRunCommand(SocketGuild? guild, ISocketMessageChannel channel, IUserMessage usrMsg);
 }

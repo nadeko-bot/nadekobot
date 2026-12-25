@@ -3,6 +3,7 @@ ar:
   ropl_added: تمت الإضافة.
   ropl_disabled: تم تعطيل تدوير حالة اللعب.
   ropl_enabled: تم تفعيل تدوير حالة اللعب.
+  ropl_limit: 'يمكن أن تحتوي القائمة الدوّارة على {0} حالة كحد أقصى.'
   ropl_list: |-
     إليك قائمة الحالات الدوّارة:
     {0}
@@ -13,6 +14,7 @@ de-DE:
   ropl_added: Hinzugefügt.
   ropl_disabled: Rotierender Spielstatus deaktiviert.
   ropl_enabled: Rotierender Spielstatus aktiviert.
+  ropl_limit: 'Die Rotation kann höchstens {0} Status enthalten.'
   ropl_list: 'Hier ist eine Liste der rotierenden Status: {0}'
   ropl_not_set: Keine rotierenden Spielstatus festgelegt.
 
@@ -21,6 +23,7 @@ es-ES:
   ropl_added: Añadido.
   ropl_disabled: Rotación de estados desactivada.
   ropl_enabled: Rotación de estados activada.
+  ropl_limit: 'La rotación puede tener como máximo {0} estados.'
   ropl_list: 'Lista de estados rotativos: {0}'
   ropl_not_set: No hay estados rotativos.
 
@@ -29,6 +32,7 @@ fr-FR:
   ropl_added: Ajoutés.
   ropl_disabled: Rotation du statut de jeu désactivée.
   ropl_enabled: Rotation du statut de jeu activée.
+  ropl_limit: 'La rotation peut contenir au maximum {0} statuts.'
   ropl_list: |-
     Voici une liste des statuts en rotation :
     {0}
@@ -39,6 +43,7 @@ id-ID:
   ropl_added: Ditambahkan.
   ropl_disabled: Status playing bergilir dinonaktifkan.
   ropl_enabled: Status playing bergilir diaktifkan.
+  ropl_limit: 'Rotasi maksimal berisi {0} status.'
   ropl_list: |-
     Berikut daftar status bermain bergilir:
     {0}
@@ -49,6 +54,7 @@ ja-JP:
   ropl_added: 追加されました。
   ropl_disabled: ゲーム活動状態の循環が無効になりました。
   ropl_enabled: ゲーム活動状態の循環が有効になりました。
+  ropl_limit: '循環に登録できる状態は最大 {0} 件です。'
   ropl_list: |-
     ゲーム活動状態の循環の一覧は、次のとおりです:
     {0}
@@ -59,6 +65,7 @@ ko-KR:
   ropl_added: 추가되었습니다.
   ropl_disabled: 순환 재생 상태가 비활성화되었습니다.
   ropl_enabled: 순환 재생 상태가 활성화되었습니다.
+  ropl_limit: '순환 상태는 최대 {0}개까지 추가할 수 있습니다.'
   ropl_list: |-
     순환 상태 목록:
     {0}
@@ -69,6 +76,7 @@ pl-PL:
   ropl_added: Dodano.
   ropl_disabled: Rotacyjny status aktywności wyłączony.
   ropl_enabled: Rotacyjny status aktywności włączony.
+  ropl_limit: 'Rotacja może zawierać maksymalnie {0} statusów.'
   ropl_list: |-
     Oto lista rotacyjnych statusów:
     {0}
@@ -79,6 +87,7 @@ pt-BR:
   ropl_added: Adicionado.
   ropl_disabled: Rotação de status disabilitado.
   ropl_enabled: Rotação de status habilitado.
+  ropl_limit: 'A rotação pode ter no máximo {0} status.'
   ropl_list: |-
     Aqui é uma lista de status rotativos:
     {0}
@@ -89,6 +98,7 @@ ru-RU:
   ropl_added: Добавлено.
   ropl_disabled: Воспроизведения статуса что вращается отключено.
   ropl_enabled: Воспроизведения статуса что вращается включено.
+  ropl_limit: 'В ротации может быть не более {0} статусов.'
   ropl_list: |-
     Вот список вращающихся статусов:
     {0}
@@ -99,6 +109,7 @@ sr-Cyrl-RS:
   ropl_added: Додато.
   ropl_disabled: Ротирајући статус искључен.
   ropl_enabled: Ротирајући статус укључен.
+  ropl_limit: 'Ротација може да има највише {0} статуса.'
   ropl_list: |-
     Ево листе ротирајућих статуса:
     {0}
@@ -109,6 +120,7 @@ tr-TR:
   ropl_added: Eklendi.
   ropl_disabled: Dönen oynatma durumu devre dışı bırakıldı.
   ropl_enabled: Dönen oynatma durumu etkinleştirildi.
+  ropl_limit: 'Dönen listede en fazla {0} durum olabilir.'
   ropl_list: |-
     Dönen durumların listesi:
     {0}
@@ -119,6 +131,7 @@ ts-TS:
   ropl_added: Added.
   ropl_disabled: Rotating playing status disabled.
   ropl_enabled: Rotating playing status enabled. I-I set it up perfectly.
+  ropl_limit: 'The rotation can have {0} statuses, max. D-don''t get greedy!'
   ropl_list: |-
     Here is a list of rotating statuses:
     {0}
@@ -129,6 +142,7 @@ uk-UA:
   ropl_added: Додано.
   ropl_disabled: Ротацію статусів вимкнено.
   ropl_enabled: Ротацію статусів увімкнено.
+  ropl_limit: 'У ротації може бути не більше {0} статусів.'
   ropl_list: |-
     Ось список статусів, що змінюються:
     {0}
@@ -139,6 +153,7 @@ vi-VN:
   ropl_added: Đã thêm.
   ropl_disabled: Đã tắt trạng thái xoay vòng.
   ropl_enabled: Đã bật trạng thái xoay vòng.
+  ropl_limit: 'Danh sách xoay vòng chỉ có thể có tối đa {0} trạng thái.'
   ropl_list: |-
     Đây là danh sách các trạng thái xoay vòng:
     {0}
@@ -149,5 +164,6 @@ zh-CN:
   ropl_added: 添加。
   ropl_disabled: 禁用重複播放狀態。
   ropl_enabled: 啟用重複播放狀態。
+  ropl_limit: '轮换列表最多只能有 {0} 个状态。'
   ropl_list: '以下是輪換狀態列表：{0}'
   ropl_not_set: 沒有設置重複播放狀態。

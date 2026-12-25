@@ -2,6 +2,21 @@
 
 *a,c,f,r,o,d*
 
+## [7.15.0] - TBD
+
+### Changed
+
+- `.prefix` accepts a maximum of 10 characters
+- `.addplaying` / `.adpl` has limits
+    - a maximum of 50 statuses
+    - a maximum of 128 characters for each status
+    - no `Streaming` type
+- `.listplaying` / `.lipl` shows the statuses in pages
+
+### Dev
+
+- The hosted API reads and sets the rotating status, the server settings and the self-assignable roles.
+
 ## [7.14.1] - 25.12.2026
 
 ### Added
