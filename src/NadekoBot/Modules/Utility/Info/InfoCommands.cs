@@ -12,9 +12,11 @@ public partial class Utility
         private readonly DiscordSocketClient _client;
         private readonly IStatsService _stats;
         private readonly IPatronageService _ps;
+        private readonly AccountLinks _links;
 
-        public InfoCommands(DiscordSocketClient client, IStatsService stats, IPatronageService ps)
+        public InfoCommands(DiscordSocketClient client, IStatsService stats, IPatronageService ps, AccountLinks links)
         {
+            _links = links;
             _client = client;
             _stats = stats;
             _ps = ps;
@@ -165,7 +167,7 @@ public partial class Utility
 
             embed.AddField(GetText(strs.id), user.Id.ToString(), true)
                 .AddField(GetText(strs.joined_server), $"{joinedAt?.ToString("dd.MM.yyyy HH:mm") ?? "?"}", true)
-                .AddField(GetText(strs.joined_discord), $"{user.GetCreationDate():dd.MM.yyyy HH:mm}", true)
+                .AddField(GetText(strs.joined_discord), $"{_links.GetCreationDate(user):dd.MM.yyyy HH:mm}", true)
                 .AddField(GetText(strs.roles),
                     BuildRolesFieldValue(roleMentions, n => GetText(strs.userinfo_roles_more(n))),
                     false)

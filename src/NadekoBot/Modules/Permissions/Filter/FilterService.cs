@@ -29,7 +29,7 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
     private long _allowedDomainsVersion;
 
     public int Priority
-        => int.MaxValue - 1;
+        => int.MaxValue - 2;
 
     private const int MAX_PAUSED_CHANNELS = 1_000;
     private static readonly TimeSpan _deletePause = TimeSpan.FromMinutes(5);

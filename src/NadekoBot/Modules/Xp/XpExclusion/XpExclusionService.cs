@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace NadekoBot.Modules.Xp;
 
-public sealed class XpExclusionService(DbService db, ShardData shardData) : IReadyExecutor, INService
+public sealed class XpExclusionService(DbService db, ShardData shardData) : IReadyExecutor, IMemberLinkExecutor, INService
 {
     private ConcurrentHashSet<(ulong GuildId, XpExcludedItemType ItemType, ulong ItemId)> _exclusions = new();
 
@@ -33,6 +33,17 @@ public sealed class XpExclusionService(DbService db, ShardData shardData) : IRea
         _roleExclusionCounts = roleCounts;
     }
     
+    public Task OnMemberLinkedAsync(ulong fluxerId, ulong discordId)
+    {
+        foreach (var item in _exclusions)
+        {
+            if (item.ItemType == XpExcludedItemType.User && item.ItemId == fluxerId && _exclusions.TryRemove(item))
+                _exclusions.Add(item with { ItemId = discordId });
+        }
+
+        return Task.CompletedTask;
+    }
+
     /// <summary>
     /// Toggles exclusion for the specified item. If the item was excluded, it will be included
     /// and vice versa.

@@ -1,15 +1,16 @@
 namespace NadekoBot.Common.Fluxer;
 
 /// <summary>The settings of creds.yml as the Fluxer side sees them: its own token and owners, one shard, and all the rest shared.</summary>
-public sealed class FluxerCreds(Creds creds) : IBotCreds
+public sealed class FluxerCreds(Creds creds, AccountLinks links) : IBotCreds
 {
     public string Token
         => creds.Fluxer.Token;
 
+    // The bot sees a linked owner with the Discord id, and the file keeps the Fluxer id.
     public ICollection<ulong> OwnerIds
     {
-        get => creds.Fluxer.OwnerIds;
-        set => creds.Fluxer.OwnerIds = value;
+        get => creds.Fluxer.OwnerIds.Select(links.ToBot).ToArray();
+        set => creds.Fluxer.OwnerIds = value.Select(links.ToFluxer).ToList();
     }
 
     public int TotalShards
@@ -101,9 +102,9 @@ public sealed class FluxerCreds(Creds creds) : IBotCreds
         => creds.OmdbApiKey;
 }
 
-public sealed class FluxerCredsProvider(BotCredsProvider inner) : IBotCredsProvider
+public sealed class FluxerCredsProvider(BotCredsProvider inner, AccountLinks links) : IBotCredsProvider
 {
-    private readonly FluxerCreds _creds = new(inner.AllCreds);
+    private readonly FluxerCreds _creds = new(inner.AllCreds, links);
 
     public void Reload()
         => inner.Reload();
@@ -116,7 +117,7 @@ public sealed class FluxerCredsProvider(BotCredsProvider inner) : IBotCredsProvi
         => inner.ModifyFile(file =>
         {
             file.Fluxer.OwnerIds = file.Fluxer.OwnerIds.Select(FluxerIdMap.WithPrefix).ToList();
-            func(new FluxerCreds(file));
+            func(new FluxerCreds(file, links));
             file.Fluxer.OwnerIds = file.Fluxer.OwnerIds.Select(FluxerIdMap.WithoutPrefix).ToList();
         });
 }

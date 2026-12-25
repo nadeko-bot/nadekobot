@@ -10,7 +10,7 @@ using NadekoBot.Db.Models;
 
 namespace NadekoBot.Modules.Administration;
 
-public sealed class LogCommandService : ILogCommandService, IReadyExecutor
+public sealed class LogCommandService : ILogCommandService, IReadyExecutor, IMemberLinkExecutor
 #if !GLOBAL_NADEKO
         , INService
 #endif
@@ -36,6 +36,7 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor
     private readonly IMessageSenderService _sender;
     private readonly ShardData _shardData;
     private readonly IntentState _intents;
+    private readonly AccountLinks _links;
 
     private readonly record struct KickEntry(
         ulong GuildId,
@@ -66,8 +67,10 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor
         UserPunishService punishService,
         IMessageSenderService sender,
         ShardData shardData,
-        IntentState intents)
+        IntentState intents,
+        AccountLinks links)
     {
+        _links = links;
         _client = client;
         _intents = intents;
         _memoryCache = memoryCache;
@@ -171,6 +174,16 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor
             _logChannels.TryRemove(guildId, out _);
         else
             _logChannels[guildId] = channels.ToFrozenDictionary(x => x.LogType, x => x.ChannelId);
+    }
+
+    public async Task OnMemberLinkedAsync(ulong fluxerId, ulong discordId)
+    {
+        await using var ctx = _db.GetDbContext();
+        foreach (var (guildId, ignores) in _logIgnores)
+        {
+            if (ignores.Users.Contains(fluxerId))
+                RefreshIgnoreCacheInternal(guildId, ctx);
+        }
     }
 
     private void RefreshIgnoreCacheInternal(ulong guildId, NadekoContext ctx)
@@ -966,7 +979,7 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor
                     $"{usr.JoinedAt?.ToString("dd.MM.yyyy HH:mm") ?? "?"}",
                     true)
                 .AddField(GetText(logChannel.Guild, strs.joined_discord),
-                    $"{usr.GetCreationDate():dd.MM.yyyy HH:mm}",
+                    $"{_links.GetCreationDate(usr):dd.MM.yyyy HH:mm}",
                     true)
                 .WithFooter(CurrentTime(usr.Guild));
 

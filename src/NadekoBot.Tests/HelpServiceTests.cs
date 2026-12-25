@@ -6,6 +6,7 @@ using Microsoft.Extensions.Time.Testing;
 using Nadeko.Common;
 using NadekoBot.Common;
 using NadekoBot.Common.Configs;
+using NadekoBot.Common.Fluxer;
 using NadekoBot.Extensions;
 using NadekoBot.Modules.Help.Services;
 using NadekoBot.Services;
@@ -28,7 +29,7 @@ public sealed class HelpServiceTests
         ResetDmHelp();
         _time = new FakeTimeProvider();
         _svc = new HelpService(_bcs,
-            new ReplacementService(new ReplacementPatternStore()),
+            new ReplacementService(new ReplacementPatternStore(new AccountLinks())),
             Substitute.For<IMessageSenderService>(),
             _time);
     }
@@ -55,7 +56,7 @@ public sealed class HelpServiceTests
             c.HelpText = """{"description": "id={0} p={1} %bot.prefix%"}""";
         });
         var upgraded = new BotConfigService(new YamlSeria(), Substitute.For<IPubSub>(), new BotPolicy(false));
-        var svc = new HelpService(upgraded, new ReplacementService(new ReplacementPatternStore()), Substitute.For<IMessageSenderService>(), _time);
+        var svc = new HelpService(upgraded, new ReplacementService(new ReplacementPatternStore(new AccountLinks())), Substitute.For<IMessageSenderService>(), _time);
         var help = await svc.GetHelpTextAsync(new ReplacementContext(), 42, "!");
         Assert.That(((SmartEmbedTextArray)help!).Embeds[0].Description, Is.EqualTo("id=42 p=! !"));
 

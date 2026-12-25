@@ -9,7 +9,8 @@ public sealed class CurrencyEventsService(
     DiscordSocketClient client,
     ICurrencyService cs,
     GamblingConfigService configService,
-    IMessageSenderService sender) : INService
+    IMessageSenderService sender,
+    AccountLinks links) : INService
 {
     private readonly ConcurrentDictionary<ulong, ICurrencyEvent> _events = new();
 
@@ -27,7 +28,7 @@ public sealed class CurrencyEventsService(
         if (g?.GetChannel(channelId) is not ITextChannel ch)
             return false;
 
-        ICurrencyEvent ce = new ReactionEvent(client, cs, g, ch, opts, configService.Data, sender, embed);
+        ICurrencyEvent ce = new ReactionEvent(client, cs, g, ch, opts, configService.Data, sender, links, embed);
 
         var added = _events.TryAdd(guildId, ce);
         if (added)

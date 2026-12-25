@@ -1,0 +1,13 @@
+link:
+  desc: |-
+    Links your Discord account and your Fluxer account, if this bot runs on both platforms.
+    Without a code, the bot sends you a code in a DM. Send `{0}link` and that code to the bot in a DM on the other platform.
+    The bot adds the currency, the bank balance and the XP of both accounts together, and moves the rest of your data.
+    You can link each account one time, and you cannot undo it.
+  ex:
+    - ''
+    - ab2cd3ef
+  params:
+    - { }
+    - code:
+        desc: The code from the DM which the bot sent you on the other platform.

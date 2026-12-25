@@ -7,7 +7,7 @@ namespace NadekoBot.Common.Fluxer;
 /// Fluxer ids have the format and the epoch of Discord ids, so the bot sees each one with a prefix bit.
 /// Discord ids reach that bit in 2049.
 /// </summary>
-public sealed partial class FluxerIdMap(string webHost)
+public sealed partial class FluxerIdMap(string webHost, AccountLinks links)
 {
     public const ulong PREFIX = 1UL << 62;
 
@@ -26,10 +26,10 @@ public sealed partial class FluxerIdMap(string webHost)
         => id == 0 || IsFluxer(id) ? id : id + PREFIX;
 
     public ulong ToBot(ulong id)
-        => WithPrefix(id);
+        => links.ToBot(WithPrefix(id));
 
     public ulong ToFluxer(ulong id)
-        => WithoutPrefix(id);
+        => WithoutPrefix(links.ToFluxer(id));
 
     public string TextToBot(string text)
     {
@@ -60,8 +60,8 @@ public sealed partial class FluxerIdMap(string webHost)
 
     private string Typed(string digits, ulong lastTypedId)
         => ulong.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
-           && id >= _firstTypedId
-           && id <= lastTypedId
+           // The Discord id of a linked member means nobody here. The answer must not show the Fluxer account behind it.
+           && (links.IsLinkedDiscordId(id) || (id >= _firstTypedId && id <= lastTypedId))
             ? ToBot(id).ToString(CultureInfo.InvariantCulture)
             : digits;
 

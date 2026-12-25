@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Discord;
 using Discord.WebSocket;
 using NadekoBot.Common;
+using NadekoBot.Common.Fluxer;
 using NadekoBot.Extensions;
 using NSubstitute;
 using NUnit.Framework;
@@ -18,7 +19,7 @@ public class ReplacementServiceTests
     [SetUp]
     public void SetUp()
     {
-        _store = new ReplacementPatternStore();
+        _store = new ReplacementPatternStore(new AccountLinks());
         _svc = new ReplacementService(_store);
     }
 

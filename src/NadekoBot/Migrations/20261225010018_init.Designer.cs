@@ -11,7 +11,7 @@ using NadekoBot.Db;
 namespace NadekoBot.Migrations
 {
     [DbContext(typeof(NadekoContext))]
-    [Migration("20261205082123_init")]
+    [Migration("20261225010018_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -902,6 +902,23 @@ namespace NadekoBot.Migrations
                     b.ToTable("FlagTranslateChannel");
                 });
 
+            modelBuilder.Entity("NadekoBot.Db.Models.FluxerServer", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<ulong>("ApplicationId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FluxerServer");
+                });
+
             modelBuilder.Entity("NadekoBot.Db.Models.FollowedStream", b =>
                 {
                     b.Property<int>("Id")
@@ -1255,6 +1272,28 @@ namespace NadekoBot.Migrations
                         .IsUnique();
 
                     b.ToTable("LinkFix");
+                });
+
+            modelBuilder.Entity("NadekoBot.Db.Models.LinkedAccount", b =>
+                {
+                    b.Property<ulong>("FluxerUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DateAdded")
+                        .HasColumnType("TEXT");
+
+                    b.Property<ulong>("DiscordUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsSettled")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("FluxerUserId");
+
+                    b.HasIndex("DiscordUserId")
+                        .IsUnique();
+
+                    b.ToTable("LinkedAccount");
                 });
 
             modelBuilder.Entity("NadekoBot.Db.Models.LiveChannelConfig", b =>

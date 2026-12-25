@@ -14,6 +14,10 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
     // Discord.Net stops only on this code. On the other ones it tries again without an end.
     public const int STOP_CODE = 4006;
 
+    // Messages can get lost while the bot connects, so a member must not know the time of it.
+    private const int MIN_FRESH_SESSION_DELAY_MS = 30_000;
+    private const int MAX_FRESH_SESSION_DELAY_MS = 180_000;
+
     private readonly SemaphoreSlim _connection = new(1, 1);
     private readonly SemaphoreSlim _sending = new(1, 1);
     private CancellationToken _parent = CancellationToken.None;
@@ -22,6 +26,7 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
     private Task _receiving = Task.CompletedTask;
     private volatile bool _closing;
     private int _memberRetries;
+    private int _freshSessionPlanned;
 
 #pragma warning disable CS0067 // Fluxer sends text only
     public event Func<byte[], int, int, Task>? BinaryMessage;
@@ -82,6 +87,31 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
         finally
         {
             _sending.Release();
+        }
+    }
+
+    /// <summary>Connects again with a new session. Many calls together make one connection.</summary>
+    public void StartFreshSession()
+    {
+        if (Interlocked.Exchange(ref _freshSessionPlanned, 1) == 0)
+            _ = StartFreshSessionLaterAsync();
+    }
+
+    private async Task StartFreshSessionLaterAsync()
+    {
+        try
+        {
+            await Task.Delay(Random.Shared.Next(MIN_FRESH_SESSION_DELAY_MS, MAX_FRESH_SESSION_DELAY_MS));
+            Volatile.Write(ref _freshSessionPlanned, 0);
+            events.ForgetSession();
+
+            // The receive loop sees the closed socket and tells Discord.Net, which then connects again.
+            _socket?.Abort();
+        }
+        catch (Exception ex)
+        {
+            Volatile.Write(ref _freshSessionPlanned, 0);
+            Log.Warning(ex, "Could not start a new Fluxer session");
         }
     }
 

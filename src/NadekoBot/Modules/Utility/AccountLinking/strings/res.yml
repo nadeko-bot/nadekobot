@@ -1,0 +1,26 @@
+link_already: "One of these accounts is already linked. You can link each account one time."
+link_cancelled: "The accounts are not linked, and the code does not work any more."
+link_code_dm: |-
+  To link this account with your account on {0}, send this message to **{1}** in a DM on {0}:
+  `{2}`
+  The code works one time, in the next 10 minutes.
+
+  **Do not give the code to anybody.** A person with the code can take your currency and your other data.
+link_code_public: "Send the code only in a DM with me. Other members can read it here, so it does not work any more. Use the command without a code to get a new one."
+link_code_sent: "I sent you a code in a DM."
+link_code_wrong: "This code is wrong or too old. Use the command without a code on your other account to get a new one."
+link_confirm_desc: |-
+  Fluxer: {0}
+  Discord: {1}
+
+  The Fluxer account has {2:N0} in the wallet, {3:N0} in the bank and {4:N0} XP. The bot adds them to the Discord account and moves the other data, for example your reminders, to-dos and fish. If only one can exist, for example a waifu profile, the one from Discord stays.
+
+  **You cannot undo this.** Both accounts must be yours. If another person gave you this code, that person wants your currency.
+link_confirm_title: "Link these two accounts?"
+link_dm_failed: "I cannot send you a DM. Allow DMs from this server and try again."
+link_done: "The accounts are linked. On Fluxer, it can take a few minutes before you see it everywhere."
+link_one_platform: "This bot is not online on both Discord and Fluxer now, so you cannot link accounts."
+link_owns_club: "Both accounts are in a club, and the Fluxer account owns one. Leave the club on Discord or give the club on Fluxer to another member first."
+link_same_platform: "This code is from an account on the same platform. Send it to me on the other platform."
+link_too_many_tries: "Too many wrong codes. Try again in 10 minutes."
+link_unfinished_game: "The Fluxer account is in a game which is not finished. Try again after the game."

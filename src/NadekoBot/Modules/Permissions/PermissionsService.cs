@@ -6,7 +6,7 @@ using NadekoBot.Db.Models;
 
 namespace NadekoBot.Modules.Permissions.Services;
 
-public class PermissionService : IExecPreCommand, INService
+public class PermissionService : IExecPreCommand, IMemberLinkExecutor, INService
 {
     public int Priority { get; } = 0;
 
@@ -41,6 +41,17 @@ public class PermissionService : IExecPreCommand, INService
                     Permissions = new(x.Permissions)
                 });
         }
+    }
+
+    public Task OnMemberLinkedAsync(ulong fluxerId, ulong discordId)
+    {
+        foreach (var (guildId, cache) in Cache)
+        {
+            if (cache.Permissions.Any(x => x.PrimaryTarget == PrimaryPermissionType.User && x.PrimaryTargetId == fluxerId))
+                Cache.TryRemove(guildId, out _);
+        }
+
+        return Task.CompletedTask;
     }
 
     public PermissionCache GetCacheFor(ulong guildId)

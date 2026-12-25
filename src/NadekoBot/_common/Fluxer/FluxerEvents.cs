@@ -15,7 +15,15 @@ public sealed class FluxerEvents(FluxerJson json)
     private readonly Dictionary<ulong, GuildParts> _guilds = [];
     private readonly HashSet<ulong> _unavailable = [];
     private readonly Dictionary<ulong, JsonObject> _users = [];
+    private readonly HashSet<ulong> _privateChannels = [];
     private (ulong GuildId, TimeSpan Wait)? _refusedMembers;
+    private volatile string? _identify;
+    private volatile string? _presence;
+    private volatile bool _wantsFreshSession;
+
+    /// <summary>The next connection starts a new session instead of the old one, so Discord.Net fills its cache again.</summary>
+    public void ForgetSession()
+        => _wantsFreshSession = true;
 
     /// <summary>Returns the frames for Discord.Net. Only the last one of an event has the sequence number.</summary>
     public IReadOnlyList<string> ToBot(string frame)
@@ -93,7 +101,19 @@ public sealed class FluxerEvents(FluxerJson json)
         if (JsonNode.Parse(frame) is not JsonObject msg || msg["d"] is not JsonObject data)
             return frame;
 
-        switch (msg["op"]?.GetValue<int>())
+        var op = msg["op"]?.GetValue<int>();
+        if (op == 6 && _wantsFreshSession && _identify is { } identify)
+        {
+            // Discord.Net sends the presence only when it changes.
+            if (_presence is not { } presence)
+                return identify;
+
+            var fresh = JsonNode.Parse(identify)!.AsObject();
+            fresh["d"]!["presence"] = JsonNode.Parse(presence);
+            return FluxerJson.Write(fresh);
+        }
+
+        switch (op)
         {
             case 2:
                 if (data["properties"] is JsonObject props)
@@ -126,7 +146,13 @@ public sealed class FluxerEvents(FluxerJson json)
         }
 
         json.ToFluxer(data);
-        return FluxerJson.Write(msg);
+        var text = FluxerJson.Write(msg);
+        if (op == 2)
+            _identify = text;
+        else if (op == 3)
+            _presence = FluxerJson.Write(data);
+
+        return text;
     }
 
     private List<(string, JsonNode?)> TranslateEvent(string type, JsonNode? data)
@@ -205,6 +231,12 @@ public sealed class FluxerEvents(FluxerJson json)
                             channel.TryAdd("guild_id", guildId.DeepClone());
                         return channel;
                     });
+            case "CHANNEL_CREATE":
+                if (d["guild_id"] is null && FluxerJson.TryReadId(d["id"], out var opened))
+                    _privateChannels.Add(opened);
+                return [(type, d)];
+            case "MESSAGE_CREATE":
+                return MessageCreate(d);
             case "GUILD_AUDIT_LOG_ENTRY_CREATE":
                 // Discord.Net cannot read all the actions of Fluxer. The bot uses only the kick.
                 return d["action_type"]?.GetValue<int>() == (int)ActionType.Kick ? [(type, d)] : [];
@@ -220,10 +252,36 @@ public sealed class FluxerEvents(FluxerJson json)
         }
     }
 
+    // Discord.Net drops a private message when its author is not the member that it knows in the channel.
+    // This is so for a member who linked the account in this session, so it must forget the channel first.
+    private List<(string, JsonNode?)> MessageCreate(JsonObject d)
+    {
+        if (d["guild_id"] is null
+            && !IsTrue(d["author"]?["bot"])
+            && FluxerJson.TryReadId(d["author"]?["id"], out var authorId)
+            && FluxerJson.TryReadId(d["channel_id"], out var channelId))
+        {
+            if (FluxerIdMap.IsFluxer(authorId))
+                _privateChannels.Add(channelId);
+            else if (_privateChannels.Remove(channelId))
+            {
+                return
+                [
+                    ("CHANNEL_DELETE", new JsonObject { ["id"] = FluxerJson.Text(channelId), ["type"] = (int)ChannelType.DM }),
+                    ("MESSAGE_CREATE", d)
+                ];
+            }
+        }
+
+        return [("MESSAGE_CREATE", d)];
+    }
+
     private List<(string, JsonNode?)> Ready(JsonObject d)
     {
+        _wantsFreshSession = false;
         _guilds.Clear();
         _unavailable.Clear();
+        _privateChannels.Clear();
         d.TryAdd("application", new JsonObject
         {
             ["id"] = d["user"]?["id"]?.DeepClone(),

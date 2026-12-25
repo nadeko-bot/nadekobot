@@ -61,7 +61,7 @@ public sealed partial class ReplacementPatternStore
         Register("%channel.topic%", static (IMessageChannel ch) => (ch as ITextChannel)?.Topic ?? "-");
     }
 
-    private void WithUsers()
+    private void WithUsers(AccountLinks links)
     {
         Register("%user%", static (IUser user) => user.Mention);
         Register("%user.mention%", static (IUser user) => user.Mention);
@@ -73,8 +73,8 @@ public sealed partial class ReplacementPatternStore
         Register("%user.discrim%", static (IUser user) => user.Discriminator);
         Register("%user.avatar%", static (IUser user) => user.RealAvatarUrl().ToString());
         Register("%user.id%", static (IUser user) => user.Id.ToString());
-        Register("%user.created_time%", static (IUser user) => user.GetCreationDate().ToString("HH:mm"));
-        Register("%user.created_date%", static (IUser user) => user.GetCreationDate().ToString("dd.MM.yyyy"));
+        Register("%user.created_time%", (IUser user) => links.GetCreationDate(user).ToString("HH:mm"));
+        Register("%user.created_date%", (IUser user) => links.GetCreationDate(user).ToString("dd.MM.yyyy"));
         Register("%user.joined_time%", static (IGuildUser user) => user.JoinedAt?.ToString("HH:mm") ?? "??:??");
         Register("%user.joined_date%",
             static (IGuildUser user) => user.JoinedAt?.ToString("dd.MM.yyyy") ?? "??.??.????");
@@ -95,11 +95,11 @@ public sealed partial class ReplacementPatternStore
         Register("%user.id%",
             static (IUser[] users) => string.Join(" ", users.Select(user => user.Id.ToString())));
         Register("%user.created_time%",
-            static (IUser[] users)
-                => string.Join(" ", users.Select(user => user.GetCreationDate().ToString("HH:mm"))));
+            (IUser[] users)
+                => string.Join(" ", users.Select(user => links.GetCreationDate(user).ToString("HH:mm"))));
         Register("%user.created_date%",
-            static (IUser[] users)
-                => string.Join(" ", users.Select(user => user.GetCreationDate().ToString("dd.MM.yyyy"))));
+            (IUser[] users)
+                => string.Join(" ", users.Select(user => links.GetCreationDate(user).ToString("dd.MM.yyyy"))));
         Register("%user.joined_time%",
             static (IUser[] users) => string.Join(" ",
                 users.Select(user => (user as IGuildUser)?.JoinedAt?.ToString("HH:mm") ?? "-")));

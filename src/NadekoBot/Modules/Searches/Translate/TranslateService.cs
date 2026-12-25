@@ -8,7 +8,7 @@ using System.Net;
 
 namespace NadekoBot.Modules.Searches;
 
-public sealed class TranslateService : ITranslateService, IExecNoCommand, IReadyExecutor, INService
+public sealed class TranslateService : ITranslateService, IExecNoCommand, IReadyExecutor, IMemberLinkExecutor, INService
 {
     private readonly IGoogleApiService _google;
     private readonly DbService _db;
@@ -48,6 +48,17 @@ public sealed class TranslateService : ITranslateService, IExecNoCommand, IReady
             _atcs[c.ChannelId] = c.AutoDelete;
             _users[c.ChannelId] = new(c.Users.ToDictionary(x => x.UserId, x => (x.Source.ToLower(), x.Target.ToLower())));
         }
+    }
+
+    public Task OnMemberLinkedAsync(ulong fluxerId, ulong discordId)
+    {
+        foreach (var users in _users.Values)
+        {
+            if (users.TryRemove(fluxerId, out var languages))
+                users.TryAdd(discordId, languages);
+        }
+
+        return Task.CompletedTask;
     }
 
 #nullable enable

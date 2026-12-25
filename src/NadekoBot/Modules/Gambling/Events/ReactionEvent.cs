@@ -23,6 +23,7 @@ public class ReactionEvent : ICurrencyEvent
 
     private readonly Lock _stopLock = new();
     private readonly IMessageSenderService _sender;
+    private readonly AccountLinks _links;
 
     public ReactionEvent(
         DiscordSocketClient client,
@@ -32,6 +33,7 @@ public class ReactionEvent : ICurrencyEvent
         EventOptions opt,
         GamblingConfig config,
         IMessageSenderService sender,
+        AccountLinks links,
         Func<CurrencyEvent.Type, EventOptions, long, EmbedBuilder> embedFunc)
     {
         _client = client;
@@ -41,6 +43,7 @@ public class ReactionEvent : ICurrencyEvent
         _opts = opt;
         _config = config;
         _sender = sender;
+        _links = links;
         _payout = new(cs, opt.Amount, opt.PotSize, new("event", "reaction"));
     }
 
@@ -111,7 +114,7 @@ public class ReactionEvent : ICurrencyEvent
             || emote.Name != r.Emote.Name
             || (r.User.IsSpecified ? r.User.Value : null) is not IGuildUser gu // no unknown users, as they could be bots, or alts
             || gu.IsBot
-            || (DateTime.UtcNow - gu.GetCreationDate()).TotalDays <= MIN_ACCOUNT_AGE_DAYS)
+            || (DateTime.UtcNow - _links.GetCreationDate(gu)).TotalDays <= MIN_ACCOUNT_AGE_DAYS)
             return Task.CompletedTask;
 
         _payout.TryClaim(r.UserId);

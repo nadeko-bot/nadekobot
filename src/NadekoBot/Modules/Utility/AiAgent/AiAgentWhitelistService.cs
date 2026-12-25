@@ -7,7 +7,7 @@ using NadekoBot.Db.Models;
 namespace NadekoBot.Modules.Utility.AiAgent;
 
 // Lets a selfhoster grant agent access without the patronage system.
-public sealed class AiAgentWhitelistService(DbService db, IPubSub pubSub) : INService, IReadyExecutor
+public sealed class AiAgentWhitelistService(DbService db, IPubSub pubSub) : INService, IReadyExecutor, IMemberLinkExecutor
 {
     private static readonly TypedKey<bool> _reloadKey = new("aiagent.whitelist.reload");
 
@@ -21,6 +21,9 @@ public sealed class AiAgentWhitelistService(DbService db, IPubSub pubSub) : INSe
         await pubSub.Sub(_reloadKey, async _ => await ReloadInternalAsync());
         await ReloadInternalAsync();
     }
+
+    public Task OnMemberLinkedAsync(ulong fluxerId, ulong discordId)
+        => ReloadInternalAsync();
 
     public bool IsWhitelisted(AiAgentWhitelistType type, ulong id)
         => GetSet(type).Contains(id);

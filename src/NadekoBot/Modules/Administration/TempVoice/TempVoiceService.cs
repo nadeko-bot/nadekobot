@@ -22,7 +22,7 @@ public sealed class TempVoiceService(
     DiscordSocketClient client,
     ShardData shardData,
     IBotStrings strings,
-    TimeProvider? timeProvider = null) : IReadyExecutor, INService
+    TimeProvider? timeProvider = null) : IReadyExecutor, IMemberLinkExecutor, INService
 {
     public const int MAX_HUBS = 5;
     public const int MAX_CHANNEL_NAME_LENGTH = 100;
@@ -542,6 +542,20 @@ public sealed class TempVoiceService(
     {
         _temps[channelId] = info;
         _owned[(info.GuildId, info.OwnerId)] = channelId;
+    }
+
+    public Task OnMemberLinkedAsync(ulong fluxerId, ulong discordId)
+    {
+        foreach (var (channelId, info) in _temps)
+        {
+            if (info.OwnerId != fluxerId)
+                continue;
+
+            _owned.TryRemove((info.GuildId, fluxerId), out _);
+            TrackTemp(channelId, info with { OwnerId = discordId });
+        }
+
+        return Task.CompletedTask;
     }
 
     private void UntrackTemp(ulong channelId, TempVoiceInfo info)

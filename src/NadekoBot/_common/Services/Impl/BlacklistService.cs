@@ -7,10 +7,10 @@ using System.Collections.Frozen;
 
 namespace NadekoBot.Modules.Permissions.Services;
 
-public sealed class BlacklistService : IExecOnMessage, IReadyExecutor, INService
+public sealed class BlacklistService : IExecOnMessage, IReadyExecutor, IMemberLinkExecutor, INService
 {
     public int Priority
-        => int.MaxValue;
+        => int.MaxValue - 1;
 
     private readonly DbService _db;
     private readonly IPubSub _pubSub;
@@ -41,6 +41,9 @@ public sealed class BlacklistService : IExecOnMessage, IReadyExecutor, INService
     {
         await Reload(false);
     }
+
+    public Task OnMemberLinkedAsync(ulong fluxerId, ulong discordId)
+        => Reload(false);
 
     private ValueTask OnReload(BlacklistEntry[] newBlacklist)
     {

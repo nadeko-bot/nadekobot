@@ -14,6 +14,12 @@ public sealed class PlatformClients
             _discord = client;
     }
 
+    public bool HasBoth
+        => _discord?.CurrentUser is not null && _fluxer?.CurrentUser is not null;
+
+    public IUser? GetBot(BotPlatform platform)
+        => (platform == BotPlatform.Fluxer ? _fluxer : _discord)?.CurrentUser;
+
     /// <summary>The accounts of the bot itself. They keep the fees, so decay and leaderboards skip them.</summary>
     public IReadOnlyList<ulong> BotIds
         => new[] { _discord, _fluxer }

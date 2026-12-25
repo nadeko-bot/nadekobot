@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace NadekoBot.Modules.Owner.Services;
 
-public sealed class SelfService : IExecNoCommand, IReadyExecutor, INService
+public sealed class SelfService : IExecNoCommand, IReadyExecutor, IMemberLinkExecutor, INService
 {
     private readonly CommandHandler _cmdHandler;
     private readonly DbService _db;
@@ -182,6 +182,10 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, INService
         return uow.Set<AutoCommand>().AsNoTracking().Where(x => x.Interval >= 5).OrderBy(x => x.Id).ToList();
     }
 
+    // The author of a message has the Discord id now, and the old channel would not match it.
+    public Task OnMemberLinkedAsync(ulong fluxerId, ulong discordId)
+        => ownerChannels.ContainsKey(fluxerId) ? LoadOwnerChannels() : Task.CompletedTask;
+
     private async Task LoadOwnerChannels()
     {
         var channels = await _creds.OwnerIds.Select(async id =>
@@ -189,7 +193,10 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, INService
                 try
                 {
                     // Fluxer does not send the members at startup, so the owner may not be in the cache.
-                    var user = _shardData.IsFluxer ? await _clients.GetUserAsync(id) : _client.GetUser(id);
+                    // A linked owner has a Discord id, and that side can be off.
+                    var user = _shardData.IsFluxer
+                        ? await _clients.GetUserAsync(id) ?? await _client.Rest.GetUserAsync(id)
+                        : _client.GetUser(id);
                     if (user is null)
                         return null;
 

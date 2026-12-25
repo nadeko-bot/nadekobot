@@ -283,6 +283,9 @@ public sealed class ServerDataTests
                     DROP TABLE SavedGame;
                     DROP TABLE AnimalRaceEntry;
                     DROP TABLE UserTimezone;
+                    DELETE FROM __ServerExportIndex WHERE TableName = 'LinkedAccount';
+                    DROP TABLE LinkedAccount;
+                    DROP TABLE FluxerServer;
                     DELETE FROM __EFMigrationsHistory;
                     INSERT INTO __EFMigrationsHistory VALUES ('20261009084103_reminder-user-guild-index', '9.0.1');
                     """);

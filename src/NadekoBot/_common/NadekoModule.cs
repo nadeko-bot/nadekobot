@@ -21,6 +21,8 @@ public abstract class NadekoModule : ModuleBase
     public IMessageSenderService _sender { get; set; }
     public IntentState Intents { get; set; }
 
+    private static readonly ConcurrentDictionary<(ulong UserId, ulong ChannelId), CancellationTokenSource> _typedPrompts = new();
+
     protected string prefix
         => _cmdHandler.GetPrefix(ctx.Guild);
 
@@ -44,6 +46,10 @@ public abstract class NadekoModule : ModuleBase
     public async Task<bool> PromptUserConfirmAsync(EmbedBuilder embed)
     {
         embed.WithPendingColor();
+
+        // Fluxer has no buttons.
+        if (FluxerIdMap.IsFluxer(ctx.Client.CurrentUser.Id))
+            return await PromptTypedConfirmInternalAsync(embed);
 
         var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -81,13 +87,46 @@ public abstract class NadekoModule : ModuleBase
         return tcs.Task.Result;
     }
 
+    private async Task<bool> PromptTypedConfirmInternalAsync(EmbedBuilder embed)
+    {
+        // The answer does not name its question, so only the newest question of the member stays open.
+        var key = (ctx.User.Id, ctx.Channel.Id);
+        var cancel = new CancellationTokenSource();
+        _typedPrompts.AddOrUpdate(key,
+            static (_, x) => x,
+            static (_, old, x) =>
+            {
+                old.Cancel();
+                return x;
+            },
+            cancel);
+        try
+        {
+            await Response().Embed(embed.WithFooter(GetText(strs.prompt_type_yes))).SendAsync();
+            var answer = await GetUserInputAsync(ctx.User.Id,
+                ctx.Channel.Id,
+                static x => x.Trim().ToLowerInvariant() is "yes" or "no",
+                30_000,
+                cancel.Token,
+                allowDm: true);
+
+            return !cancel.IsCancellationRequested
+                   && string.Equals(answer?.Trim(), "yes", StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            _typedPrompts.TryRemove(new(key, cancel));
+        }
+    }
+
     // TypeConverter typeConverter = TypeDescriptor.GetConverter(propType); ?
     public async Task<string> GetUserInputAsync(
         ulong userId,
         ulong channelId,
         Func<string, bool> validate = null,
         int timeoutMs = 10000,
-        CancellationToken cancel = default)
+        CancellationToken cancel = default,
+        bool allowDm = false)
     {
         var userInputTask = new TaskCompletionSource<string>();
         var dsc = (DiscordSocketClient)ctx.Client;
@@ -111,7 +150,7 @@ public abstract class NadekoModule : ModuleBase
             _ = Task.Run(() =>
             {
                 if (arg is not SocketUserMessage userMsg
-                    || userMsg.Channel is not ITextChannel
+                    || !(userMsg.Channel is ITextChannel || (allowDm && userMsg.Channel is IDMChannel))
                     || userMsg.Author.Id != userId
                     || userMsg.Channel.Id != channelId)
                     return Task.CompletedTask;
@@ -120,7 +159,8 @@ public abstract class NadekoModule : ModuleBase
                 if (input is null || (validate is not null && !validate(input)))
                     return Task.CompletedTask;
 
-                if (userInputTask.TrySetResult(input))
+                // The bot cannot delete the message of the other person in a DM.
+                if (userInputTask.TrySetResult(input) && userMsg.Channel is ITextChannel)
                     userMsg.DeleteAfter(1);
 
                 return Task.CompletedTask;

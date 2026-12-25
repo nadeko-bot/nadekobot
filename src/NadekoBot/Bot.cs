@@ -43,6 +43,11 @@ public sealed class Bot : IBot
     // With a second platform in the program, a failure on this side must not stop the other one.
     private readonly bool _exitsOnFailure;
 
+    private readonly FluxerInstance _fluxer;
+
+    /// <summary>One list for both sides.</summary>
+    public AccountLinks Links { get; }
+
     private readonly TaskCompletionSource _servicesLoaded = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     // A host which read the application's flags passes the privileged intents which Discord allows; null asks for all.
@@ -67,7 +72,10 @@ public sealed class Bot : IBot
 
     /// <summary>The Fluxer side. Without a Discord side it does all the work of the program.</summary>
     public static Bot CreateFluxer(BotCredsProvider credsProvider, FluxerInstance instance, Bot main)
-        => new(0, new FluxerCredsProvider(credsProvider), null, null, false, main is null, instance, main);
+    {
+        var links = main?.Links ?? new AccountLinks();
+        return new(0, new FluxerCredsProvider(credsProvider, links), null, null, false, main is null, instance, main, links);
+    }
 
     public static BotCredsProvider CreateCredsProvider(int shardId, int? totalShards, bool supportsFluxer)
     {
@@ -87,8 +95,11 @@ public sealed class Bot : IBot
         bool exitsOnRefusedIntents,
         bool exitsOnFailure = true,
         FluxerInstance fluxer = null,
-        Bot main = null)
+        Bot main = null,
+        AccountLinks links = null)
     {
+        Links = links ?? new AccountLinks();
+        _fluxer = fluxer;
         _configureServices = configureServices;
         ShardId = shardId;
         _credsProvider = credsProvider;
@@ -146,7 +157,7 @@ public sealed class Bot : IBot
         };
 
         if (fluxer is not null)
-            FluxerClient.Apply(config, fluxer);
+            FluxerClient.Apply(config, fluxer, Links);
 
         Client = new(config);
 
@@ -188,6 +199,7 @@ public sealed class Bot : IBot
         svcs.AddSingleton(new BotPolicy(false));
         svcs.AddSingleton(Intents);
         svcs.AddSingleton(_shard);
+        svcs.AddSingleton(Links);
 
         svcs.AddSingleton(_main?.Services.GetRequiredService<PlatformClients>() ?? new PlatformClients());
 
@@ -309,6 +321,9 @@ public sealed class Bot : IBot
             {
                 // Discord.Net knows only the format of a Discord token.
                 await Client.LoginAsync(TokenType.Bot, token, validateToken: !_shard.IsFluxer);
+                if (_fluxer is not null && !await IsKnownFluxerServerAsync())
+                    return false;
+
                 await Client.StartAsync();
                 break;
             }
@@ -317,6 +332,12 @@ public sealed class Bot : IBot
                 LoginErrorHandler.Handle(ex, _shard.Platform);
                 if (_exitsOnFailure)
                     Helpers.ReadErrorAndExit(ex is HttpException ? 101 : 5);
+
+                if (ex is HttpException { HttpCode: HttpStatusCode.Unauthorized })
+                {
+                    LogStaysOff();
+                    return false;
+                }
 
                 Log.Warning("The bot tries to log in to {Platform} again in {Delay}", _shard.Platform, delay);
                 await Task.Delay(delay);
@@ -332,7 +353,7 @@ public sealed class Bot : IBot
             if (_exitsOnFailure)
                 Helpers.ReadErrorAndExit(101);
 
-            Log.Error("The bot stays off on {Platform} until you correct the token in creds.yml and restart it", _shard.Platform);
+            LogStaysOff();
             return false;
         }
 
@@ -342,6 +363,27 @@ public sealed class Bot : IBot
         // _ = Client.SetStatusAsync(UserStatus.Online);
         Log.Information("Shard {ShardId} logged in", Client.ShardId);
         return true;
+    }
+
+    private void LogStaysOff()
+        => Log.Error("The bot stays off on {Platform} until you correct the token in creds.yml and restart it", _shard.Platform);
+
+    private async Task<bool> IsKnownFluxerServerAsync()
+    {
+        var application = await Client.GetApplicationInfoAsync();
+        if (await FluxerServers.FindConflictAsync(_db, _fluxer.WebApp, application.Id) is not { } known)
+            return true;
+
+        Log.Error("The database has the data of the Fluxer server {KnownServer}, but the server at fluxer.url in creds.yml is {NewServer}. "
+                  + "The ids belong to other people there, so the bot stays off on Fluxer. "
+                  + "Put the old address back, or use a new database",
+            known,
+            _fluxer.WebApp);
+        await Client.LogoutAsync();
+        if (_exitsOnFailure)
+            Helpers.ReadErrorAndExit(5);
+
+        return false;
     }
 
     private static readonly TimeSpan _firstLoginDelay = TimeSpan.FromSeconds(15);
@@ -367,15 +409,20 @@ public sealed class Bot : IBot
         if (ShardId == 0 && _main is null)
             await _db.SetupAsync();
 
-        var startTime = Stopwatch.GetTimestamp();
-
-        var loginTask = LoginAsync(_creds.Token);
-        var servicesTask = Task.Run(async () =>
+        if (_fluxer is not null)
         {
             // The database must be ready, and both sides write the same config files when they load.
             if (_main is not null)
                 await _main._servicesLoaded.Task;
 
+            await Links.LoadAsync(_db);
+        }
+
+        var startTime = Stopwatch.GetTimestamp();
+
+        var loginTask = LoginAsync(_creds.Token);
+        var servicesTask = Task.Run(async () =>
+        {
             Log.Information("Shard {ShardId} loading services...", ShardId);
             await AddServices();
 
@@ -469,6 +516,12 @@ public sealed class Bot : IBot
     private Task Client_Log(LogMessage arg)
     {
         if (arg.Message?.Contains("unknown dispatch", StringComparison.InvariantCultureIgnoreCase) ?? false)
+            return Task.CompletedTask;
+
+        // Discord.Net throws this after it removed the private channel of a newly linked member (see FluxerEvents).
+        if (_shard.IsFluxer
+            && arg.Exception is NotImplementedException
+            && arg.Message?.Contains("(CHANNEL_DELETE)", StringComparison.Ordinal) == true)
             return Task.CompletedTask;
 
         if (GatewayClose.CodeOf(arg.Exception) == SelfHostIntents.DISALLOWED_INTENTS_CLOSE_CODE)

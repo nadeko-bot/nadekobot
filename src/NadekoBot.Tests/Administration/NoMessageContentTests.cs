@@ -9,6 +9,7 @@ using LinqToDB;
 using LinqToDB.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using NadekoBot.Common;
+using NadekoBot.Common.Fluxer;
 using NadekoBot.Db.Models;
 using NadekoBot.Modules.Administration;
 using NadekoBot.Modules.Administration.Services;
@@ -67,7 +68,8 @@ public sealed class NoMessageContentTests
             null!,
             Substitute.For<INotifySubscriber>(),
             new ShardData(1, 0),
-            intents);
+            intents,
+            new AccountLinks());
 
         var punished = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         svc.OnAntiProtectionTriggered += (_, type, _) =>

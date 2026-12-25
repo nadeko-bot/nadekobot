@@ -484,6 +484,19 @@ namespace NadekoBot.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "FluxerServer",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "INTEGER", nullable: false),
+                    Address = table.Column<string>(type: "TEXT", nullable: false),
+                    ApplicationId = table.Column<ulong>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FluxerServer", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "FollowedStream",
                 columns: table => new
                 {
@@ -707,6 +720,20 @@ namespace NadekoBot.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_LineUpUser", x => new { x.GuildId, x.ChannelId, x.UserId });
+                });
+
+            migrationBuilder.CreateTable(
+                name: "LinkedAccount",
+                columns: table => new
+                {
+                    FluxerUserId = table.Column<ulong>(type: "INTEGER", nullable: false),
+                    DiscordUserId = table.Column<ulong>(type: "INTEGER", nullable: false),
+                    DateAdded = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    IsSettled = table.Column<bool>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_LinkedAccount", x => x.FluxerUserId);
                 });
 
             migrationBuilder.CreateTable(
@@ -2447,6 +2474,12 @@ namespace NadekoBot.Migrations
                 columns: new[] { "GuildId", "ChannelId", "DateAdded" });
 
             migrationBuilder.CreateIndex(
+                name: "IX_LinkedAccount_DiscordUserId",
+                table: "LinkedAccount",
+                column: "DiscordUserId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_LinkFix_GuildId_OldDomain",
                 table: "LinkFix",
                 columns: new[] { "GuildId", "OldDomain" },
@@ -3091,6 +3124,9 @@ namespace NadekoBot.Migrations
                 name: "FlagTranslateChannel");
 
             migrationBuilder.DropTable(
+                name: "FluxerServer");
+
+            migrationBuilder.DropTable(
                 name: "FollowedStream");
 
             migrationBuilder.DropTable(
@@ -3122,6 +3158,9 @@ namespace NadekoBot.Migrations
 
             migrationBuilder.DropTable(
                 name: "LineUpUser");
+
+            migrationBuilder.DropTable(
+                name: "LinkedAccount");
 
             migrationBuilder.DropTable(
                 name: "LinkFix");

@@ -13,7 +13,7 @@ public enum MuteType
     All
 }
 
-public sealed class MuteService : INService, IReadyExecutor
+public sealed class MuteService : INService, IReadyExecutor, IMemberLinkExecutor
 {
     private const string DEFAULT_MUTE_ROLE_NAME = "nadeko-mute";
 
@@ -51,6 +51,17 @@ public sealed class MuteService : INService, IReadyExecutor
         UserMuted += OnUserMuted;
         UserUnmuted += OnUserUnmuted;
         _client.UserUnbanned += OnUserUnbanned;
+    }
+
+    public Task OnMemberLinkedAsync(ulong fluxerId, ulong discordId)
+    {
+        foreach (var muted in _mutedUsers.Values)
+        {
+            if (muted.TryRemove(fluxerId))
+                muted.Add(discordId);
+        }
+
+        return Task.CompletedTask;
     }
 
     private Task OnUserUnbanned(SocketUser user, SocketGuild guild)

@@ -53,6 +53,13 @@ public sealed class StatsService : IStatsService, IReadyExecutor, INService
         _client.MessageReceived += _ => Task.FromResult(Interlocked.Increment(ref messageCounter));
         cmdHandler.CommandExecuted += (_, _) => Task.FromResult(Interlocked.Increment(ref commandsRan));
 
+        // A new session makes each server available again, and the handler below counts it a second time.
+        _client.Ready += () =>
+        {
+            InitializeChannelCount();
+            return Task.CompletedTask;
+        };
+
         _client.ChannelCreated += c =>
         {
             if (c is IVoiceChannel)

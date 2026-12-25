@@ -91,6 +91,32 @@ public sealed class UserPurgeTests
             }
         }
 
+        // A new column with the id of a member needs a rule for linked accounts.
+        var idName = new System.Text.RegularExpressions.Regex("(User|Owner|Author|Other|Manager|Member|Moderator|Creator)Id$|ItemId$|TargetId$");
+        foreach (var (table, props) in entities)
+        {
+            foreach (var p in props.Where(p => (Nullable.GetUnderlyingType(p.ClrType) ?? p.ClrType) == typeof(ulong)))
+            {
+                var column = p.GetColumnName();
+                var key = $"{table}.{column}";
+                if (idName.IsMatch(column) && !UserMergeRules.NotMerged.ContainsKey(key))
+                    Assert.That(UserMergeRules.All.Count(r => r.Table == table && r.UserColumn == column), Is.EqualTo(1), key);
+            }
+        }
+
+        // The merge deletes a row only when it breaks a unique key, so each rule must name the key.
+        foreach (var rule in UserMergeRules.All)
+        {
+            var type = ctx.Model.GetEntityTypes().First(e => e.GetTableName() == rule.Table);
+            var column = type.GetProperties().Single(p => p.GetColumnName() == rule.UserColumn);
+            var keys = type.GetKeys().Select(static k => k.Properties)
+                .Concat(type.GetIndexes().Where(static i => i.IsUnique).Select(static i => i.Properties))
+                .Where(k => k.Contains(column))
+                .Select(k => k.Where(p => p != column).Select(static p => p.GetColumnName()).Order());
+            foreach (var key in keys)
+                Assert.That(rule.Key?.Order(), Is.EqualTo(key), $"{rule.Table}.{rule.UserColumn}");
+        }
+
         foreach (var key in UserDataColumns.Kept.Keys)
         {
             var parts = key.Split('.');
