@@ -132,6 +132,15 @@ public sealed class NadekoExpressions(IBotCreds creds, IHttpClientFactory client
             return;
         }
 
+        if (matches.Length > 1 && !HasButtons)
+        {
+            var picked = await PickExprInternalAsync(strs.expr_edit_select, matches);
+            if (picked is null)
+                return;
+
+            matches = [picked];
+        }
+
         if (matches.Length == 1)
         {
             var ex = await _service.EditAsync(ctx.Guild?.Id, matches[0].Id, message);
@@ -386,6 +395,11 @@ public sealed class NadekoExpressions(IBotCreds creds, IHttpClientFactory client
         await ExprDeleteByInputInternalAsync(input);
     }
 
+    private Task<NadekoExpression> PickExprInternalAsync(LocStr title, NadekoExpression[] matches)
+        => PickTypedAsync(GetText(title),
+            matches,
+            x => $"`#{(kwum)x.Id}` {x.Trigger.TrimTo(40)}: {x.Response.TrimTo(80)}");
+
     private async Task ExprDeleteByInputInternalAsync(string input)
     {
         if (string.IsNullOrWhiteSpace(input))
@@ -409,6 +423,15 @@ public sealed class NadekoExpressions(IBotCreds creds, IHttpClientFactory client
         {
             await Response().Error(strs.expr_no_found).SendAsync();
             return;
+        }
+
+        if (matches.Length > 1 && !HasButtons)
+        {
+            var picked = await PickExprInternalAsync(strs.expr_delete_select, matches);
+            if (picked is null)
+                return;
+
+            matches = [picked];
         }
 
         if (matches.Length == 1)
@@ -609,9 +632,9 @@ public sealed class NadekoExpressions(IBotCreds creds, IHttpClientFactory client
         _ = ctx.Channel.TriggerTypingAsync();
 
         var serialized = _service.ExportExpressions(ctx.Guild?.Id);
-        await using var stream = await serialized.ToStream();
+        await using var stream = await FluxerLinks.WriteFile(serialized, ctx.Channel.Id).ToStream();
         await ctx.User.SendFileAsync(stream,
-            $"exprs-export_{DateTime.UtcNow:yyyy-MM-dd-HH-mm-ss}_{(ctx.Guild?.Id.ToString() ?? "global")}.yml");
+            $"exprs-export_{DateTime.UtcNow:yyyy-MM-dd-HH-mm-ss}_{(ctx.Guild is { } guild ? FluxerIdMap.WithoutPrefix(guild.Id).ToString() : "global")}.yml");
     }
 
     [Cmd]
@@ -645,7 +668,7 @@ public sealed class NadekoExpressions(IBotCreds creds, IHttpClientFactory client
 
             using var client = clientFactory.CreateClient();
             var bytes = await client.GetBytesLimitedAsync(attachment.Url, NadekoExpressionsService.MAX_IMPORT_CHARS);
-            input = bytes is null ? null : Encoding.UTF8.GetString(bytes);
+            input = bytes is null ? null : FluxerLinks.ReadFile(Encoding.UTF8.GetString(bytes), ctx.Channel.Id);
 
             if (string.IsNullOrWhiteSpace(input))
             {

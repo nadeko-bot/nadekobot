@@ -123,7 +123,7 @@ public class GreetService : INService, IReadyExecutor
             return;
         }
 
-        await GreetUsers(conf, channel, item.User);
+        await GreetUsers(conf, channel, await item.User.WithNameAsync(_client));
     }
 
     private void Enqueue(ulong guildId, GreetType type, IUser user)

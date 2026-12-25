@@ -1165,7 +1165,7 @@ public sealed class StarboardService(
             return b is Emote eb && ea.Id == eb.Id;
 
         if (a is Emoji emojiA)
-            return b is Emoji emojiB && emojiA.Name == emojiB.Name;
+            return b is Emoji emojiB && emojiA.Name.WithoutEmojiStyle() == emojiB.Name.WithoutEmojiStyle();
 
         return false;
     }

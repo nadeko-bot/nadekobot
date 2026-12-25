@@ -67,6 +67,13 @@ public sealed partial class ResponseBuilder
         var targetChannel = await InternalResolveChannel() ?? throw new ArgumentNullException(nameof(channel));
         var msgReference = CreateMessageReference(targetChannel);
 
+        // Fluxer has no buttons. Each one which stays has a command that does the same.
+        if (FluxerIdMap.IsFluxer(targetChannel.Id))
+        {
+            inters = null;
+            components = null;
+        }
+
         if (layout is not null)
         {
             return new()

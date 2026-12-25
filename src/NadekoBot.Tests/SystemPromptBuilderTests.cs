@@ -22,7 +22,7 @@ public class SystemPromptBuilderTests
     }
 
     [Test]
-    public void Compose_DefaultPromptsHaveNoPerTurnData_AndPerTurnTokensAreReplaced()
+    public void Compose_ReplacesOnlyPerTurnTokens_AndToolGuidanceIsSortedWithoutBlanksAndDuplicates()
     {
         var snapshot = new PromptSnapshot(DefaultPrompts.Soul, DefaultPrompts.Operator);
 
@@ -39,11 +39,7 @@ public class SystemPromptBuilderTests
         Assert.That(SystemPromptBuilder.HasTurnTokens(withTokens), Is.True);
         Assert.That(SystemPromptBuilder.Compose(withTokens, "Nadeko", 42, [], new TurnTokens("Guild", "general", "Bob")),
             Does.StartWith("Hi Bob in #general on Guild, I am Nadeko"));
-    }
 
-    [Test]
-    public void CollectToolGuidance_SkipsBlankDeduplicatesAndSorts()
-    {
         Assert.That(SystemPromptBuilder.CollectToolGuidance(new List<IAiTool>()), Is.Empty);
 
         var tools = new List<IAiTool>

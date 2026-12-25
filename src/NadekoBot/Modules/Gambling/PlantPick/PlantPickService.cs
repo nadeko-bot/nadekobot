@@ -254,7 +254,7 @@ public class PlantPickService(
                     }
                 }
             }
-            catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.Forbidden)
+            catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.Forbidden || ex.IsHiddenFluxerChannel(channel))
             {
                 Log.Warning("Turning off currency generation in {GuildId}/{ChannelId}: the bot cannot post there",
                     channel.GuildId,

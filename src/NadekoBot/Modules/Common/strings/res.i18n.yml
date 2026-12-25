@@ -31,6 +31,8 @@ ar:
   perm_prevent: 'الصلاحية رقم #{0} {1} تمنع هذا الإجراء.'
   price: السعر
   prompt_no: لا
+  prompt_type_yes: اكتب "yes" للموافقة أو "no" للرفض خلال 30 ثانية.
+  prompt_type_number: 'اكتب رقمًا من 1 إلى {0} خلال 30 ثانية.'
   prompt_yes: نعم
   redacted_too_long: تم الحذف لأنه طويل جداً.
   response: الاستجابة
@@ -83,6 +85,8 @@ de-DE:
   perm_prevent: 'Berechtigung Nummer #{0} {1} verhindert diese Aktion.'
   price: Preis
   prompt_no: Nein
+  prompt_type_yes: Schreib in den nächsten 30 Sekunden "yes" (ja) oder "no" (nein).
+  prompt_type_number: 'Schreib in den nächsten 30 Sekunden eine Zahl von 1 bis {0}.'
   prompt_yes: Ja
   redacted_too_long: Wurde entfernt da es zu lang ist.
   response: Antwort
@@ -135,6 +139,8 @@ es-ES:
   perm_prevent: 'El permiso número #{0} {1} está impidiendo esta acción.'
   price: Precio
   prompt_no: 'No'
+  prompt_type_yes: Escribe "yes" (sí) o "no" en los próximos 30 segundos.
+  prompt_type_number: 'Escribe un número del 1 al {0} en los próximos 30 segundos.'
   prompt_yes: Sí
   redacted_too_long: Editada porque es muy larga.
   response: Respuesta
@@ -187,6 +193,8 @@ fr-FR:
   perm_prevent: 'Le numéro d''autorisation # {0} {1} empêche cette action.'
   price: Prix
   prompt_no: Non
+  prompt_type_yes: Écris "yes" (oui) ou "no" (non) dans les 30 prochaines secondes.
+  prompt_type_number: 'Écris un nombre de 1 à {0} dans les 30 prochaines secondes.'
   prompt_yes: Oui
   redacted_too_long: Révisé car trop long.
   response: Réponse
@@ -239,6 +247,8 @@ id-ID:
   perm_prevent: 'Izin nomor #{0} {1} mencegah tindakan ini.'
   price: Harga
   prompt_no: Tidak
+  prompt_type_yes: Ketik "yes" atau "no" dalam 30 detik ke depan.
+  prompt_type_number: 'Ketik angka dari 1 sampai {0} dalam 30 detik ke depan.'
   prompt_yes: Ya
   redacted_too_long: Disembunyikan karena terlalu panjang.
   response: Respons
@@ -291,6 +301,8 @@ ja-JP:
   perm_prevent: '権限番号#{0} {1}がこのアクションを妨げています。'
   price: 価格
   prompt_no: いいえ
+  prompt_type_yes: 30秒以内に「yes」(はい)か「no」(いいえ)を入力してください。
+  prompt_type_number: '30秒以内に1から{0}までの数字を入力してください。'
   prompt_yes: はい
   redacted_too_long: 非常に長いので編集されました。
   response: 反応
@@ -343,6 +355,8 @@ ko-KR:
   perm_prevent: '권한 #{0} {1}이(가) 이 동작을 막고 있어요.'
   price: 가격
   prompt_no: 아니요
+  prompt_type_yes: 30초 안에 "yes"(예) 또는 "no"(아니요)를 입력하세요.
+  prompt_type_number: '30초 안에 1부터 {0}까지의 숫자를 입력하세요.'
   prompt_yes: 네
   redacted_too_long: 내용이 너무 길어서 생략되었어요.
   response: 응답
@@ -395,6 +409,8 @@ pl-PL:
   perm_prevent: 'Uprawnienie nr #{0} {1} blokuje tę akcję.'
   price: Cena
   prompt_no: Nie
+  prompt_type_yes: Wpisz "yes" lub "no" w ciągu 30 sekund.
+  prompt_type_number: 'Wpisz liczbę od 1 do {0} w ciągu 30 sekund.'
   prompt_yes: Tak
   redacted_too_long: Ukryto, bo jest za długie.
   response: Odpowiedź
@@ -447,6 +463,8 @@ pt-BR:
   perm_prevent: 'Permissão número #{0} {1} está impedindo essa ação.'
   price: Preço
   prompt_no: Não
+  prompt_type_yes: Digite "yes" (sim) ou "no" (não) nos próximos 30 segundos.
+  prompt_type_number: 'Digite um número de 1 a {0} nos próximos 30 segundos.'
   prompt_yes: Sim
   redacted_too_long: O texto é longo demais.
   response: Resposta
@@ -499,6 +517,8 @@ ru-RU:
   perm_prevent: 'Разрешение {1} под номером {0} предотвращает данное действие.'
   price: Цена
   prompt_no: Нет
+  prompt_type_yes: Напиши "yes" или "no" в течение 30 секунд.
+  prompt_type_number: 'Напиши число от 1 до {0} в течение 30 секунд.'
   prompt_yes: Да
   redacted_too_long: Отредактировано, из-за того, что оно слишком длинное.
   response: Отклик
@@ -551,6 +571,8 @@ sr-Cyrl-RS:
   perm_prevent: 'Дозвола број #{0} {1} спречава ову акцију.'
   price: Цена
   prompt_no: Не
+  prompt_type_yes: Напиши "yes" или "no" у наредних 30 секунди.
+  prompt_type_number: 'Напиши број од 1 до {0} у наредних 30 секунди.'
   prompt_yes: Да
   redacted_too_long: Уклоњено јер је предугачко.
   response: Одговор
@@ -603,6 +625,8 @@ tr-TR:
   perm_prevent: '{0} numaralı {1} izni bu işlemi engelliyor.'
   price: Fiyat
   prompt_no: Hayır
+  prompt_type_yes: Önümüzdeki 30 saniye içinde "yes" veya "no" yaz.
+  prompt_type_number: 'Önümüzdeki 30 saniye içinde 1 ile {0} arasında bir sayı yaz.'
   prompt_yes: Evet
   redacted_too_long: Çok uzun olduğu için gizlendi.
   response: Yanıt
@@ -655,6 +679,8 @@ ts-TS:
   perm_prevent: 'Permission number #{0} {1} is preventing this action.'
   price: Price
   prompt_no: 'No'
+  prompt_type_yes: Type "yes" or "no" in the next 30 seconds. I won't wait forever.
+  prompt_type_number: 'Type a number from 1 to {0} in the next 30 seconds.'
   prompt_yes: 'Yes'
   redacted_too_long: Redacted because it's too long.
   response: Response
@@ -707,6 +733,8 @@ uk-UA:
   perm_prevent: 'Дозвіл #{0} {1} блокує цю дію.'
   price: Ціна
   prompt_no: Ні
+  prompt_type_yes: Напиши "yes" або "no" протягом 30 секунд.
+  prompt_type_number: 'Напиши число від 1 до {0} протягом 30 секунд.'
   prompt_yes: Так
   redacted_too_long: Приховано, бо занадто довге.
   response: Відповідь
@@ -759,6 +787,8 @@ vi-VN:
   perm_prevent: 'Quyền số #{0} {1} đang ngăn hành động này.'
   price: Giá
   prompt_no: Không
+  prompt_type_yes: Hãy gõ "yes" hoặc "no" trong 30 giây tới.
+  prompt_type_number: 'Hãy gõ một số từ 1 đến {0} trong 30 giây tới.'
   prompt_yes: Có
   redacted_too_long: Đã ẩn vì quá dài.
   response: Phản hồi
@@ -811,6 +841,8 @@ zh-CN:
   perm_prevent: '#{0} {1} 阻止了此操作。'
   price: 價格
   prompt_no: 否
+  prompt_type_yes: 请在 30 秒内输入 "yes"（是）或 "no"（否）。
+  prompt_type_number: '请在 30 秒内输入 1 到 {0} 之间的数字。'
   prompt_yes: 是
   redacted_too_long: 訊息太長，已被刪減
   response: 回覆

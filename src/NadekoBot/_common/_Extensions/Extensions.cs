@@ -92,6 +92,10 @@ public static class Extensions
         return false;
     }
 
+    /// <summary>The same emoji can come with and without this extra character for its style.</summary>
+    public static string WithoutEmojiStyle(this string emoji)
+        => emoji.TrimEnd('\uFE0F');
+
     public static IEmote ToIEmote(this string emojiStr)
         => Emote.TryParse(emojiStr, out var maybeEmote) ? maybeEmote : new Emoji(emojiStr);
 

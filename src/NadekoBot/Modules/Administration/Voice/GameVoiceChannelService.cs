@@ -5,6 +5,7 @@ using NadekoBot.Db.Models;
 
 namespace NadekoBot.Modules.Administration.Services;
 
+[DiscordOnly]
 public sealed class GameVoiceChannelService(DiscordSocketClient client, DbService db, ShardData shardData)
     : INService, IReadyExecutor
 {

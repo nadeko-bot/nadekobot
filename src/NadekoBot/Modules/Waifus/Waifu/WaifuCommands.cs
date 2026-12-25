@@ -557,6 +557,13 @@ public partial class Waifus
                 targetName,
                 CurrencyHelper.N(amount, Culture, currSign))));
 
+        if (!HasButtons)
+        {
+            if (await PromptUserConfirmAsync(confirmEmbed))
+                await BuyManagerInternalAsync(amount, targetUserId, targetName);
+            return;
+        }
+
         var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         var confirmBtn = _inter.Create(ctx.User.Id,
@@ -578,6 +585,11 @@ public partial class Waifus
         if (!confirmed)
             return;
 
+        await BuyManagerInternalAsync(amount, targetUserId, targetName);
+    }
+
+    private async Task BuyManagerInternalAsync(long amount, ulong targetUserId, string targetName)
+    {
         var res = await svc.BuyManagerAsync(ctx.User.Id, targetUserId, amount);
 
         await res.Match(
@@ -894,6 +906,19 @@ public partial class Waifus
         if (pending < 1)
         {
             await Response().Error(strs.waifu_no_pending_payout).SendAsync();
+            return;
+        }
+
+        if (!HasButtons)
+        {
+            var embed = CreateEmbed().WithDescription(GetText(strs.waifu_pending_payout(CurrencyHelper.N(pending, Culture, currSign))));
+            if (!await PromptUserConfirmAsync(embed))
+                return;
+
+            var result = await svc.ClaimPayoutAsync(ctx.User.Id);
+            await result.Match(
+                _ => Response().Error(strs.waifu_no_pending_payout).SendAsync(),
+                claimed => Response().Confirm(strs.waifu_payout_claimed(CurrencyHelper.N(claimed.Value, Culture, currSign))).SendAsync());
             return;
         }
 

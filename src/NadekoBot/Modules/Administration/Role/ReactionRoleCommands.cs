@@ -203,6 +203,13 @@ public partial class Administration
             }
 
             var items = entries.ToArray();
+            if (!HasButtons)
+            {
+                if (await PickEntryInternalAsync(strs.rero_select_to_delete, items) is { } picked)
+                    await ReRoRemoveEntryInternalAsync(messageId, picked);
+                return;
+            }
+
             await Response()
                   .Paginated()
                   .Items(items)
@@ -261,6 +268,11 @@ public partial class Administration
                   })
                   .SendAsync();
         }
+
+        private async Task<ReactionRoleV2?> PickEntryInternalAsync(LocStr title, ReactionRoleV2[] entries)
+            => await PickTypedAsync(GetText(title),
+                entries,
+                x => $"{x.Emote} {ctx.Guild.GetRole(x.RoleId)?.Mention ?? x.RoleId.ToString()} | Group {x.Group} | Level Req {x.LevelReq}");
 
         private async Task ReRoRemoveEntryInternalAsync(ulong messageId, ReactionRoleV2 entry)
         {
@@ -403,15 +415,26 @@ public partial class Administration
 
             if (entries.Count == 1)
             {
-                var error = await ReRoEmoteInternalAsync(msg, entries.First(), newEmoteStr, newEmote);
-                if (error is { } err)
-                    await Response().Error(err).SendAsync();
-                else
-                    await ctx.OkAsync();
+                await ChangeEmoteInternalAsync(entries.First());
                 return;
             }
 
             var items = entries.ToArray();
+            if (!HasButtons)
+            {
+                if (await PickEntryInternalAsync(strs.rero_select_to_edit, items) is { } picked)
+                    await ChangeEmoteInternalAsync(picked);
+                return;
+            }
+
+            async Task ChangeEmoteInternalAsync(ReactionRoleV2 entry)
+            {
+                if (await ReRoEmoteInternalAsync(msg, entry, newEmoteStr, newEmote) is { } err)
+                    await Response().Error(err).SendAsync();
+                else
+                    await ctx.OkAsync();
+            }
+
             await Response()
                   .Paginated()
                   .Items(items)

@@ -4,6 +4,7 @@ using System.Reflection;
 
 namespace NadekoBot.Modules.Music.Services;
 
+[DiscordOnly]
 public sealed class AyuVoiceStateService : INService
 {
     // public delegate Task VoiceProxyUpdatedDelegate(ulong guildId, IVoiceProxy proxy);

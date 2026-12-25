@@ -208,9 +208,9 @@ public partial class Searches
             // The titles come from strangers, so the message pings no one.
             var response = Response()
                            .Mentions(AllowedMentions.None)
-                           .Text(YoutubeShortsService.FormatPage(shorts[0], 0, shorts.Count));
+                           .Text(YoutubeShortsService.FormatPage(shorts[0], 0, HasButtons ? shorts.Count : 1));
 
-            if (shorts.Count > 1)
+            if (shorts.Count > 1 && HasButtons)
                 response = response.Components(ShortsButtons.CreatePublic(GetText(strs.shorts_next), result.SessionId, 1));
 
             await response.SendAsync();

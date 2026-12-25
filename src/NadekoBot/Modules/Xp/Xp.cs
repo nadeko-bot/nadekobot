@@ -86,7 +86,7 @@ public partial class Xp : NadekoModule<XpService>
         var (img, fmt) = await _service.GenerateXpImageAsync((IGuildUser)user);
         await using (img)
         {
-            await Response().File(img, $"{ctx.Guild.Id}_{user.Id}_xp.{fmt.FileExtensions.FirstOrDefault()}").NoReply().SendAsync();
+            await Response().File(img, $"xp.{fmt.FileExtensions.FirstOrDefault()}").NoReply().SendAsync();
         }
     }
 
@@ -351,7 +351,7 @@ public partial class Xp : NadekoModule<XpService>
                         .WithDescription(GetText(strs.not_found))
                         .WithErrorColor();
 
-                var (_, item) = items.FirstOrDefault();
+                var (key, item) = items.FirstOrDefault();
 
                 var eb = CreateEmbed()
                     .WithOkColor()
@@ -365,6 +365,12 @@ public partial class Xp : NadekoModule<XpService>
 
                 if (!string.IsNullOrWhiteSpace(item.Desc))
                     eb.AddField(GetText(strs.desc), item.Desc);
+
+                if (!HasButtons)
+                {
+                    var typeName = type == XpShopInputType.Backgrounds ? "bgs" : "frames";
+                    eb.WithFooter($"{prefix}xpshopbuy {typeName} {key}\n{prefix}xpshopuse {typeName} {key}");
+                }
 
                 return eb;
             })

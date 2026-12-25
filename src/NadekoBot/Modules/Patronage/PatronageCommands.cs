@@ -5,6 +5,7 @@ namespace NadekoBot.Modules.Help;
 
 public partial class Help
 {
+    [DiscordOnly]
     [OnlyPublicBot]
     public partial class Patronage : NadekoModule
     {

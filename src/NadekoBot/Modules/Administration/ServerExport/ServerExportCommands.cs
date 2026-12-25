@@ -5,7 +5,9 @@ namespace NadekoBot.Modules.Administration;
 
 public partial class Administration
 {
+    // The file is for NadeKloud, which runs only on Discord.
     [Group]
+    [DiscordOnly]
     public partial class ServerExportCommands : NadekoModule<ServerExportService>
     {
         private const string CONTACT_URL = "https://discord.nadeko.bot";

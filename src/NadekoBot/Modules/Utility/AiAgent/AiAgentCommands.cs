@@ -225,6 +225,12 @@ public partial class Utility
 
             var (embed, components) = BuildPanel(skills);
 
+            if (!HasButtons)
+            {
+                await Response().Embed(embed.WithFooter((string?)null)).SendAsync();
+                return;
+            }
+
             var msg = await Response().Embed(embed).Components(components.Build()).NoReply().SendAsync();
 
             await RunHandlersInternalAsync(handlers, msg, generation);

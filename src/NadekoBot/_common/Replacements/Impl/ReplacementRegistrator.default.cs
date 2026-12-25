@@ -72,7 +72,7 @@ public sealed partial class ReplacementPatternStore
             static (IUser user) => (user is IGuildUser gu ? gu.DisplayName : user.Username).SanitizeAllMentions());
         Register("%user.discrim%", static (IUser user) => user.Discriminator);
         Register("%user.avatar%", static (IUser user) => user.RealAvatarUrl().ToString());
-        Register("%user.id%", static (IUser user) => user.Id.ToString());
+        Register("%user.id%", (IUser user) => links.GetShownId(user).ToString());
         Register("%user.created_time%", (IUser user) => links.GetCreationDate(user).ToString("HH:mm"));
         Register("%user.created_date%", (IUser user) => links.GetCreationDate(user).ToString("dd.MM.yyyy"));
         Register("%user.joined_time%", static (IGuildUser user) => user.JoinedAt?.ToString("HH:mm") ?? "??:??");
@@ -93,7 +93,7 @@ public sealed partial class ReplacementPatternStore
             static (IUser[] users)
                 => string.Join(" ", users.Select(user => user.RealAvatarUrl().ToString())));
         Register("%user.id%",
-            static (IUser[] users) => string.Join(" ", users.Select(user => user.Id.ToString())));
+            (IUser[] users) => string.Join(" ", users.Select(user => links.GetShownId(user).ToString())));
         Register("%user.created_time%",
             (IUser[] users)
                 => string.Join(" ", users.Select(user => links.GetCreationDate(user).ToString("HH:mm"))));

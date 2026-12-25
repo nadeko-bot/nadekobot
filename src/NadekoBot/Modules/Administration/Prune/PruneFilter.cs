@@ -34,7 +34,7 @@ public sealed record PruneFilter(
         if (Embeds && msg.Embeds.Count == 0)
             return false;
 
-        if (Invites && !content.IsDiscordInvite())
+        if (Invites && !FluxerLinks.HasInvite(content, msg.Channel?.Id ?? 0))
             return false;
 
         if (Pings && msg.MentionedUserIds.Count == 0 && msg.MentionedRoleIds.Count == 0 && !msg.MentionedEveryone)

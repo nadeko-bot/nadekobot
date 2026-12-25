@@ -7,6 +7,7 @@ namespace NadekoBot.Modules.Owner;
 public partial class Owner(VoteRewardService vrs, IPatronageService ps) : NadekoModule
 {
     [Cmd]
+    [DiscordOnly]
     public async Task VoteFeed()
     {
         vrs.SetVoiceChannel(ctx.Channel);
@@ -14,6 +15,7 @@ public partial class Owner(VoteRewardService vrs, IPatronageService ps) : Nadeko
     }
 
     [Cmd]
+    [DiscordOnly]
     public async Task PatronAdd(long cents, ulong userId)
     {
         if (!ps.IsEnabled)

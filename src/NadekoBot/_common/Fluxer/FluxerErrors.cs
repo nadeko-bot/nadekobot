@@ -29,10 +29,12 @@ public static class FluxerErrors
             ["MAX_EMOJIS"] = (30008, null),
             ["MAX_REACTIONS"] = (30010, null),
             ["FILE_SIZE_TOO_LARGE"] = (40005, HttpStatusCode.RequestEntityTooLarge),
+            ["MESSAGE_ALREADY_CROSSPOSTED"] = (40033, null),
             ["CANNOT_EXECUTE_ON_DM"] = (50003, null),
             ["CANNOT_EDIT_OTHER_USER_MESSAGE"] = (50005, null),
             ["CANNOT_SEND_EMPTY_MESSAGE"] = (50006, null),
-            ["INVALID_FORM_BODY"] = (50035, null)
+            ["INVALID_FORM_BODY"] = (50035, null),
+            ["TWO_FACTOR_REQUIRED"] = (60003, HttpStatusCode.Forbidden)
         }.ToFrozenDictionary(StringComparer.Ordinal);
 
     public static string? CodeOf(JsonNode? body)

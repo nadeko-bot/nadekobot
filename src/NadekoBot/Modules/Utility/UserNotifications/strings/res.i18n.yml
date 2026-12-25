@@ -5,6 +5,10 @@ ar:
   user_notify_enable_all: تفعيل الكل
   user_notify_disable_all: تعطيل الكل
   user_notify_hint: 'استخدم {0}notify لإيقاف ''{1}'' أو إشعارات الرسائل الخاصة الأخرى.'
+  user_notify_typed: 'اكتب {0}notify مع رقم لتشغيل إشعار أو إيقافه. اكتب {0}notify all disable لإيقاف جميع الإشعارات.'
+  user_notify_bad_number: 'اكتب رقمًا من 1 إلى {0}.'
+  user_notify_all_on: جميع إشعارات الرسائل الخاصة مفعّلة.
+  user_notify_all_off: جميع إشعارات الرسائل الخاصة متوقفة.
 
 de-DE:
   user_notify_title: DM-Benachrichtigungseinstellungen
@@ -13,6 +17,10 @@ de-DE:
   user_notify_enable_all: Alle aktivieren
   user_notify_disable_all: Alle deaktivieren
   user_notify_hint: 'Nutze {0}notify, um ''{1}'' oder andere DM-Benachrichtigungen abzuschalten.'
+  user_notify_typed: 'Schreib {0}notify und eine Nummer, um eine Benachrichtigung ein- oder auszuschalten. Schreib {0}notify all disable, um alle auszuschalten.'
+  user_notify_bad_number: 'Schreib eine Zahl von 1 bis {0}.'
+  user_notify_all_on: Alle DM-Benachrichtigungen sind eingeschaltet.
+  user_notify_all_off: Alle DM-Benachrichtigungen sind ausgeschaltet.
 
 es-ES:
   user_notify_title: Configuración de notificaciones por MD
@@ -21,6 +29,10 @@ es-ES:
   user_notify_enable_all: Activar todo
   user_notify_disable_all: Desactivar todo
   user_notify_hint: 'Usa {0}notify para desactivar ''{1}'' u otras notificaciones por MD.'
+  user_notify_typed: 'Escribe {0}notify y un número para activar o desactivar una notificación. Escribe {0}notify all disable para desactivarlas todas.'
+  user_notify_bad_number: 'Escribe un número del 1 al {0}.'
+  user_notify_all_on: Todas las notificaciones por MD están activadas.
+  user_notify_all_off: Todas las notificaciones por MD están desactivadas.
 
 fr-FR:
   user_notify_title: Paramètres de notifications DM
@@ -29,6 +41,10 @@ fr-FR:
   user_notify_enable_all: Tout activer
   user_notify_disable_all: Tout désactiver
   user_notify_hint: 'Utilise {0}notify pour désactiver ''{1}'' ou d''autres notifications par MP.'
+  user_notify_typed: 'Écris {0}notify et un numéro pour activer ou désactiver une notification. Écris {0}notify all disable pour les désactiver toutes.'
+  user_notify_bad_number: 'Écris un nombre de 1 à {0}.'
+  user_notify_all_on: Toutes les notifications par MP sont activées.
+  user_notify_all_off: Toutes les notifications par MP sont désactivées.
 
 id-ID:
   user_notify_title: Pengaturan Notifikasi DM
@@ -37,6 +53,10 @@ id-ID:
   user_notify_enable_all: Aktifkan Semua
   user_notify_disable_all: Nonaktifkan Semua
   user_notify_hint: 'Gunakan {0}notify untuk mematikan ''{1}'' atau notifikasi DM lainnya.'
+  user_notify_typed: 'Ketik {0}notify dan sebuah angka untuk mengaktifkan atau menonaktifkan notifikasi. Ketik {0}notify all disable untuk menonaktifkan semuanya.'
+  user_notify_bad_number: 'Ketik angka dari 1 sampai {0}.'
+  user_notify_all_on: Semua notifikasi DM aktif.
+  user_notify_all_off: Semua notifikasi DM nonaktif.
 
 ja-JP:
   user_notify_title: DM通知設定
@@ -45,6 +65,10 @@ ja-JP:
   user_notify_enable_all: すべて有効
   user_notify_disable_all: すべて無効
   user_notify_hint: '{0}notify で ''{1}'' などの DM 通知をオフにできます。'
+  user_notify_typed: '{0}notify と番号を入力すると、通知のオン/オフを切り替えられます。{0}notify all disable と入力すると、すべての通知がオフになります。'
+  user_notify_bad_number: '1から{0}までの数字を入力してください。'
+  user_notify_all_on: すべてのDM通知がオンです。
+  user_notify_all_off: すべてのDM通知がオフです。
 
 ko-KR:
   user_notify_title: DM 알림 설정
@@ -53,6 +77,10 @@ ko-KR:
   user_notify_enable_all: 모두 켜기
   user_notify_disable_all: 모두 끄기
   user_notify_hint: '{0}notify 명령어로 ''{1}'' 또는 다른 DM 알림을 끌 수 있어요.'
+  user_notify_typed: '{0}notify와 번호를 입력하면 알림을 켜거나 끌 수 있어요. {0}notify all disable을 입력하면 모든 알림이 꺼져요.'
+  user_notify_bad_number: '1부터 {0}까지의 숫자를 입력하세요.'
+  user_notify_all_on: 모든 DM 알림이 켜져 있어요.
+  user_notify_all_off: 모든 DM 알림이 꺼져 있어요.
 
 pl-PL:
   user_notify_title: Ustawienia powiadomień DM
@@ -61,6 +89,10 @@ pl-PL:
   user_notify_enable_all: Włącz wszystkie
   user_notify_disable_all: Wyłącz wszystkie
   user_notify_hint: 'Użyj {0}notify, aby wyłączyć ''{1}'' lub inne powiadomienia w DM.'
+  user_notify_typed: 'Wpisz {0}notify i numer, aby włączyć lub wyłączyć powiadomienie. Wpisz {0}notify all disable, aby wyłączyć wszystkie.'
+  user_notify_bad_number: 'Wpisz liczbę od 1 do {0}.'
+  user_notify_all_on: Wszystkie powiadomienia DM są włączone.
+  user_notify_all_off: Wszystkie powiadomienia DM są wyłączone.
 
 pt-BR:
   user_notify_title: Configurações de notificação por DM
@@ -69,6 +101,10 @@ pt-BR:
   user_notify_enable_all: Ativar tudo
   user_notify_disable_all: Desativar tudo
   user_notify_hint: 'Use {0}notify para desativar ''{1}'' ou outras notificações por DM.'
+  user_notify_typed: 'Digite {0}notify e um número para ativar ou desativar uma notificação. Digite {0}notify all disable para desativar todas.'
+  user_notify_bad_number: 'Digite um número de 1 a {0}.'
+  user_notify_all_on: Todas as notificações por DM estão ativadas.
+  user_notify_all_off: Todas as notificações por DM estão desativadas.
 
 ru-RU:
   user_notify_title: Настройки уведомлений в ЛС
@@ -77,6 +113,10 @@ ru-RU:
   user_notify_enable_all: Включить все
   user_notify_disable_all: Отключить все
   user_notify_hint: 'Используй {0}notify, чтобы отключить ''{1}'' или другие уведомления в ЛС.'
+  user_notify_typed: 'Напиши {0}notify и номер, чтобы включить или выключить уведомление. Напиши {0}notify all disable, чтобы выключить все уведомления.'
+  user_notify_bad_number: 'Напиши число от 1 до {0}.'
+  user_notify_all_on: Все уведомления в ЛС включены.
+  user_notify_all_off: Все уведомления в ЛС выключены.
 
 sr-Cyrl-RS:
   user_notify_title: Подешавања обавештења у ПП
@@ -85,6 +125,10 @@ sr-Cyrl-RS:
   user_notify_enable_all: Укључи све
   user_notify_disable_all: Искључи све
   user_notify_hint: 'Користи {0}notify да искључиш ''{1}'' или друга ДМ обавештења.'
+  user_notify_typed: 'Напиши {0}notify и број да укључиш или искључиш обавештење. Напиши {0}notify all disable да искључиш сва обавештења.'
+  user_notify_bad_number: 'Напиши број од 1 до {0}.'
+  user_notify_all_on: Сва DM обавештења су укључена.
+  user_notify_all_off: Сва DM обавештења су искључена.
 
 tr-TR:
   user_notify_title: DM Bildirim Ayarları
@@ -93,6 +137,10 @@ tr-TR:
   user_notify_enable_all: Hepsini Aç
   user_notify_disable_all: Hepsini Kapat
   user_notify_hint: '''{1}'' veya diğer DM bildirimlerini kapatmak için {0}notify komutunu kullan.'
+  user_notify_typed: 'Bir bildirimi açmak veya kapatmak için {0}notify ve bir sayı yaz. Hepsini kapatmak için {0}notify all disable yaz.'
+  user_notify_bad_number: '1 ile {0} arasında bir sayı yaz.'
+  user_notify_all_on: Tüm DM bildirimleri açık.
+  user_notify_all_off: Tüm DM bildirimleri kapalı.
 
 ts-TS:
   user_notify_title: DM Notification Settings
@@ -101,6 +149,10 @@ ts-TS:
   user_notify_enable_all: Enable All
   user_notify_disable_all: Disable All
   user_notify_hint: 'Use {0}notify to turn off ''{1}'' or other DM notifications.'
+  user_notify_typed: 'Type {0}notify and a number to turn a notification on or off. Type {0}notify all disable to turn all of them off.'
+  user_notify_bad_number: 'A number from 1 to {0}. It''s not that hard.'
+  user_notify_all_on: All DM notifications are on. D-don't think I like messaging you.
+  user_notify_all_off: All DM notifications are off. Enjoy the silence.
 
 uk-UA:
   user_notify_title: Налаштування сповіщень у ПП
@@ -109,6 +161,10 @@ uk-UA:
   user_notify_enable_all: Увімкнути все
   user_notify_disable_all: Вимкнути все
   user_notify_hint: 'Використай {0}notify, щоб вимкнути ''{1}'' або інші сповіщення в ПП.'
+  user_notify_typed: 'Напиши {0}notify і номер, щоб увімкнути або вимкнути сповіщення. Напиши {0}notify all disable, щоб вимкнути всі сповіщення.'
+  user_notify_bad_number: 'Напиши число від 1 до {0}.'
+  user_notify_all_on: Усі сповіщення в особистих повідомленнях увімкнено.
+  user_notify_all_off: Усі сповіщення в особистих повідомленнях вимкнено.
 
 vi-VN:
   user_notify_title: Cài đặt thông báo DM
@@ -117,6 +173,10 @@ vi-VN:
   user_notify_enable_all: Bật tất cả
   user_notify_disable_all: Tắt tất cả
   user_notify_hint: 'Dùng {0}notify để tắt ''{1}'' hoặc các thông báo DM khác.'
+  user_notify_typed: 'Gõ {0}notify và một số để bật hoặc tắt một thông báo. Gõ {0}notify all disable để tắt tất cả.'
+  user_notify_bad_number: 'Hãy gõ một số từ 1 đến {0}.'
+  user_notify_all_on: Tất cả thông báo DM đang bật.
+  user_notify_all_off: Tất cả thông báo DM đang tắt.
 
 zh-CN:
   user_notify_title: 私信通知设置
@@ -125,3 +185,7 @@ zh-CN:
   user_notify_enable_all: 全部启用
   user_notify_disable_all: 全部禁用
   user_notify_hint: '使用 {0}notify 关闭 ''{1}'' 或其他私信通知。'
+  user_notify_typed: '输入 {0}notify 加数字可以开启或关闭某个通知。输入 {0}notify all disable 可以关闭所有通知。'
+  user_notify_bad_number: '请输入 1 到 {0} 之间的数字。'
+  user_notify_all_on: 所有私信通知已开启。
+  user_notify_all_off: 所有私信通知已关闭。

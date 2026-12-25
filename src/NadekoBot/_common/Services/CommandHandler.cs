@@ -1,4 +1,5 @@
 using LinqToDB.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using NadekoBot.Common.Configs;
 using NadekoBot.Db.Models;
 using ExecuteResult = Discord.Commands.ExecuteResult;
@@ -9,6 +10,7 @@ namespace NadekoBot.Services;
 public sealed partial class CommandHandler : INService, ICommandHandler
 {
     private const float ONE_THOUSANDTH = 1.0f / 1000;
+    private static readonly TimeSpan _discordOnlyReplyInterval = TimeSpan.FromSeconds(10);
 
     public event Func<IUserMessage, CommandInfo, Task> CommandExecuted = static delegate { return Task.CompletedTask; };
     public event Func<CommandInfo, ITextChannel?, string, Task> CommandErrored = static delegate { return Task.CompletedTask; };
@@ -282,7 +284,13 @@ public sealed partial class CommandHandler : INService, ICommandHandler
                     error = HumanizeError(error);
                     LogErroredExecution(error, usrMsg, channel as ITextChannel, interceptTime, startTime);
 
-                    if (guild is not null)
+                    if (string.Equals(error, DiscordOnlyAttribute.REASON, StringComparison.Ordinal))
+                    {
+                        // The permissions of the server can forbid an answer in this channel.
+                        if (!await _behaviorHandler.RunPreCommandAsync(context, info))
+                            await ReplyDiscordOnlyInternalAsync(context);
+                    }
+                    else if (guild is not null)
                         await CommandErrored(info, channel as ITextChannel, error);
 
                     return new(status, error, info);
@@ -296,6 +304,26 @@ public sealed partial class CommandHandler : INService, ICommandHandler
 
         await _behaviorHandler.RunOnNoCommandAsync(guild, usrMsg);
         return new(CommandRunStatus.NotFound);
+    }
+
+    // Members of a Discord server know these commands, so many can try one at the same time.
+    private async Task ReplyDiscordOnlyInternalAsync(ICommandContext context)
+    {
+        var key = new TypedKey<bool>($"discordonly:{context.Channel.Id}");
+        if (!await _services.GetRequiredService<IBotCache>().AddAsync(key, true, _discordOnlyReplyInterval, overwrite: false))
+            return;
+
+        try
+        {
+            await _services.GetRequiredService<IMessageSenderService>()
+                .Response(context)
+                .Error(strs.discord_only)
+                .SendAsync();
+        }
+        catch (HttpException ex)
+        {
+            Log.Information("Could not answer in channel {ChannelId}: {Status}", context.Channel.Id, (int)ex.HttpCode);
+        }
     }
 
     private string HumanizeError(string error)

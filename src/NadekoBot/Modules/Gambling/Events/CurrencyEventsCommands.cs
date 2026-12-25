@@ -38,7 +38,7 @@ public partial class Gambling
         {
             var potSizeStr = Format.Bold(potSize == 0 ? "∞" + CurrencySign : N(potSize));
 
-            return GetText(strs.new_reaction_event(CurrencySign, Format.Bold(N(amount)), potSizeStr));
+            return GetText(strs.new_reaction_event(ReactionEvent.GetEmote(CurrencySign, ctx.Guild.Id), Format.Bold(N(amount)), potSizeStr));
         }
     }
 }

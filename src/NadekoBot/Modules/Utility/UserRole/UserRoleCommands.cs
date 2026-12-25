@@ -277,7 +277,7 @@ public partial class Utility
         [RequireContext(ContextType.Guild)]
         [BotPerm(GuildPerm.ManageRoles)]
         public Task UserRoleIcon(IRole role, Emote emote)
-            => UserRoleIcon(role, emote.Url);
+            => UserRoleIcon(role, FluxerLinks.GetFileUrl(emote.Url));
 
         [Cmd]
         [RequireContext(ContextType.Guild)]

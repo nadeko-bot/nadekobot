@@ -5,6 +5,7 @@ using NadekoBot.Modules.Patronage;
 
 namespace NadekoBot.Modules.Music;
 
+[DiscordOnly]
 [PatronOnly(PatronTier.X)]
 public sealed partial class Music : NadekoModule<IMusicService>
 {

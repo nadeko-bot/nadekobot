@@ -3,6 +3,7 @@ ar:
   command_not_found: لا أستطيع العثور على هذا الأمر. يرجى التأكد من وجود الأمر قبل المحاولة مرة أخرى.
   commandlist_regen: تم إعادة إنشاء قائمة الأوامر.
   commands_instr: 'اكتب `{0}h اسم_الأمر` لرؤية المساعدة لذلك الأمر. مثال: `{0}h {0}8ball`'
+  discord_only: هذا الأمر لا يعمل على Fluxer.
   guide: |-
     **قائمة الأوامر**: <{0}>
     **أدلة الاستضافة والتوثيق تجدها هنا**: <{1}>
@@ -32,6 +33,7 @@ de-DE:
   command_not_found: Ich kann diesen Befehl nicht finden. Bitte versichere dich, dass dieser Befehl existiert bevor du es nochmal ausprobierst.
   commandlist_regen: Befehlsliste regeneriert.
   commands_instr: 'Schreibe `{0}h CommandName` um die Hilfe für diesen spezifischen Command zu sehen, zum Beispiel `{0}h {0}8ball`'
+  discord_only: Dieser Befehl funktioniert auf Fluxer nicht.
   guide: |-
     **Liste der Kommandos**: <{0}>
     **Hosting Leitfäden und Dokumentation können hier gefunden werden**: <{1}>
@@ -61,6 +63,7 @@ es-ES:
   command_not_found: No encuentro ese comando. Asegúrate de que exista antes de volver a intentar.
   commandlist_regen: Lista de comandos regenerada.
   commands_instr: 'Escribe `{0}h NombreDelComando` para recibir ayuda específica de ese comando. Ejemplo: `{0}h {0}8ball`.'
+  discord_only: Este comando no funciona en Fluxer.
   guide: |-
     **Lista de comandos**: <{0}>
     **Guías para hospedar y más pueden ser encontradas aquí**: <{1}>
@@ -90,6 +93,7 @@ fr-FR:
   command_not_found: Je ne peux pas trouver cette commande. Vérifiez que cette commande existe avant de réessayer.
   commandlist_regen: Liste de commandes régénérée.
   commands_instr: 'Taper `{0}h NomCommande` pour voir l''aide de cette commande spécifique. Ex : `{0}h {0}8ball`'
+  discord_only: Cette commande ne fonctionne pas sur Fluxer.
   guide: |-
     **Liste de commandes** : <{0}>
     **Des guides et documents d'hébergement peuvent être trouvés ici** : <{1}>
@@ -119,6 +123,7 @@ id-ID:
   command_not_found: Aku tidak bisa menemukan perintah itu. Pastikan perintahnya benar sebelum mencoba lagi.
   commandlist_regen: Daftar perintah sudah dibuat ulang.
   commands_instr: 'Ketik `{0}h NamaPerintah` untuk melihat bantuan perintah tersebut. Contoh: `{0}h {0}8ball`'
+  discord_only: Perintah ini tidak bisa dipakai di Fluxer.
   guide: |-
     **Daftar perintah**: <{0}>
     **Panduan hosting dan dokumentasi bisa ditemukan di sini**: <{1}>
@@ -148,6 +153,7 @@ ja-JP:
   command_not_found: コマンドが見つかりません。コマンドが存在するか確認して、もう一度お試しください。
   commandlist_regen: コマンドリストが再生成されました。
   commands_instr: '`{0}h コマンド名`と入力すると、そのコマンドのヘルプが表示されます。例: `{0}h {0}8ball`'
+  discord_only: このコマンドはFluxerでは使えません。
   guide: |-
     **コマンド一覧**: <{0}>
     **運営ガイドとドキュメントはこちら**: <{1}>
@@ -177,6 +183,7 @@ ko-KR:
   command_not_found: 해당 명령어를 찾을 수 없어요. 명령어가 존재하는지 확인한 후 다시 시도해 주세요.
   commandlist_regen: 명령어 목록이 재생성되었어요.
   commands_instr: '특정 명령어의 도움말을 보려면 `{0}h 명령어이름`을 입력하세요. 예시: `{0}h {0}8ball`'
+  discord_only: 이 명령어는 Fluxer에서 사용할 수 없어요.
   guide: |-
     **명령어 목록**: <{0}>
     **호스팅 가이드 및 문서는 여기에서 확인하세요**: <{1}>
@@ -206,6 +213,7 @@ pl-PL:
   command_not_found: Nie mogę znaleźć tej komendy. Upewnij się, że komenda istnieje i spróbuj ponownie.
   commandlist_regen: Lista komend została wygenerowana ponownie.
   commands_instr: 'Wpisz `{0}h NazwaKomendy` aby zobaczyć pomoc dla danej komendy. np. `{0}h {0}8ball`'
+  discord_only: Ta komenda nie działa na Fluxerze.
   guide: |-
     **Lista komend**: <{0}>
     **Poradniki hostingu i dokumentacja są tutaj**: <{1}>
@@ -235,6 +243,7 @@ pt-BR:
   command_not_found: Não consigo encontrar esse comando. Verifique se o comando existe e tente novamente.
   commandlist_regen: Lista de comando gerada.
   commands_instr: 'Digite `{0}h NomeDoCommando` para obter ajuda para o comando especificado. Ex: `{0}h {0}8ball`'
+  discord_only: Este comando não funciona no Fluxer.
   guide: |-
     **Lista de comandos**: <{0}>
     **Guias de Hosting a documentos podem ser encontrados aqui**: <{1}>
@@ -264,6 +273,7 @@ ru-RU:
   command_not_found: Я не могу найти эту команду. Пожалуйста, убедись, что команда существует, перед тем, как пробовать снова.
   commandlist_regen: Список команд восстановлен.
   commands_instr: 'Наберите `{0}h команда` чтобы получить помощь по указанной команде. Например: `{0}h {0}ball`'
+  discord_only: Эта команда не работает на Fluxer.
   guide: |-
     ** Список команд **: <{0}>
     ** Руководства и документы по хостингу можно найти здесь **: <{1}>
@@ -293,6 +303,7 @@ sr-Cyrl-RS:
   command_not_found: Не могу да пронађем ту команду. Провери да ли команда постоји пре него што покушаш поново.
   commandlist_regen: Листа команди је регенерисана.
   commands_instr: 'Укуцај `{0}h ИмеКоманде` да видиш помоћ за ту команду. нпр. `{0}h {0}8ball`'
+  discord_only: Ова команда не ради на Fluxer-у.
   guide: |-
     **Листа команди**: <{0}>
     **Водичи за хостовање и документација се налазе овде**: <{1}>
@@ -322,6 +333,7 @@ tr-TR:
   command_not_found: Bu komutu bulamıyorum. Lütfen tekrar denemeden önce komutun var olduğunu doğrula.
   commandlist_regen: Komut listesi yeniden oluşturuldu.
   commands_instr: 'Belirtilen komutun yardımını görmek için `{0}h KomutAdı` yaz. Örn: `{0}h {0}8ball`'
+  discord_only: Bu komut Fluxer'da çalışmaz.
   guide: |-
     **Komut listesi**: <{0}>
     **Kurulum rehberleri ve dökümantasyon burada**: <{1}>
@@ -351,6 +363,7 @@ ts-TS:
   command_not_found: That command doesn't exist. Double-check the name before trying again, okay?
   commandlist_regen: Commandlist regenerated.
   commands_instr: 'Type `{0}h CommandName` to see help for that command. E.g. `{0}h {0}8ball`'
+  discord_only: This command doesn't work on Fluxer.
   guide: |-
     **List of commands**: <{0}>
     **Hosting guides and docs**: <{1}>
@@ -380,6 +393,7 @@ uk-UA:
   command_not_found: Не можу знайти цю команду. Переконайся, що команда існує, перш ніж спробувати знову.
   commandlist_regen: Список команд перегенеровано.
   commands_instr: 'Напиши `{0}h НазваКоманди`, щоб побачити довідку по цій команді. Наприклад: `{0}h {0}8ball`'
+  discord_only: Ця команда не працює на Fluxer.
   guide: |-
     **Список команд**: <{0}>
     **Гайди з хостингу та документація тут**: <{1}>
@@ -409,6 +423,7 @@ vi-VN:
   command_not_found: Mình không tìm thấy lệnh đó. Hãy kiểm tra lại xem lệnh có tồn tại trước khi thử lại nhé.
   commandlist_regen: Đã tạo lại danh sách lệnh.
   commands_instr: 'Gõ `{0}h TênLệnh` để xem hướng dẫn cho lệnh đó. Ví dụ: `{0}h {0}8ball`'
+  discord_only: Lệnh này không dùng được trên Fluxer.
   guide: |-
     **Danh sách lệnh**: <{0}>
     **Hướng dẫn cài đặt và tài liệu có tại đây**: <{1}>
@@ -438,6 +453,7 @@ zh-CN:
   command_not_found: 我無法找到該指令。請先確認該指令是否存在再嘗試。
   commandlist_regen: 命令列表重新生成。
   commands_instr: '輸入 `{0}h 指令` 來查看該指令的說明，例如 `{0}h {0}8ball`'
+  discord_only: 此命令在 Fluxer 上无法使用。
   guide: '**命令列表**：<{0}> **可在此處找到託管指南和文檔**：<{1}>'
   list_of_modules: 模組列表
   module_description_administration: 管理、懲罰、設定可領取的身分組和歡迎訊息

@@ -6,6 +6,7 @@ using NadekoBot.Db.Models;
 namespace NadekoBot.Modules.Patronage;
 
 /// <inheritdoc cref="IPatronageService"/>
+[DiscordOnly]
 public sealed class PatronageService
     : IPatronageService,
         IReadyExecutor,

@@ -29,6 +29,7 @@ ar:
     **SOUL.md** - {0} حرفًا
     **OPERATOR.md** - {1} حرفًا
   aiprompt_empty: هذه المطالبة فارغة حاليًا.
+  aiprompt_edit_file: 'لتغيير هذا الموجّه، عدّل الملف {0}'
   aiprompt_updated: 'تم تحديث المطالبة **{0}**.'
   aiprompt_write_failed: 'فشل في كتابة المطالبة: {0}'
   agent_activity_working: جارٍ العمل على ذلك...
@@ -90,6 +91,7 @@ de-DE:
     **SOUL.md** - {0} Zeichen
     **OPERATOR.md** - {1} Zeichen
   aiprompt_empty: Dieser Prompt ist derzeit leer.
+  aiprompt_edit_file: 'Um diesen Prompt zu ändern, bearbeite die Datei {0}'
   aiprompt_updated: 'Prompt **{0}** wurde aktualisiert.'
   aiprompt_write_failed: 'Prompt konnte nicht geschrieben werden: {0}'
   agent_activity_working: Bin dran...
@@ -151,6 +153,7 @@ es-ES:
     **SOUL.md** - {0} caracteres
     **OPERATOR.md** - {1} caracteres
   aiprompt_empty: Este prompt está vacío ahora mismo.
+  aiprompt_edit_file: 'Para cambiar este prompt, edita el archivo {0}'
   aiprompt_updated: 'El prompt **{0}** se ha actualizado.'
   aiprompt_write_failed: 'No se pudo escribir el prompt: {0}'
   agent_activity_working: Trabajando en ello...
@@ -212,6 +215,7 @@ fr-FR:
     **SOUL.md** - {0} caractères
     **OPERATOR.md** - {1} caractères
   aiprompt_empty: Ce prompt est actuellement vide.
+  aiprompt_edit_file: 'Pour changer ce prompt, modifiez le fichier {0}'
   aiprompt_updated: 'Le prompt **{0}** a été mis à jour.'
   aiprompt_write_failed: 'Échec de l''écriture du prompt : {0}'
   agent_activity_working: Je m'en occupe...
@@ -273,6 +277,7 @@ id-ID:
     **SOUL.md** - {0} karakter
     **OPERATOR.md** - {1} karakter
   aiprompt_empty: Prompt ini saat ini kosong.
+  aiprompt_edit_file: 'Untuk mengubah prompt ini, edit file {0}'
   aiprompt_updated: 'Prompt **{0}** sudah diperbarui.'
   aiprompt_write_failed: 'Gagal menulis prompt: {0}'
   agent_activity_working: Sedang dikerjakan...
@@ -334,6 +339,7 @@ ja-JP:
     **SOUL.md** - {0}文字
     **OPERATOR.md** - {1}文字
   aiprompt_empty: このプロンプトは現在空です。
+  aiprompt_edit_file: 'このプロンプトを変更するには、ファイル {0} を編集してください'
   aiprompt_updated: 'プロンプト **{0}** を更新しました。'
   aiprompt_write_failed: 'プロンプトの書き込みに失敗しました: {0}'
   agent_activity_working: 作業中...
@@ -395,6 +401,7 @@ ko-KR:
     **SOUL.md** - {0}자
     **OPERATOR.md** - {1}자
   aiprompt_empty: 이 프롬프트는 현재 비어 있습니다.
+  aiprompt_edit_file: '이 프롬프트를 바꾸려면 {0} 파일을 수정하세요'
   aiprompt_updated: '프롬프트 **{0}**이(가) 업데이트되었습니다.'
   aiprompt_write_failed: '프롬프트 쓰기에 실패했습니다: {0}'
   agent_activity_working: 작업 중...
@@ -456,6 +463,7 @@ pl-PL:
     **SOUL.md** - {0} znaków
     **OPERATOR.md** - {1} znaków
   aiprompt_empty: Ten prompt jest obecnie pusty.
+  aiprompt_edit_file: 'Aby zmienić ten prompt, edytuj plik {0}'
   aiprompt_updated: 'Prompt **{0}** został zaktualizowany.'
   aiprompt_write_failed: 'Nie udało się zapisać promptu: {0}'
   agent_activity_working: Pracuję nad tym...
@@ -517,6 +525,7 @@ pt-BR:
     **SOUL.md** - {0} caracteres
     **OPERATOR.md** - {1} caracteres
   aiprompt_empty: Este prompt está vazio no momento.
+  aiprompt_edit_file: 'Para mudar este prompt, edite o arquivo {0}'
   aiprompt_updated: 'O prompt **{0}** foi atualizado.'
   aiprompt_write_failed: 'Falha ao gravar o prompt: {0}'
   agent_activity_working: Trabalhando nisso...
@@ -578,6 +587,7 @@ ru-RU:
     **SOUL.md** - {0} симв.
     **OPERATOR.md** - {1} симв.
   aiprompt_empty: Этот промпт сейчас пустой.
+  aiprompt_edit_file: 'Чтобы изменить этот промпт, отредактируйте файл {0}'
   aiprompt_updated: 'Промпт **{0}** обновлён.'
   aiprompt_write_failed: 'Не удалось записать промпт: {0}'
   agent_activity_working: Работаю над этим...
@@ -639,6 +649,7 @@ sr-Cyrl-RS:
     **SOUL.md** - {0} карактера
     **OPERATOR.md** - {1} карактера
   aiprompt_empty: Овај промпт је тренутно празан.
+  aiprompt_edit_file: 'Да промениш овај промпт, измени фајл {0}'
   aiprompt_updated: 'Промпт **{0}** је ажуриран.'
   aiprompt_write_failed: 'Неуспешно уписивање промпта: {0}'
   agent_activity_working: Радим на томе...
@@ -700,6 +711,7 @@ tr-TR:
     **SOUL.md** - {0} karakter
     **OPERATOR.md** - {1} karakter
   aiprompt_empty: Bu prompt şu an boş.
+  aiprompt_edit_file: 'Bu promptu değiştirmek için {0} dosyasını düzenle'
   aiprompt_updated: '**{0}** promptu güncellendi.'
   aiprompt_write_failed: 'Prompt yazılamadı: {0}'
   agent_activity_working: Üzerinde çalışıyorum...
@@ -761,6 +773,7 @@ ts-TS:
     **SOUL.md** - {0} chars
     **OPERATOR.md** - {1} chars
   aiprompt_empty: Hmph, this prompt is empty. Not like I care.
+  aiprompt_edit_file: 'To change this prompt, edit the file {0}. I-I''m only telling you once!'
   aiprompt_updated: 'Prompt **{0}** updated. There, happy now?'
   aiprompt_write_failed: 'Failed to write prompt: {0}'
   agent_activity_working: W-working on it, okay?!
@@ -822,6 +835,7 @@ uk-UA:
     **SOUL.md** - {0} символів
     **OPERATOR.md** - {1} символів
   aiprompt_empty: Ця підказка зараз порожня.
+  aiprompt_edit_file: 'Щоб змінити цей промпт, відредагуй файл {0}'
   aiprompt_updated: 'Підказку **{0}** оновлено.'
   aiprompt_write_failed: 'Не вдалося записати підказку: {0}'
   agent_activity_working: Працюю над цим...
@@ -883,6 +897,7 @@ vi-VN:
     **SOUL.md** - {0} ký tự
     **OPERATOR.md** - {1} ký tự
   aiprompt_empty: Prompt này hiện đang trống.
+  aiprompt_edit_file: 'Để đổi prompt này, hãy sửa tệp {0}'
   aiprompt_updated: 'Prompt **{0}** đã được cập nhật.'
   aiprompt_write_failed: 'Không thể ghi prompt: {0}'
   agent_activity_working: Đang xử lý...
@@ -944,6 +959,7 @@ zh-CN:
     **SOUL.md** - {0} 字符
     **OPERATOR.md** - {1} 字符
   aiprompt_empty: 此提示词目前为空。
+  aiprompt_edit_file: '要更改此提示词，请编辑文件 {0}'
   aiprompt_updated: '提示词 **{0}** 已更新。'
   aiprompt_write_failed: '写入提示词失败：{0}'
   agent_activity_working: 正在处理...

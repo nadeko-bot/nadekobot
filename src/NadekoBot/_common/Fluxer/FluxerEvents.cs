@@ -12,11 +12,26 @@ public sealed class FluxerEvents(FluxerJson json)
     // Discord.Net reads the sequence number of this event and does nothing else with it.
     private const string IGNORED_EVENT = "GUILD_SYNC";
 
+    private const int MEMBERS_OP = 8;
+
+    // The channel types from here on do not exist on Discord.
+    private const int FIRST_OWN_CHANNEL_TYPE = 900;
+
     private readonly Dictionary<ulong, GuildParts> _guilds = [];
     private readonly HashSet<ulong> _unavailable = [];
     private readonly Dictionary<ulong, JsonObject> _users = [];
     private readonly HashSet<ulong> _privateChannels = [];
-    private (ulong GuildId, TimeSpan Wait)? _refusedMembers;
+
+    // A member can be in voice with more than one device. The last device in the list is the newest one.
+    private readonly Dictionary<(ulong GuildId, ulong UserId), List<JsonObject>> _voice = [];
+
+    // Members who Discord.Net knows without a name, and their servers.
+    private readonly Dictionary<ulong, HashSet<ulong>> _nameless = [];
+    private readonly List<JsonObject> _named = [];
+
+    // The sending side adds to this one. Fluxer does not send the rest of a member list after a lost connection.
+    private readonly ConcurrentDictionary<ulong, bool> _openMemberRequests = new();
+    private readonly List<(ulong GuildId, TimeSpan Wait)> _memberRetries = [];
     private volatile string? _identify;
     private volatile string? _presence;
     private volatile bool _wantsFreshSession;
@@ -51,11 +66,18 @@ public sealed class FluxerEvents(FluxerJson json)
         {
             events = TranslateEvent(type, data);
         }
-        catch (Exception ex) when (ex is InvalidOperationException or FormatException or JsonException or KeyNotFoundException)
+        catch (Exception ex)
         {
+            // Another error would close the connection, and the same event could come again after that.
             // The text of the exception can hold a part of the event.
             Log.Warning("Could not read the Fluxer event {EventType}: {ErrorType}", type, ex.GetType().Name);
             events = [];
+        }
+
+        if (_named.Count > 0)
+        {
+            events = [.. _named.Select(static x => ("GUILD_MEMBERS_CHUNK", (JsonNode?)x)), .. events.DefaultIfEmpty((IGNORED_EVENT, new JsonObject()))];
+            _named.Clear();
         }
 
         if (events.Count == 0)
@@ -76,32 +98,39 @@ public sealed class FluxerEvents(FluxerJson json)
         return frames;
     }
 
-    /// <summary>Fluxer gives the member list of a server once in 30 seconds. Discord.Net does not ask again.</summary>
-    public (string Request, TimeSpan Wait)? TakeRefusedMemberRequest()
+    /// <summary>
+    /// Fluxer gives the member list of a server once in 30 seconds, and forgets a request when the connection is lost.
+    /// Discord.Net does not ask again.
+    /// </summary>
+    public IReadOnlyList<(string Request, TimeSpan Wait)> TakeMemberRetries()
     {
-        if (_refusedMembers is not { } refused)
-            return null;
+        if (_memberRetries.Count == 0)
+            return [];
 
-        _refusedMembers = null;
-        var request = new JsonObject
-        {
-            ["op"] = 8,
-            ["d"] = new JsonObject
-            {
-                ["guild_id"] = FluxerJson.Text(refused.GuildId),
-                ["query"] = string.Empty,
-                ["limit"] = 0
-            }
-        };
-        return (FluxerJson.Write(request), refused.Wait);
+        var result = _memberRetries.Select(static x => (FluxerJson.Write(new JsonObject
+                                   {
+                                       ["op"] = MEMBERS_OP,
+                                       ["d"] = new JsonObject
+                                       {
+                                           ["guild_id"] = FluxerJson.Text(x.GuildId),
+                                           ["query"] = string.Empty,
+                                           ["limit"] = 0
+                                       }
+                                   }),
+                                   x.Wait))
+                                   .ToArray();
+        _memberRetries.Clear();
+        return result;
     }
 
-    public string ToFluxer(string frame)
+    public string ToFluxer(string frame, out bool isMemberRequest)
     {
+        isMemberRequest = false;
         if (JsonNode.Parse(frame) is not JsonObject msg || msg["d"] is not JsonObject data)
             return frame;
 
         var op = msg["op"]?.GetValue<int>();
+        isMemberRequest = op == MEMBERS_OP;
         if (op == 6 && _wantsFreshSession && _identify is { } identify)
         {
             // Discord.Net sends the presence only when it changes.
@@ -139,9 +168,13 @@ public sealed class FluxerEvents(FluxerJson json)
             case 3:
                 FixPresence(data);
                 break;
-            case 8:
+            case MEMBERS_OP:
                 if (data["guild_id"] is JsonArray { Count: > 0 } guilds && FluxerJson.TryReadId(guilds[0], out var guildId))
+                {
                     data["guild_id"] = FluxerJson.Text(guildId);
+                    _openMemberRequests[guildId] = true;
+                }
+
                 break;
         }
 
@@ -175,6 +208,21 @@ public sealed class FluxerEvents(FluxerJson json)
 
         switch (type)
         {
+            case "RESUMED":
+                _memberRetries.AddRange(_openMemberRequests.Keys.Select(static x => (x, TimeSpan.Zero)));
+                return [(type, d)];
+            case "GUILD_MEMBERS_CHUNK":
+                if (FluxerJson.TryReadId(d["guild_id"], out var listed)
+                    && d["chunk_index"]?.GetValue<int>() + 1 >= d["chunk_count"]?.GetValue<int>())
+                    _openMemberRequests.TryRemove(listed, out _);
+                return [(type, d)];
+            case "VOICE_STATE_UPDATE":
+                return VoiceState(d);
+            case "CHANNEL_UPDATE" or "CHANNEL_DELETE" when IsOwnChannelType(d):
+                return [];
+            // Discord.Net does not know these events, or cannot find the server in them. The bot does not use them.
+            case "INVITE_CREATE" or "CALL_CREATE" or "CALL_UPDATE" or "CALL_DELETE" or "STAGE_COUNTS_UPDATE" or "VOICE_SIGNAL":
+                return [];
             case "READY":
                 return Ready(d);
             case "GUILD_CREATE":
@@ -223,6 +271,8 @@ public sealed class FluxerEvents(FluxerJson json)
                     withStickers.Stickers = d["stickers"]?.DeepClone();
                 return [(type, d)];
             case "CHANNEL_UPDATE_BULK":
+                if (d["channels"] is JsonArray moved)
+                    KeepOnly(moved, static x => !IsOwnChannelType(x));
                 return Split(d, "channels", "CHANNEL_UPDATE",
                     item =>
                     {
@@ -232,6 +282,8 @@ public sealed class FluxerEvents(FluxerJson json)
                         return channel;
                     });
             case "CHANNEL_CREATE":
+                if (IsOwnChannelType(d))
+                    return [];
                 if (d["guild_id"] is null && FluxerJson.TryReadId(d["id"], out var opened))
                     _privateChannels.Add(opened);
                 return [(type, d)];
@@ -242,8 +294,8 @@ public sealed class FluxerEvents(FluxerJson json)
                 return d["action_type"]?.GetValue<int>() == (int)ActionType.Kick ? [(type, d)] : [];
             case "RATE_LIMITED":
                 var seconds = d["retry_after"] is JsonValue after && after.TryGetValue(out double value) ? Math.Clamp(value, 1, 60) : 30;
-                if (d["opcode"]?.GetValue<int>() == 8 && FluxerJson.TryReadId(d["meta"]?["guild_id"], out var refusedId))
-                    _refusedMembers = (refusedId, TimeSpan.FromSeconds(seconds));
+                if (d["opcode"]?.GetValue<int>() == MEMBERS_OP && FluxerJson.TryReadId(d["meta"]?["guild_id"], out var refusedId))
+                    _memberRetries.Add((refusedId, TimeSpan.FromSeconds(seconds)));
                 else
                     Log.Warning("Fluxer refused a gateway command. It accepts the next one in {Seconds} s", seconds);
                 return [];
@@ -282,6 +334,9 @@ public sealed class FluxerEvents(FluxerJson json)
         _guilds.Clear();
         _unavailable.Clear();
         _privateChannels.Clear();
+        _voice.Clear();
+        _nameless.Clear();
+        _openMemberRequests.Clear();
         d.TryAdd("application", new JsonObject
         {
             ["id"] = d["user"]?["id"]?.DeepClone(),
@@ -325,13 +380,26 @@ public sealed class FluxerEvents(FluxerJson json)
                 d[list] = new JsonArray();
         }
 
-        // These channel types do not exist on Discord, and one of them loses the whole server.
-        var channels = d["channels"]!.AsArray();
-        for (var i = channels.Count - 1; i >= 0; i--)
+        // Discord.Net loses the whole server when it cannot read one of its parts.
+        foreach (var list in new[] { "roles", "emojis", "stickers", "channels", "threads" })
+            KeepOnly(d[list]!.AsArray(), static x => FluxerJson.TryReadId(x["id"], out _));
+
+        KeepOnly(d["channels"]!.AsArray(), static x => x["type"] is JsonValue && !IsOwnChannelType(x));
+        KeepOnly(d["threads"]!.AsArray(), static x => FluxerJson.TryReadId(x["parent_id"], out _));
+        KeepOnly(d["members"]!.AsArray(), static x => FluxerJson.TryReadId(x["user"]?["id"], out _));
+        foreach (var list in new[] { "roles", "channels", "threads" })
         {
-            if (channels[i]?["type"]?.GetValue<int>() is null or >= 900)
-                channels.RemoveAt(i);
+            foreach (var item in d[list]!.AsArray())
+                item!.AsObject().TryAdd("name", "unnamed");
         }
+
+        foreach (var member in d["members"]!.AsArray())
+        {
+            if (FluxerJson.TryReadId(member!["user"]!["id"], out var memberId) && !_users.ContainsKey(memberId))
+                NamelessServers(memberId).Add(id);
+        }
+
+        d["voice_states"] = StartVoice(id, d["voice_states"]!.AsArray());
 
         _guilds[id] = new()
         {
@@ -341,6 +409,71 @@ public sealed class FluxerEvents(FluxerJson json)
         };
 
         return [("GUILD_CREATE", d)];
+    }
+
+    // Discord.Net knows one voice state for each member, and a member without a channel is gone for it.
+    private List<(string, JsonNode?)> VoiceState(JsonObject d)
+    {
+        // A private call has no server, and the bot is in none.
+        if (!FluxerJson.TryReadId(d["guild_id"], out var guildId) || !FluxerJson.TryReadId(d["user_id"], out var userId))
+            return [];
+
+        if (UpdateVoice(guildId, userId, d) is { } other)
+            d = other;
+
+        return [("VOICE_STATE_UPDATE", d)];
+    }
+
+    // Returns the state of another device when the member is still there with it.
+    private JsonObject? UpdateVoice(ulong guildId, ulong userId, JsonObject state)
+    {
+        var key = (guildId, userId);
+        if (!_voice.TryGetValue(key, out var devices))
+            _voice[key] = devices = [];
+
+        var device = state["connection_id"]?.ToString();
+        devices.RemoveAll(x => x["connection_id"]?.ToString() == device);
+        if (state["channel_id"] is not null)
+        {
+            devices.Add(state.DeepClone().AsObject());
+            return null;
+        }
+
+        if (devices.Count > 0)
+            return devices[^1].DeepClone().AsObject();
+
+        _voice.Remove(key);
+        return null;
+    }
+
+    private JsonArray StartVoice(ulong guildId, JsonArray states)
+    {
+        foreach (var key in _voice.Keys.Where(x => x.GuildId == guildId).ToArray())
+            _voice.Remove(key);
+
+        var members = new HashSet<ulong>();
+        foreach (var state in states.OfType<JsonObject>())
+        {
+            if (state["channel_id"] is null || !FluxerJson.TryReadId(state["user_id"], out var userId))
+                continue;
+
+            UpdateVoice(guildId, userId, state);
+            members.Add(userId);
+        }
+
+        return new(members.Select(x => (JsonNode?)_voice[(guildId, x)][^1].DeepClone()).ToArray());
+    }
+
+    private static bool IsOwnChannelType(JsonObject channel)
+        => channel["type"] is JsonValue value && value.TryGetValue(out int type) && type >= FIRST_OWN_CHANNEL_TYPE;
+
+    private static void KeepOnly(JsonArray list, Func<JsonObject, bool> isGood)
+    {
+        for (var i = list.Count - 1; i >= 0; i--)
+        {
+            if (list[i] is not JsonObject item || !isGood(item))
+                list.RemoveAt(i);
+        }
     }
 
     private GuildParts? Guild(JsonObject d)
@@ -382,14 +515,42 @@ public sealed class FluxerEvents(FluxerJson json)
         if (user.ContainsKey("username"))
         {
             _users[id] = user.DeepClone().AsObject();
+            NameMember(id, user);
             return;
         }
 
         if (!_users.TryGetValue(id, out var known))
+        {
+            user["username"] = FluxerUsers.UNKNOWN_NAME;
             return;
+        }
 
         foreach (var (key, value) in known)
             user.TryAdd(key, value?.DeepClone());
+    }
+
+    private HashSet<ulong> NamelessServers(ulong userId)
+    {
+        if (!_nameless.TryGetValue(userId, out var servers))
+            _nameless[userId] = servers = [];
+
+        return servers;
+    }
+
+    // Discord.Net updates the member with this event, and tells nobody about a changed name.
+    private void NameMember(ulong userId, JsonObject user)
+    {
+        if (!_nameless.Remove(userId, out var servers))
+            return;
+
+        foreach (var guildId in servers)
+        {
+            _named.Add(new()
+            {
+                ["guild_id"] = FluxerJson.Text(guildId),
+                ["members"] = new JsonArray(new JsonObject { ["user"] = user.DeepClone() })
+            });
+        }
     }
 
     private static void FixPresence(JsonObject presence)

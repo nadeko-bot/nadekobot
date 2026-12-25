@@ -9,6 +9,7 @@ using StackExchange.Redis;
 using System.Net;
 using System.Reflection;
 using NadekoBot.Common.ModuleBehaviors;
+using NadekoBot.Modules.Utility.AiAgent;
 
 namespace NadekoBot.Extensions;
 
@@ -193,7 +194,7 @@ public static class ServiceCollectionExtensions
         return svcs;
     }
 
-    public static IContainer AddLifetimeServices(this IContainer svcs, Assembly a)
+    public static IContainer AddLifetimeServices(this IContainer svcs, Assembly a, bool isFluxer = false)
     {
         Type[] types =
         [
@@ -213,11 +214,26 @@ public static class ServiceCollectionExtensions
 #endif
                      ))
         {
+            var isOff = isFluxer && IsDiscordOnlyInternal(svc);
+            if (isOff && svc.IsAssignableTo(typeof(IAiTool)))
+                continue;
+
+            // Modules need the service, but without these types nothing starts it and it sees no message.
             svcs.RegisterMany([svc],
-                getServiceTypes: type => type.GetImplementedTypes(ReflectionTools.AsImplementedType.SourceType),
+                getServiceTypes: type => type.GetImplementedTypes(ReflectionTools.AsImplementedType.SourceType)
+                    .Where(x => !isOff || !x.IsAssignableTo(typeof(IBehavior)) || x == type)
+                    .ToArray(),
                 getImplFactory: type => ReflectionFactory.Of(type, Reuse.Singleton));
         }
 
         return svcs;
     }
+
+    // The generated class of an AI tool has no attributes. It takes the adapter, which has them.
+    private static bool IsDiscordOnlyInternal(Type type)
+        => type.HasAttribute<DiscordOnlyAttribute>()
+           || (type.IsAssignableTo(typeof(IAiTool))
+               && type.GetConstructors()
+                   .SelectMany(static x => x.GetParameters())
+                   .Any(static x => x.ParameterType.HasAttribute<DiscordOnlyAttribute>()));
 }

@@ -6,6 +6,17 @@
 
 ### Added
 
+- Self-hosted bots can run on [Fluxer](https://fluxer.com), alone or together with Discord
+    - the `fluxer` section in `creds.yml` has the token
+    - both platforms use the same database and settings
+    - music, blackjack, button roles and some other commands work only on Discord
+    - the [guide](https://docs.nadeko.bot/guides/fluxer/) has the setup steps
+- `.link` links a Discord account and a Fluxer account
+    - both accounts then share one wallet, XP total and waifu profile
+    - a member can link each account one time and cannot undo it
+- `.notify` changes a notification by its number, for example `.notify 3`
+    - `.notify all disable` turns all of them off
+- `.starboard` changes a setting by its name, for example `.starboard threshold 5`
 - The docs have a guide to migrate a v2 to v6 bot.
 
 ### Fixed

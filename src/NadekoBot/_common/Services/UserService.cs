@@ -24,7 +24,7 @@ public sealed class UserService(DbService db, PlatformClients clients) : IUserSe
             .Select(userId => (userId, user: clients.GetCachedUser(userId)))
             .Where(x => x.user is not null)
             .ToDictionary(x => x.userId, x => (IUserData)new UserData(
-                x.user.Id,
+                x.user!.Id,
                 x.user.Username,
                 x.user.GetAvatarUrl() ?? x.user.GetDefaultAvatarUrl()));
         

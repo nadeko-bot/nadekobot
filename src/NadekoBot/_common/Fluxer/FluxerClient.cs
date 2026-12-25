@@ -9,6 +9,7 @@ public static class FluxerClient
     {
         var ids = new FluxerIdMap(new Uri(instance.WebApp).Authority, links);
         var json = new FluxerJson(ids);
+        FluxerLinks.Use(instance, links);
         var events = new FluxerEvents(json);
         var rest = DefaultRestClientProvider.Create();
 

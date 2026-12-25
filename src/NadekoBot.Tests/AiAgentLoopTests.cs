@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Discord;
+using Discord.Commands;
 using Discord.WebSocket;
 using NadekoBot.Common;
 using NadekoBot.Modules.Administration;
@@ -336,6 +337,7 @@ public class AiAgentLoopTests
         var search = new CommandSearchService(
             new EmbeddingService(Substitute.For<IHttpClientFactory>()),
             new ShardData(1, 0),
+            new CommandService(),
             Substitute.For<IPubSub>());
 
         return [new CommandsAiAdapter_RunCommand_AiTool(new CommandsAiAdapter(cmdHandler, runner, search))];

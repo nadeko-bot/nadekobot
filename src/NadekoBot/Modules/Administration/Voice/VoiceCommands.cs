@@ -52,6 +52,7 @@ public partial class Administration
         }
 
         [Cmd]
+        [DiscordOnly]
         [RequireContext(ContextType.Guild)]
         [UserPerm(GuildPerm.Administrator)]
         [BotPerm(GuildPerm.MoveMembers)]

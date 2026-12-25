@@ -936,7 +936,7 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor, IMem
         await _sender.Response(logChannel).Embed(embed).SendAsync();
     }
 
-    private async Task OnUserLeftAsync(SocketGuild guild, SocketUser usr)
+    private async Task OnUserLeftAsync(SocketGuild guild, IUser usr)
     {
         try
         {
@@ -944,6 +944,7 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor, IMem
             if ((logChannel = await TryGetLogChannel(guild, LogType.UserLeft)) is null)
                 return;
 
+            usr = await usr.WithNameAsync(_client);
             var embed = _sender.CreateEmbed()
                 .WithOkColor()
                 .WithTitle("❌ " + GetText(logChannel.Guild, strs.user_left))
@@ -1002,6 +1003,7 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor, IMem
             if ((logChannel = await TryGetLogChannel(guild, LogType.UserUnbanned)) is null)
                 return;
 
+            usr = await usr.WithNameAsync(_client);
             var embed = _sender.CreateEmbed()
                 .WithOkColor()
                 .WithTitle("♻️ " + GetText(logChannel.Guild, strs.user_unbanned))
@@ -1028,6 +1030,7 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor, IMem
             if ((logChannel = await TryGetLogChannel(guild, LogType.UserBanned)) is null)
                 return;
 
+            usr = await usr.WithNameAsync(_client);
             string? reason = null;
             try
             {

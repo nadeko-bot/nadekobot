@@ -23,6 +23,7 @@ max_bet_limit: You can't bet more than {0}
 min_bet_limit: You can't bet less than {0}
 raffled_user: Raffled user
 rakeback_available: You have {0} rakeback available. Click the button to claim.
+rakeback_confirm: Do you want to claim your {0} rakeback?
 rakeback_claimed: You've claimed {0} as rakeback!
 rakeback_none: You don't have any rakeback to claim yet.
 remind_timely: I will remind you about your timely reward {0}
@@ -39,6 +40,7 @@ test_results_for: Test results for {0}
 timely: You've claimed your {0}. You can claim again in {1}h
 timely_already_claimed: You've already claimed your timely reward. You can get it again {0}.
 timely_button: Click the button to claim your timely reward.
+timely_confirm: Do you want to claim your timely reward?
 timely_none: Bot owner didn't specify a timely reward.
 timely_reset: All users will be able to claim timely currency again.
 timely_set: Users will be able to claim {0} every {1}h

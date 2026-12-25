@@ -1,6 +1,17 @@
 notify:
-  desc: "Shows your DM notification settings. Toggle individual notification types on or off using the buttons."
+  desc: |-
+    Shows your DM notification settings.
+    To turn one notification type on or off, use its button or type its number.
+    Type `all enable` or `all disable` to change all of them.
   ex:
     - ''
+    - 3
+    - all disable
   params:
     - { }
+    - number:
+        desc: "The number of the notification type in the list."
+    - all:
+        desc: "Type `all`."
+      enable:
+        desc: "Type `enable` or `disable`."

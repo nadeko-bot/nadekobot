@@ -5,6 +5,7 @@ bot_bio_set: The bot's bio in this server is changed.
 bot_name: Bot's name changed to {0}
 bot_nick_reset: The bot's nickname in this server is removed.
 bot_profile_bad_image: The image must be a png, jpeg, gif or webp file of at most {0} MB.
+bot_profile_fluxer: "On Fluxer, change the name, the avatar and the banner of the bot in the settings of its application. In a server, this command changes them for that server."
 bot_profile_no_image: Attach a png, jpeg, gif or webp image to your message.
 bot_profile_no_name: Write the new name after the command.
 bot_profile_no_nick_perm: The bot needs the Change Nickname permission.

@@ -24,6 +24,7 @@ ar:
   min_bet_limit: 'لا يمكنك المراهنة بأقل من {0}'
   raffled_user: المستخدم المُختار عشوائيًا
   rakeback_available: 'لديك {0} استرداد متاح. اضغط الزر للمطالبة.'
+  rakeback_confirm: 'هل تريد المطالبة باستردادك البالغ {0}؟'
   rakeback_claimed: 'لقد طالبت بـ {0} كاسترداد!'
   rakeback_none: ليس لديك أي استرداد للمطالبة به بعد.
   remind_timely: 'سأذكرك بمكافأتك الدورية {0}'
@@ -40,6 +41,7 @@ ar:
   timely: 'لقد طالبت بـ {0} الخاصة بك. يمكنك المطالبة مجددًا خلال {1} ساعة'
   timely_already_claimed: 'لقد طالبت بمكافأتك الدورية بالفعل. يمكنك الحصول عليها مجددًا {0}.'
   timely_button: اضغط الزر للمطالبة بمكافأتك الدورية.
+  timely_confirm: هل تريد المطالبة بمكافأتك الدورية؟
   timely_none: لم يحدد مالك البوت مكافأة دورية.
   timely_reset: سيتمكن جميع المستخدمين من المطالبة بالعملة الدورية مجددًا.
   timely_set: 'سيتمكن المستخدمون من المطالبة بـ {0} كل {1} ساعة'
@@ -78,6 +80,7 @@ de-DE:
   min_bet_limit: 'Du kannst nicht weniger als {0} wetten'
   raffled_user: Nutzer verlost
   rakeback_available: 'Du hast {0} Rakeback verfügbar. Klicke den Button, um es abzuholen.'
+  rakeback_confirm: 'Möchtest du dein Rakeback von {0} abholen?'
   rakeback_claimed: 'Du hast {0} als Rakeback erhalten!'
   rakeback_none: Du hast noch kein Rakeback zum Abholen.
   remind_timely: 'Ich werde dich an deine Timely-Belohnung erinnern {0}'
@@ -94,6 +97,7 @@ de-DE:
   timely: 'Du hast deine {0} eingefordert. Du kannst dieser erneut in {1} Stunden einfordern.'
   timely_already_claimed: 'Du hast bereits deinen timely reward eingefordert. Du kannst dies wieder tun in {0}.'
   timely_button: Klicke den Button, um deine periodische Belohnung abzuholen.
+  timely_confirm: Möchtest du deine periodische Belohnung abholen?
   timely_none: Der Bot Owner hat keinen timely reward spezifiziert.
   timely_reset: Alle Nutzer werden wieder die Möglichkeit haben die timely Währung einzufordern.
   timely_set: 'Nutzer werden {0} alle {1} Stunden einfordern können.'
@@ -132,6 +136,7 @@ es-ES:
   min_bet_limit: 'No puedes apostar menos de {0}.'
   raffled_user: Usuario escogido
   rakeback_available: 'Tienes {0} de rakeback disponible. Haz clic en el botón para reclamar.'
+  rakeback_confirm: '¿Quieres reclamar tu rakeback de {0}?'
   rakeback_claimed: '¡Has reclamado {0} como rakeback!'
   rakeback_none: Aún no tienes rakeback para reclamar.
   remind_timely: 'Te recordare tu recompensa de timely {0}'
@@ -148,6 +153,7 @@ es-ES:
   timely: 'Has reclamado tus {0}. Puedes reclamar nuevamente en {1}h.'
   timely_already_claimed: 'Ya has reclamado tu recompensa diaria. Puedes reclamarla nuevamente en {0}.'
   timely_button: Haz clic en el botón para reclamar tu recompensa periódica.
+  timely_confirm: ¿Quieres reclamar tu recompensa periódica?
   timely_none: El dueño del bot no especificó una recompensa diaria.
   timely_reset: Todos los usuarios podrán reclamar nuevamente la recompensa diaria.
   timely_set: 'Los usuarios podrán reclamar {0} cada {1}h.'
@@ -186,6 +192,7 @@ fr-FR:
   min_bet_limit: 'Vous ne pouvez pas parier moins de {0}'
   raffled_user: Utilisateur tiré au sort
   rakeback_available: 'Vous avez {0} de rakeback disponible. Cliquez sur le bouton pour réclamer.'
+  rakeback_confirm: 'Veux-tu réclamer ton rakeback de {0} ?'
   rakeback_claimed: 'Vous avez réclamé {0} en rakeback !'
   rakeback_none: Vous n'avez pas encore de rakeback à réclamer.
   remind_timely: 'Je vous notifierai afin d''obtenir votre prochaine récompense {0}'
@@ -202,6 +209,7 @@ fr-FR:
   timely: 'Vous venez de réclamer vos {0}. Vous pourrez réclamer à nouveau dans {1}h.'
   timely_already_claimed: 'Vous avez déjà obtenu votre récompense opportune. Vous ne pourrez l''obtenir de nouveau que {0}.'
   timely_button: Cliquez sur le bouton pour réclamer votre récompense périodique.
+  timely_confirm: Veux-tu réclamer ta récompense périodique ?
   timely_none: Le propriétaire de ce bot n'a pas spécifié de récompense opportune.
   timely_reset: Tous les utilisateurs pourront réclamer leurs récompenses opportunes de nouveau.
   timely_set: 'Les utilisateurs pourront réclamer {0} toutes les {1}h.'
@@ -240,6 +248,7 @@ id-ID:
   min_bet_limit: 'Kamu tidak bisa bertaruh kurang dari {0}'
   raffled_user: Pengguna yang terpilih
   rakeback_available: 'Kamu memiliki {0} rakeback tersedia. Klik tombol untuk mengklaim.'
+  rakeback_confirm: 'Mau klaim rakeback-mu sebesar {0}?'
   rakeback_claimed: 'Kamu telah mengklaim {0} sebagai rakeback!'
   rakeback_none: Kamu belum punya rakeback yang bisa diklaim.
   remind_timely: 'Aku akan mengingatkanmu tentang hadiah timely-mu {0}'
@@ -256,6 +265,7 @@ id-ID:
   timely: 'Kamu sudah mengklaim {0}-mu. Kamu bisa klaim lagi dalam {1} jam'
   timely_already_claimed: 'Kamu sudah mengklaim hadiah timely-mu. Kamu bisa mendapatkannya lagi {0}.'
   timely_button: Klik tombol untuk mengklaim hadiah timely-mu.
+  timely_confirm: Mau klaim hadiah timely-mu?
   timely_none: Pemilik bot belum menentukan hadiah timely.
   timely_reset: Semua pengguna akan bisa mengklaim mata uang timely lagi.
   timely_set: 'Pengguna akan bisa mengklaim {0} setiap {1} jam'
@@ -294,6 +304,7 @@ ja-JP:
   min_bet_limit: '{0}より小さい賭けはできません'
   raffled_user: ユーザーを抽選しました
   rakeback_available: '{0}のレーキバックが利用可能です。ボタンをクリックして受け取りましょう。'
+  rakeback_confirm: '{0}のレーキバックを受け取りますか？'
   rakeback_claimed: '{0}をレーキバックとして受け取りました！'
   rakeback_none: まだ受け取れるレーキバックはありません。
   remind_timely: 'タイムリー報酬について{0}にリマインドします'
@@ -310,6 +321,7 @@ ja-JP:
   timely: 'あなたは {0} を請求しました。再び請求できるのは {1}時間後です。'
   timely_already_claimed: 'あなたは既にタイムリー報酬を請求しています。 {0}後に再び獲得できます。'
   timely_button: ボタンをクリックしてタイムリー報酬を受け取りましょう。
+  timely_confirm: タイムリー報酬を受け取りますか？
   timely_none: ボット所有者はタイムリー報酬を指定していません。
   timely_reset: 全てのユーザーは再びタイムリー通貨を請求することができるようになります。
   timely_set: 'ユーザーは {1}時間ごとに {0} を請求できます。'
@@ -348,6 +360,7 @@ ko-KR:
   min_bet_limit: '{0}보다 적게 걸 수 없어요'
   raffled_user: 추첨된 유저
   rakeback_available: '레이크백 {0}을(를) 받을 수 있어요. 버튼을 눌러서 수령하세요.'
+  rakeback_confirm: '레이크백 {0}을(를) 수령할까요?'
   rakeback_claimed: '레이크백 {0}을(를) 수령했어요!'
   rakeback_none: 아직 받을 수 있는 레이크백이 없어요.
   remind_timely: '{0} 후에 타임리 보상을 알려드릴게요'
@@ -364,6 +377,7 @@ ko-KR:
   timely: '{0}을(를) 받았어요. {1}시간 후에 다시 받을 수 있어요'
   timely_already_claimed: '이미 타임리 보상을 받으셨어요. {0} 후에 다시 받을 수 있어요.'
   timely_button: 버튼을 눌러서 타임리 보상을 받으세요.
+  timely_confirm: 타임리 보상을 받을까요?
   timely_none: 봇 소유자가 타임리 보상을 설정하지 않았어요.
   timely_reset: 모든 사용자가 다시 타임리 화폐를 받을 수 있게 되었어요.
   timely_set: '사용자가 {1}시간마다 {0}을(를) 받을 수 있어요'
@@ -402,6 +416,7 @@ pl-PL:
   min_bet_limit: 'Nie możesz postawić mniej niż {0}'
   raffled_user: Wylosowany użytkownik
   rakeback_available: 'Masz {0} rakeback do odebrania. Kliknij przycisk, żeby odebrać.'
+  rakeback_confirm: 'Chcesz odebrać swój rakeback: {0}?'
   rakeback_claimed: 'Odebrałeś/aś {0} jako rakeback!'
   rakeback_none: Nie masz jeszcze żadnego rakeback do odebrania.
   remind_timely: 'Przypomnę ci o nagrodzie timely {0}'
@@ -418,6 +433,7 @@ pl-PL:
   timely: 'Odebrałeś swoje {0}. Możesz odebrać ponownie za {1}h'
   timely_already_claimed: 'Już odebrałeś swoją nagrodę timely. Możesz ją odebrać ponownie {0}.'
   timely_button: Kliknij przycisk, aby odebrać nagrodę timely.
+  timely_confirm: Chcesz odebrać swoją nagrodę timely?
   timely_none: Właściciel bota nie ustawił nagrody timely.
   timely_reset: Wszyscy użytkownicy będą mogli ponownie odebrać walutę timely.
   timely_set: 'Użytkownicy będą mogli odbierać {0} co {1}h'
@@ -456,6 +472,7 @@ pt-BR:
   min_bet_limit: 'Você não pode apostar menos de {0}'
   raffled_user: Usuário sorteado
   rakeback_available: 'Você tem {0} de rakeback disponível. Clique no botão para resgatar.'
+  rakeback_confirm: 'Quer resgatar seu rakeback de {0}?'
   rakeback_claimed: 'Você resgatou {0} como rakeback!'
   rakeback_none: Você ainda não tem rakeback para resgatar.
   remind_timely: 'Vou te lembrar da sua recompensa periodica {0}'
@@ -472,6 +489,7 @@ pt-BR:
   timely: 'Você reivindicou {0}. Você pode reivindicar novamente em {1}h'
   timely_already_claimed: 'Você já reivindicou sua recompensa. Você pode reinvidicar novamente em {0}.'
   timely_button: Clique no botão para resgatar sua recompensa periódica.
+  timely_confirm: Quer resgatar sua recompensa periódica?
   timely_none: O dono do bot não definiu uma recompensa periódica.
   timely_reset: Agora, usuários poderão reivindicar recompensas periodicamente.
   timely_set: 'Usuários poderão reivindicar {0} a cada {1}h'
@@ -510,6 +528,7 @@ ru-RU:
   min_bet_limit: 'Вы не можете сделать ставку, меньше {0}'
   raffled_user: Победитель лотереи
   rakeback_available: 'У вас {0} доступного рейкбэка. Нажмите кнопку, чтобы забрать.'
+  rakeback_confirm: 'Хочешь забрать свой рейкбэк: {0}?'
   rakeback_claimed: 'Вы забрали {0} рейкбэка!'
   rakeback_none: У вас пока нет рейкбэка для получения.
   remind_timely: 'Я напомню вам о вашей ежедневной награде {0}'
@@ -526,6 +545,7 @@ ru-RU:
   timely: 'Вы получили свои {0}. Вы сможете получить их снова через {1}ч'
   timely_already_claimed: 'Вы уже получали свою суточную награду. Ее можно будет получить еще раз через {0}.'
   timely_button: Нажмите кнопку, чтобы получить свою периодическую награду.
+  timely_confirm: Хочешь забрать свою периодическую награду?
   timely_none: Владелец бота не указал суточную награду.
   timely_reset: Пользователи снова смогут получить суточную валюту.
   timely_set: 'Пользователи смогут получить {0} каждые {1}ч'
@@ -564,6 +584,7 @@ sr-Cyrl-RS:
   min_bet_limit: 'Не можеш се кладити мање од {0}'
   raffled_user: Извучени корисник
   rakeback_available: 'Имаш {0} рејкбека на располагању. Кликни дугме да преузмеш.'
+  rakeback_confirm: 'Желиш ли да преузмеш свој рејкбек: {0}?'
   rakeback_claimed: 'Преузео/ла си {0} као рејкбек!'
   rakeback_none: Немаш још рејкбек за преузимање.
   remind_timely: 'Подсетићу те на твоју временску награду {0}'
@@ -580,6 +601,7 @@ sr-Cyrl-RS:
   timely: 'Преузео/ла си својих {0}. Можеш поново за {1}h'
   timely_already_claimed: 'Већ си преузео/ла своју временску награду. Можеш је добити поново {0}.'
   timely_button: Кликни на дугме да преузмеш своју временску награду.
+  timely_confirm: Желиш ли да преузмеш своју временску награду?
   timely_none: Власник бота није одредио временску награду.
   timely_reset: Сви корисници ће моћи поново да преузму временску валуту.
   timely_set: 'Корисници ће моћи да преузму {0} сваких {1}h'
@@ -618,6 +640,7 @@ tr-TR:
   min_bet_limit: '{0} altında bahis koyamazsın'
   raffled_user: Çekiliş kazananı
   rakeback_available: '{0} rakeback''in mevcut. Talep etmek için butona tıkla.'
+  rakeback_confirm: '{0} rakeback''ini talep etmek istiyor musun?'
   rakeback_claimed: 'Rakeback olarak {0} talep ettin!'
   rakeback_none: Henüz talep edebileceğin bir rakeback yok.
   remind_timely: 'Zamanında ödülünü hatırlatacağım {0}'
@@ -634,6 +657,7 @@ tr-TR:
   timely: '{0} ödülünü aldın. Tekrar {1}s sonra alabilirsin'
   timely_already_claimed: 'Zamanında ödülünü zaten aldın. Tekrar {0} alabilirsin.'
   timely_button: Zamanında ödülünü almak için butona tıkla.
+  timely_confirm: Zamanında ödülünü almak istiyor musun?
   timely_none: Bot sahibi zamanında ödülü belirlememiş.
   timely_reset: Tüm kullanıcılar tekrar zamanında para talep edebilecek.
   timely_set: 'Kullanıcılar her {1}s''de bir {0} alabilecek'
@@ -672,6 +696,7 @@ ts-TS:
   min_bet_limit: 'You can''t bet less than {0}.'
   raffled_user: Raffled user
   rakeback_available: 'You have {0} rakeback available. Click the button to claim.'
+  rakeback_confirm: 'Do you want to claim your {0} rakeback or not?'
   rakeback_claimed: 'You''ve claimed {0} as rakeback! D-don''t spend it all at once.'
   rakeback_none: You don't have any rakeback to claim yet.
   remind_timely: 'I will remind you about your timely reward {0}'
@@ -688,6 +713,7 @@ ts-TS:
   timely: 'You''ve claimed your {0}. You can claim again in {1}h'
   timely_already_claimed: 'You''ve already claimed your timely reward. You can get it again {0}.'
   timely_button: Click the button to claim your timely reward.
+  timely_confirm: Do you want your timely reward? I-it's not like I saved it for you.
   timely_none: Bot owner didn't specify a timely reward. Hmph.
   timely_reset: All users can claim timely currency again.
   timely_set: 'Users can claim {0} every {1}h'
@@ -726,6 +752,7 @@ uk-UA:
   min_bet_limit: 'Не можна ставити менше {0}'
   raffled_user: Випадковий користувач
   rakeback_available: 'У тебе є {0} рейкбеку. Натисни кнопку, щоб забрати.'
+  rakeback_confirm: 'Хочеш забрати свій рейкбек: {0}?'
   rakeback_claimed: 'Ти забрав {0} як рейкбек!'
   rakeback_none: В тебе поки немає рейкбеку для отримання.
   remind_timely: 'Я нагадаю тобі про нагороду за час {0}'
@@ -742,6 +769,7 @@ uk-UA:
   timely: 'Ти отримав свої {0}. Можеш отримати знову через {1}г'
   timely_already_claimed: 'Ти вже отримав свою нагороду за час. Зможеш отримати знову {0}.'
   timely_button: Натисни кнопку, щоб отримати свою нагороду за час.
+  timely_confirm: Хочеш забрати свою нагороду за час?
   timely_none: Власник бота не вказав нагороду за час.
   timely_reset: Усі користувачі зможуть знову отримати валюту за час.
   timely_set: 'Користувачі зможуть отримувати {0} кожні {1}г'
@@ -780,6 +808,7 @@ vi-VN:
   min_bet_limit: 'Bạn không thể cược ít hơn {0}'
   raffled_user: Người dùng được rút thăm
   rakeback_available: 'Bạn có {0} rakeback có thể nhận. Nhấn nút để nhận.'
+  rakeback_confirm: 'Bạn có muốn nhận {0} rakeback của mình không?'
   rakeback_claimed: 'Bạn đã nhận {0} tiền rakeback!'
   rakeback_none: Bạn chưa có rakeback nào để nhận.
   remind_timely: 'Mình sẽ nhắc bạn về phần thưởng timely {0}'
@@ -796,6 +825,7 @@ vi-VN:
   timely: 'Bạn đã nhận {0}. Bạn có thể nhận lại sau {1}h'
   timely_already_claimed: 'Bạn đã nhận phần thưởng timely rồi. Bạn có thể nhận lại {0}.'
   timely_button: Nhấn nút để nhận phần thưởng timely.
+  timely_confirm: Bạn có muốn nhận phần thưởng timely không?
   timely_none: Chủ bot chưa đặt phần thưởng timely.
   timely_reset: Tất cả người dùng sẽ có thể nhận tiền timely lại.
   timely_set: 'Người dùng sẽ có thể nhận {0} mỗi {1}h'
@@ -834,6 +864,7 @@ zh-CN:
   min_bet_limit: '你不能下注低於 {0}'
   raffled_user: 已抽獎的使用者
   rakeback_available: '你有 {0} 的返水可領取。點擊按鈕領取。'
+  rakeback_confirm: '要领取你的 {0} 返水吗？'
   rakeback_claimed: '你已領取 {0} 返水！'
   rakeback_none: 你還沒有可領取的返水。
   remind_timely: '我会在 {0} 提醒你领取每日奖励'
@@ -850,6 +881,7 @@ zh-CN:
   timely: '您已認領您的 {0}。您可以在 {1}h 內再次申領'
   timely_already_claimed: '您已經領取了及時的獎勵。您可以在 {0} 中再次獲取它。'
   timely_button: 點擊按鈕領取你的定時獎勵。
+  timely_confirm: 要领取你的每日奖励吗？
   timely_none: 機器人所有者沒有指定及時的獎勵。
   timely_reset: 所有用戶將能夠再次及時領取貨幣。
   timely_set: '用戶每 {1} 小時可以申領 {0}'

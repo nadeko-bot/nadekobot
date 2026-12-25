@@ -293,6 +293,9 @@ public partial class Administration
             IUserMessage progressMsg,
             PruneSession session)
         {
+            if (!HasButtons)
+                return null;
+
             var handler = _inter.Create(ctx.User.Id,
                 new ButtonBuilder(
                     label: GetText(strs.prune_btn_cancel),

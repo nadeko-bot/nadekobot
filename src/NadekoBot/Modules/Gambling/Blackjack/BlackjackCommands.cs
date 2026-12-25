@@ -8,6 +8,7 @@ namespace NadekoBot.Modules.Gambling;
 public partial class Gambling
 {
     [Group]
+    [DiscordOnly]
     public sealed partial class BlackjackCommands(GamblingConfigService gamblingConfig, IBotCache cache)
         : GamblingModule<BlackjackService>(gamblingConfig)
     {

@@ -4,6 +4,7 @@ command_not_found: |-
 commandlist_regen: Commandlist regenerated.
 commands_instr: |-
   Type `{0}h CommandName` to see the help for that specified command. e.g. `{0}h {0}8ball`
+discord_only: "This command does not work on Fluxer."
 guide: |-
   **List of commands**: <{0}>
   **Hosting guides and docs can be found here**: <{1}>

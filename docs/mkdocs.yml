@@ -106,6 +106,7 @@ nav:
         - CLI guide: guides/cli-guide.md
         - Docker guide: guides/docker-guide.md
         - Source guide: guides/source-guide.md
+        - Run the bot on Fluxer: guides/fluxer.md
         - Bot settings (.config): guides/config.md
         - Database: guides/database.md
         - Migrate an old bot: guides/migration.md

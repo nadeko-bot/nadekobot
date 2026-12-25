@@ -355,7 +355,7 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
         if (usrMsg.Channel is ITextChannel ch && usrMsg.Author is IGuildUser gu && PermissionsIn(gu, ch).ManageMessages)
             return false;
 
-        if (usrMsg.Content.IsDiscordInvite() || ForwardedHasInvite(usrMsg.ForwardedMessages))
+        if (FluxerLinks.HasInvite(usrMsg.Content, guild.Id) || ForwardedHasInvite(usrMsg.ForwardedMessages, guild.Id))
         {
             Log.Information("User {UserName} [{UserId}] sent a filtered invite to {ChannelId} channel",
                 usrMsg.Author.ToString(),
@@ -395,10 +395,10 @@ public sealed class FilterService : IExecOnMessage, IReadyExecutor
         return false;
     }
 
-    private static bool ForwardedHasInvite(IReadOnlyCollection<MessageSnapshot> forwards)
+    private static bool ForwardedHasInvite(IReadOnlyCollection<MessageSnapshot> forwards, ulong guildId)
     {
         foreach (var f in forwards)
-            if (f.Message?.Content.IsDiscordInvite() == true)
+            if (f.Message?.Content is { } content && FluxerLinks.HasInvite(content, guildId))
                 return true;
         return false;
     }

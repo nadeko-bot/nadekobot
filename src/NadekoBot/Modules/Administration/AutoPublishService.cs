@@ -50,7 +50,7 @@ public class AutoPublishService : IExecNoCommand, IReadyExecutor, INService
         {
             await DisableInternalAsync(guild.Id, channel.Id);
         }
-        catch (RateLimitedException)
+        catch (Exception ex) when (ex is RateLimitedException or HttpException { HttpCode: HttpStatusCode.TooManyRequests })
         {
             // discord allows only a few publishes per hour in one channel
         }

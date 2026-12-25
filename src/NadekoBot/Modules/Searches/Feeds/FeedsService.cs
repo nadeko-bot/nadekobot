@@ -887,7 +887,7 @@ public sealed partial class FeedsService(
 
             await response.SendAsync();
         }
-        catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.Forbidden)
+        catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.Forbidden || ex.IsHiddenFluxerChannel(ch))
         {
             // Each 403 counts toward Discord's invalid request limit, which all shards share.
             Log.Warning("Removing feed {FeedUrl} from {GuildId}/{ChannelId}: the bot cannot post there",

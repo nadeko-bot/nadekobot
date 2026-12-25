@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Discord.Commands;
 using Discord.WebSocket;
 using NadekoBot.Modules.Utility.AiAgent.Adapters;
 
@@ -76,7 +77,8 @@ public sealed class EvalServices
 
         var search = new CommandSearchService(
             embedder,
-            new ShardData(new DiscordSocketClient(), botCreds),
+            new ShardData(1, 0),
+            new CommandService(),
             Substitute.For<IPubSub>());
         await search.IndexCommandListAsync(await File.ReadAllBytesAsync(commandListPath));
         if (!search.IsReady)

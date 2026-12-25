@@ -10,7 +10,7 @@ namespace NadekoBot.Tests;
 public class AcrophobiaTests
 {
     [Test]
-    public void GetWinners_ReturnsEveryTopVotedSubmission()
+    public async Task Game_AcceptsOneMatchingAnswerPerUser_AndAllTopVotedAnswersWin()
     {
         KeyValuePair<AcrophobiaUser, int> Vote(ulong id, int votes)
             => new(new(id, $"user{id}", "x"), votes);
@@ -22,11 +22,7 @@ public class AcrophobiaTests
         Assert.That(tie.Select(x => x.Key.UserId), Is.EqualTo(new ulong[] { 1, 3 }));
         Assert.That(single.Select(x => x.Key.UserId), Is.EqualTo(new ulong[] { 2 }));
         Assert.That(none, Is.Empty);
-    }
 
-    [Test]
-    public async Task Submission_AcceptsOneMatchingAnswerPerUser()
-    {
         using var game = new AcrophobiaGame(new());
         var answer = string.Join(' ', game.StartingLetters.Select(static c => c + "ord"));
         var tooShort = string.Join(' ', game.StartingLetters.Skip(1).Select(static c => c + "ord"));

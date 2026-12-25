@@ -22,6 +22,9 @@ public partial class Administration
         {
             if (ctx.Guild is null)
             {
+                if (await RefuseGlobalChangeInternalAsync())
+                    return;
+
                 if (string.IsNullOrWhiteSpace(newName))
                 {
                     await Response().Error(strs.bot_profile_no_name).SendAsync();
@@ -50,11 +53,24 @@ public partial class Administration
                 string.IsNullOrWhiteSpace(bio) ? strs.bot_bio_cleared : strs.bot_bio_set);
         }
 
+        // Fluxer lets only the owner of the application change the account of a bot, in the settings of the application.
+        private async Task<bool> RefuseGlobalChangeInternalAsync()
+        {
+            if (HasButtons)
+                return false;
+
+            await Response().Error(strs.bot_profile_fluxer).SendAsync();
+            return true;
+        }
+
         private async Task SetImageInternalAsync(ProfileImage kind)
         {
             var attachment = ctx.Message.Attachments.FirstOrDefault();
             if (ctx.Guild is null)
             {
+                if (await RefuseGlobalChangeInternalAsync())
+                    return;
+
                 await ReplyInternalAsync(await _service.SetGlobalImageAsync(attachment, kind),
                     kind == ProfileImage.Avatar ? strs.set_avatar : strs.set_banner);
                 return;

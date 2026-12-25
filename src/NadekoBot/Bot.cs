@@ -212,7 +212,7 @@ public sealed class Bot : IBot
         foreach (var a in _loadedAssemblies)
         {
             svcs.AddConfigServices(a)
-                .AddLifetimeServices(a);
+                .AddLifetimeServices(a, _shard.IsFluxer);
         }
 
         svcs.AddMusic()

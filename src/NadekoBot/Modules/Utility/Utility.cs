@@ -108,6 +108,7 @@ public partial class Utility : NadekoModule
         => Say((ITextChannel)ctx.Channel, message);
 
     [Cmd]
+    [DiscordOnly]
     [RequireContext(ContextType.Guild)]
     public async Task WhosPlaying([Leftover] string? game)
     {
@@ -411,7 +412,7 @@ public partial class Utility : NadekoModule
     [UserPerm(GuildPerm.ManageEmojisAndStickers)]
     [Priority(2)]
     public Task EmojiAdd(string name, Emote emote)
-        => EmojiAdd(name, emote.Url);
+        => EmojiAdd(name, FluxerLinks.GetFileUrl(emote.Url));
 
     [Cmd]
     [RequireContext(ContextType.Guild)]
@@ -419,7 +420,7 @@ public partial class Utility : NadekoModule
     [UserPerm(GuildPerm.ManageEmojisAndStickers)]
     [Priority(1)]
     public Task EmojiAdd(Emote emote)
-        => EmojiAdd(emote.Name, emote.Url);
+        => EmojiAdd(emote.Name, FluxerLinks.GetFileUrl(emote.Url));
 
     [Cmd]
     [RequireContext(ContextType.Guild)]
@@ -475,6 +476,13 @@ public partial class Utility : NadekoModule
         }
         catch (HttpException hex) when (hex.DiscordCode == DiscordErrorCode.MaximumEmojisReached && !isGif)
         {
+            // Fluxer has the same slots for all emojis, so a GIF does not help there.
+            if (!HasButtons)
+            {
+                await Response().Error(strs.emoji_add_error).SendAsync();
+                return;
+            }
+
             var inter = _inter.Create(ctx.User.Id,
                 new ButtonBuilder("Retry as GIF",
                     "emojiadd:gif:" + ctx.Message.Id,
@@ -568,6 +576,7 @@ public partial class Utility : NadekoModule
     private const int MAX_EMOJI_ROLES_PER_COMMAND = 10;
 
     [Cmd]
+    [DiscordOnly]
     [RequireContext(ContextType.Guild)]
     [BotPerm(GuildPerm.ManageEmojisAndStickers)]
     [UserPerm(GuildPerm.ManageEmojisAndStickers)]
@@ -604,6 +613,7 @@ public partial class Utility : NadekoModule
     }
 
     [Cmd]
+    [DiscordOnly]
     [RequireContext(ContextType.Guild)]
     [BotPerm(GuildPerm.ManageEmojisAndStickers)]
     [UserPerm(GuildPerm.ManageEmojisAndStickers)]
@@ -658,6 +668,7 @@ public partial class Utility : NadekoModule
     }
 
     [Cmd]
+    [DiscordOnly]
     [RequireContext(ContextType.Guild)]
     [BotPerm(GuildPerm.ManageEmojisAndStickers)]
     [UserPerm(GuildPerm.ManageEmojisAndStickers)]
@@ -765,7 +776,7 @@ public partial class Utility : NadekoModule
                 format = FormatToExtension(ss.Format);
 
                 using var http = _httpFactory.CreateClient();
-                stream = await http.GetStreamAsync(ss.GetStickerUrl());
+                stream = await http.GetStreamAsync(FluxerLinks.GetFileUrl(ss.GetStickerUrl()));
             }
             else if (ctx.Message.Attachments.Count is 1 && name is not null)
             {
@@ -842,6 +853,8 @@ public partial class Utility : NadekoModule
                 return "png";
             case StickerFormatType.Lottie:
                 return "lottie";
+            case StickerFormatType.Gif:
+                return "gif";
             default:
                 throw new ArgumentException(nameof(format));
         }
@@ -967,7 +980,7 @@ public partial class Utility : NadekoModule
                         return msg;
                     })
             });
-        await using var stream = await JsonConvert.SerializeObject(grouping, Formatting.Indented).ToStream();
+        await using var stream = await FluxerLinks.WriteFile(JsonConvert.SerializeObject(grouping, Formatting.Indented), ctx.Guild.Id).ToStream();
         await ctx.User.SendFileAsync(stream, title, title);
     }
 

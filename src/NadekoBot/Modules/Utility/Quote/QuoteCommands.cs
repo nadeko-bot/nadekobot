@@ -162,7 +162,7 @@ public partial class Utility
                 return;
             }
 
-            await using var textStream = await quote.Text.ToStream();
+            await using var textStream = await FluxerLinks.WriteFile(quote.Text, ctx.Guild.Id).ToStream();
 
             await Response()
                   .Embed(eb)
@@ -367,7 +367,7 @@ public partial class Utility
 
             var text = PREPEND_EXPORT + _exportSerializer.Serialize(exprsDict).UnescapeUnicodeCodePoints();
 
-            await using var stream = await text.ToStream();
+            await using var stream = await FluxerLinks.WriteFile(text, ctx.Guild.Id).ToStream();
             await Response().File(stream, "quote-export.yml").NoReply().SendAsync();
         }
 
@@ -398,7 +398,7 @@ public partial class Utility
 
                 using var client = _http.CreateClient(ExternalHttp.CLIENT_NAME);
                 var bytes = await client.GetBytesLimitedAsync(attachment.Url, QuoteService.MAX_IMPORT_CHARS);
-                input = bytes is null ? null : Encoding.UTF8.GetString(bytes);
+                input = bytes is null ? null : FluxerLinks.ReadFile(Encoding.UTF8.GetString(bytes), ctx.Guild.Id);
 
                 if (string.IsNullOrWhiteSpace(input))
                 {

@@ -28,6 +28,7 @@ aiprompt_desc: |-
   **SOUL.md** - {0} chars
   **OPERATOR.md** - {1} chars
 aiprompt_empty: "This prompt is currently empty."
+aiprompt_edit_file: "To change this prompt, edit the file {0}"
 aiprompt_updated: "Prompt **{0}** has been updated."
 aiprompt_write_failed: "Failed to write prompt: {0}"
 agent_activity_working: "Working on it..."

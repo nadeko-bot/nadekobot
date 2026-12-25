@@ -24,6 +24,8 @@ ar:
   starboard_prompt_emote: أرسل الإيموجي الذي تريد استخدامه. يمكنك استخدام إيموجي مخصص.
   starboard_replying_to: 'رد على {0}'
   starboard_attachments: المرفقات
+  starboard_prompt_ignore: 'اكتب قنوات هذا الخادم التي تريد تجاهلها، مع مسافة بينها ({0} كحد أقصى). لا تكتب أي قناة لمسح القائمة.'
+  starboard_typed: 'لتغيير إعداد، اكتب {0}starboard ثم الإعداد وقيمته. الإعدادات: threshold, limit, emote, selfstar, bots, status, ignore, reset.'
 
 de-DE:
   starboard_source: Quelle
@@ -51,6 +53,8 @@ de-DE:
   starboard_prompt_emote: Sende das Emote, das benutzt werden soll. Ein eigenes Emote ist erlaubt.
   starboard_replying_to: 'Antwort an {0}'
   starboard_attachments: Anhänge
+  starboard_prompt_ignore: 'Schreib die Kanäle dieses Servers, die ignoriert werden sollen, mit einem Leerzeichen dazwischen (höchstens {0}). Gib keinen Kanal an, um die Liste zu leeren.'
+  starboard_typed: 'Um eine Einstellung zu ändern, schreib {0}starboard, die Einstellung und ihren Wert. Einstellungen: threshold, limit, emote, selfstar, bots, status, ignore, reset.'
 
 es-ES:
   starboard_source: Origen
@@ -78,6 +82,8 @@ es-ES:
   starboard_prompt_emote: Envía el emoji que quieres usar. También vale un emoji personalizado.
   starboard_replying_to: 'Respondiendo a {0}'
   starboard_attachments: Adjuntos
+  starboard_prompt_ignore: 'Escribe los canales de este servidor que quieres ignorar, separados por un espacio ({0} como máximo). No escribas ningún canal para vaciar la lista.'
+  starboard_typed: 'Para cambiar un ajuste, escribe {0}starboard, el ajuste y su valor. Ajustes: threshold, limit, emote, selfstar, bots, status, ignore, reset.'
 
 fr-FR:
   starboard_source: Source
@@ -105,6 +111,8 @@ fr-FR:
   starboard_prompt_emote: Envoie l'émoji à utiliser. Un émoji personnalisé est accepté.
   starboard_replying_to: 'En réponse à {0}'
   starboard_attachments: Pièces jointes
+  starboard_prompt_ignore: 'Écris les salons de ce serveur à ignorer, séparés par un espace ({0} au maximum). N''indique aucun salon pour vider la liste.'
+  starboard_typed: 'Pour changer un paramètre, écris {0}starboard, le paramètre et sa valeur. Paramètres : threshold, limit, emote, selfstar, bots, status, ignore, reset.'
 
 id-ID:
   starboard_source: Sumber
@@ -132,6 +140,8 @@ id-ID:
   starboard_prompt_emote: Kirim emote yang mau dipakai. Emote kustom juga boleh.
   starboard_replying_to: 'Membalas {0}'
   starboard_attachments: Lampiran
+  starboard_prompt_ignore: 'Ketik kanal di server ini yang mau diabaikan, pisahkan dengan spasi (maksimal {0}). Jangan ketik kanal apa pun untuk mengosongkan daftarnya.'
+  starboard_typed: 'Untuk mengubah pengaturan, ketik {0}starboard, nama pengaturan, dan nilainya. Pengaturan: threshold, limit, emote, selfstar, bots, status, ignore, reset.'
 
 ja-JP:
   starboard_source: 元メッセージ
@@ -159,6 +169,8 @@ ja-JP:
   starboard_prompt_emote: 使用する絵文字を送信してください。カスタム絵文字も使えます。
   starboard_replying_to: '{0} への返信'
   starboard_attachments: 添付ファイル
+  starboard_prompt_ignore: '無視するこのサーバーのチャンネルを、スペースで区切って入力してください (最大{0}個)。チャンネルを入力しなければ、リストは空になります。'
+  starboard_typed: '設定を変更するには、{0}starboard、設定名、値の順に入力してください。設定: threshold, limit, emote, selfstar, bots, status, ignore, reset。'
 
 ko-KR:
   starboard_source: 원본
@@ -186,6 +198,8 @@ ko-KR:
   starboard_prompt_emote: 사용할 이모지를 보내세요. 커스텀 이모지도 가능해요.
   starboard_replying_to: '{0}님에게 답장'
   starboard_attachments: 첨부 파일
+  starboard_prompt_ignore: '이 서버에서 무시할 채널을 공백으로 구분해서 입력하세요 (최대 {0}개). 채널을 입력하지 않으면 목록이 비워져요.'
+  starboard_typed: '설정을 변경하려면 {0}starboard, 설정 이름, 값을 차례로 입력하세요. 설정: threshold, limit, emote, selfstar, bots, status, ignore, reset.'
 
 pl-PL:
   starboard_source: Źródło
@@ -213,6 +227,8 @@ pl-PL:
   starboard_prompt_emote: Wyślij emotkę, której chcesz użyć. Własna emotka też może być.
   starboard_replying_to: 'W odpowiedzi na {0}'
   starboard_attachments: Załączniki
+  starboard_prompt_ignore: 'Wpisz kanały tego serwera, które mają być ignorowane, oddzielone spacjami (maksymalnie {0}). Nie podawaj żadnego kanału, aby wyczyścić listę.'
+  starboard_typed: 'Aby zmienić ustawienie, wpisz {0}starboard, ustawienie i jego wartość. Ustawienia: threshold, limit, emote, selfstar, bots, status, ignore, reset.'
 
 pt-BR:
   starboard_source: Origem
@@ -240,6 +256,8 @@ pt-BR:
   starboard_prompt_emote: Envie o emote que quer usar. Um emote personalizado também vale.
   starboard_replying_to: 'Respondendo a {0}'
   starboard_attachments: Anexos
+  starboard_prompt_ignore: 'Digite os canais deste servidor que devem ser ignorados, separados por um espaço (no máximo {0}). Não digite nenhum canal para limpar a lista.'
+  starboard_typed: 'Para mudar uma configuração, digite {0}starboard, a configuração e o valor dela. Configurações: threshold, limit, emote, selfstar, bots, status, ignore, reset.'
 
 ru-RU:
   starboard_source: Источник
@@ -267,6 +285,8 @@ ru-RU:
   starboard_prompt_emote: Отправь эмодзи, который будет использоваться. Кастомный эмодзи тоже подойдёт.
   starboard_replying_to: 'Ответ на {0}'
   starboard_attachments: Вложения
+  starboard_prompt_ignore: 'Напиши через пробел каналы этого сервера, которые нужно игнорировать (не больше {0}). Чтобы очистить список, не указывай ни одного канала.'
+  starboard_typed: 'Чтобы изменить настройку, напиши {0}starboard, настройку и её значение. Настройки: threshold, limit, emote, selfstar, bots, status, ignore, reset.'
 
 sr-Cyrl-RS:
   starboard_source: Извор
@@ -294,6 +314,8 @@ sr-Cyrl-RS:
   starboard_prompt_emote: Пошаљи емоџи који ће се користити. Може и прилагођени емоџи.
   starboard_replying_to: 'Одговор на {0}'
   starboard_attachments: Прилози
+  starboard_prompt_ignore: 'Напиши канале овог сервера које треба игнорисати, са размаком између њих (највише {0}). Не наводи ниједан канал ако желиш да испразниш листу.'
+  starboard_typed: 'Да промениш подешавање, напиши {0}starboard, подешавање и његову вредност. Подешавања: threshold, limit, emote, selfstar, bots, status, ignore, reset.'
 
 tr-TR:
   starboard_source: Kaynak
@@ -321,6 +343,8 @@ tr-TR:
   starboard_prompt_emote: Kullanılacak emojiyi gönder. Özel emoji de olur.
   starboard_replying_to: '{0} kullanıcısına yanıt'
   starboard_attachments: Ekler
+  starboard_prompt_ignore: 'Bu sunucuda yok sayılacak kanalları aralarında boşluk bırakarak yaz (en fazla {0}). Listeyi temizlemek için hiç kanal yazma.'
+  starboard_typed: 'Bir ayarı değiştirmek için {0}starboard, ayarın adını ve değerini yaz. Ayarlar: threshold, limit, emote, selfstar, bots, status, ignore, reset.'
 
 ts-TS:
   starboard_source: Source
@@ -348,6 +372,8 @@ ts-TS:
   starboard_prompt_emote: Send the emote to use. A custom emote is allowed.
   starboard_replying_to: 'Replying to {0}'
   starboard_attachments: Attachments
+  starboard_prompt_ignore: 'Type the channels of this server to ignore, with a space between them ({0} at most). Type no channel to clear the list.'
+  starboard_typed: 'To change a setting, type {0}starboard, the setting and its value. Settings: threshold, limit, emote, selfstar, bots, status, ignore, reset.'
 
 uk-UA:
   starboard_source: Джерело
@@ -375,6 +401,8 @@ uk-UA:
   starboard_prompt_emote: Надішли емодзі, який буде використано. Кастомний емодзі теж підійде.
   starboard_replying_to: 'Відповідь на {0}'
   starboard_attachments: Вкладення
+  starboard_prompt_ignore: 'Напиши через пробіл канали цього сервера, які треба ігнорувати (не більше {0}). Щоб очистити список, не вказуй жодного каналу.'
+  starboard_typed: 'Щоб змінити налаштування, напиши {0}starboard, назву налаштування та його значення. Налаштування: threshold, limit, emote, selfstar, bots, status, ignore, reset.'
 
 vi-VN:
   starboard_source: Nguồn
@@ -402,6 +430,8 @@ vi-VN:
   starboard_prompt_emote: Gửi emote muốn dùng. Emote tùy chỉnh cũng được.
   starboard_replying_to: 'Trả lời {0}'
   starboard_attachments: Tệp đính kèm
+  starboard_prompt_ignore: 'Hãy gõ các kênh của server này mà bạn muốn bỏ qua, cách nhau bằng dấu cách (tối đa {0}). Không gõ kênh nào để xóa sạch danh sách.'
+  starboard_typed: 'Để đổi một cài đặt, hãy gõ {0}starboard, tên cài đặt và giá trị của nó. Các cài đặt: threshold, limit, emote, selfstar, bots, status, ignore, reset.'
 
 zh-CN:
   starboard_source: 原消息
@@ -429,3 +459,5 @@ zh-CN:
   starboard_prompt_emote: 发送要使用的表情。可以用自定义表情。
   starboard_replying_to: '回复 {0}'
   starboard_attachments: 附件
+  starboard_prompt_ignore: '请输入此服务器中要忽略的频道，用空格分隔（最多 {0} 个）。不输入任何频道则会清空列表。'
+  starboard_typed: '要更改设置，请输入 {0}starboard、设置名称和它的值。设置：threshold, limit, emote, selfstar, bots, status, ignore, reset。'

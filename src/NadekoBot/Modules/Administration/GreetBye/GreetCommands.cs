@@ -6,18 +6,21 @@ public partial class Administration
     public partial class GreetCommands : NadekoModule<GreetService>
     {
         [Cmd]
+        [DiscordOnly]
         [RequireContext(ContextType.Guild)]
         [UserPerm(GuildPerm.ManageGuild)]
         public Task Boost()
             => Toggle(GreetType.Boost);
 
         [Cmd]
+        [DiscordOnly]
         [RequireContext(ContextType.Guild)]
         [UserPerm(GuildPerm.ManageGuild)]
         public Task BoostDel(int timer = 30)
             => SetDel(GreetType.Boost, timer);
 
         [Cmd]
+        [DiscordOnly]
         [RequireContext(ContextType.Guild)]
         [UserPerm(GuildPerm.ManageGuild)]
         public Task BoostMsg([Leftover] string? text = null)
@@ -92,6 +95,7 @@ public partial class Administration
             => Test(GreetType.Bye, user);
 
         [Cmd]
+        [DiscordOnly]
         [RequireContext(ContextType.Guild)]
         [UserPerm(GuildPerm.ManageGuild)]
         [Ratelimit(5)]

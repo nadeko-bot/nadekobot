@@ -22,7 +22,7 @@ public partial class Utility
             var ch = (ITextChannel)ctx.Channel;
             var invite = await ch.CreateInviteAsync(opts.Expire, opts.MaxUses, opts.Temporary, opts.Unique);
 
-            await Response().Confirm($"{ctx.User.Mention} https://discord.gg/{invite.Code}").SendAsync();
+            await Response().Confirm($"{ctx.User.Mention} {FluxerLinks.GetInviteUrl(ctx.Guild.Id, invite.Code)}").SendAsync();
         }
 
         private const int INVITES_PER_PAGE = 9;

@@ -285,7 +285,7 @@ public sealed class ReactionRolesService : IReadyExecutor, INService, IReactionR
 
         foreach (var rero in reros)
         {
-            if (rero.Emote == emote.Name || rero.Emote == emote.ToString())
+            if (rero.Emote?.WithoutEmojiStyle() == emote.Name.WithoutEmojiStyle())
                 return rero;
         }
 

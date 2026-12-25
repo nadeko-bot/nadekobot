@@ -154,16 +154,16 @@ public sealed class AccountLinkTests
         // The new session of a link has the last status of the bot, and a lost connection asks for a new session again.
         var events = new FluxerEvents(new FluxerJson(ids));
         const string RESUME = """{"op":6,"d":{"token":"t","session_id":"s","seq":1}}""";
-        events.ToFluxer("""{"op":2,"d":{"token":"t","presence":{"status":"online","afk":false}}}""");
-        events.ToFluxer("""{"op":3,"d":{"status":"dnd","afk":false}}""");
+        events.ToFluxer("""{"op":2,"d":{"token":"t","presence":{"status":"online","afk":false}}}""", out _);
+        events.ToFluxer("""{"op":3,"d":{"status":"dnd","afk":false}}""", out _);
         events.ForgetSession();
         for (var i = 0; i < 2; i++)
         {
-            var identify = JsonNode.Parse(events.ToFluxer(RESUME))!;
+            var identify = JsonNode.Parse(events.ToFluxer(RESUME, out _))!;
             Assert.That(((int)identify["op"]!, (string?)identify["d"]!["presence"]!["status"]), Is.EqualTo((2, "dnd")));
         }
 
         events.ToBot("""{"op":0,"t":"READY","s":1,"d":{"user":{"id":"5"},"guilds":[]}}""");
-        Assert.That((int)JsonNode.Parse(events.ToFluxer(RESUME))!["op"]!, Is.EqualTo(6));
+        Assert.That((int)JsonNode.Parse(events.ToFluxer(RESUME, out _))!["op"]!, Is.EqualTo(6));
     }
 }

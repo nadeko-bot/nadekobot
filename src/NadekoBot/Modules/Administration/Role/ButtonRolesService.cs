@@ -5,6 +5,7 @@ using NadekoBot.Db.Models;
 
 namespace NadekoBot.Modules.Administration.Services;
 
+[DiscordOnly]
 public sealed class ButtonRolesService : INService, IReadyExecutor
 {
     private const string BTN_PREFIX = "n:btnrole:";

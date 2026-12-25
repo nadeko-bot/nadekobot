@@ -44,19 +44,40 @@ public sealed partial class FluxerIdMap(string webHost, AccountLinks links)
                     return Typed(m.Value, lastTypedId);
 
                 // The numbers in a link to another site are not Fluxer ids.
-                return m.Value.Contains(webHost, StringComparison.OrdinalIgnoreCase)
+                return IsWebApp(m.Value)
                     ? IdRegex().Replace(m.Value, x => Typed(x.Value, lastTypedId))
-                    : m.Value;
+                    : HideLinked(m.Value);
             });
     }
 
+    /// <summary>
+    /// For a text in which the numbers are not Fluxer ids. A linked Discord id in it would leave the bot as the Fluxer id,
+    /// and show the account behind it.
+    /// </summary>
+    public string HideLinked(string text)
+        => !MayHoldId(text) || string.Equals(TextToFluxer(text), text, StringComparison.Ordinal)
+            ? text
+            : IdRegex().Replace(text,
+                m => ulong.TryParse(m.ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture, out var id) && links.IsLinkedDiscordId(id)
+                    ? ToBot(id).ToString(CultureInfo.InvariantCulture)
+                    : m.Value);
+
     public string TextToFluxer(string text)
-        => MayHoldId(text)
-            ? IdRegex().Replace(text,
-                m => ulong.TryParse(m.ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
-                    ? ToFluxer(id).ToString(CultureInfo.InvariantCulture)
-                    : m.Value)
-            : text;
+    {
+        if (!MayHoldId(text))
+            return text;
+
+        // What still is a file on Discord after this has the ids of Discord.
+        return DiscordFileOrIdRegex().Replace(FluxerLinks.ToFluxer(text),
+            m => !m.Groups["file"].Success && ulong.TryParse(m.ValueSpan, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
+                ? ToFluxer(id).ToString(CultureInfo.InvariantCulture)
+                : m.Value);
+    }
+
+    // The public server has two domains, and members still post links with the old one.
+    private bool IsWebApp(string url)
+        => url.Contains(webHost, StringComparison.OrdinalIgnoreCase)
+           || (webHost == "fluxer.com" && url.Contains("fluxer.app/", StringComparison.OrdinalIgnoreCase));
 
     private string Typed(string digits, ulong lastTypedId)
         => ulong.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
@@ -73,6 +94,9 @@ public sealed partial class FluxerIdMap(string webHost, AccountLinks links)
 
     [GeneratedRegex(@"(?<![0-9])[0-9]{17,19}(?![0-9])", RegexOptions.CultureInvariant)]
     private static partial Regex IdRegex();
+
+    [GeneratedRegex(@"(?<file>https://(?:cdn|media)\.discordapp\.(?:com|net)/[A-Za-z0-9_.\-/?=&%]+)|(?<![0-9])[0-9]{17,19}(?![0-9])", RegexOptions.CultureInvariant)]
+    private static partial Regex DiscordFileOrIdRegex();
 
     [GeneratedRegex(@"(?<link>https?://[^\s<>]+)|(?<![0-9])[0-9]{17,19}(?![0-9])",
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]

@@ -8,6 +8,7 @@ using LinqToDB.EntityFrameworkCore;
 
 namespace NadekoBot.Modules.Utility.Services;
 
+[DiscordOnly]
 public class StreamRoleService : IReadyExecutor, INService
 {
     private readonly DbService _db;

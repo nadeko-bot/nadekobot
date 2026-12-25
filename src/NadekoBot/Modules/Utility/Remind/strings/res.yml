@@ -22,5 +22,6 @@ remind_tz_prompt: |-
 remind_tz_use_server: 'Use {0} (this server)'
 remind_tz_placeholder: Pick your time zone
 remind_tz_option: '{0} - now {1}'
+remind_tz_typed: 'You have no time zone. Set it with `{0}mytz <city>` (see `{0}timezones`), then run the command again.'
 remind_tz_prompt_open: 'You already have an open time zone prompt. Pick a zone there, or use `{0}mytz <city>`.'
 remind_tz_failed: 'The bot could not create the reminder. Check your time zone with `{0}mytz`, then run the command again.'

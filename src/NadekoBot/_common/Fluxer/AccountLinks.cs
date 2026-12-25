@@ -50,8 +50,13 @@ public sealed class AccountLinks
     public bool IsLinked(ulong id)
         => _toFluxer.ContainsKey(id) || _toDiscord.ContainsKey(id);
 
+    /// <summary>The id which the member has on the platform of the server, as the platform writes it.</summary>
+    public ulong GetShownId(IUser user)
+        => user is IGuildUser member && FluxerIdMap.IsFluxer(member.GuildId)
+            ? FluxerIdMap.WithoutPrefix(ToFluxer(user.Id))
+            : user.Id;
+
     /// <summary>The date of the account which is in the server. A linked member has the Discord id on both platforms.</summary>
     public DateTimeOffset GetCreationDate(IUser user)
-        => SnowflakeUtils.FromSnowflake(FluxerIdMap.WithoutPrefix(
-            user is IGuildUser member && FluxerIdMap.IsFluxer(member.GuildId) ? ToFluxer(user.Id) : user.Id));
+        => SnowflakeUtils.FromSnowflake(FluxerIdMap.WithoutPrefix(GetShownId(user)));
 }

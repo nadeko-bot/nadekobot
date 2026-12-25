@@ -10322,6 +10322,27 @@
     },
     {
       "Aliases": [
+        ".link",
+        ".linkaccount"
+      ],
+      "Description": "Links your Discord account and your Fluxer account, if this bot runs on both platforms.\nWithout a code, the bot sends you a code in a DM. Send `.link` and that code to the bot in a DM on the other platform.\nThe bot adds the currency, the bank balance and the XP of both accounts together, and moves the rest of your data.\nYou can link each account one time, and you cannot undo it.",
+      "Usage": [
+        ".link",
+        ".link ab2cd3ef"
+      ],
+      "Params": [
+        {},
+        {
+          "code": "The code from the DM which the bot sent you on the other platform."
+        }
+      ],
+      "Submodule": "AccountLinkCommands",
+      "Module": "Utility",
+      "Options": null,
+      "Requirements": []
+    },
+    {
+      "Aliases": [
         ".agent",
         ".ai"
       ],
@@ -11989,12 +12010,20 @@
         ".starboard",
         ".sboard"
       ],
-      "Description": "Makes the current channel the starboard and opens the setup panel.\nThe bot copies messages which get enough star reactions to the starboard.\nThe most starred message stays at the top of the channel.\nA message stays on the starboard even if the original message is deleted.\nThe star reaction can be a custom emote.\nThe panel sets how many messages the starboard shows, from 10 to 100.",
+      "Description": "Makes the current channel the starboard and opens the setup panel.\nThe bot copies messages which get enough star reactions to the starboard.\nThe most starred message stays at the top of the channel.\nA message stays on the starboard even if the original message is deleted.\nThe star reaction can be a custom emote.\nThe panel sets how many messages the starboard shows, from 10 to 100.\nYou can also type a setting and its value. These are the settings: `threshold`, `limit`, `emote`, `selfstar`, `bots`, `status`, `ignore` and `reset`.",
       "Usage": [
-        ".starboard"
+        ".starboard",
+        ".starboard threshold 5",
+        ".starboard emote ⭐",
+        ".starboard ignore #spam #bots",
+        ".starboard selfstar"
       ],
       "Params": [
-        {}
+        {},
+        {
+          "setting": "The setting to change.",
+          "value": "The new value of the setting. The settings `selfstar`, `bots`, `status` and `reset` need no value."
+        }
       ],
       "Submodule": "StarboardCommands",
       "Module": "Utility",
@@ -12394,12 +12423,21 @@
         ".notify",
         ".nfy"
       ],
-      "Description": "Shows your DM notification settings. Toggle individual notification types on or off using the buttons.",
+      "Description": "Shows your DM notification settings.\nTo turn one notification type on or off, use its button or type its number.\nType `all enable` or `all disable` to change all of them.",
       "Usage": [
-        ".notify"
+        ".notify",
+        ".notify 3",
+        ".notify all disable"
       ],
       "Params": [
-        {}
+        {},
+        {
+          "number": "The number of the notification type in the list."
+        },
+        {
+          "all": "Type `all`.",
+          "enable": "Type `enable` or `disable`."
+        }
       ],
       "Submodule": "UserNotifyCommands",
       "Module": "Utility",

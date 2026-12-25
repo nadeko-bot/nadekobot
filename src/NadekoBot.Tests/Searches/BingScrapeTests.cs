@@ -8,7 +8,7 @@ namespace NadekoBot.Tests.Searches;
 public class BingScrapeTests
 {
     [Test]
-    public void WebEntries_DecodeBingRedirect_LimitToHttpLinks_AndKeepTitleAndSnippet()
+    public void Entries_DecodeBingRedirectAndMurl_AndSkipBrokenJsonAndNonHttpLinks()
     {
         const string html = """
             <ol id="b_results">
@@ -39,12 +39,8 @@ public class BingScrapeTests
             ("Cat - Wikipedia", "https://en.wikipedia.org/wiki/Cat", "The cat (Felis catus) is a small domesticated mammal."),
             ("Direct link", "https://example.com/page?a=1&b=2", "Direct & kept."),
         }));
-    }
 
-    [Test]
-    public void ImageEntries_ReadMurl_SkipBrokenJsonAndNonHttpLinks()
-    {
-        const string html = """
+        const string imageHtml = """
             <div class="imgpt">
               <a class="iusc" style="height:180px" m="{&quot;cid&quot;:&quot;1&quot;,&quot;turl&quot;:&quot;https://tse1.mm.bing.net/th?id=cat1&quot;,&quot;murl&quot;:&quot;https://th.bing.com/th/id/cat1.jpg&quot;,&quot;purl&quot;:&quot;https://example.com/cat&quot;,&quot;t&quot;:&quot;Cat - Wikipedia&quot;}"></a>
               <a class="iusc" m="{&quot;cid&quot;:&quot;2&quot;,&quot;murl&quot;:&quot;javascript:alert(1)&quot;}"></a>
@@ -55,9 +51,7 @@ public class BingScrapeTests
             </div>
             """;
 
-        var entries = BingScrapeService.ParseImageEntries(html);
-
-        Assert.That(entries.Select(static e => e.Link),
+        Assert.That(BingScrapeService.ParseImageEntries(imageHtml).Select(static e => e.Link),
             Is.EqualTo(new[] { "https://th.bing.com/th/id/cat1.jpg", "https://example.com/second.png" }));
         Assert.That(BingScrapeService.ParseImageEntries("""<a class="iusc" m="{broken"></a>"""), Is.Empty);
     }

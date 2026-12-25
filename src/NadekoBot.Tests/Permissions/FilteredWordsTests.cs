@@ -8,7 +8,7 @@ namespace NadekoBot.Tests.Permissions;
 public sealed class FilteredWordsTests
 {
     [Test]
-    public void Toggle_ChecksTheLimitsOnlyWhenItAdds()
+    public void Words_MatchExactlyOrByWildcard_AndToggleChecksTheLimitsOnlyWhenItAdds()
     {
         var set = new FilteredWordSet();
 
@@ -39,11 +39,7 @@ public sealed class FilteredWordsTests
         Assert.That(loaded.Snapshot.WildcardCount, Is.Zero);
         Assert.That(loaded.Snapshot.Matches("say *ab"), Is.True);
         Assert.That(loaded.Toggle(new string('x', 80)), Is.EqualTo(FilterWordResult.Removed));
-    }
 
-    [Test]
-    public void Matches_ExactWordsAndWildcards()
-    {
         var words = new FilteredWords(["exact", "pre*", "*fix", "*mid*", "f*ck", "*café*"]);
 
         Assert.That(words.Matches("an EXACT word"), Is.True);

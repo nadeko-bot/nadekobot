@@ -151,6 +151,7 @@ public partial class Gambling : GamblingModule<GamblingService>
                 });
 
     [Cmd]
+    [DiscordOnly]
     public async Task Vote()
     {
         var reward = Config.VoteReward;
@@ -179,6 +180,12 @@ public partial class Gambling : GamblingModule<GamblingService>
         IReadOnlyList<ActionRowBuilder> linkRows,
         NadekoButtonInteractionHandler remind)
     {
+        if (!HasButtons)
+        {
+            await Response().Confirm($"{header}\n\n{reward.Bonuses}\n\n{reward.QuestLine}").SendAsync();
+            return;
+        }
+
         var accent = _sender.CreateEmbed(ctx.Guild?.Id).OkColor;
         var questButton = _questLog.CreateButton(ctx.Guild?.Id);
 
@@ -217,7 +224,8 @@ public partial class Gambling : GamblingModule<GamblingService>
         var period = Config.Timely.Cooldown;
         if (val <= 0 || period <= 0)
         {
-            if (Config.VoteReward > 0)
+            // Members vote with their Discord account, and .vote does not work on Fluxer.
+            if (Config.VoteReward > 0 && HasButtons)
             {
                 await Vote();
                 return;
@@ -229,6 +237,13 @@ public partial class Gambling : GamblingModule<GamblingService>
 
         if (Config.Timely.ProtType == TimelyProt.Button)
         {
+            if (!HasButtons)
+            {
+                if (await PromptUserConfirmAsync(CreateEmbed().WithDescription(GetText(strs.timely_confirm))))
+                    await ClaimTimely();
+                return;
+            }
+
             var interaction = CreateTimelyInteraction();
             var msg = await Response().Pending(strs.timely_button).Interaction(interaction).SendAsync();
             await msg.DeleteAsync();
@@ -1349,6 +1364,19 @@ public partial class Gambling : GamblingModule<GamblingService>
                 .Error(strs.rakeback_none)
                 .SendAsync();
 
+            return;
+        }
+
+        if (!HasButtons)
+        {
+            if (!await PromptUserConfirmAsync(CreateEmbed().WithDescription(GetText(strs.rakeback_confirm(N(rb))))))
+                return;
+
+            var claimed = await _rb.ClaimRakebackAsync(ctx.User.Id);
+            if (claimed > 0)
+                await Response().Confirm(strs.rakeback_claimed(N(claimed))).SendAsync();
+            else
+                await Response().Error(strs.rakeback_none).SendAsync();
             return;
         }
 

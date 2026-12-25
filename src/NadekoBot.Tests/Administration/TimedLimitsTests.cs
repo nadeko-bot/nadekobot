@@ -26,7 +26,7 @@ public class TimedLimitsTests
         => _db.Dispose();
 
     [Test]
-    public void TimedActionAndAutoCommand_UseTheirLimitsAndRetryOnlyErrorsWhichCanGoAway()
+    public async Task TimedActionsAutoCommandsAndTimeouts_UseTheirLimitsAndRetryOnlyErrorsWhichCanGoAway()
     {
         Assert.That(TimedAction.GetWait(_now.AddDays(90), _now), Is.EqualTo(TimedAction.MaxWait));
         Assert.That(TimedAction.GetWait(_now.AddHours(3), _now), Is.EqualTo(TimeSpan.FromHours(3)));
@@ -48,16 +48,13 @@ public class TimedLimitsTests
 
         foreach (var bad in new[] { 0, SelfService.MIN_AUTOCMD_INTERVAL - 1, max + 1, int.MaxValue, -60 })
             Assert.That(SelfService.IsValidAutoCommandInterval(bad), Is.False, bad.ToString());
-    }
 
-    [Test]
-    public async Task WarnPunish_LimitsOnlyTimeoutsToTwentyEightDays()
-    {
+        // only timeouts have the limit of 28 days
         var svc = new UserPunishService(null!, _db, null!, null!, null!, null!, null!);
-        var max = TimeSpan.FromDays(UserPunishService.MAX_TIMEOUT_DAYS);
+        var maxTimeout = TimeSpan.FromDays(UserPunishService.MAX_TIMEOUT_DAYS);
 
-        Assert.That(await svc.WarnPunish(1, 3, PunishmentAction.TimeOut, max), Is.True);
-        Assert.That(await svc.WarnPunish(1, 3, PunishmentAction.TimeOut, max + TimeSpan.FromMinutes(1)), Is.False);
+        Assert.That(await svc.WarnPunish(1, 3, PunishmentAction.TimeOut, maxTimeout), Is.True);
+        Assert.That(await svc.WarnPunish(1, 3, PunishmentAction.TimeOut, maxTimeout + TimeSpan.FromMinutes(1)), Is.False);
         Assert.That(await svc.WarnPunish(1, 4, PunishmentAction.Ban, TimeSpan.FromDays(59)), Is.True);
     }
 }

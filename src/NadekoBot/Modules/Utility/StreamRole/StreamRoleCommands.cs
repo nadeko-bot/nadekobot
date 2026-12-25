@@ -6,6 +6,7 @@ namespace NadekoBot.Modules.Utility;
 
 public partial class Utility
 {
+    [DiscordOnly]
     public partial class StreamRoleCommands : NadekoModule<StreamRoleService>
     {
         [Cmd]

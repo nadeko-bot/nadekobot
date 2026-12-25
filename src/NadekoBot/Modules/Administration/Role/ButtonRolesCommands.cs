@@ -8,6 +8,7 @@ namespace NadekoBot.Modules.Administration;
 
 public partial class Administration
 {
+    [DiscordOnly]
     [Group("btr")]
     public partial class ButtonRoleCommands : NadekoModule<ButtonRolesService>
     {

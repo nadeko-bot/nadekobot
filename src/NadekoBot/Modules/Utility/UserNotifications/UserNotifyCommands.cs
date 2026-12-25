@@ -1,14 +1,53 @@
+using NadekoBot.Common.TypeReaders.Models;
 using NadekoBot.Modules.Utility.UserNotifications;
 
 namespace NadekoBot.Modules.Utility;
 
 public partial class Utility
 {
+    public enum UserNotifyTarget
+    {
+        All
+    }
+
     public class UserNotifyCommands(DiscordSocketClient client) : NadekoModule<UserNotifyService>
     {
         private const int PAGE_SIZE = 8;
 
         [Cmd]
+        [Priority(1)]
+        public async Task Notify(int number)
+        {
+            var allEvents = _service.GetAllEvents();
+            if (number < 1 || number > allEvents.Count)
+            {
+                await Response().Error(strs.user_notify_bad_number(allEvents.Count)).SendAsync();
+                return;
+            }
+
+            var evt = allEvents[number - 1];
+            await _service.ToggleAsync(ctx.User.Id, evt.Key);
+            var blocked = await _service.GetBlockedAsync(ctx.User.Id);
+            await Response().Confirm(FormatEventInternal(evt, number, blocked)).SendAsync();
+        }
+
+        [Cmd]
+        [Priority(2)]
+        public async Task Notify(UserNotifyTarget all, PermissionAction enable)
+        {
+            if (enable.Value)
+                await _service.EnableAllAsync(ctx.User.Id);
+            else
+                await _service.DisableAllAsync(ctx.User.Id);
+
+            await Response().Confirm(enable.Value ? strs.user_notify_all_on : strs.user_notify_all_off).SendAsync();
+        }
+
+        private string FormatEventInternal(UserNotifyEventInfo evt, int number, HashSet<string> blocked)
+            => $"{(blocked.Contains(evt.Key) ? "\u274C" : "\u2705")} `{number}.` **{GetText(evt.Name)}**";
+
+        [Cmd]
+        [Priority(0)]
         public async Task Notify()
         {
             var allEvents = _service.GetAllEvents();
@@ -19,6 +58,20 @@ public partial class Utility
             }
 
             var blocked = await _service.GetBlockedAsync(ctx.User.Id);
+            if (!HasButtons)
+            {
+                await Response()
+                    .Paginated()
+                    .Items(allEvents.Select((x, i) => FormatEventInternal(x, i + 1, blocked)).ToArray())
+                    .PageSize(PAGE_SIZE)
+                    .Page((items, _) => CreateEmbed()
+                        .WithOkColor()
+                        .WithTitle(GetText(strs.user_notify_title))
+                        .WithDescription(string.Join('\n', items) + "\n\n" + GetText(strs.user_notify_typed(prefix))))
+                    .SendAsync();
+                return;
+            }
+
             var userId = ctx.User.Id;
             var totalPages = (allEvents.Count + PAGE_SIZE - 1) / PAGE_SIZE;
             var currentPage = 0;
@@ -39,10 +92,7 @@ public partial class Utility
                 var sb = new System.Text.StringBuilder();
                 for (var i = 0; i < pageItems.Length; i++)
                 {
-                    var evt = pageItems[i];
-                    var enabled = !blockedKeys.Contains(evt.Key);
-                    var icon = enabled ? "\u2705" : "\u274C";
-                    sb.AppendLine($"{icon} `{offset + i + 1}.` **{GetText(evt.Name)}**");
+                    sb.AppendLine(FormatEventInternal(pageItems[i], offset + i + 1, blockedKeys));
                 }
 
                 if (totalPages > 1)

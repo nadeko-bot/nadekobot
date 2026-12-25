@@ -325,6 +325,12 @@ public partial class Utility
                     clearAfter: false));
             }
 
+            if (!HasButtons)
+            {
+                await Response().Pending(strs.remind_tz_typed(prefix)).SendAsync();
+                return;
+            }
+
             // One open prompt for each member, on all shards. Each prompt holds a message and two handlers for 600 s.
             var slot = new TypedKey<bool>($"remind:tzprompt:{ctx.User.Id}");
             if (!await _cache.AddAsync(slot, true, _promptLifetime, overwrite: false))

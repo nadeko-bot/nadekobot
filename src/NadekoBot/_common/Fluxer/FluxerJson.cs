@@ -12,6 +12,10 @@ public sealed class FluxerJson(FluxerIdMap ids)
     // The flags of an application which may use all privileged intents. Fluxer has no intents.
     private const long ALL_INTENT_FLAGS = (1L << 13) | (1L << 15) | (1L << 19);
 
+    private const int MAX_ROLE_POSITION = 250;
+    private const int ROLE_AGES = int.MaxValue / (MAX_ROLE_POSITION + 1);
+    private static readonly DateTimeOffset _firstRole = new(2025, 1, 1, 0, 0, 0, TimeSpan.Zero);
+
     private static readonly JsonSerializerOptions _writeOptions = new()
     {
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
@@ -19,17 +23,23 @@ public sealed class FluxerJson(FluxerIdMap ids)
 
     private static readonly FrozenSet<string> _notIds = new[]
     {
-        "connection_id", "session_id"
+        "connection_id", "session_id", "answer_id"
     }.ToFrozenSet(StringComparer.Ordinal);
 
     private static readonly FrozenSet<string> _idLists = new[]
     {
-        "roles", "mention_roles", "users"
+        "roles", "mention_roles", "users", "messages", "ids"
     }.ToFrozenSet(StringComparer.Ordinal);
 
     private static readonly FrozenSet<string> _texts = new[]
     {
         "content", "description", "value", "title", "text", "name", "topic", "url"
+    }.ToFrozenSet(StringComparer.Ordinal);
+
+    // A member chooses these, and the bot can show them in a text.
+    private static readonly FrozenSet<string> _names = new[]
+    {
+        "nick", "username", "global_name", "filename", "url"
     }.ToFrozenSet(StringComparer.Ordinal);
 
     // Discord sends null for these, and Discord.Net uses it to clear the value. It cannot read other nulls.
@@ -71,12 +81,18 @@ public sealed class FluxerJson(FluxerIdMap ids)
                     }
                     else if (IsId(key))
                     {
+                        // Fluxer sends its ids as text. A number is something else, for example the place of an answer in a poll.
+                        if (!leaf.TryGetValue<string>(out _))
+                            continue;
+
                         if (TryReadId(leaf, out var id))
                             obj[key] = Text(ids.ToBot(id));
+                        else if (key == "target_id")
+                            obj.Remove(key);
                     }
-                    else if (key != "url" && _texts.Contains(key) && leaf.TryGetValue<string>(out var text))
+                    else if ((_names.Contains(key) || _texts.Contains(key)) && leaf.TryGetValue<string>(out var text))
                     {
-                        var mapped = ids.TextToBot(text);
+                        var mapped = _names.Contains(key) ? ids.HideLinked(text) : ids.TextToBot(text);
                         if (!ReferenceEquals(mapped, text))
                             obj[key] = mapped;
                     }
@@ -109,7 +125,7 @@ public sealed class FluxerJson(FluxerIdMap ids)
                             if (TryReadId(leaf, out var id))
                                 obj[key] = Text(ids.ToFluxer(id));
                         }
-                        else if (_texts.Contains(key) && leaf.TryGetValue<string>(out var text))
+                        else if ((_texts.Contains(key) || key is "icon_url" or "avatar_url") && leaf.TryGetValue<string>(out var text))
                         {
                             var mapped = ids.TextToFluxer(text);
                             if (!ReferenceEquals(mapped, text))
@@ -181,28 +197,102 @@ public sealed class FluxerJson(FluxerIdMap ids)
             FixMessage(obj);
 
         if (obj.ContainsKey("owner_id") && obj.ContainsKey("verification_level"))
-        {
-            obj.TryAdd("preferred_locale", "en-US");
-            obj.TryAdd("premium_tier", 0);
-        }
+            FixGuild(obj);
 
         if (obj["tags"] is JsonArray tags)
         {
             obj["tags"] = string.Join(", ", tags.Select(static x => x?.ToString()));
             obj.TryAdd("type", 2);
-            obj.TryAdd("format_type", obj["animated"] is JsonValue animated && animated.TryGetValue(out bool isAnimated) && isAnimated ? 4 : 1);
+            obj.TryAdd("format_type", FormatOf(obj));
             obj.TryAdd("available", true);
         }
+
+        if (obj.ContainsKey("hoist") && obj["position"] is JsonValue place && place.TryGetValue(out int position) && TryReadId(obj["id"], out var roleId))
+            obj["position"] = RolePosition(position, roleId);
 
         if (obj.ContainsKey("verify_key"))
             obj["flags"] = ALL_INTENT_FLAGS;
     }
 
+    /// <summary>
+    /// Fluxer gives each new role position 1, and the older one of two such roles is higher.
+    /// The bot compares only the positions, so the age of the role becomes a part of it.
+    /// </summary>
+    public static int RolePosition(int position, ulong roleId)
+    {
+        if (position <= 0)
+            return 0;
+
+        var age = (SnowflakeUtils.FromSnowflake(FluxerIdMap.WithoutPrefix(roleId)) - _firstRole).TotalMinutes;
+        return (Math.Min(position, MAX_ROLE_POSITION) * ROLE_AGES) + ROLE_AGES - 1 - (int)Math.Clamp(age, 0, ROLE_AGES - 1);
+    }
+
+    private static int FormatOf(JsonObject sticker)
+        => (int)(sticker["animated"] is JsonValue value && value.TryGetValue(out bool isAnimated) && isAnimated
+            ? StickerFormatType.Gif
+            : StickerFormatType.Png);
+
+    // Each server on Fluxer has these, and Discord.Net refuses to ask for them without their names.
+    private static void FixGuild(JsonObject guild)
+    {
+        guild.TryAdd("preferred_locale", "en-US");
+        if (guild["features"] is not JsonArray features)
+            guild["features"] = features = [];
+
+        var names = features.Select(static x => x?.ToString()).ToHashSet(StringComparer.Ordinal);
+        foreach (var name in new[] { "ROLE_ICONS", "THREE_DAY_THREAD_ARCHIVE", "SEVEN_DAY_THREAD_ARCHIVE" })
+        {
+            if (names.Add(name))
+                features.Add(name);
+        }
+
+        // Discord allows a banner from this level.
+        guild.TryAdd("premium_tier", names.Contains("BANNER") ? 2 : 0);
+    }
+
     private static void FixMessage(JsonObject msg)
     {
-        if (msg["stickers"] is { } stickers)
+        FixFiles(msg);
+
+        if (msg["mention_here"] is JsonValue here && here.TryGetValue(out bool isHere) && isHere)
+            msg["mention_everyone"] = true;
+
+        if (msg["thread"] is JsonObject)
+        {
+            var flags = msg["flags"] is JsonValue value && value.TryGetValue(out int number) ? number : 0;
+            msg["flags"] = flags | (int)MessageFlags.HasThread;
+        }
+
+        // The results are missing in part while the poll is open.
+        if (msg["poll"]?["results"] is JsonObject results)
+            results["answer_counts"] ??= new JsonArray();
+
+        if (msg["message_snapshots"] is not JsonArray snapshots)
+            return;
+
+        for (var i = 0; i < snapshots.Count; i++)
+        {
+            if (snapshots[i] is not JsonObject snapshot || snapshot.ContainsKey("message"))
+                continue;
+
+            // Fluxer sends only the ids of the members, and Discord.Net expects the members.
+            snapshot.Remove("mentions");
+            FixFiles(snapshot);
+            snapshots[i] = new JsonObject { ["message"] = snapshot.DeepClone() };
+        }
+    }
+
+    private static void FixFiles(JsonObject msg)
+    {
+        if (msg["stickers"] is JsonArray stickers)
         {
             msg.Remove("stickers");
+            foreach (var item in stickers)
+            {
+                if (item is JsonObject sticker)
+                    sticker.TryAdd("format_type", FormatOf(sticker));
+            }
+
             msg["sticker_items"] = stickers;
         }
 

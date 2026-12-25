@@ -24,6 +24,7 @@ public sealed partial class Help : NadekoModule<HelpService>
     private readonly IMedusaLoaderService _medusae;
     private readonly CommandListGenerator _cmdListGen;
     private readonly IPatronageService _patronage;
+    private readonly ShardData _shardData;
 
     public Help(
         ICommandsUtilityService _cus,
@@ -34,8 +35,10 @@ public sealed partial class Help : NadekoModule<HelpService>
         IBotStrings strings,
         IMedusaLoaderService medusae,
         CommandListGenerator cmdListGen,
-        IPatronageService patronage)
+        IPatronageService patronage,
+        ShardData shardData)
     {
+        _shardData = shardData;
         this._cus = _cus;
         _cmds = cmds;
         _perms = perms;
@@ -58,9 +61,13 @@ public sealed partial class Help : NadekoModule<HelpService>
         if (--page < 0)
             return;
 
+        var withCommands = _cmds.Commands.Where(CanWorkHere).Select(static x => x.Module.GetTopLevelModule()).ToHashSet();
         var topLevelModules = new List<ModuleInfo>();
         foreach (var m in _cmds.Modules.GroupBy(x => x.GetTopLevelModule()).OrderBy(x => x.Key.Name).Select(x => x.Key))
         {
+            if (!withCommands.Contains(m))
+                continue;
+
             var result = await _perms.CheckPermsAsync(ctx.Guild,
                 ctx.Channel,
                 ctx.User,
@@ -131,6 +138,9 @@ public sealed partial class Help : NadekoModule<HelpService>
 
         await paginated.SendAsync();
     }
+
+    private bool CanWorkHere(CommandInfo cmd)
+        => !_shardData.IsFluxer || !DiscordOnlyAttribute.IsMarked(cmd);
 
     private string GetModuleDescription(string moduleName)
     {
@@ -246,6 +256,7 @@ public sealed partial class Help : NadekoModule<HelpService>
             .Where(c => c.Module.GetTopLevelModule()
                 .Name
                 .StartsWith(module, StringComparison.InvariantCultureIgnoreCase))
+            .Where(CanWorkHere)
             .ToArray();
 
         if (mdls.Length == 0)
@@ -416,7 +427,12 @@ public sealed partial class Help : NadekoModule<HelpService>
 
     private async Task Group(ModuleInfo group)
     {
-        var cmds = group.Commands.DistinctBy(x => x.Aliases[0]).ToArray();
+        var cmds = group.Commands.Where(CanWorkHere).DistinctBy(x => x.Aliases[0]).ToArray();
+        if (cmds.Length == 0)
+        {
+            await Response().Error(strs.module_not_found).SendAsync();
+            return;
+        }
 
         await Response()
             .Paginated()
@@ -527,6 +543,12 @@ public sealed partial class Help : NadekoModule<HelpService>
             return;
         }
 
+        if (!CanWorkHere(com))
+        {
+            await Response().Error(strs.discord_only).SendAsync();
+            return;
+        }
+
         var embed = _cus.GetCommandHelp(com, ctx.Guild);
         await _sender.Response(channel).Embed(embed).SendAsync();
     }
@@ -549,6 +571,7 @@ public sealed partial class Help : NadekoModule<HelpService>
             .SendAsync();
 
     [Cmd]
+    [DiscordOnly]
     [OnlyPublicBot]
     public async Task Donate()
     {

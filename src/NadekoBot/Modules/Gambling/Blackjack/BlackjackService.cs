@@ -2,6 +2,7 @@ using NadekoBot.Common.ModuleBehaviors;
 
 namespace NadekoBot.Modules.Gambling.Blackjack;
 
+[DiscordOnly]
 public sealed class BlackjackService(
     DiscordSocketClient client,
     BlackjackLedger ledger,

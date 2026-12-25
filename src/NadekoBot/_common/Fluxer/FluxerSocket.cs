@@ -18,6 +18,9 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
     private const int MIN_FRESH_SESSION_DELAY_MS = 30_000;
     private const int MAX_FRESH_SESSION_DELAY_MS = 180_000;
 
+    // Fluxer drops more than 12 member requests in 10 seconds and says nothing about it.
+    private const int MEMBER_REQUEST_GAP_MS = 1_000;
+
     private readonly SemaphoreSlim _connection = new(1, 1);
     private readonly SemaphoreSlim _sending = new(1, 1);
     private CancellationToken _parent = CancellationToken.None;
@@ -26,6 +29,7 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
     private Task _receiving = Task.CompletedTask;
     private volatile bool _closing;
     private int _memberRetries;
+    private long _nextMemberRequest;
     private int _freshSessionPlanned;
 
 #pragma warning disable CS0067 // Fluxer sends text only
@@ -76,8 +80,11 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
 
     public async Task SendAsync(byte[] data, int index, int count, bool isText)
     {
-        var text = events.ToFluxer(Encoding.UTF8.GetString(data, index, count));
+        var text = events.ToFluxer(Encoding.UTF8.GetString(data, index, count), out var isMemberRequest);
         var token = _cancel?.Token ?? CancellationToken.None;
+        if (isMemberRequest)
+            await WaitForMemberRequestAsync(token);
+
         await _sending.WaitAsync(token);
         try
         {
@@ -88,6 +95,18 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
         {
             _sending.Release();
         }
+    }
+
+    private Task WaitForMemberRequestAsync(CancellationToken cancel)
+    {
+        long before, mine;
+        do
+        {
+            before = Volatile.Read(ref _nextMemberRequest);
+            mine = Math.Max(before, Environment.TickCount64);
+        } while (Interlocked.CompareExchange(ref _nextMemberRequest, mine + MEMBER_REQUEST_GAP_MS, before) != before);
+
+        return Task.Delay((int)Math.Max(0, mine - Environment.TickCount64), cancel);
     }
 
     /// <summary>Connects again with a new session. Many calls together make one connection.</summary>
@@ -180,8 +199,8 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
                         await handler(frame);
                 }
 
-                if (events.TakeRefusedMemberRequest() is { } refused)
-                    _ = RequestMembersLaterAsync(refused.Request, refused.Wait, cancel);
+                foreach (var (request, wait) in events.TakeMemberRetries())
+                    _ = RequestMembersLaterAsync(request, wait, cancel);
             }
         }
         catch (OperationCanceledException) when (cancel.IsCancellationRequested)
@@ -235,7 +254,7 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
         }
     }
 
-    private static WebSocketClosedException Close(ClientWebSocket socket)
+    private WebSocketClosedException Close(ClientWebSocket socket)
     {
         var code = (int)(socket.CloseStatus ?? WebSocketCloseStatus.Empty);
         var reason = socket.CloseStatusDescription;
@@ -244,6 +263,10 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
             Log.Error("Fluxer refused the connection ({CloseCode} {Reason}). Check the Fluxer token in creds.yml", code, reason);
             code = STOP_CODE;
         }
+
+        // Fluxer does not know the last event of the old session any more, so another try with it fails too.
+        if (code == 4007)
+            events.ForgetSession();
 
         return new(code, reason);
     }

@@ -5,6 +5,7 @@ using NadekoBot.Modules.Games.Quests;
 
 namespace NadekoBot.Modules.Gambling.Services;
 
+[DiscordOnly]
 public sealed class ServerCountRewardService(
     IBotCreds creds,
     IHttpClientFactory httpFactory,
@@ -96,6 +97,7 @@ public enum VoteType
     Discords
 }
 
+[DiscordOnly]
 public class VoteRewardService(
     ShardData shardData,
     GamblingConfigService gcs,

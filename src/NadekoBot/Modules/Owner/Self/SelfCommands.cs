@@ -489,6 +489,7 @@ public partial class Owner
         }
 
         [Cmd]
+        [DiscordOnly]
         [OwnerOnly]
         public async Task SetStream(string url, [Leftover] string name)
         {

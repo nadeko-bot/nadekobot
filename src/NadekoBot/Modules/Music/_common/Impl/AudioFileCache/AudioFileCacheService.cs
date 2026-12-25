@@ -9,6 +9,7 @@ namespace NadekoBot.Modules.Music;
 
 using InFlightDict = System.Collections.Concurrent.ConcurrentDictionary<string, (Task DownloadTask, CacheFileState State)>;
 
+[DiscordOnly]
 public sealed class AudioFileCacheService : INService, IReadyExecutor
 {
     private const int MAX_DOWNLOAD_RETRIES = 3;

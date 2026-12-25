@@ -6,7 +6,16 @@ starboard:
     A message stays on the starboard even if the original message is deleted.
     The star reaction can be a custom emote.
     The panel sets how many messages the starboard shows, from 10 to 100.
+    You can also type a setting and its value. These are the settings: `threshold`, `limit`, `emote`, `selfstar`, `bots`, `status`, `ignore` and `reset`.
   ex:
     - ''
+    - threshold 5
+    - emote ⭐
+    - 'ignore #spam #bots'
+    - selfstar
   params:
     - { }
+    - setting:
+        desc: "The setting to change."
+      value:
+        desc: "The new value of the setting. The settings `selfstar`, `bots`, `status` and `reset` need no value."

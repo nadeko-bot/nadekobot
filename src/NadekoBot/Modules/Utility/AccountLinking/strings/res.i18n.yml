@@ -1,0 +1,447 @@
+ar:
+  link_already: أحد هذين الحسابين مربوط بالفعل. يمكن ربط كل حساب مرة واحدة فقط.
+  link_cancelled: لم يتم ربط الحسابين، ولم يعد الرمز صالحًا.
+  link_code_dm: |-
+    لربط هذا الحساب بحسابك على {0}، أرسل هذه الرسالة إلى **{1}** في رسالة خاصة على {0}:
+    `{2}`
+    يعمل الرمز مرة واحدة فقط، خلال 10 دقائق من الآن.
+    
+    **لا تعطِ الرمز لأي أحد.** من يحصل على الرمز يمكنه أخذ عملتك وبياناتك الأخرى.
+  link_code_public: لا ترسل الرمز إلا في رسالة خاصة معي. يمكن للأعضاء الآخرين قراءته هنا، لذلك لم يعد صالحًا. استخدم الأمر بدون رمز للحصول على رمز جديد.
+  link_code_sent: أرسلت لك رمزًا في رسالة خاصة.
+  link_code_wrong: هذا الرمز خاطئ أو قديم جدًا. استخدم الأمر بدون رمز من حسابك الآخر للحصول على رمز جديد.
+  link_confirm_desc: |-
+    Fluxer: {0}
+    Discord: {1}
+    
+    يملك حساب Fluxer‏ {2:N0} في المحفظة و{3:N0} في البنك و{4:N0} من XP. سيضيفها البوت إلى حساب Discord وينقل البيانات الأخرى، مثل تذكيراتك ومهامك وأسماكك. إذا كان لا يمكن الاحتفاظ إلا بنسخة واحدة، مثل ملف الوايفو، فستبقى النسخة الموجودة على Discord.
+    
+    **لا يمكنك التراجع عن هذا.** يجب أن يكون الحسابان ملكًا لك. إذا أعطاك شخص آخر هذا الرمز، فهو يريد الاستيلاء على عملتك.
+  link_confirm_title: هل تريد ربط هذين الحسابين؟
+  link_dm_failed: لا أستطيع إرسال رسالة خاصة لك. اسمح بالرسائل الخاصة من هذا الخادم ثم حاول مرة أخرى.
+  link_done: تم ربط الحسابين. على Fluxer، قد يستغرق ظهور ذلك في كل مكان بضع دقائق.
+  link_one_platform: هذا البوت غير متصل حاليًا على Discord وFluxer معًا، لذلك لا يمكنك ربط الحسابات.
+  link_owns_club: كلا الحسابين عضو في نادٍ، وحساب Fluxer يملك ناديًا. عليك أولًا مغادرة النادي على Discord أو نقل ملكية النادي على Fluxer إلى عضو آخر.
+  link_same_platform: هذا الرمز من حساب على المنصة نفسها. أرسله إليّ على المنصة الأخرى.
+  link_too_many_tries: رموز خاطئة كثيرة جدًا. حاول مرة أخرى بعد 10 دقائق.
+  link_unfinished_game: حساب Fluxer مشارك في لعبة لم تنتهِ بعد. حاول مرة أخرى بعد انتهاء اللعبة.
+
+de-DE:
+  link_already: Einer dieser Accounts ist bereits verknüpft. Du kannst jeden Account nur einmal verknüpfen.
+  link_cancelled: Die Accounts wurden nicht verknüpft und der Code funktioniert nicht mehr.
+  link_code_dm: |-
+    Um diesen Account mit deinem Account auf {0} zu verknüpfen, schick diese Nachricht auf {0} per DM an **{1}**:
+    `{2}`
+    Der Code funktioniert nur einmal und nur in den nächsten 10 Minuten.
+    
+    **Gib den Code niemandem.** Wer den Code hat, kann dir deine Währung und deine anderen Daten wegnehmen.
+  link_code_public: Schick mir den Code nur per DM. Hier können ihn andere Mitglieder lesen, deshalb funktioniert er nicht mehr. Nutze den Befehl ohne Code, um einen neuen zu bekommen.
+  link_code_sent: Ich habe dir einen Code per DM geschickt.
+  link_code_wrong: Dieser Code ist falsch oder zu alt. Nutze den Befehl ohne Code auf deinem anderen Account, um einen neuen zu bekommen.
+  link_confirm_desc: |-
+    Fluxer: {0}
+    Discord: {1}
+    
+    Der Fluxer-Account hat {2:N0} in der Geldbörse, {3:N0} auf der Bank und {4:N0} XP. Der Bot schreibt sie dem Discord-Account gut und überträgt die anderen Daten, zum Beispiel deine Erinnerungen, Aufgaben und Fische. Wenn es etwas nur einmal geben kann, zum Beispiel ein Waifu-Profil, bleibt das von Discord.
+    
+    **Du kannst das nicht rückgängig machen.** Beide Accounts müssen dir gehören. Wenn dir jemand anderes diesen Code gegeben hat, will diese Person an deine Währung.
+  link_confirm_title: Diese beiden Accounts verknüpfen?
+  link_dm_failed: Ich kann dir keine DM schicken. Erlaube DMs von diesem Server und versuch es noch einmal.
+  link_done: Die Accounts sind verknüpft. Auf Fluxer kann es ein paar Minuten dauern, bis du es überall siehst.
+  link_one_platform: Dieser Bot ist gerade nicht auf Discord und Fluxer gleichzeitig online, deshalb kannst du keine Accounts verknüpfen.
+  link_owns_club: Beide Accounts sind in einem Club, und dem Fluxer-Account gehört seiner. Verlasse zuerst den Club auf Discord oder übergib den Club auf Fluxer an ein anderes Mitglied.
+  link_same_platform: Dieser Code stammt von einem Account auf derselben Plattform. Schick ihn mir auf der anderen Plattform.
+  link_too_many_tries: Zu viele falsche Codes. Versuch es in 10 Minuten noch einmal.
+  link_unfinished_game: Der Fluxer-Account ist in einem Spiel, das noch läuft. Versuch es nach dem Spiel noch einmal.
+
+es-ES:
+  link_already: Una de estas cuentas ya está vinculada. Solo puedes vincular cada cuenta una vez.
+  link_cancelled: Las cuentas no se han vinculado y el código ya no funciona.
+  link_code_dm: |-
+    Para vincular esta cuenta con tu cuenta de {0}, envía este mensaje a **{1}** por MD en {0}:
+    `{2}`
+    El código funciona una sola vez, en los próximos 10 minutos.
+    
+    **No le des el código a nadie.** Quien tenga el código puede quitarte tu moneda y tus demás datos.
+  link_code_public: Envíame el código solo por MD. Aquí pueden leerlo otros miembros, así que ya no funciona. Usa el comando sin código para obtener uno nuevo.
+  link_code_sent: Te he enviado un código por MD.
+  link_code_wrong: Este código es incorrecto o demasiado antiguo. Usa el comando sin código en tu otra cuenta para obtener uno nuevo.
+  link_confirm_desc: |-
+    Fluxer: {0}
+    Discord: {1}
+    
+    La cuenta de Fluxer tiene {2:N0} en la cartera, {3:N0} en el banco y {4:N0} XP. El bot los suma a la cuenta de Discord y traslada los demás datos, por ejemplo tus recordatorios, tareas y peces. Si solo puede haber uno, por ejemplo un perfil de waifu, se queda el de Discord.
+    
+    **Esto no se puede deshacer.** Las dos cuentas deben ser tuyas. Si otra persona te ha dado este código, esa persona quiere quedarse con tu moneda.
+  link_confirm_title: ¿Vincular estas dos cuentas?
+  link_dm_failed: No puedo enviarte un MD. Permite los MD de este servidor e inténtalo de nuevo.
+  link_done: Las cuentas están vinculadas. En Fluxer, puede tardar unos minutos en verse en todas partes.
+  link_one_platform: Este bot no está en línea en Discord y Fluxer a la vez en este momento, así que no puedes vincular cuentas.
+  link_owns_club: Las dos cuentas están en un club, y la cuenta de Fluxer es dueña del suyo. Primero sal del club en Discord o cede el club de Fluxer a otro miembro.
+  link_same_platform: Este código es de una cuenta de la misma plataforma. Envíamelo en la otra plataforma.
+  link_too_many_tries: Demasiados códigos incorrectos. Inténtalo de nuevo en 10 minutos.
+  link_unfinished_game: La cuenta de Fluxer está en una partida sin terminar. Inténtalo de nuevo cuando acabe la partida.
+
+fr-FR:
+  link_already: L'un de ces comptes est déjà lié. Chaque compte ne peut être lié qu'une seule fois.
+  link_cancelled: Les comptes ne sont pas liés et le code ne fonctionne plus.
+  link_code_dm: |-
+    Pour lier ce compte à ton compte {0}, envoie ce message à **{1}** en MP sur {0} :
+    `{2}`
+    Le code fonctionne une seule fois, dans les 10 prochaines minutes.
+    
+    **Ne donne ce code à personne.** Quelqu'un qui a le code peut prendre ta monnaie et tes autres données.
+  link_code_public: Envoie-moi le code uniquement en MP. Ici, les autres membres peuvent le lire, donc il ne fonctionne plus. Utilise la commande sans code pour en obtenir un nouveau.
+  link_code_sent: Je t'ai envoyé un code en MP.
+  link_code_wrong: Ce code est incorrect ou trop ancien. Utilise la commande sans code sur ton autre compte pour en obtenir un nouveau.
+  link_confirm_desc: |-
+    Fluxer : {0}
+    Discord : {1}
+    
+    Le compte Fluxer a {2:N0} dans le portefeuille, {3:N0} en banque et {4:N0} XP. Le bot les ajoute au compte Discord et transfère les autres données, par exemple tes rappels, tes tâches et tes poissons. Quand il ne peut y en avoir qu'un, par exemple un profil de waifu, c'est celui de Discord qui reste.
+    
+    **Tu ne pourras pas revenir en arrière.** Les deux comptes doivent t'appartenir. Si quelqu'un d'autre t'a donné ce code, cette personne en veut à ta monnaie.
+  link_confirm_title: Lier ces deux comptes ?
+  link_dm_failed: Je ne peux pas t'envoyer de MP. Autorise les MP de ce serveur et réessaie.
+  link_done: Les comptes sont liés. Sur Fluxer, il peut falloir quelques minutes avant que ce soit visible partout.
+  link_one_platform: Ce bot n'est pas en ligne à la fois sur Discord et sur Fluxer en ce moment, tu ne peux donc pas lier de comptes.
+  link_owns_club: Les deux comptes sont dans un club, et le compte Fluxer est propriétaire du sien. Quitte d'abord le club sur Discord, ou cède le club sur Fluxer à un autre membre.
+  link_same_platform: Ce code vient d'un compte de la même plateforme. Envoie-le-moi sur l'autre plateforme.
+  link_too_many_tries: Trop de codes incorrects. Réessaie dans 10 minutes.
+  link_unfinished_game: Le compte Fluxer a une partie en cours. Réessaie une fois la partie terminée.
+
+id-ID:
+  link_already: Salah satu akun ini sudah ditautkan. Setiap akun hanya bisa ditautkan satu kali.
+  link_cancelled: Akunnya tidak ditautkan, dan kodenya sudah tidak berlaku.
+  link_code_dm: |-
+    Untuk menautkan akun ini dengan akunmu di {0}, kirim pesan ini ke **{1}** lewat DM di {0}:
+    `{2}`
+    Kode ini hanya berlaku satu kali, dalam 10 menit ke depan.
+    
+    **Jangan berikan kode ini ke siapa pun.** Orang yang punya kode ini bisa mengambil mata uang dan data kamu yang lain.
+  link_code_public: Kirim kodenya hanya lewat DM denganku. Di sini anggota lain bisa membacanya, jadi kode itu sudah tidak berlaku. Pakai perintahnya tanpa kode untuk mendapatkan yang baru.
+  link_code_sent: Aku sudah mengirim kode ke DM kamu.
+  link_code_wrong: Kode ini salah atau sudah kedaluwarsa. Pakai perintahnya tanpa kode di akunmu yang lain untuk mendapatkan yang baru.
+  link_confirm_desc: |-
+    Fluxer: {0}
+    Discord: {1}
+    
+    Akun Fluxer punya {2:N0} di dompet, {3:N0} di bank, dan {4:N0} XP. Bot menambahkan semuanya ke akun Discord dan memindahkan data lainnya, misalnya pengingat, todo, dan ikanmu. Kalau hanya boleh ada satu, misalnya profil waifu, yang dari Discord yang dipertahankan.
+    
+    **Ini tidak bisa dibatalkan.** Kedua akun harus milikmu. Kalau orang lain yang memberimu kode ini, orang itu mengincar mata uangmu.
+  link_confirm_title: Tautkan kedua akun ini?
+  link_dm_failed: Aku tidak bisa mengirim DM ke kamu. Izinkan DM dari server ini lalu coba lagi.
+  link_done: Akunnya sudah ditautkan. Di Fluxer, mungkin perlu beberapa menit sampai perubahannya terlihat di mana-mana.
+  link_one_platform: Bot ini sekarang tidak online di Discord dan Fluxer sekaligus, jadi kamu belum bisa menautkan akun.
+  link_owns_club: Kedua akun ada di klub, dan akun Fluxer adalah pemilik klubnya. Keluar dulu dari klub di Discord, atau serahkan klub di Fluxer ke anggota lain.
+  link_same_platform: Kode ini berasal dari akun di platform yang sama. Kirim kodenya kepadaku di platform yang satunya.
+  link_too_many_tries: Terlalu banyak kode yang salah. Coba lagi dalam 10 menit.
+  link_unfinished_game: Akun Fluxer masih ada di game yang belum selesai. Coba lagi setelah gamenya selesai.
+
+ja-JP:
+  link_already: どちらかのアカウントはすでに連携済みです。連携は1つのアカウントにつき1回だけです。
+  link_cancelled: アカウントは連携されませんでした。コードはもう使えません。
+  link_code_dm: |-
+    このアカウントを{0}のアカウントと連携するには、{0}のDMで**{1}**に次のメッセージを送ってください:
+    `{2}`
+    コードは今から10分以内に1回だけ使えます。
+    
+    **コードは絶対に誰にも教えないでください。** コードを知った人は、あなたの通貨やその他のデータを奪うことができます。
+  link_code_public: コードは必ず私とのDMで送ってください。ここでは他のメンバーにも見えるため、このコードは無効になりました。新しいコードを取得するには、コードを付けずにコマンドを使ってください。
+  link_code_sent: DMでコードを送りました。
+  link_code_wrong: コードが間違っているか、期限が切れています。新しいコードを取得するには、もう一方のアカウントでコードを付けずにコマンドを使ってください。
+  link_confirm_desc: |-
+    Fluxer: {0}
+    Discord: {1}
+    
+    Fluxerアカウントには、ウォレットに{2:N0}、銀行に{3:N0}、そして{4:N0} XPがあります。BotはこれらをDiscordアカウントに加算し、リマインダー、タスク、魚などの他のデータも移します。ワイフのプロフィールのように1つしか持てないものは、Discord側のものが残ります。
+    
+    **この操作は取り消せません。** 両方ともあなた自身のアカウントでなければなりません。このコードを他の人から渡されたなら、その人はあなたの通貨を狙っています。
+  link_confirm_title: この2つのアカウントを連携しますか？
+  link_dm_failed: DMを送信できません。このサーバーからのDMを許可して、もう一度お試しください。
+  link_done: アカウントを連携しました。Fluxerでは、すべてに反映されるまで数分かかることがあります。
+  link_one_platform: このBotは現在DiscordとFluxerの両方でオンラインになっていないため、アカウントを連携できません。
+  link_owns_club: 両方のアカウントがクラブに入っていて、Fluxerアカウントはクラブのオーナーです。先にDiscordのクラブを抜けるか、Fluxerのクラブを他のメンバーに譲ってください。
+  link_same_platform: このコードは同じプラットフォームのアカウントのものです。もう一方のプラットフォームで私に送ってください。
+  link_too_many_tries: 間違ったコードの入力が多すぎます。10分後にもう一度お試しください。
+  link_unfinished_game: Fluxerアカウントにまだ終わっていないゲームがあります。ゲームが終わってからもう一度お試しください。
+
+ko-KR:
+  link_already: 두 계정 중 하나가 이미 연결되어 있어요. 계정마다 한 번만 연결할 수 있어요.
+  link_cancelled: 계정이 연결되지 않았고, 코드는 더 이상 사용할 수 없어요.
+  link_code_dm: |-
+    이 계정을 {0} 계정과 연결하려면 {0}에서 **{1}**에게 DM으로 다음 메시지를 보내세요:
+    `{2}`
+    코드는 지금부터 10분 안에 한 번만 사용할 수 있어요.
+    
+    **코드를 절대 누구에게도 알려주지 마세요.** 코드를 가진 사람은 당신의 화폐와 다른 데이터를 가져갈 수 있어요.
+  link_code_public: 코드는 저와의 DM에서만 보내세요. 여기서는 다른 멤버도 코드를 읽을 수 있어서 이 코드는 더 이상 사용할 수 없어요. 새 코드를 받으려면 코드 없이 명령어를 사용하세요.
+  link_code_sent: DM으로 코드를 보냈어요.
+  link_code_wrong: 코드가 틀렸거나 너무 오래됐어요. 새 코드를 받으려면 다른 계정에서 코드 없이 명령어를 사용하세요.
+  link_confirm_desc: |-
+    Fluxer: {0}
+    Discord: {1}
+    
+    Fluxer 계정에는 지갑에 {2:N0}, 은행에 {3:N0}, 그리고 {4:N0} XP가 있어요. 봇이 이를 Discord 계정에 더하고 리마인더, 할 일, 물고기 같은 다른 데이터도 옮겨요. 와이푸 프로필처럼 하나만 있을 수 있는 것은 Discord의 것이 남아요.
+    
+    **이 작업은 되돌릴 수 없어요.** 두 계정 모두 본인의 계정이어야 해요. 다른 사람이 이 코드를 줬다면, 그 사람은 당신의 화폐를 노리고 있는 거예요.
+  link_confirm_title: 이 두 계정을 연결할까요?
+  link_dm_failed: DM을 보낼 수 없어요. 이 서버에서 오는 DM을 허용하고 다시 시도하세요.
+  link_done: 계정이 연결되었어요. Fluxer에서는 모든 곳에 반영되기까지 몇 분 정도 걸릴 수 있어요.
+  link_one_platform: 이 봇은 지금 Discord와 Fluxer 양쪽 모두에서 온라인 상태가 아니라서 계정을 연결할 수 없어요.
+  link_owns_club: 두 계정 모두 클럽에 가입되어 있고, Fluxer 계정은 클럽 소유자예요. 먼저 Discord에서 클럽을 탈퇴하거나 Fluxer의 클럽을 다른 멤버에게 넘겨주세요.
+  link_same_platform: 이 코드는 같은 플랫폼의 계정에서 받은 코드예요. 다른 플랫폼에서 저에게 보내세요.
+  link_too_many_tries: 잘못된 코드를 너무 많이 입력했어요. 10분 후에 다시 시도하세요.
+  link_unfinished_game: Fluxer 계정에 아직 끝나지 않은 게임이 있어요. 게임이 끝난 후 다시 시도하세요.
+
+pl-PL:
+  link_already: Jedno z tych kont jest już połączone. Każde konto można połączyć tylko raz.
+  link_cancelled: Konta nie zostały połączone, a kod już nie działa.
+  link_code_dm: |-
+    Aby połączyć to konto ze swoim kontem na {0}, wyślij do **{1}** tę wiadomość w DM na {0}:
+    `{2}`
+    Kod zadziała tylko raz i jest ważny przez 10 minut.
+    
+    **Nikomu nie podawaj tego kodu.** Osoba, która go ma, może przejąć twoją walutę i inne dane.
+  link_code_public: Wysyłaj kod tylko do mnie w DM. Tutaj mogą go przeczytać inni, więc już nie działa. Użyj komendy bez kodu, aby dostać nowy.
+  link_code_sent: Kod czeka na ciebie w DM.
+  link_code_wrong: Ten kod jest błędny lub wygasł. Użyj komendy bez kodu na swoim drugim koncie, aby dostać nowy.
+  link_confirm_desc: |-
+    Fluxer: {0}
+    Discord: {1}
+    
+    Konto Fluxer ma {2:N0} w portfelu, {3:N0} w banku i {4:N0} XP. Bot doda je do konta Discord i przeniesie pozostałe dane, na przykład twoje przypomnienia, zadania i ryby. Jeśli coś może istnieć tylko w jednym egzemplarzu, na przykład profil waifu, zostanie to z Discorda.
+    
+    **Tego nie da się cofnąć.** Oba konta muszą być twoje. Jeśli ten kod dała ci inna osoba, chce ona przejąć twoją walutę.
+  link_confirm_title: Połączyć te dwa konta?
+  link_dm_failed: Nie mogę wysłać ci DM. Zezwól na DM z tego serwera i spróbuj ponownie.
+  link_done: Konta są połączone. Na Fluxerze może minąć kilka minut, zanim będzie to widoczne wszędzie.
+  link_one_platform: Ten bot nie jest teraz online jednocześnie na Discordzie i Fluxerze, więc nie można połączyć kont.
+  link_owns_club: Oba konta są w klubach, a konto Fluxer jest właścicielem jednego z nich. Najpierw opuść klub na Discordzie albo przekaż klub na Fluxerze innemu członkowi.
+  link_same_platform: Ten kod pochodzi z konta na tej samej platformie. Wyślij mi go na drugiej platformie.
+  link_too_many_tries: Za dużo błędnych kodów. Spróbuj ponownie za 10 minut.
+  link_unfinished_game: Konto Fluxer ma niedokończoną grę. Spróbuj ponownie, gdy się skończy.
+
+pt-BR:
+  link_already: Uma dessas contas já está vinculada. Você só pode vincular cada conta uma vez.
+  link_cancelled: As contas não foram vinculadas, e o código não funciona mais.
+  link_code_dm: |-
+    Para vincular esta conta à sua conta no {0}, envie esta mensagem para **{1}** por DM no {0}:
+    `{2}`
+    O código funciona uma única vez, nos próximos 10 minutos.
+    
+    **Não passe o código para ninguém.** Quem tiver o código pode pegar sua moeda e seus outros dados.
+  link_code_public: Envie o código só por DM para mim. Outros membros podem ler o código aqui, então ele não funciona mais. Use o comando sem código para receber um novo.
+  link_code_sent: Enviei um código para você por DM.
+  link_code_wrong: Este código está errado ou é antigo demais. Use o comando sem código na sua outra conta para receber um novo.
+  link_confirm_desc: |-
+    Fluxer: {0}
+    Discord: {1}
+    
+    A conta do Fluxer tem {2:N0} na carteira, {3:N0} no banco e {4:N0} XP. O bot soma tudo isso à conta do Discord e transfere os outros dados, por exemplo seus lembretes, tarefas e peixes. Se só puder existir um, por exemplo um perfil de waifu, fica o do Discord.
+    
+    **Não dá para desfazer isso.** As duas contas precisam ser suas. Se outra pessoa passou este código para você, ela quer a sua moeda.
+  link_confirm_title: Vincular estas duas contas?
+  link_dm_failed: Não consigo enviar uma DM para você. Permita DMs deste servidor e tente de novo.
+  link_done: As contas estão vinculadas. No Fluxer, pode levar alguns minutos até aparecer em todo lugar.
+  link_one_platform: Este bot não está online no Discord e no Fluxer ao mesmo tempo agora, então você não pode vincular contas.
+  link_owns_club: As duas contas estão em um clube, e a conta do Fluxer é dona do dela. Primeiro saia do clube no Discord ou passe o clube do Fluxer para outro membro.
+  link_same_platform: Este código é de uma conta da mesma plataforma. Envie o código para mim na outra plataforma.
+  link_too_many_tries: Muitos códigos errados. Tente de novo em 10 minutos.
+  link_unfinished_game: A conta do Fluxer está em um jogo que ainda não terminou. Tente de novo depois do jogo.
+
+ru-RU:
+  link_already: Один из этих аккаунтов уже связан. Каждый аккаунт можно связать только один раз.
+  link_cancelled: Аккаунты не связаны, и код больше не действует.
+  link_code_dm: |-
+    Чтобы связать этот аккаунт со своим аккаунтом на {0}, отправь **{1}** это сообщение в ЛС на {0}:
+    `{2}`
+    Код сработает один раз и действует 10 минут.
+    
+    **Никому не давай этот код.** Человек с этим кодом может забрать твою валюту и другие твои данные.
+  link_code_public: Отправляй код только мне в ЛС. Здесь его могут прочитать другие участники, поэтому он больше не действует. Чтобы получить новый, используй команду без кода.
+  link_code_sent: Я отправил тебе код в ЛС.
+  link_code_wrong: Этот код неверный или устарел. Чтобы получить новый, используй команду без кода на другом своём аккаунте.
+  link_confirm_desc: |-
+    Fluxer: {0}
+    Discord: {1}
+    
+    На аккаунте Fluxer {2:N0} в кошельке, {3:N0} в банке и {4:N0} XP. Бот прибавит их к аккаунту Discord и перенесёт остальные данные, например твои напоминания, задачи и рыбу. Если что-то может быть только в одном экземпляре, например профиль вайфу, останется то, что было в Discord.
+    
+    **Это нельзя отменить.** Оба аккаунта должны быть твоими. Если этот код тебе дал другой человек, он хочет забрать твою валюту.
+  link_confirm_title: Связать эти два аккаунта?
+  link_dm_failed: Я не могу отправить тебе ЛС. Разреши ЛС от участников этого сервера и попробуй ещё раз.
+  link_done: Аккаунты связаны. На Fluxer может пройти несколько минут, прежде чем это станет видно везде.
+  link_one_platform: Сейчас этот бот не в сети на Discord и Fluxer одновременно, поэтому связать аккаунты нельзя.
+  link_owns_club: Оба аккаунта состоят в клубах, и аккаунт Fluxer владеет одним из них. Сначала выйди из клуба на Discord или передай клуб на Fluxer другому участнику.
+  link_same_platform: Этот код получен с аккаунта на этой же платформе. Отправь его мне на другой платформе.
+  link_too_many_tries: Слишком много неверных кодов. Попробуй снова через 10 минут.
+  link_unfinished_game: У аккаунта Fluxer есть незаконченная игра. Попробуй снова, когда она закончится.
+
+sr-Cyrl-RS:
+  link_already: Један од ових налога је већ повезан. Сваки налог можеш да повежеш само једном.
+  link_cancelled: Налози нису повезани и код више не важи.
+  link_code_dm: |-
+    Да повежеш овај налог са својим налогом на платформи {0}, пошаљи ову DM поруку боту **{1}** на платформи {0}:
+    `{2}`
+    Код ради само једном и важи 10 минута.
+    
+    **Никоме не дај овај код.** Особа која има код може да ти узме валуту и остале податке.
+  link_code_public: Шаљи код само мени у DM поруци. Овде други чланови могу да га прочитају, па више не важи. Употреби команду без кода да добијеш нови.
+  link_code_sent: Код ти је послат у DM поруци.
+  link_code_wrong: Овај код је погрешан или је истекао. Употреби команду без кода на свом другом налогу да добијеш нови.
+  link_confirm_desc: |-
+    Fluxer: {0}
+    Discord: {1}
+    
+    Fluxer налог има {2:N0} у новчанику, {3:N0} у банци и {4:N0} XP. Бот их додаје Discord налогу и премешта остале податке, на пример твоје подсетнике, задатке и рибе. Ако нешто може да постоји само једном, на пример ваифу профил, остаје оно са Discord-а.
+    
+    **Ово не може да се поништи.** Оба налога морају бити твоја. Ако ти је овај код дала друга особа, та особа жели твоју валуту.
+  link_confirm_title: Повезати ова два налога?
+  link_dm_failed: Не могу да ти пошаљем DM поруку. Дозволи DM поруке са овог сервера и пробај поново.
+  link_done: Налози су повезани. На Fluxer-у може да прође неколико минута док то не буде видљиво свуда.
+  link_one_platform: Овај бот тренутно није на мрежи и на Discord-у и на Fluxer-у, па не можеш да повежеш налоге.
+  link_owns_club: Оба налога су у клубу, а Fluxer налог је власник једног. Прво напусти клуб на Discord-у или предај клуб на Fluxer-у другом члану.
+  link_same_platform: Овај код је са налога на истој платформи. Пошаљи ми га на другој платформи.
+  link_too_many_tries: Превише погрешних кодова. Пробај поново за 10 минута.
+  link_unfinished_game: Fluxer налог има игру која није завршена. Пробај поново после игре.
+
+tr-TR:
+  link_already: Bu hesaplardan biri zaten bağlı. Her hesabı yalnızca bir kez bağlayabilirsin.
+  link_cancelled: Hesaplar bağlanmadı ve kod artık geçerli değil.
+  link_code_dm: |-
+    Bu hesabı {0} hesabınla bağlamak için {0} üzerinde **{1}** botuna DM'den şu mesajı gönder:
+    `{2}`
+    Kod yalnızca bir kez, önümüzdeki 10 dakika içinde çalışır.
+    
+    **Kodu kimseye verme.** Koda sahip olan biri paranı ve diğer verilerini alabilir.
+  link_code_public: Kodu yalnızca bana DM'den gönder. Burada diğer üyeler okuyabildiği için kod artık geçerli değil. Yeni bir kod almak için komutu kodsuz kullan.
+  link_code_sent: Sana DM'den bir kod gönderdim.
+  link_code_wrong: Bu kod yanlış veya süresi geçmiş. Yeni bir kod almak için diğer hesabında komutu kodsuz kullan.
+  link_confirm_desc: |-
+    Fluxer: {0}
+    Discord: {1}
+    
+    Fluxer hesabının cüzdanında {2:N0}, bankasında {3:N0} ve ayrıca {4:N0} XP var. Bot bunları Discord hesabına ekler ve hatırlatıcıların, yapılacakların ve balıkların gibi diğer verileri taşır. Waifu profili gibi yalnızca bir tane olabilen şeylerde Discord'daki kalır.
+    
+    **Bunu geri alamazsın.** Her iki hesap da senin olmalı. Bu kodu sana başka biri verdiyse, o kişi paranın peşinde.
+  link_confirm_title: Bu iki hesap bağlansın mı?
+  link_dm_failed: Sana DM gönderemiyorum. Bu sunucudan gelen DM'lere izin ver ve tekrar dene.
+  link_done: Hesaplar bağlandı. Fluxer'da bunu her yerde görmen birkaç dakika sürebilir.
+  link_one_platform: Bu bot şu anda hem Discord'da hem Fluxer'da çevrimiçi değil, bu yüzden hesap bağlayamazsın.
+  link_owns_club: Her iki hesap da bir kulüpte ve Fluxer hesabı kendi kulübünün sahibi. Önce Discord'daki kulüpten ayrıl veya Fluxer'daki kulübü başka bir üyeye devret.
+  link_same_platform: Bu kod aynı platformdaki bir hesaptan geliyor. Kodu bana diğer platformda gönder.
+  link_too_many_tries: Çok fazla yanlış kod girildi. 10 dakika sonra tekrar dene.
+  link_unfinished_game: Fluxer hesabının henüz bitmemiş bir oyunu var. Oyun bittikten sonra tekrar dene.
+
+ts-TS:
+  link_already: One of these accounts is already linked. You can link each account only once.
+  link_cancelled: Fine, the accounts are not linked. The code doesn't work any more.
+  link_code_dm: |-
+    To link this account with your account on {0}, send this message to **{1}** in a DM on {0}:
+    `{2}`
+    The code works once, in the next 10 minutes.
+    
+    **Do not give the code to anybody.** Anyone with the code can take your currency and your other data.
+  link_code_public: Send the code only in a DM with me! Other members can read it here, so it doesn't work any more. Use the command without a code to get a new one.
+  link_code_sent: I sent you a code in a DM. Go check it.
+  link_code_wrong: This code is wrong or too old. Use the command without a code on your other account to get a new one.
+  link_confirm_desc: |-
+    Fluxer: {0}
+    Discord: {1}
+    
+    The Fluxer account has {2:N0} in the wallet, {3:N0} in the bank and {4:N0} XP. I'll add them to the Discord account and move the other data, for example your reminders, todos and fish. If only one can exist, for example a waifu profile, the one from Discord stays.
+    
+    **You cannot undo this.** Both accounts must be yours. If another person gave you this code, that person wants your currency.
+  link_confirm_title: Link these two accounts?
+  link_dm_failed: I can't send you a DM. Allow DMs from this server and try again.
+  link_done: The accounts are linked. On Fluxer, it can take a few minutes before you see it everywhere, so be patient. Hmph.
+  link_one_platform: I'm not online on both Discord and Fluxer right now, so you can't link accounts.
+  link_owns_club: Both accounts are in a club, and the Fluxer account owns one. First leave the club on Discord, or give the club on Fluxer to another member.
+  link_same_platform: This code is from an account on the same platform, b-baka. Send it to me on the other platform.
+  link_too_many_tries: Too many wrong codes. Try again in 10 minutes, and read it properly this time.
+  link_unfinished_game: The Fluxer account is still in an unfinished game. Finish it first, then try again.
+
+uk-UA:
+  link_already: Один із цих акаунтів уже зв'язано. Кожен акаунт можна зв'язати лише один раз.
+  link_cancelled: Акаунти не зв'язано, і код більше не діє.
+  link_code_dm: |-
+    Щоб зв'язати цей акаунт зі своїм акаунтом на {0}, надішли **{1}** це особисте повідомлення на {0}:
+    `{2}`
+    Код спрацює один раз і діє 10 хвилин.
+    
+    **Нікому не давай цей код.** Людина з цим кодом може забрати твою валюту та інші твої дані.
+  link_code_public: Надсилай код лише мені в особисті повідомлення. Тут його можуть прочитати інші учасники, тому він більше не діє. Щоб отримати новий, використай команду без коду.
+  link_code_sent: Я надіслав тобі код в особисті повідомлення.
+  link_code_wrong: Цей код неправильний або застарів. Щоб отримати новий, використай команду без коду на іншому своєму акаунті.
+  link_confirm_desc: |-
+    Fluxer: {0}
+    Discord: {1}
+    
+    На акаунті Fluxer {2:N0} у гаманці, {3:N0} у банку та {4:N0} XP. Бот додасть їх до акаунта Discord і перенесе інші дані, наприклад твої нагадування, завдання та рибу. Якщо щось може існувати лише в одному екземплярі, наприклад профіль вайфу, залишиться те, що було в Discord.
+    
+    **Це не можна скасувати.** Обидва акаунти мають бути твоїми. Якщо цей код тобі дала інша людина, вона хоче забрати твою валюту.
+  link_confirm_title: Зв'язати ці два акаунти?
+  link_dm_failed: Я не можу надіслати тобі особисте повідомлення. Дозволь особисті повідомлення від учасників цього сервера та спробуй ще раз.
+  link_done: Акаунти зв'язано. На Fluxer може минути кілька хвилин, перш ніж це стане видно всюди.
+  link_one_platform: Зараз цей бот не в мережі на Discord і Fluxer одночасно, тому зв'язати акаунти не можна.
+  link_owns_club: Обидва акаунти перебувають у клубах, і акаунт Fluxer є власником одного з них. Спочатку вийди з клубу на Discord або передай клуб на Fluxer іншому учаснику.
+  link_same_platform: Цей код отримано з акаунта на цій самій платформі. Надішли його мені на іншій платформі.
+  link_too_many_tries: Забагато неправильних кодів. Спробуй знову через 10 хвилин.
+  link_unfinished_game: Акаунт Fluxer має незавершену гру. Спробуй знову, коли вона закінчиться.
+
+vi-VN:
+  link_already: Một trong hai tài khoản này đã được liên kết rồi. Mỗi tài khoản chỉ liên kết được một lần.
+  link_cancelled: Hai tài khoản chưa được liên kết, và mã không còn dùng được nữa.
+  link_code_dm: |-
+    Để liên kết tài khoản này với tài khoản của bạn trên {0}, hãy gửi nội dung này cho **{1}** qua tin nhắn riêng trên {0}:
+    `{2}`
+    Mã chỉ dùng được một lần, trong 10 phút tới.
+    
+    **Đừng đưa mã cho bất kỳ ai.** Người có mã có thể lấy tiền tệ và các dữ liệu khác của bạn.
+  link_code_public: Chỉ gửi mã qua tin nhắn riêng với mình thôi. Ở đây thành viên khác có thể đọc được, nên mã đó không còn dùng được nữa. Hãy dùng lệnh không kèm mã để lấy mã mới.
+  link_code_sent: Mình đã gửi mã cho bạn qua tin nhắn riêng.
+  link_code_wrong: Mã này sai hoặc đã hết hạn. Hãy dùng lệnh không kèm mã trên tài khoản kia của bạn để lấy mã mới.
+  link_confirm_desc: |-
+    Fluxer: {0}
+    Discord: {1}
+    
+    Tài khoản Fluxer có {2:N0} trong ví, {3:N0} trong ngân hàng và {4:N0} XP. Bot sẽ cộng chúng vào tài khoản Discord và chuyển các dữ liệu khác, ví dụ lời nhắc, todo và cá của bạn. Với những thứ chỉ được có một, ví dụ hồ sơ waifu, bot giữ lại cái trên Discord.
+    
+    **Bạn không thể hoàn tác việc này.** Cả hai tài khoản đều phải là của bạn. Nếu người khác đưa cho bạn mã này, người đó đang muốn lấy tiền tệ của bạn.
+  link_confirm_title: Liên kết hai tài khoản này?
+  link_dm_failed: Mình không thể gửi tin nhắn riêng cho bạn. Hãy cho phép tin nhắn riêng từ server này rồi thử lại.
+  link_done: Đã liên kết hai tài khoản. Trên Fluxer, có thể mất vài phút thì bạn mới thấy thay đổi ở mọi nơi.
+  link_one_platform: Hiện bot này không online trên cả Discord lẫn Fluxer cùng lúc, nên bạn chưa thể liên kết tài khoản.
+  link_owns_club: Cả hai tài khoản đều đang ở trong câu lạc bộ, và tài khoản Fluxer là chủ câu lạc bộ của mình. Trước tiên, hãy rời câu lạc bộ trên Discord hoặc chuyển câu lạc bộ trên Fluxer cho thành viên khác.
+  link_same_platform: Mã này đến từ một tài khoản trên cùng nền tảng. Hãy gửi mã cho mình trên nền tảng kia.
+  link_too_many_tries: Nhập sai mã quá nhiều lần. Hãy thử lại sau 10 phút.
+  link_unfinished_game: Tài khoản Fluxer đang ở trong một ván chơi chưa kết thúc. Hãy thử lại sau khi chơi xong.
+
+zh-CN:
+  link_already: 其中一个账号已经关联过了。每个账号只能关联一次。
+  link_cancelled: 账号没有关联，验证码也已失效。
+  link_code_dm: |-
+    要将此账号与你在 {0} 上的账号关联，请在 {0} 上私信 **{1}**，发送以下内容：
+    `{2}`
+    验证码只能使用一次，10 分钟内有效。
+    
+    **不要把验证码告诉任何人。** 拿到验证码的人可以取走你的货币和其他数据。
+  link_code_public: 验证码只能在私信里发给我。这里的其他成员也能看到它，所以它已经失效了。请使用不带验证码的命令获取新的验证码。
+  link_code_sent: 我已经把验证码私信给你了。
+  link_code_wrong: 验证码错误或已过期。请用你的另一个账号使用不带验证码的命令，获取新的验证码。
+  link_confirm_desc: |-
+    Fluxer：{0}
+    Discord：{1}
+    
+    Fluxer 账号的钱包里有 {2:N0}，银行里有 {3:N0}，还有 {4:N0} XP。机器人会把它们加到 Discord 账号上，并转移其他数据，例如你的提醒、待办事项和鱼。如果某项数据只能保留一份，例如老婆资料，则保留 Discord 上的那份。
+    
+    **此操作无法撤销。** 两个账号都必须是你本人的。如果这个验证码是别人给你的，那个人就是想要你的货币。
+  link_confirm_title: 要关联这两个账号吗？
+  link_dm_failed: 我无法私信你。请允许来自此服务器的私信，然后重试。
+  link_done: 账号已关联。在 Fluxer 上，可能要过几分钟才能在所有地方看到变化。
+  link_one_platform: 此机器人目前没有同时在 Discord 和 Fluxer 上在线，所以无法关联账号。
+  link_owns_club: 两个账号都加入了社团，而且 Fluxer 账号是社团的拥有者。请先退出 Discord 上的社团，或者把 Fluxer 上的社团转让给其他成员。
+  link_same_platform: 这个验证码来自同一平台上的账号。请在另一个平台上把它发给我。
+  link_too_many_tries: 验证码错误次数过多。请在 10 分钟后重试。
+  link_unfinished_game: Fluxer 账号还有一局游戏没有结束。请在游戏结束后重试。

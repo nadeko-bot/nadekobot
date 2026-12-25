@@ -21,7 +21,7 @@ public static class PaginationLifetime
 
 public partial class ResponseBuilder
 {
-    public class PaginationSender<T>
+    public partial class PaginationSender<T>
     {
         private const string BUTTON_LEFT = "BUTTON_LEFT";
         private const string BUTTON_RIGHT = "BUTTON_RIGHT";
@@ -54,20 +54,31 @@ public partial class ResponseBuilder
             currentPage = paginationBuilder.InitialPage;
         }
 
+        private async Task<Embed> BuildPageAsync(int? lastPage)
+        {
+            var items = (await _paginationBuilder.ItemsFunc(currentPage)).ToArray();
+            var embed = await _paginationBuilder.PageFunc(items, currentPage);
+            if (_paginationBuilder.AddPaginatedFooter)
+                embed.AddPaginatedFooter(currentPage, lastPage);
+
+            return embed.Build();
+        }
+
         public async Task SendAsync(bool ephemeral = false)
         {
             var lastPage = (_paginationBuilder.Elems - 1)
                            / _paginationBuilder.ItemsPerPage;
 
-            var items = (await _paginationBuilder.ItemsFunc(currentPage)).ToArray();
-            var embed = await _paginationBuilder.PageFunc(items, currentPage);
-
-            if (_paginationBuilder.AddPaginatedFooter)
-                embed.AddPaginatedFooter(currentPage, lastPage);
+            var embed = await BuildPageAsync(lastPage);
 
             NadekoInteractionBase? maybeInter = null;
 
             var model = await _builder.BuildAsync(ephemeral);
+            if (FluxerIdMap.IsFluxer(model.TargetChannel.Id))
+            {
+                await SendWithReactionsAsync(model, embed, lastPage);
+                return;
+            }
 
             Task OnArrowClick(SocketMessageComponent smc, int delta)
             {
@@ -136,10 +147,7 @@ public partial class ResponseBuilder
 
                         currentPage = page;
 
-                        var pageItems = (await _paginationBuilder.ItemsFunc(currentPage)).ToArray();
-                        var toSend = await _paginationBuilder.PageFunc(pageItems, currentPage);
-                        if (_paginationBuilder.AddPaginatedFooter)
-                            toSend.AddPaginatedFooter(currentPage, lastPage);
+                        var toSend = await BuildPageAsync(lastPage);
 
                         left?.SetCompleted();
                         right?.SetCompleted();
@@ -154,7 +162,7 @@ public partial class ResponseBuilder
 
                         await smc.ModifyOriginalResponseAsync(x =>
                         {
-                            x.Embed = toSend.Build();
+                            x.Embed = toSend;
                             x.Components = cb.Build();
                         });
 
@@ -184,7 +192,7 @@ public partial class ResponseBuilder
 
             var msg = await model.TargetChannel
                                  .SendMessageAsync(model.Text,
-                                     embed: embed.Build(),
+                                     embed: embed,
                                      components: cb.Build(),
                                      allowedMentions: model.SanitizeMentions,
                                      messageReference: model.MessageReference);

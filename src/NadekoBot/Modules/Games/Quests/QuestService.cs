@@ -92,7 +92,9 @@ public sealed class QuestService(
 
                     try
                     {
-                        var user = await clients.GetUserAsync(userId);
+                        if (await clients.GetUserAsync(userId) is not { } user)
+                            return;
+
                         await sender
                             .Response(user)
                             .Confirm(strs.dailies_done)

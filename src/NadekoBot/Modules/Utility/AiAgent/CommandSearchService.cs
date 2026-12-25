@@ -10,6 +10,7 @@ namespace NadekoBot.Modules.Utility.AiAgent;
 public sealed class CommandSearchService(
     EmbeddingService embedder,
     ShardData shardData,
+    CommandService commandService,
     IPubSub pubSub) : INService, IReadyExecutor
 {
     private const string COMMAND_LIST_PATH = "data/commandlist.json";
@@ -45,6 +46,11 @@ public sealed class CommandSearchService(
     private volatile FrozenDictionary<string, CommandEntry>? _byAlias;
 
     private volatile SearchWords? _searchWords;
+
+    // Both platforms share the index and its cache, so the search leaves out the commands which do not work here.
+    private readonly Lazy<FrozenSet<string>> _unavailable = new(() => shardData.IsFluxer
+        ? DiscordOnlyAttribute.GetNames(commandService)
+        : FrozenSet<string>.Empty);
 
     // One build at a time, so the index, the alias map and the word counts come from the same list.
     private readonly SemaphoreSlim _buildGate = new(1, 1);
@@ -242,17 +248,21 @@ public sealed class CommandSearchService(
         if (words.Count > 0 && _searchWords is { } known && ReferenceEquals(known.Source, entries))
             BoostInternal(entries, scores, words, known);
 
-        var count = Math.Min(topK, entries.Length);
         var order = new int[entries.Length];
         for (var i = 0; i < order.Length; i++)
             order[i] = i;
 
         Array.Sort(scores, order, _descending);
 
-        var output = new CommandSearchResult[count];
-        for (var i = 0; i < count; i++)
-            output[i] = new(entries[order[i]], scores[i]);
-        return output;
+        var output = new List<CommandSearchResult>(topK);
+        for (var i = 0; i < order.Length && output.Count < topK; i++)
+        {
+            var entry = entries[order[i]];
+            if (!_unavailable.Value.Contains(entry.Aliases[0]))
+                output.Add(new(entry, scores[i]));
+        }
+
+        return [.. output];
     }
 
     private static void BoostInternal(CommandEntry[] entries, float[] scores, List<string> words, SearchWords known)
@@ -355,7 +365,7 @@ public sealed class CommandSearchService(
                     continue;
 
                 var distance = EditDistanceInternal(name, alias);
-                if (distance <= maxDistance)
+                if (distance <= maxDistance && !_unavailable.Value.Contains(entry.Aliases[0]))
                     close.Add((distance, entry.Aliases[0]));
             }
 

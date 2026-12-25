@@ -14,6 +14,10 @@ public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids,
     private const int MAX_WAITING = 20;
     private static readonly TimeSpan _maxWait = TimeSpan.FromSeconds(10);
 
+    // The bot bans a list of members in one step, and a refused ban is a member who stays.
+    private const int MAX_WAITING_BANS = 5_000;
+    private static readonly TimeSpan _maxBanWait = TimeSpan.FromHours(1);
+
     private readonly ConcurrentDictionary<string, Bucket> _buckets = new(StringComparer.Ordinal);
     private long _globalFreeAt;
 
@@ -30,15 +34,27 @@ public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids,
         string? reason = null, IEnumerable<KeyValuePair<string, IEnumerable<string>>>? requestHeaders = null)
     {
         var path = ids.TextToFluxer(endpoint);
-        return LimitAsync(method, path, headerOnly, cancelToken, true,
-            () => inner.SendAsync(method, path, cancelToken, headerOnly, reason, requestHeaders));
+        if (method == "GET" && OneRoleRegex().Match(path) is { Success: true } role)
+            return GetRoleAsync(role.Groups[1].Value, role.Groups[2].Value, cancelToken);
+
+        if (method == "GET" && MemberSearchRegex().Match(path) is { Success: true } search)
+            return SearchMembersAsync(search.Groups[1].Value, search.Groups[2].Value, cancelToken);
+
+        return SendReactionAsync(path,
+            x => LimitAsync(method, x, headerOnly, cancelToken, true,
+                () => inner.SendAsync(method, x, cancelToken, headerOnly, reason, requestHeaders)));
     }
 
     public async Task<RestResponse> SendAsync(string method, string endpoint, string body, CancellationToken cancelToken,
         bool headerOnly = false, string? reason = null, IEnumerable<KeyValuePair<string, IEnumerable<string>>>? requestHeaders = null)
     {
         var path = ids.TextToFluxer(endpoint);
-        var (text, withoutReply) = TranslateBody(body);
+        var (text, withoutReply) = TranslateBody(method, path, body);
+
+        // The bot takes away the buttons of a message this way. Fluxer has none, and refuses an empty change.
+        if (text == EMPTY_BODY && method == "PATCH" && MessageRegex().IsMatch(path))
+            return await SendAsync("GET", endpoint, cancelToken, headerOnly, reason, requestHeaders);
+
         var response = await LimitAsync(method, path, headerOnly, cancelToken, true,
             () => inner.SendAsync(method, path, text, cancelToken, headerOnly, reason, requestHeaders));
 
@@ -53,16 +69,29 @@ public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids,
             () => inner.SendAsync(method, path, withoutReply, cancelToken, headerOnly, reason, requestHeaders));
     }
 
-    public Task<RestResponse> SendAsync(string method, string endpoint, IReadOnlyDictionary<string, object> multipartParams,
+    public async Task<RestResponse> SendAsync(string method, string endpoint, IReadOnlyDictionary<string, object> multipartParams,
         CancellationToken cancelToken, bool headerOnly = false, string? reason = null,
         IEnumerable<KeyValuePair<string, IEnumerable<string>>>? requestHeaders = null)
     {
         var path = ids.TextToFluxer(endpoint);
-        var parts = new Dictionary<string, object>(multipartParams.Count, StringComparer.Ordinal);
-        foreach (var (key, value) in multipartParams)
-            parts[key] = key == "payload_json" && value is string body ? TranslateBody(body).Text : value;
+        if (method == "POST" && NewStickerRegex().IsMatch(path))
+            return await SendAsync(method, endpoint, await StickerBodyAsync(multipartParams, cancelToken), cancelToken, headerOnly, reason, requestHeaders);
 
-        return LimitAsync(method, path, headerOnly, cancelToken, false,
+        var parts = multipartParams.ToDictionary(StringComparer.Ordinal);
+        string? withoutReply = null;
+        if (parts.GetValueOrDefault(BODY_PART) is string body)
+            (parts[BODY_PART], withoutReply) = TranslateBody(method, path, body);
+
+        // Discord.Net starts each file again from its first byte, when the file can do that.
+        var canResend = parts.Values.All(static x => x is string || FileOf(x) is { CanSeek: true });
+        var response = await LimitAsync(method, path, headerOnly, cancelToken, canResend,
+            () => inner.SendAsync(method, path, parts, cancelToken, headerOnly, reason, requestHeaders));
+
+        if (response.StatusCode != HttpStatusCode.NotFound || withoutReply is null || !canResend || !IsUnknownMessage(response))
+            return response;
+
+        parts[BODY_PART] = withoutReply;
+        return await LimitAsync(method, path, headerOnly, cancelToken, true,
             () => inner.SendAsync(method, path, parts, cancelToken, headerOnly, reason, requestHeaders));
     }
 
@@ -102,9 +131,10 @@ public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids,
         return created;
     }
 
-    private (string Text, string? WithoutReply) TranslateBody(string body)
+    private (string Text, string? WithoutReply) TranslateBody(string method, string path, string body)
     {
-        if (JsonNode.Parse(body) is not { } node)
+        // A text which was cut inside an emoji is not valid. The bytes have a replacement for it, and the parser refuses the text.
+        if (JsonNode.Parse(Encoding.UTF8.GetBytes(body)) is not { } node)
             return (body, null);
 
         json.ToFluxer(node);
@@ -112,6 +142,9 @@ public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids,
             return (FluxerJson.Write(node), null);
 
         FixMentions(msg);
+        msg.Remove("components");
+        if (method == "PATCH")
+            FixChange(path, msg);
 
         string? withoutReply = null;
         if (msg["message_reference"] is JsonObject reply
@@ -177,8 +210,10 @@ public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids,
     private async Task<RestResponse> LimitAsync(string method, string path, bool headerOnly, CancellationToken cancel, bool canResend,
         Func<Task<RestResponse>> send)
     {
+        var isBan = method == "PUT" && BanRegex().IsMatch(path);
+        var maxWait = isBan ? _maxBanWait : _maxWait;
         var bucket = _buckets.GetOrAdd(BucketKey(method, path), static _ => new());
-        if (Interlocked.Increment(ref bucket.Waiting) > MAX_WAITING)
+        if (Interlocked.Increment(ref bucket.Waiting) > (isBan ? MAX_WAITING_BANS : MAX_WAITING))
         {
             Interlocked.Decrement(ref bucket.Waiting);
             throw LimitReached();
@@ -186,8 +221,8 @@ public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids,
 
         try
         {
-            var giveUpAt = Environment.TickCount64 + (long)_maxWait.TotalMilliseconds;
-            if (!await bucket.Turn.WaitAsync(_maxWait, cancel))
+            var giveUpAt = Environment.TickCount64 + (long)maxWait.TotalMilliseconds;
+            if (!await bucket.Turn.WaitAsync(maxWait, cancel))
                 throw LimitReached();
 
             try

@@ -255,7 +255,7 @@ public partial class Administration
         [UserPerm(GuildPerm.ManageRoles)]
         [BotPerm(GuildPerm.ManageRoles)]
         public Task RoleIcon(IRole role, Emote emote)
-            => RoleIcon(role, emote.Url);
+            => RoleIcon(role, FluxerLinks.GetFileUrl(emote.Url));
 
         [Cmd]
         [RequireContext(ContextType.Guild)]

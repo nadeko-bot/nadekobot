@@ -57,6 +57,12 @@ public partial class Utility
                 singleUse: true,
                 clearAfter: true);
 
+            if (!HasButtons)
+            {
+                await Response().Embed(eb).SendAsync();
+                return;
+            }
+
             var components = new ComponentBuilder()
                 .WithButton(soulBtn)
                 .WithButton(operatorBtn);
@@ -86,6 +92,12 @@ public partial class Utility
                 eb.WithDescription($"```md\n{content}\n```");
             else
                 eb.WithDescription($"```md\n{content[..3990]}…\n```");
+
+            if (!HasButtons)
+            {
+                await Response().Embed(eb.WithFooter(GetText(strs.aiprompt_edit_file($"{PromptLibrary.DEFAULT_PROMPTS_DIR}/{label}")))).SendAsync();
+                return;
+            }
 
             var modal = new ModalBuilder()
                 .WithCustomId($"aiprompt:edit:{kind}:{Guid.NewGuid():N}")

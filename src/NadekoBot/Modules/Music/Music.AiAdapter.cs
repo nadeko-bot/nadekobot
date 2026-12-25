@@ -4,6 +4,7 @@ using NadekoBot.Modules.Utility.AiAgent;
 
 namespace NadekoBot.Modules.Music;
 
+[DiscordOnly]
 public sealed class MusicAiAdapter(IMusicService music) : IAiToolGroup, INService
 {
     public string GroupName => "music";

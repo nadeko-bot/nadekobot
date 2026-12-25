@@ -1,0 +1,28 @@
+namespace NadekoBot.Common.Fluxer;
+
+public static class FluxerUsers
+{
+    /// <summary>Fluxer sends some members with only an id. The rest of the bot expects a name.</summary>
+    public const string UNKNOWN_NAME = "unknown-user";
+
+    /// <summary>Asks Fluxer for the name of a member who left before the bot saw the name.</summary>
+    public static async Task<IUser> WithNameAsync(this IUser user, DiscordSocketClient client)
+    {
+        if (user.Username != UNKNOWN_NAME || !FluxerIdMap.IsFluxer(client.CurrentUser.Id))
+            return user;
+
+        try
+        {
+            return (IUser?)await client.Rest.GetUserAsync(user.Id) ?? user;
+        }
+        catch (Exception ex) when (ex is HttpException or TimeoutException)
+        {
+            Log.Debug("Could not get the name of the Fluxer user {UserId}: {Error}", user.Id, ex.Message);
+            return user;
+        }
+    }
+
+    /// <summary>Fluxer reports a channel that the bot must not see as missing. Discord refuses it.</summary>
+    public static bool IsHiddenFluxerChannel(this HttpException ex, IChannel channel)
+        => FluxerIdMap.IsFluxer(channel.Id) && ex.DiscordCode == DiscordErrorCode.UnknownChannel;
+}
