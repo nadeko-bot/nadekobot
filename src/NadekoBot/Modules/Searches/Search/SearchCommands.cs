@@ -34,7 +34,17 @@ public partial class Searches
             _ = ctx.Channel.TriggerTypingAsync();
 
             var search = _searchFactory.GetSearchService();
-            var data = await search.SearchAsync(query);
+            ISearchResult? data;
+            try
+            {
+                data = await search.SearchAsync(query);
+            }
+            catch (WebSearchException ex)
+            {
+                Log.Warning(ex.InnerException, "Web search failed: {Reason}", ex.Message);
+                await Response().Error(strs.search_failed).SendAsync();
+                return;
+            }
 
             if (data is null or { Entries: null or { Count: 0 } })
             {

@@ -4,6 +4,13 @@
 
 ## [7.15.0] - TBD
 
+### Added
+
+- `.google` / `.search` / `.g` and the AI agent can search with DeepSeek or Exa
+    - `webSearchEngine: DeepSeek` in `searches.yml` needs `deepSeekApiKey` in `creds.yml`
+    - `webSearchEngine: Exa` in `searches.yml` needs `exaApiKey` in `creds.yml`
+    - DeepSeek has no safe search
+
 ### Changed
 
 - `.prefix` accepts a maximum of 10 characters

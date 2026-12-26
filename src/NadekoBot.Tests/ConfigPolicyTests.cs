@@ -167,10 +167,17 @@ public sealed class ConfigPolicyTests
         Assert.That(SearchEngineChoice.Img(new SearchesConfig { ImgSearchEngine = ImgSearchEngine.Google }, selfHosted),
             Is.EqualTo(ImgSearchEngine.Google));
 
+        // An owner types the names as the comment in searches.yml shows them.
+        foreach (var (name, engine) in new[] { ("deepseek", WebSearchEngine.DeepSeek), ("exa", WebSearchEngine.Exa) })
+        {
+            var paid = new YamlSeria().Deserialize<SearchesConfig>($"webSearchEngine: {name}");
+            Assert.That((SearchEngineChoice.Web(paid, selfHosted), SearchEngineChoice.Web(paid, managed)), Is.EqualTo((engine, WebSearchEngine.Bing)));
+        }
+
         var searches = new SearchesConfigService(new YamlSeria(), Substitute.For<IPubSub>(), selfHosted);
         Assert.That(searches.SetSetting("webEngine", "google"), Is.False);
         Assert.That(searches.SetSetting("imgEngine", "google"), Is.False);
-        Assert.That(searches.GetPropInfo("webEngine")!.Options, Does.Contain("Bing"));
+        Assert.That(searches.GetPropInfo("webEngine")!.Options, Does.Contain("Bing").And.Contain("DeepSeek").And.Contain("Exa"));
         Assert.That(searches.GetPropInfo("webEngine")!.Options, Does.Not.Contain("Google"));
         Assert.That(searches.GetPropInfo("imgEngine")!.Options, Does.Contain("Bing"));
         Assert.That(searches.GetPropInfo("imgEngine")!.Options, Does.Not.Contain("Google"));

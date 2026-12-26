@@ -106,6 +106,8 @@ public static class HostedProgram
         logs?.AddSecret(musicService.Current?.Key);
         logs?.AddSecrets(creds.Token, settings.ApiKey);
         logs?.AddSecret(creds.OmdbApiKey);
+        logs?.AddSecret(creds.DeepSeekApiKey?.Trim());
+        logs?.AddSecret(creds.ExaApiKey?.Trim());
         logs?.AddSecret(creds.TwitchClientSecret);
         logs?.AddSecret(Environment.GetEnvironmentVariable(NadekoBot.Modules.Searches.Services.MovieService.KEY_ENV_VAR));
 

@@ -100,6 +100,12 @@ seq:
 # Steam Web API key. Used for steam related commands.
 # Obtain by registerting a Web API key at https://steamcommunity.com/dev/apikey
 steamApiKey: ''
+# DeepSeek API key. Create one at https://platform.deepseek.com/api_keys
+# Used for the .search command and the web search of the AI agent when webSearchEngine is set to 'DeepSeek' in searches.yml
+deepSeekApiKey: ''
+# Exa API key. Create one at https://dashboard.exa.ai/api-keys
+# Used for the .search command and the web search of the AI agent when webSearchEngine is set to 'Exa' in searches.yml
+exaApiKey: ''
 # OMDb API key. Used only for the .movie command.
 # Get a free key (1,000 requests per day) at https://www.omdbapi.com/apikey.aspx
 # The NADEKOBOT_OMDB_API_KEY environment variable overrides this value.

@@ -1,6 +1,7 @@
 no_results: No results found.
 results_in: '{0} results in {1}s'
 search_for: ''
+search_failed: The web search did not work. Try again later.
 shorts_query_too_long: A YouTube Shorts search can have a maximum of {0} characters.
 shorts_server_busy: This server searched YouTube Shorts a moment ago. Try again in a few seconds.
 shorts_search_failed: The YouTube search did not work. Try again later.

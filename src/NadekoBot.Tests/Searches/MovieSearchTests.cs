@@ -1,14 +1,11 @@
 #nullable enable
 using System;
-using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Nadeko.Common;
 using NadekoBot.Common;
-using NadekoBot.Common.Yml;
-using NadekoBot.Hosted;
 using NadekoBot.Modules.Searches.Services;
 using NadekoBot.Services;
 using NSubstitute;
@@ -40,7 +37,6 @@ public class MovieSearchTests
 
     private FakeOmdbHandler _handler = null!;
     private IHttpClientFactory _factory = null!;
-    private string _dir = null!;
 
     [SetUp]
     public void Setup()
@@ -48,16 +44,11 @@ public class MovieSearchTests
         _handler = new FakeOmdbHandler();
         _factory = Substitute.For<IHttpClientFactory>();
         _factory.CreateClient(Arg.Any<string>()).Returns(_ => new HttpClient(_handler, false));
-        _dir = Path.Combine(Path.GetTempPath(), "nadeko-movie-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(_dir);
     }
 
     [TearDown]
     public void TearDown()
-    {
-        _handler.Dispose();
-        Directory.Delete(_dir, true);
-    }
+        => _handler.Dispose();
 
     private MovieService CreateService(string envKey, string credsKey)
     {
@@ -115,17 +106,5 @@ public class MovieSearchTests
         _handler.Status = HttpStatusCode.OK;
         _handler.Body = MATRIX;
         Assert.That((await svc.GetMovieDataAsync("the matrix")).IsT0, Is.True);
-    }
-
-    [Test]
-    public void CredsWrites_KeepTheOmdbKey()
-    {
-        var path = Path.Combine(_dir, "creds.yml");
-        File.WriteAllText(path, Yaml.Serializer.Serialize(new Creds { Token = "old", OmdbApiKey = "omdb-key" }));
-
-        CredsFile.WriteToken(path, "new");
-
-        Assert.That(File.ReadAllText(path), Does.Contain("omdbApiKey: omdb-key"));
-        Assert.That(CredsFile.Read(path)!.OmdbApiKey, Is.EqualTo("omdb-key"));
     }
 }

@@ -128,5 +128,13 @@ public class SearchesConfigService : ConfigServiceBase<SearchesConfig>
                     c.ImgSearchEngine = ImgSearchEngine.Bing;
             });
         }
+
+        if (Data.Version < 10)
+        {
+            ModifyConfig(c =>
+            {
+                c.Version = 10;
+            });
+        }
     }
 }

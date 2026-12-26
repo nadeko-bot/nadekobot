@@ -5,7 +5,7 @@ namespace NadekoBot.Modules.Searches;
 public sealed class SearchesConfig
 {
     [Comment("DO NOT CHANGE THE VERSION MANUALLY")]
-    public int Version { get; set; } = 9;
+    public int Version { get; set; } = 10;
 
     [Comment("""
              Which engine should .search command
@@ -14,6 +14,8 @@ public sealed class SearchesConfig
              'searx' - requires at least one searx instance specified in the 'searxInstances' property below
              'brave' - Brave Search API. Requires braveSearchApiKey set in creds.yml
              'duckduckgo' - scrapes DuckDuckGo HTML results. Requires no api keys. May break.
+             'deepseek' - DeepSeek Search API. Paid. Requires deepSeekApiKey set in creds.yml. Has no safe search, so results can be adult.
+             'exa' - Exa Search API. Paid, with free monthly credits. Requires exaApiKey set in creds.yml
              """)]
     public WebSearchEngine WebSearchEngine { get; set; } = WebSearchEngine.Bing;
 
