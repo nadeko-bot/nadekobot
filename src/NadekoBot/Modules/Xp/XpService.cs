@@ -648,30 +648,16 @@ public class XpService : INService, IReadyExecutor, IExecNoCommand
         // Without the Message Content intent the text is empty, so every message counts as text.
         var isText = !_intents.MessageContent || arg.Content.Contains(' ') || arg.Content.Length >= 5;
 
-        var (textRate, isItemRate) = _xpRateRateService.GetXpRate(XpRateType.Text, guild!.Id, gc.Id);
-        if (!isItemRate && gc is SocketThreadChannel tc)
-            (textRate, _) = _xpRateRateService.GetXpRate(XpRateType.Text, guild.Id, tc.ParentChannel.Id);
-
-        XpRate rate;
-        if (isImage)
-        {
-            var (imageRate, _) = _xpRateRateService.GetXpRate(XpRateType.Image, guild.Id, gc.Id);
-            if (imageRate.IsExcluded())
-                return default;
-
-            rate = imageRate;
-        }
-        else if (isText)
-        {
-            if (textRate.IsExcluded())
-                return default;
-
-            rate = textRate;
-        }
-        else
-        {
+        if (!isImage && !isText)
             return default;
-        }
+
+        var rate = _xpRateRateService.GetMessageXpRate(isImage ? XpRateType.Image : XpRateType.Text,
+            guild!.Id,
+            gc.Id,
+            (gc as SocketThreadChannel)?.ParentChannel?.Id);
+
+        if (rate.IsExcluded())
+            return default;
 
         if (!TryAddUserGainedXp(user.Id, rate.Cooldown))
             return default;

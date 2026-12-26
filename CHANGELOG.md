@@ -20,6 +20,11 @@
     - no `Streaming` type
 - `.listplaying` / `.lipl` shows the statuses in pages
 
+### Fixed
+
+- `.xpratereset` resets the voice and image xp rates immediately
+- The `.xprate` image rate of a channel applies in its threads
+
 ### Dev
 
 - The hosted API reads and sets the rotating status, the server settings and the self-assignable roles.
