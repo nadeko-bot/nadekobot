@@ -1,6 +1,7 @@
 autodisconnect:
   desc: |-
-    Toggles whether the bot should disconnect from the voice channel once it's done playing all of the songs and queue repeat option is set to `none`.
+    Toggles whether the bot leaves the voice channel 2 minutes after the queue ends.
+    The bot stays if a song starts before that. The queue never ends while repeat is on.
   ex:
     - ''
   params:

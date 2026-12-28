@@ -621,8 +621,12 @@ public class XpService : INService, IReadyExecutor, IExecNoCommand
         return false;
     }
 
-    private static bool UserParticipatingInVoiceChannel(SocketGuildUser user)
-        => !user.IsDeafened && !user.IsMuted && !user.IsSelfDeafened && !user.IsSelfMuted;
+    // The bot always deafens itself, and it still counts as a participant.
+    private bool UserParticipatingInVoiceChannel(SocketGuildUser user)
+        => !user.IsDeafened
+           && !user.IsMuted
+           && !user.IsSelfMuted
+           && (!user.IsSelfDeafened || user.Id == _client.CurrentUser.Id);
 
     public ValueTask ExecOnNoCommandAsync(IGuild? guild, IUserMessage arg)
     {

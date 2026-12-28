@@ -113,20 +113,6 @@ public sealed partial class MusicQueue : IMusicQueue
         }
     }
 
-    public void EnqueueMany(IEnumerable<ITrackInfo> toEnqueue, string queuer)
-    {
-        lock (_locker)
-        {
-            foreach (var track in toEnqueue)
-            {
-                var added = new QueuedTrackInfo(track, queuer);
-                tracks.AddLast(added);
-            }
-            
-            _lastQueued = tracks.Count;
-        }
-    }
-
     public IReadOnlyCollection<IQueuedTrackInfo> List()
     {
         lock (_locker)

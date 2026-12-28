@@ -6595,7 +6595,7 @@
         ".autodisconnect",
         ".autodc"
       ],
-      "Description": "Toggles whether the bot should disconnect from the voice channel once it's done playing all of the songs and queue repeat option is set to `none`.",
+      "Description": "Toggles whether the bot leaves the voice channel 2 minutes after the queue ends.\nThe bot stays if a song starts before that. The queue never ends while repeat is on.",
       "Usage": [
         ".autodisconnect"
       ],

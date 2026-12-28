@@ -36,6 +36,13 @@
 - `.streamrole` stays on when the bot cannot assign the role
     - works again after you fix the permissions
     - the stream role commands answer at once
+- `.autodisconnect` / `.autodc` leaves the voice channel 2 minutes after the queue ends
+    - the bot stays if a song starts before that
+    - a song that you add in that time plays at once
+- The bot joins voice channels deafened.
+- The music commands answer when nothing plays
+    - `.nowplaying` / `.np`, `.trackmove` / `.tm` and `.queueshuffle` / `.shuffle` show an error
+    - `.queue` / `.q` and `.play` / `.p` refuse a song from another voice channel
 
 ### Fixed
 

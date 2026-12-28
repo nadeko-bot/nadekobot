@@ -1,7 +1,7 @@
 attempting_to_queue: Attempting to queue {0} tracks...
 joined_voice: "Joined voice channel {0}."
 autodc_disable: I will no longer disconnect from the voice channel when there are no more tracks to play.
-autodc_enable: I will disconnect from the voice channel when there are no more tracks to play.
+autodc_enable: I will leave the voice channel 2 minutes after the queue ends.
 autoplaying: Automatically adds related tracks.
 dir_queue_complete: Directory queue complete.
 fairplay: ''

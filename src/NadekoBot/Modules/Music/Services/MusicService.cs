@@ -10,6 +10,7 @@ public sealed class MusicService : IMusicService, IPlaceholderProvider
 {
     private const int SEARCH_RESULTS = 5;
     public const int MAX_PLAYLISTS_PER_USER = 25;
+    private static readonly TimeSpan _leaveDelay = TimeSpan.FromMinutes(2);
 
     private readonly AyuVoiceStateService _voiceStateService;
     private readonly ITrackResolveProvider _trackResolveProvider;
@@ -32,6 +33,12 @@ public sealed class MusicService : IMusicService, IPlaceholderProvider
     private readonly ConcurrentDictionary<ulong, SemaphoreSlim> _createLocks = new();
     private readonly SemaphoreSlim _playlistLoadLock = new(1, 1);
 
+    // One wait for each server whose queue ended. The lock covers only work in memory.
+    private readonly Lock _leaveLock = new();
+    private readonly Dictionary<ulong, LeaveWait> _leaveWaits = new();
+    private readonly HashSet<ulong> _joining = new();
+    private readonly TimeProvider _time;
+
     public MusicService(
         AyuVoiceStateService voiceStateService,
         ITrackResolveProvider trackResolveProvider,
@@ -45,8 +52,10 @@ public sealed class MusicService : IMusicService, IPlaceholderProvider
         AudioFileCacheConfigService musicConfig,
         YtLoader ytLoader,
         IMessageSenderService sender,
-        PublicOnlyProxy publicProxy)
+        PublicOnlyProxy publicProxy,
+        TimeProvider? timeProvider = null)
     {
+        _time = timeProvider ?? TimeProvider.System;
         _publicProxy = publicProxy;
         _voiceStateService = voiceStateService;
         _trackResolveProvider = trackResolveProvider;
@@ -66,6 +75,7 @@ public sealed class MusicService : IMusicService, IPlaceholderProvider
         _settings = new();
 
         _client.LeftGuild += ClientOnLeftGuild;
+        _client.UserVoiceStateUpdated += ClientOnUserVoiceStateUpdated;
     }
 
     private void DisposeMusicPlayer(IMusicPlayer musicPlayer)
@@ -83,13 +93,33 @@ public sealed class MusicService : IMusicService, IPlaceholderProvider
     private void RemoveMusicPlayer(ulong guildId)
     {
         _outputChannels.TryRemove(guildId, out _);
-        if (_players.TryRemove(guildId, out var mp))
-            DisposeMusicPlayer(mp);
+        var removed = _players.TryRemove(guildId, out var mp);
+        CancelLeaveWaitInternal(guildId);
+        if (removed)
+            DisposeMusicPlayer(mp!);
     }
 
     private Task ClientOnLeftGuild(SocketGuild guild)
     {
         RemoveMusicPlayer(guild.Id);
+        return Task.CompletedTask;
+    }
+
+    // After a kick, the next join is a new session which an old wait must not end. A join of the bot itself also
+    // starts with a leave, and that one keeps the wait.
+    private Task ClientOnUserVoiceStateUpdated(SocketUser user, SocketVoiceState before, SocketVoiceState after)
+    {
+        if (after.VoiceChannel is null
+            && user.Id == _client.CurrentUser?.Id
+            && user is SocketGuildUser guildUser)
+        {
+            lock (_leaveLock)
+            {
+                if (!_joining.Contains(guildUser.Guild.Id))
+                    CancelLeaveWaitInternal(guildUser.Guild.Id);
+            }
+        }
+
         return Task.CompletedTask;
     }
 
@@ -100,7 +130,7 @@ public sealed class MusicService : IMusicService, IPlaceholderProvider
     }
 
     public Task JoinVoiceChannelAsync(ulong guildId, ulong voiceChannelId)
-        => _voiceStateService.JoinVoiceChannel(guildId, voiceChannelId);
+        => JoinLockedInternalAsync(guildId, voiceChannelId, onlyWhenNeeded: false);
 
     // The lock covers the check too, so two callers of this method cannot both join.
     public Task<bool> EnsureVoiceChannelAsync(ulong guildId, ulong voiceChannelId)
@@ -113,11 +143,27 @@ public sealed class MusicService : IMusicService, IPlaceholderProvider
         try
         {
             if (onlyWhenNeeded
-                && _client.GetGuild(guildId)?.CurrentUser?.VoiceChannel is not null
-                && _players.ContainsKey(guildId))
+                && _client.GetGuild(guildId)?.CurrentUser?.VoiceChannel is { } current
+                && _players.TryGetValue(guildId, out var mp)
+                && (current.Id != voiceChannelId || TryHoldPlayerInternal(guildId, mp)))
                 return true;
 
-            return await _voiceStateService.JoinVoiceChannel(guildId, voiceChannelId) is not null;
+            lock (_leaveLock)
+                _joining.Add(guildId);
+
+            try
+            {
+                return await _voiceStateService.JoinVoiceChannel(guildId, voiceChannelId) is not null;
+            }
+            finally
+            {
+                lock (_leaveLock)
+                {
+                    _joining.Remove(guildId);
+                    if (_leaveWaits.TryGetValue(guildId, out var wait))
+                        StartLeaveWaitInternal(guildId, wait.Player);
+                }
+            }
         }
         finally
         {
@@ -129,11 +175,16 @@ public sealed class MusicService : IMusicService, IPlaceholderProvider
     public async Task<IMusicPlayer> GetOrCreateMusicPlayerAsync(ITextChannel defaultChannel, bool followChannel = true)
     {
         var guildId = defaultChannel.GuildId;
-        var (player, created) = await OncePerKey.GetOrCreateAsync(_players,
-            _createLocks,
-            guildId,
-            (Service: this, Channel: defaultChannel),
-            static s => s.Service.CreateMusicPlayerInternalAsync(s.Channel.GuildId, s.Channel));
+        IMusicPlayer player;
+        bool created;
+        do
+        {
+            (player, created) = await OncePerKey.GetOrCreateAsync(_players,
+                _createLocks,
+                guildId,
+                (Service: this, Channel: defaultChannel),
+                static s => s.Service.CreateMusicPlayerInternalAsync(s.Channel.GuildId, s.Channel));
+        } while (!created && !TryHoldPlayerInternal(guildId, player));
 
         // The player's messages follow the last music command, and a deleted music channel falls back to it.
         if (!created && followChannel)
@@ -417,6 +468,7 @@ public sealed class MusicService : IMusicService, IPlaceholderProvider
             settings.AutoPlay);
 
         mp.SetRepeat(settings.PlayerRepeat);
+        mp.ResumeOnEnqueue = settings.AutoDisconnect;
 
         if (settings.Volume is >= 0 and <= 100)
             mp.SetVolume(settings.Volume);
@@ -500,6 +552,7 @@ public sealed class MusicService : IMusicService, IPlaceholderProvider
         IUserMessage? lastPlayingMessage = null;
         return async (mp, trackInfo, index) =>
         {
+            CancelLeaveWaitInternal(guildId, mp);
             _ = lastPlayingMessage?.DeleteAsync();
             var embed = _sender.CreateEmbed(guildId)
                                .WithOkColor()
@@ -512,21 +565,122 @@ public sealed class MusicService : IMusicService, IPlaceholderProvider
     }
 
     private Func<IMusicPlayer, Task> OnQueueStopped(ulong guildId)
-        => _ =>
+        => mp =>
         {
-            if (_settings.TryGetValue(guildId, out var settings))
+            if (IsAutoDisconnectInternal(guildId))
             {
-                if (settings.AutoDisconnect)
-                    return LeaveVoiceChannelAsync(guildId);
+                lock (_leaveLock)
+                {
+                    // After a kick the last song fails, and then there is no channel to leave.
+                    var isKicked = _client.GetGuild(guildId)?.CurrentUser is { VoiceChannel: null }
+                                   && !_joining.Contains(guildId);
+                    if (!isKicked && _players.TryGetValue(guildId, out var current) && ReferenceEquals(current, mp))
+                        StartLeaveWaitInternal(guildId, mp);
+                }
             }
 
             return Task.CompletedTask;
         };
 
+    private sealed class LeaveWait(IMusicPlayer player)
+    {
+        public IMusicPlayer Player { get; } = player;
+        public ITimer? Timer { get; set; }
+    }
+
+    private bool IsAutoDisconnectInternal(ulong guildId)
+        => _settings.TryGetValue(guildId, out var settings) && settings.AutoDisconnect;
+
+    // The caller holds _leaveLock. A new wait replaces the old one, so a late timer of the old one does nothing.
+    private void StartLeaveWaitInternal(ulong guildId, IMusicPlayer mp)
+    {
+        CancelLeaveWaitInternal(guildId);
+
+        var wait = new LeaveWait(mp);
+        _leaveWaits[guildId] = wait;
+        wait.Timer = _time.CreateTimer(_ => { _ = LeaveAfterWaitInternalAsync(guildId, wait); },
+            null,
+            _leaveDelay,
+            Timeout.InfiniteTimeSpan);
+    }
+
+    // With a player, it cancels only the wait of that player.
+    private void CancelLeaveWaitInternal(ulong guildId, IMusicPlayer? player = null)
+    {
+        lock (_leaveLock)
+        {
+            if (!_leaveWaits.TryGetValue(guildId, out var wait)
+                || (player is not null && !ReferenceEquals(wait.Player, player)))
+                return;
+
+            _leaveWaits.Remove(guildId);
+            wait.Timer?.Dispose();
+        }
+    }
+
+    // Restarts a pending wait, so a player which a member uses now does not end while a track resolves.
+    // False when the player already ended.
+    private bool TryHoldPlayerInternal(ulong guildId, IMusicPlayer mp)
+    {
+        lock (_leaveLock)
+        {
+            if (mp.IsKilled)
+                return false;
+
+            if (_leaveWaits.TryGetValue(guildId, out var wait) && ReferenceEquals(wait.Player, mp))
+                StartLeaveWaitInternal(guildId, mp);
+
+            return true;
+        }
+    }
+
+    // The voice lock makes a new session join after this leave and not before it.
+    private async Task LeaveAfterWaitInternalAsync(ulong guildId, LeaveWait wait)
+    {
+        try
+        {
+            var voiceLock = _voiceLocks.GetOrAdd(guildId, static _ => new SemaphoreSlim(1, 1));
+            await voiceLock.WaitAsync();
+            try
+            {
+                if (!TryEndIdlePlayerInternal(guildId, wait))
+                    return;
+
+                DisposeMusicPlayer(wait.Player);
+                await _voiceStateService.LeaveVoiceChannel(guildId);
+            }
+            finally
+            {
+                voiceLock.Release();
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Leaving the voice channel after the queue ended failed in {GuildId}", guildId);
+        }
+    }
+
+    private bool TryEndIdlePlayerInternal(ulong guildId, LeaveWait wait)
+    {
+        lock (_leaveLock)
+        {
+            if (!_leaveWaits.TryGetValue(guildId, out var current) || !ReferenceEquals(current, wait))
+                return false;
+
+            CancelLeaveWaitInternal(guildId);
+            if (!IsAutoDisconnectInternal(guildId) || !wait.Player.TryKillIdle())
+                return false;
+
+            _outputChannels.TryRemove(guildId, out _);
+            _players.TryRemove(guildId, out _);
+            return true;
+        }
+    }
+
     // this has to be done because dragging bot to another vc isn't supported yet
     public async Task<bool> PlayAsync(ulong guildId, ulong voiceChannelId)
     {
-        if (!TryGetMusicPlayer(guildId, out var mp))
+        if (!TryGetMusicPlayer(guildId, out var mp) || !TryHoldPlayerInternal(guildId, mp))
             return false;
 
         await RejoinIfStoppedInternalAsync(guildId, voiceChannelId, mp);
@@ -536,7 +690,7 @@ public sealed class MusicService : IMusicService, IPlaceholderProvider
 
     public async Task<bool> PreviousAsync(ulong guildId, ulong voiceChannelId)
     {
-        if (!TryGetMusicPlayer(guildId, out var mp))
+        if (!TryGetMusicPlayer(guildId, out var mp) || !TryHoldPlayerInternal(guildId, mp))
             return false;
 
         await RejoinIfStoppedInternalAsync(guildId, voiceChannelId, mp);
@@ -785,6 +939,9 @@ public sealed class MusicService : IMusicService, IPlaceholderProvider
         await ModifySettingsInternalAsync(guildId,
             (settings, _) => { newState = settings.AutoDisconnect = !settings.AutoDisconnect; },
             default(object));
+
+        if (TryGetMusicPlayer(guildId, out var mp))
+            mp.ResumeOnEnqueue = newState;
 
         return newState;
     }

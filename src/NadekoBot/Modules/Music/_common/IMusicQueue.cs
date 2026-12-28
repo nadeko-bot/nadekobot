@@ -8,7 +8,6 @@ public interface IMusicQueue
     IQueuedTrackInfo Enqueue(ITrackInfo trackInfo, string queuer, bool allowLocalNetwork, out int index);
     IQueuedTrackInfo EnqueueNext(ITrackInfo song, string queuer, bool allowLocalNetwork, out int index);
 
-    void EnqueueMany(IEnumerable<ITrackInfo> tracks, string queuer);
 
     public IReadOnlyCollection<IQueuedTrackInfo> List();
     IQueuedTrackInfo? GetCurrent(out int index);
