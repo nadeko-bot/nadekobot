@@ -10,6 +10,7 @@
     - `webSearchEngine: DeepSeek` in `searches.yml` needs `deepSeekApiKey` in `creds.yml`
     - `webSearchEngine: Exa` in `searches.yml` needs `exaApiKey` in `creds.yml`
     - DeepSeek has no safe search
+- `.emojilist` / `.emojis` / `.eml` lists the custom emojis of the server
 
 ### Changed
 

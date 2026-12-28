@@ -1,0 +1,95 @@
+ar:
+  emojilist_counts: 'ثابتة: {0} | متحركة: {1}'
+  emojilist_none: لا توجد إيموجيات مخصصة في هذا الخادم.
+  emojilist_title: 'الإيموجيات المخصصة ({0})'
+  emojilist_unusable: (لا أستطيع استخدام هذا الإيموجي)
+
+de-DE:
+  emojilist_counts: 'Statisch: {0} | Animiert: {1}'
+  emojilist_none: Dieser Server hat keine eigenen Emojis.
+  emojilist_title: 'Eigene Emojis ({0})'
+  emojilist_unusable: (Ich kann dieses Emoji nicht nutzen)
+
+es-ES:
+  emojilist_counts: 'Estáticos: {0} | Animados: {1}'
+  emojilist_none: Este servidor no tiene emojis personalizados.
+  emojilist_title: 'Emojis personalizados ({0})'
+  emojilist_unusable: (No puedo usar este emoji)
+
+fr-FR:
+  emojilist_counts: 'Statiques : {0} | Animés : {1}'
+  emojilist_none: Ce serveur n'a aucun emoji personnalisé.
+  emojilist_title: 'Emojis personnalisés ({0})'
+  emojilist_unusable: (Je ne peux pas utiliser cet emoji)
+
+id-ID:
+  emojilist_counts: 'Statis: {0} | Animasi: {1}'
+  emojilist_none: Server ini tidak punya emoji kustom.
+  emojilist_title: 'Emoji kustom ({0})'
+  emojilist_unusable: (Aku tidak bisa memakai emoji ini)
+
+ja-JP:
+  emojilist_counts: '静止画: {0} | アニメーション: {1}'
+  emojilist_none: このサーバーにはカスタム絵文字がありません。
+  emojilist_title: 'カスタム絵文字 ({0})'
+  emojilist_unusable: （ボットはこの絵文字を使用できません）
+
+ko-KR:
+  emojilist_counts: '일반: {0} | 애니메이션: {1}'
+  emojilist_none: 이 서버에는 커스텀 이모지가 없어요.
+  emojilist_title: '커스텀 이모지 ({0})'
+  emojilist_unusable: (봇이 이 이모지를 사용할 수 없어요)
+
+pl-PL:
+  emojilist_counts: 'Statyczne: {0} | Animowane: {1}'
+  emojilist_none: Ten serwer nie ma niestandardowych emoji.
+  emojilist_title: 'Niestandardowe emoji ({0})'
+  emojilist_unusable: (Nie mogę używać tego emoji)
+
+pt-BR:
+  emojilist_counts: 'Estáticos: {0} | Animados: {1}'
+  emojilist_none: Este servidor não tem emojis personalizados.
+  emojilist_title: 'Emojis personalizados ({0})'
+  emojilist_unusable: (Não consigo usar este emoji)
+
+ru-RU:
+  emojilist_counts: 'Статичные: {0} | Анимированные: {1}'
+  emojilist_none: На этом сервере нет пользовательских эмодзи.
+  emojilist_title: 'Пользовательские эмодзи ({0})'
+  emojilist_unusable: (Я не могу использовать этот эмодзи)
+
+sr-Cyrl-RS:
+  emojilist_counts: 'Статични: {0} | Анимирани: {1}'
+  emojilist_none: Овај сервер нема прилагођених емоџија.
+  emojilist_title: 'Прилагођени емоџији ({0})'
+  emojilist_unusable: (Не могу да користим овај емоџи)
+
+tr-TR:
+  emojilist_counts: 'Statik: {0} | Animasyonlu: {1}'
+  emojilist_none: Bu sunucuda özel emoji yok.
+  emojilist_title: 'Özel emojiler ({0})'
+  emojilist_unusable: (Bu emojiyi kullanamıyorum)
+
+ts-TS:
+  emojilist_counts: 'Static: {0} | Animated: {1}'
+  emojilist_none: This server has no custom emojis. Hmph, how boring.
+  emojilist_title: 'Custom emojis ({0})'
+  emojilist_unusable: (I can't use this emoji)
+
+uk-UA:
+  emojilist_counts: 'Статичні: {0} | Анімовані: {1}'
+  emojilist_none: На цьому сервері немає користувацьких емодзі.
+  emojilist_title: 'Користувацькі емодзі ({0})'
+  emojilist_unusable: (Я не можу використовувати це емодзі)
+
+vi-VN:
+  emojilist_counts: 'Tĩnh: {0} | Động: {1}'
+  emojilist_none: Máy chủ này không có emoji tùy chỉnh nào.
+  emojilist_title: 'Emoji tùy chỉnh ({0})'
+  emojilist_unusable: (Tôi không thể dùng emoji này)
+
+zh-CN:
+  emojilist_counts: '静态：{0} | 动态：{1}'
+  emojilist_none: 本服务器没有自定义表情符号。
+  emojilist_title: '自定义表情符号 ({0})'
+  emojilist_unusable: （我无法使用这个表情符号）

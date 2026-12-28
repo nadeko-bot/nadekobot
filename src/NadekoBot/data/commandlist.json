@@ -10807,6 +10807,26 @@
     },
     {
       "Aliases": [
+        ".emojilist",
+        ".emojis",
+        ".eml"
+      ],
+      "Description": "Lists the custom emojis of this server with their names, sorted by name.\nAn emoji which the bot cannot use shows only its name.",
+      "Usage": [
+        ".emojilist"
+      ],
+      "Params": [
+        {
+          "page": "The page number to display."
+        }
+      ],
+      "Submodule": "EmojiListCommands",
+      "Module": "Utility",
+      "Options": null,
+      "Requirements": []
+    },
+    {
+      "Aliases": [
         ".ga start"
       ],
       "Description": "Starts a giveaway. Specify the duration (up to 30 days) followed by the prize.\nTo pick more than one winner, put the number of winners and `w` before the prize, for example `3w`. The maximum is 20 winners.",

@@ -1,0 +1,9 @@
+emojilist:
+  desc: |-
+    Lists the custom emojis of this server with their names, sorted by name.
+    An emoji which the bot cannot use shows only its name.
+  ex:
+    - ''
+  params:
+    - page:
+        desc: The page number to display.
