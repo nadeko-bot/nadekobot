@@ -27,6 +27,9 @@
     - the help explains clear, `--delete` / `-d` and the server-wide scope
     - without arguments shows the days and the mode
     - shows an error for a number outside 0 to 366
+- `.streamrole` stays on when the bot cannot assign the role
+    - works again after you fix the permissions
+    - the stream role commands answer at once
 
 ### Fixed
 
@@ -40,6 +43,7 @@
 
 - The hosted API reads and sets the rotating status, the server settings and the self-assignable roles.
 - Giveaway reactions go through a bounded queue.
+- The stream role service uses bounded queues and loads only the servers of its shard.
 
 ## [7.14.1] - 25.12.2026
 

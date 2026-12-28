@@ -1,8 +1,6 @@
 ﻿using NadekoBot.Common.ModuleBehaviors;
 using NadekoBot.Modules.Utility.Common;
-using NadekoBot.Modules.Utility.Common.Exceptions;
 using NadekoBot.Db.Models;
-using System.Net;
 using LinqToDB;
 using LinqToDB.EntityFrameworkCore;
 
@@ -12,38 +10,42 @@ public class StreamRoleService : IReadyExecutor, INService
 {
     private readonly DbService _db;
     private readonly DiscordSocketClient _client;
-    private ConcurrentDictionary<ulong, StreamRoleSettings> _guildSettings = new();
-    private QueueRunner _queueRunner;
+    private readonly ShardData _shardData;
+    private readonly ConcurrentDictionary<ulong, StreamRoleSettings> _guildSettings = new();
+    private readonly StreamRoleWorker _worker;
 
-    public StreamRoleService(DiscordSocketClient client, DbService db)
+    public StreamRoleService(DiscordSocketClient client, DbService db, ShardData shardData)
     {
         _db = db;
         _client = client;
-        _queueRunner = new QueueRunner();
+        _shardData = shardData;
+        _worker = new(GetVisibleGuild, GetActiveSettings, StopFromWorkerAsync, StreamRoleWorker.DefaultCallGap);
     }
 
     private Task OnPresenceUpdate(SocketUser user, SocketPresence? oldPresence, SocketPresence? newPresence)
     {
-        if (_guildSettings.IsEmpty
-            || user.IsBot
-            || !StreamChanged(oldPresence?.Activities, newPresence?.Activities))
-            return Task.CompletedTask;
-
-        _ = Task.Run(async () =>
-        {
-            foreach (var (guildId, setting) in _guildSettings)
-            {
-                // keyword and list commands also cache the settings of servers where the feature is off
-                if (!setting.Enabled)
-                    continue;
-
-                if (_client.GetGuild(guildId)?.GetUser(user.Id) is { } guildUser)
-                    await RescanUser(guildUser, setting);
-            }
-        });
+        // Discord sends one event for each server of the member
+        if (user is SocketGuildUser { IsBot: false } guildUser
+            && GetActiveSettings(guildUser.Guild.Id) is not null
+            && StreamChanged(oldPresence?.Activities, newPresence?.Activities))
+            _worker.TryQueueMember(guildUser.Guild.Id, guildUser.Id);
 
         return Task.CompletedTask;
     }
+
+    private Task OnGuildAvailable(SocketGuild guild)
+    {
+        _worker.OnGuildAvailable(guild.Id);
+        return Task.CompletedTask;
+    }
+
+    // an unavailable server has no roles in the cache, which must not look like a deleted stream role
+    private IGuild? GetVisibleGuild(ulong guildId)
+        => _client.GetGuild(guildId) is { IsConnected: true } guild ? guild : null;
+
+    // keyword and list commands also cache the settings of servers where the feature is off
+    private StreamRoleSettings? GetActiveSettings(ulong guildId)
+        => _guildSettings.TryGetValue(guildId, out var setting) && setting.Enabled ? setting : null;
 
     public static StreamingGame? GetStream(IReadOnlyCollection<IActivity>? activities)
     {
@@ -74,25 +76,28 @@ public class StreamRoleService : IReadyExecutor, INService
 
     public async Task OnReadyAsync()
     {
-        await using (var uow = _db.GetDbContext())
-        {
-            _guildSettings = await uow.GetTable<StreamRoleSettings>()
-                .Where(x => x.Enabled)
-                .LoadWith(x => x.Whitelist)
-                .LoadWith(x => x.Blacklist)
-                .ToDictionaryAsyncLinqToDB(x => x.GuildId, x => x)
-                .Pipe(x => x.ToConcurrent());
-        }
+        // a command can cache newer settings before this load ends
+        foreach (var setting in await LoadSettingsAsync())
+            _guildSettings.TryAdd(setting.GuildId, setting);
 
         _client.PresenceUpdated += OnPresenceUpdate;
+        _client.GuildAvailable += OnGuildAvailable;
 
-        _ = Task.Run(() => _queueRunner.RunAsync());
+        _ = _worker.RunAsync();
 
         foreach (var (guildId, _) in _guildSettings)
-        {
-            if (_client.GetGuild(guildId) is { } guild)
-                await RescanUsers(guild);
-        }
+            _worker.RequestRescan(guildId, StreamRoleRescan.FromAndStreamRoleMembers);
+    }
+
+    public async Task<List<StreamRoleSettings>> LoadSettingsAsync()
+    {
+        await using var uow = _db.GetDbContext();
+        return await uow.GetTable<StreamRoleSettings>()
+            .Where(Queries.GuildOnShard<StreamRoleSettings>(x => x.GuildId, _shardData.TotalShards, _shardData.ShardId))
+            .Where(x => x.Enabled)
+            .LoadWith(x => x.Whitelist)
+            .LoadWith(x => x.Blacklist)
+            .ToListAsyncLinqToDB();
     }
 
     /// <summary>
@@ -153,7 +158,8 @@ public class StreamRoleService : IReadyExecutor, INService
         }
 
         if (success)
-            await RescanUsers(guild);
+            _worker.RequestRescan(guild.Id, StreamRoleRescan.FromAndStreamRoleMembers);
+
         return success;
     }
 
@@ -172,11 +178,11 @@ public class StreamRoleService : IReadyExecutor, INService
             var streamRoleSettings = await uow.GetOrCreateStreamRoleSettings(guild.Id);
 
             streamRoleSettings.Keyword = keyword;
-            UpdateCache(guild.Id, streamRoleSettings);
             await uow.SaveChangesAsync();
+            UpdateCache(guild.Id, streamRoleSettings);
         }
 
-        await RescanUsers(guild);
+        _worker.RequestRescan(guild.Id, StreamRoleRescan.FromAndStreamRoleMembers);
         return keyword;
     }
 
@@ -227,168 +233,46 @@ public class StreamRoleService : IReadyExecutor, INService
 
         UpdateCache(fromRole.Guild.Id, setting);
 
-        foreach (var usr in await fromRole.GetMembersAsync())
-        {
-            await RescanUser(usr, setting, addRole);
-        }
+        _worker.RequestRescan(fromRole.Guild.Id, StreamRoleRescan.FromRoleMembers);
     }
 
     /// <summary>
     ///     Stops the stream role feature on the specified guild.
     /// </summary>
     /// <param name="guild">Guild</param>
-    /// <param name="cleanup">Whether to rescan users</param>
+    /// <param name="cleanup">Whether to take the stream role from its members in the background</param>
     public async Task StopStreamRole(IGuild guild, bool cleanup = false)
     {
+        var guildId = guild.Id;
         await using (var uow = _db.GetDbContext())
         {
-            var streamRoleSettings = await uow.GetOrCreateStreamRoleSettings(guild.Id);
-            streamRoleSettings.Enabled = false;
-            streamRoleSettings.AddRoleId = 0;
-            streamRoleSettings.FromRoleId = 0;
-            await uow.SaveChangesAsync();
+            await DisableAsync(uow.GetTable<StreamRoleSettings>().Where(x => x.GuildId == guildId));
         }
 
-        if (!_guildSettings.TryRemove(guild.Id, out var setting) || !cleanup)
-            return;
-
-        if (guild.GetRole(setting.AddRoleId) is not { } addRole)
-            return;
-
-        var users = await guild.GetUsersAsync(CacheMode.CacheOnly);
-        foreach (var user in users)
-        {
-            if (!user.RoleIds.Contains(addRole.Id))
-                continue;
-
-            await _queueRunner.EnqueueAsync(async () =>
-            {
-                try
-                {
-                    await user.RemoveRoleAsync(addRole);
-                }
-                catch (Exception ex)
-                {
-                    Log.Warning(ex, "Failed removing the stream role after the feature was disabled");
-                }
-            });
-        }
+        if (_guildSettings.TryRemove(guildId, out var setting) && cleanup && setting.AddRoleId != 0)
+            _worker.RequestCleanup(guildId, setting.AddRoleId);
     }
 
-    private async ValueTask RescanUser(IGuildUser user, StreamRoleSettings setting, IRole? addRole = null)
-        => await _queueRunner.EnqueueAsync(() => RescanUserInternal(user, setting, addRole));
-
-    private async Task RescanUserInternal(IGuildUser user, StreamRoleSettings setting, IRole? addRole = null)
+    private async Task StopFromWorkerAsync(ulong guildId, ulong addRoleId)
     {
-        if (user.IsBot)
+        // the cache entry goes first, so the other members of the server cause no more calls and no second stop
+        if (GetActiveSettings(guildId) is not { } setting
+            || setting.AddRoleId != addRoleId
+            || !((ICollection<KeyValuePair<ulong, StreamRoleSettings>>)_guildSettings).Remove(new(guildId, setting)))
             return;
 
-        var g = (StreamingGame?)user.Activities.FirstOrDefault(a
-            => a is StreamingGame
-               && (string.IsNullOrWhiteSpace(setting.Keyword)
-                   || a.Name.Contains(setting.Keyword, StringComparison.InvariantCultureIgnoreCase)
-                   || setting.Whitelist.Any(x => x.UserId == user.Id)));
-
-        if (g is not null
-            && setting.Enabled
-            && setting.Blacklist.All(x => x.UserId != user.Id)
-            && user.RoleIds.Contains(setting.FromRoleId))
-        {
-            await _queueRunner.EnqueueAsync(async () =>
-            {
-                try
-                {
-                    addRole ??= user.Guild.GetRole(setting.AddRoleId);
-                    if (addRole is null)
-                    {
-                        await StopStreamRole(user.Guild);
-                        Log.Warning("Stream role in server {RoleId} no longer exists. Stopping", setting.AddRoleId);
-                        return;
-                    }
-
-                    //check if he doesn't have addrole already, to avoid errors
-                    if (!user.RoleIds.Contains(addRole.Id))
-                    {
-                        await user.AddRoleAsync(addRole);
-                        Log.Information("Added stream role to user {User} in {Server} server",
-                            user.ToString(),
-                            user.Guild.ToString());
-                    }
-                }
-                catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.Forbidden)
-                {
-                    await StopStreamRole(user.Guild);
-                    Log.Warning(ex, "Error adding stream role(s). Forcibly disabling stream role feature");
-                    throw new StreamRolePermissionException();
-                }
-                catch (Exception ex)
-                {
-                    Log.Warning(ex, "Failed adding stream role");
-                }
-            });
-        }
-        else
-        {
-            //check if user is in the addrole
-            if (user.RoleIds.Contains(setting.AddRoleId))
-            {
-                await _queueRunner.EnqueueAsync(async () =>
-                {
-                    try
-                    {
-                        addRole ??= user.Guild.GetRole(setting.AddRoleId);
-                        if (addRole is null)
-                        {
-                            await StopStreamRole(user.Guild);
-                            Log.Warning(
-                                "Addrole doesn't exist in {GuildId} server. Forcibly disabling stream role feature",
-                                user.Guild.Id);
-                            return;
-                        }
-
-                        // need to check again in case queuer is taking too long to execute
-                        if (user.RoleIds.Contains(setting.AddRoleId))
-                        {
-                            await user.RemoveRoleAsync(addRole);
-                        }
-
-                        Log.Information("Removed stream role from the user {User} in {Server} server",
-                            user.ToString(),
-                            user.Guild.ToString());
-                    }
-                    catch (HttpException ex)
-                    {
-                        if (ex.HttpCode == HttpStatusCode.Forbidden)
-                        {
-                            await StopStreamRole(user.Guild);
-                            Log.Warning(ex, "Error removing stream role(s). Forcibly disabling stream role feature");
-                        }
-                    }
-                });
-            }
-        }
+        // an admin can set another role at the same time, and that role stays on
+        await using var uow = _db.GetDbContext();
+        await DisableAsync(uow.GetTable<StreamRoleSettings>()
+            .Where(x => x.GuildId == guildId && x.AddRoleId == addRoleId));
     }
 
-    private async Task RescanUsers(IGuild guild)
-    {
-        if (!_guildSettings.TryGetValue(guild.Id, out var setting))
-            return;
-
-        var addRole = guild.GetRole(setting.AddRoleId);
-        if (addRole is null)
-            return;
-
-        if (setting.Enabled)
-        {
-            var users = await guild.GetUsersAsync(CacheMode.CacheOnly);
-            foreach (var usr in users.Where(x
-                         => x.RoleIds.Contains(setting.FromRoleId) || x.RoleIds.Contains(addRole.Id)))
-            {
-                if (usr is { } x)
-                    await RescanUser(x, setting, addRole);
-            }
-        }
-    }
+    private static Task<int> DisableAsync(IQueryable<StreamRoleSettings> rows)
+        => rows
+            .Set(x => x.Enabled, false)
+            .Set(x => x.AddRoleId, 0ul)
+            .Set(x => x.FromRoleId, 0ul)
+            .UpdateAsync();
 
     private void UpdateCache(ulong guildId, StreamRoleSettings setting)
         => _guildSettings.AddOrUpdate(guildId, _ => setting, (_, _) => setting);
