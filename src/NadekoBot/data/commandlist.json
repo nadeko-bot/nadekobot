@@ -2461,6 +2461,29 @@
     },
     {
       "Aliases": [
+        ".chmove",
+        ".chmv"
+      ],
+      "Description": "Moves a channel into a category, or out of its category. Give the channel first, as a mention, an ID or a name.\nPut a channel name with spaces in quotes. The category needs no quotes.\nUse `none` as the category to take the channel out of its category. If a category has the name \"none\", give its ID.\nThe channel keeps its own permissions. This command cannot move a thread or a category.",
+      "Usage": [
+        ".chmove #general Community Channels"
+      ],
+      "Params": [
+        {
+          "channel": "The channel to move, as a mention, an ID or a name.",
+          "category": "The category for the channel, as a mention, an ID or a name. Use `none` to take the channel out of its category."
+        }
+      ],
+      "Submodule": "TextChannelCommands",
+      "Module": "Administration",
+      "Options": null,
+      "Requirements": [
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels Server Permission"
+      ]
+    },
+    {
+      "Aliases": [
         ".threadcreate",
         ".thcr"
       ],

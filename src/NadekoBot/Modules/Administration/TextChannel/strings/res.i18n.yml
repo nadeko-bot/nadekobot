@@ -1,7 +1,14 @@
 ar:
-  channel_change_ratelimited: يحدّ Discord من عدد مرات تغيير اسم القناة أو موضوعها. حاول مرة أخرى لاحقًا.
+  channel_change_ratelimited: يحدّ Discord من عدد مرات تغيير القناة. حاول مرة أخرى لاحقًا.
   channel_change_refused: رفض Discord هذا التغيير.
   channel_cmd_obsolete: 'هذا الأمر مهمل. استخدم {0}، الذي يأخذ القناة أولًا.'
+  chmove_already_there: 'القناة {0} موجودة بالفعل في الفئة {1}.'
+  chmove_bad_channel: لا يمكن لهذا الأمر نقل سلسلة رسائل (thread) أو فئة.
+  chmove_category_full: 'الفئة {0} ممتلئة. الحد الأقصى لعدد القنوات في الفئة هو {1}.'
+  chmove_category_not_found: لم يتم العثور على الفئة. اكتب اسمها أو معرّفها، أو اكتب `none` لإخراج القناة من فئتها.
+  chmove_no_category: 'القناة {0} ليست في أي فئة.'
+  chmove_removed: 'تم إخراج القناة {0} من الفئة {1}.'
+  chmove_set: 'تم نقل القناة {0} إلى الفئة {1}.'
   chname_bad_channel: لا يمكن لهذا الأمر إعادة تسمية سلسلة رسائل (thread).
   chname_set: 'تمت إعادة تسمية {0} إلى {1}.'
   chname_too_long: 'الحد الأقصى لعدد الأحرف في اسم القناة هو {0}.'
@@ -15,9 +22,16 @@ ar:
   set_topic: تم تعيين موضوع القناة الجديد.
 
 de-DE:
-  channel_change_ratelimited: Discord begrenzt, wie oft der Name oder die Beschreibung eines Kanals geändert werden kann. Versuche es später erneut.
+  channel_change_ratelimited: Discord begrenzt, wie oft ein Kanal geändert werden kann. Versuche es später erneut.
   channel_change_refused: Discord hat die Änderung abgelehnt.
   channel_cmd_obsolete: 'Dieser Befehl ist veraltet. Nutze {0}, bei dem der Kanal zuerst kommt.'
+  chmove_already_there: '{0} ist bereits in der Kategorie {1}.'
+  chmove_bad_channel: Dieser Befehl kann keinen Thread und keine Kategorie verschieben.
+  chmove_category_full: 'Die Kategorie {0} ist voll. Eine Kategorie kann höchstens {1} Kanäle haben.'
+  chmove_category_not_found: Kategorie nicht gefunden. Gib ihren Namen oder ihre ID an, oder `none`, um den Kanal aus seiner Kategorie zu nehmen.
+  chmove_no_category: '{0} ist in keiner Kategorie.'
+  chmove_removed: '{0} wurde aus der Kategorie {1} entfernt.'
+  chmove_set: '{0} wurde in die Kategorie {1} verschoben.'
   chname_bad_channel: Dieser Befehl kann keinen Thread umbenennen.
   chname_set: '{0} wurde in {1} umbenannt.'
   chname_too_long: 'Ein Kanalname kann höchstens {0} Zeichen haben.'
@@ -31,9 +45,16 @@ de-DE:
   set_topic: Neue Kanalbeschreibung festgelegt.
 
 es-ES:
-  channel_change_ratelimited: Discord limita la frecuencia con la que se puede modificar el nombre o el tema de un canal. Inténtalo de nuevo más tarde.
+  channel_change_ratelimited: Discord limita la frecuencia con la que se puede modificar un canal. Inténtalo de nuevo más tarde.
   channel_change_refused: Discord rechazó el cambio.
   channel_cmd_obsolete: 'Este comando está obsoleto. Usa {0}, que recibe primero el canal.'
+  chmove_already_there: '{0} ya está en la categoría {1}.'
+  chmove_bad_channel: Este comando no puede mover un hilo ni una categoría.
+  chmove_category_full: 'La categoría {0} está llena. Una categoría puede tener como máximo {1} canales.'
+  chmove_category_not_found: Categoría no encontrada. Indica su nombre o ID, o `none` para sacar el canal de su categoría.
+  chmove_no_category: '{0} no está en ninguna categoría.'
+  chmove_removed: 'Se sacó {0} de la categoría {1}.'
+  chmove_set: 'Se movió {0} a la categoría {1}.'
   chname_bad_channel: Este comando no puede renombrar un hilo.
   chname_set: 'Se renombró {0} a {1}.'
   chname_too_long: 'El nombre de un canal puede tener como máximo {0} caracteres.'
@@ -47,9 +68,16 @@ es-ES:
   set_topic: Nuevo tema de canal establecido.
 
 fr-FR:
-  channel_change_ratelimited: Discord limite la fréquence des modifications du nom ou du sujet d'un salon. Réessaie plus tard.
+  channel_change_ratelimited: Discord limite la fréquence des modifications d'un salon. Réessaie plus tard.
   channel_change_refused: Discord a refusé la modification.
   channel_cmd_obsolete: 'Cette commande est obsolète. Utilise {0}, qui prend d''abord le salon.'
+  chmove_already_there: '{0} est déjà dans la catégorie {1}.'
+  chmove_bad_channel: Cette commande ne peut pas déplacer un fil ou une catégorie.
+  chmove_category_full: 'La catégorie {0} est pleine. Une catégorie peut contenir au maximum {1} salons.'
+  chmove_category_not_found: Catégorie introuvable. Donne son nom ou son ID, ou `none` pour sortir le salon de sa catégorie.
+  chmove_no_category: '{0} n''est dans aucune catégorie.'
+  chmove_removed: 'Salon {0} sorti de la catégorie {1}.'
+  chmove_set: 'Salon {0} déplacé dans la catégorie {1}.'
   chname_bad_channel: Cette commande ne peut pas renommer un fil.
   chname_set: '{0} a été renommé en {1}.'
   chname_too_long: 'Le nom d''un salon peut contenir au maximum {0} caractères.'
@@ -63,9 +91,16 @@ fr-FR:
   set_topic: Nouveau thème du salon réglé.
 
 id-ID:
-  channel_change_ratelimited: Discord membatasi seberapa sering nama atau topik channel bisa diubah. Coba lagi nanti.
+  channel_change_ratelimited: Discord membatasi seberapa sering channel bisa diubah. Coba lagi nanti.
   channel_change_refused: Discord menolak perubahan ini.
   channel_cmd_obsolete: 'Perintah ini sudah usang. Gunakan {0}, yang menerima channel terlebih dahulu.'
+  chmove_already_there: '{0} sudah ada di kategori {1}.'
+  chmove_bad_channel: Perintah ini tidak bisa memindahkan thread atau kategori.
+  chmove_category_full: 'Kategori {0} penuh. Satu kategori bisa memiliki paling banyak {1} channel.'
+  chmove_category_not_found: Kategori tidak ditemukan. Masukkan nama atau ID-nya, atau `none` untuk mengeluarkan channel dari kategorinya.
+  chmove_no_category: '{0} tidak berada di dalam kategori.'
+  chmove_removed: '{0} dikeluarkan dari kategori {1}.'
+  chmove_set: '{0} dipindahkan ke kategori {1}.'
   chname_bad_channel: Perintah ini tidak bisa mengganti nama thread.
   chname_set: 'Nama {0} diganti menjadi {1}.'
   chname_too_long: 'Nama channel bisa memiliki paling banyak {0} karakter.'
@@ -79,9 +114,16 @@ id-ID:
   set_topic: Topik channel baru sudah dipasang.
 
 ja-JP:
-  channel_change_ratelimited: Discordはチャンネル名やトピックを変更できる頻度を制限しています。しばらくしてからもう一度お試しください。
+  channel_change_ratelimited: Discordはチャンネルを変更できる頻度を制限しています。しばらくしてからもう一度お試しください。
   channel_change_refused: Discordが変更を拒否しました。
   channel_cmd_obsolete: 'このコマンドは廃止予定です。最初にチャンネルを指定する{0}を使ってください。'
+  chmove_already_there: '{0}は既にカテゴリ{1}にあります。'
+  chmove_bad_channel: このコマンドではスレッドやカテゴリを移動できません。
+  chmove_category_full: 'カテゴリ{0}はいっぱいです。1つのカテゴリに入れられるチャンネルは最大{1}個です。'
+  chmove_category_not_found: カテゴリが見つかりません。カテゴリの名前かIDを指定してください。チャンネルをカテゴリから外すには`none`を指定してください。
+  chmove_no_category: '{0}はどのカテゴリにも入っていません。'
+  chmove_removed: '{0}をカテゴリ{1}から外しました。'
+  chmove_set: '{0}をカテゴリ{1}に移動しました。'
   chname_bad_channel: このコマンドではスレッドの名前を変更できません。
   chname_set: '{0}の名前を{1}に変更しました。'
   chname_too_long: 'チャンネル名は最大{0}文字までです。'
@@ -95,9 +137,16 @@ ja-JP:
   set_topic: 新しいチャンネルトピックが設定されました。
 
 ko-KR:
-  channel_change_ratelimited: Discord는 채널 이름이나 주제를 변경할 수 있는 빈도를 제한해요. 나중에 다시 시도해 주세요.
+  channel_change_ratelimited: Discord는 채널을 변경할 수 있는 빈도를 제한해요. 나중에 다시 시도해 주세요.
   channel_change_refused: Discord가 변경을 거부했어요.
   channel_cmd_obsolete: '이 명령어는 더 이상 사용되지 않아요. 채널을 먼저 받는 {0}을(를) 사용해 주세요.'
+  chmove_already_there: '{0} 채널은 이미 {1} 카테고리에 있어요.'
+  chmove_bad_channel: 이 명령어로는 스레드나 카테고리를 옮길 수 없어요.
+  chmove_category_full: '{0} 카테고리가 가득 찼어요. 카테고리에는 채널을 최대 {1}개까지 넣을 수 있어요.'
+  chmove_category_not_found: 카테고리를 찾을 수 없어요. 카테고리의 이름이나 ID를 입력하거나, 채널을 카테고리에서 빼려면 `none`을 입력해 주세요.
+  chmove_no_category: '{0} 채널은 카테고리에 속해 있지 않아요.'
+  chmove_removed: '{0} 채널을 {1} 카테고리에서 뺐어요.'
+  chmove_set: '{0} 채널을 {1} 카테고리로 옮겼어요.'
   chname_bad_channel: 이 명령어로는 스레드의 이름을 바꿀 수 없어요.
   chname_set: '{0}의 이름을 {1}(으)로 바꿨어요.'
   chname_too_long: '채널 이름은 최대 {0}자까지 가능해요.'
@@ -111,9 +160,16 @@ ko-KR:
   set_topic: 새 채널 주제가 설정되었어요.
 
 pl-PL:
-  channel_change_ratelimited: Discord ogranicza, jak często można zmieniać nazwę lub temat kanału. Spróbuj ponownie później.
+  channel_change_ratelimited: Discord ogranicza, jak często można modyfikować kanał. Spróbuj ponownie później.
   channel_change_refused: Discord odrzucił zmianę.
   channel_cmd_obsolete: 'Ta komenda jest przestarzała. Użyj {0}, która przyjmuje najpierw kanał.'
+  chmove_already_there: 'Kanał {0} jest już w kategorii {1}.'
+  chmove_bad_channel: Ta komenda nie może przenieść wątku ani kategorii.
+  chmove_category_full: 'Kategoria {0} jest pełna. Kategoria może mieć maksymalnie {1} kanałów.'
+  chmove_category_not_found: Nie znaleziono kategorii. Podaj jej nazwę lub ID albo `none`, aby usunąć kanał z jego kategorii.
+  chmove_no_category: 'Kanał {0} nie jest w żadnej kategorii.'
+  chmove_removed: 'Przeniesiono kanał {0} poza kategorię {1}.'
+  chmove_set: 'Przeniesiono kanał {0} do kategorii {1}.'
   chname_bad_channel: Ta komenda nie może zmienić nazwy wątku.
   chname_set: 'Zmieniono nazwę {0} na {1}.'
   chname_too_long: 'Nazwa kanału może mieć maksymalnie {0} znaków.'
@@ -127,9 +183,16 @@ pl-PL:
   set_topic: Ustawiono nowy temat kanału.
 
 pt-BR:
-  channel_change_ratelimited: O Discord limita a frequência com que o nome ou o tópico de um canal pode ser alterado. Tente novamente mais tarde.
+  channel_change_ratelimited: O Discord limita a frequência com que um canal pode ser alterado. Tente novamente mais tarde.
   channel_change_refused: O Discord recusou a alteração.
   channel_cmd_obsolete: 'Este comando está obsoleto. Use {0}, que recebe o canal primeiro.'
+  chmove_already_there: '{0} já está na categoria {1}.'
+  chmove_bad_channel: Este comando não pode mover uma thread nem uma categoria.
+  chmove_category_full: 'A categoria {0} está cheia. Uma categoria pode ter no máximo {1} canais.'
+  chmove_category_not_found: Categoria não encontrada. Informe o nome ou o ID dela, ou `none` para tirar o canal da categoria em que ele está.
+  chmove_no_category: '{0} não está em nenhuma categoria.'
+  chmove_removed: 'O canal {0} foi retirado da categoria {1}.'
+  chmove_set: 'O canal {0} foi movido para a categoria {1}.'
   chname_bad_channel: Este comando não pode renomear uma thread.
   chname_set: '{0} foi renomeado para {1}.'
   chname_too_long: 'O nome de um canal pode ter no máximo {0} caracteres.'
@@ -143,9 +206,16 @@ pt-BR:
   set_topic: Novo tópico do canal selecionado.
 
 ru-RU:
-  channel_change_ratelimited: Discord ограничивает, как часто можно менять название или тему канала. Попробуйте позже.
+  channel_change_ratelimited: Discord ограничивает, как часто можно изменять канал. Попробуйте позже.
   channel_change_refused: Discord отклонил изменение.
   channel_cmd_obsolete: 'Эта команда устарела. Используйте {0}, где канал указывается первым.'
+  chmove_already_there: 'Канал {0} уже находится в категории {1}.'
+  chmove_bad_channel: Эта команда не может переместить ветку или категорию.
+  chmove_category_full: 'Категория {0} заполнена. В категории может быть не более {1} каналов.'
+  chmove_category_not_found: Категория не найдена. Укажите её название или ID либо `none`, чтобы убрать канал из его категории.
+  chmove_no_category: 'Канал {0} не находится в категории.'
+  chmove_removed: 'Канал {0} убран из категории {1}.'
+  chmove_set: 'Канал {0} перемещён в категорию {1}.'
   chname_bad_channel: Эта команда не может переименовать ветку.
   chname_set: '{0} переименован в {1}.'
   chname_too_long: 'Название канала может содержать не более {0} символов.'
@@ -159,9 +229,16 @@ ru-RU:
   set_topic: Новая тема канала установлена.
 
 sr-Cyrl-RS:
-  channel_change_ratelimited: Discord ограничава колико често може да се мења име или тема канала. Покушајте поново касније.
+  channel_change_ratelimited: Discord ограничава колико често може да се мења канал. Покушајте поново касније.
   channel_change_refused: Discord је одбио измену.
   channel_cmd_obsolete: 'Ова команда је застарела. Користите {0}, где се канал наводи први.'
+  chmove_already_there: 'Канал {0} је већ у категорији {1}.'
+  chmove_bad_channel: Ова команда не може да премести нит или категорију.
+  chmove_category_full: 'Категорија {0} је пуна. Највећи број канала у категорији је {1}.'
+  chmove_category_not_found: Категорија није пронађена. Наведите њено име или ID, или `none` да уклоните канал из његове категорије.
+  chmove_no_category: 'Канал {0} није ни у једној категорији.'
+  chmove_removed: 'Канал {0} је уклоњен из категорије {1}.'
+  chmove_set: 'Канал {0} је премештен у категорију {1}.'
   chname_bad_channel: Ова команда не може да преименује нит.
   chname_set: '{0} је преименован у {1}.'
   chname_too_long: 'Највећи број знакова у имену канала је {0}.'
@@ -175,9 +252,16 @@ sr-Cyrl-RS:
   set_topic: Нова тема канала постављена.
 
 tr-TR:
-  channel_change_ratelimited: Discord bir kanalın adının veya konusunun ne sıklıkla değiştirilebileceğini sınırlar. Daha sonra tekrar dene.
+  channel_change_ratelimited: Discord bir kanalın ne sıklıkla değiştirilebileceğini sınırlar. Daha sonra tekrar dene.
   channel_change_refused: Discord değişikliği reddetti.
   channel_cmd_obsolete: 'Bu komut artık kullanılmıyor. Önce kanalı alan {0} komutunu kullan.'
+  chmove_already_there: '{0} zaten {1} kategorisinde.'
+  chmove_bad_channel: Bu komut bir alt başlığı veya kategoriyi taşıyamaz.
+  chmove_category_full: '{0} kategorisi dolu. Bir kategoride en fazla {1} kanal olabilir.'
+  chmove_category_not_found: Kategori bulunamadı. Kategorinin adını veya ID'sini yaz ya da kanalı kategorisinden çıkarmak için `none` yaz.
+  chmove_no_category: '{0} bir kategoride değil.'
+  chmove_removed: '{0}, {1} kategorisinden çıkarıldı.'
+  chmove_set: '{0}, {1} kategorisine taşındı.'
   chname_bad_channel: Bu komut bir alt başlığın adını değiştiremez.
   chname_set: '{0} adı {1} olarak değiştirildi.'
   chname_too_long: 'Bir kanal adı en fazla {0} karakter olabilir.'
@@ -191,9 +275,16 @@ tr-TR:
   set_topic: Yeni kanal konusu ayarlandı.
 
 ts-TS:
-  channel_change_ratelimited: D-Discord limits how often a channel name or topic can change, okay?! Try again later, baka.
+  channel_change_ratelimited: D-Discord limits how often a channel can change, okay?! Try again later, baka.
   channel_change_refused: Discord refused the change. D-don't blame me!
   channel_cmd_obsolete: 'This command is obsolete, dummy. Use {0}, which takes the channel first. N-not that I care!'
+  chmove_already_there: '{0} is already in the category {1}. Look before you ask.'
+  chmove_bad_channel: This command can't move a thread or a category.
+  chmove_category_full: 'The category {0} is full. A category can have at most {1} channels.'
+  chmove_category_not_found: Category not found. Give me its name or ID, or `none` to take the channel out of its category.
+  chmove_no_category: '{0} is not in a category.'
+  chmove_removed: 'Moved {0} out of the category {1}.'
+  chmove_set: 'Moved {0} to the category {1}. D-don''t get used to me tidying up for you!'
   chname_bad_channel: I can't rename a thread with this command! Hmph.
   chname_set: 'Renamed {0} to {1}. It''s not like I did it for you!'
   chname_too_long: 'A channel name can have at most {0} characters, baka!'
@@ -207,9 +298,16 @@ ts-TS:
   set_topic: New channel topic set.
 
 uk-UA:
-  channel_change_ratelimited: Discord обмежує, як часто можна змінювати назву або тему каналу. Спробуйте пізніше.
+  channel_change_ratelimited: Discord обмежує, як часто можна змінювати канал. Спробуйте пізніше.
   channel_change_refused: Discord відхилив зміну.
   channel_cmd_obsolete: 'Ця команда застаріла. Використовуйте {0}, де канал вказується першим.'
+  chmove_already_there: 'Канал {0} уже в категорії {1}.'
+  chmove_bad_channel: Ця команда не може перемістити гілку або категорію.
+  chmove_category_full: 'Категорія {0} заповнена. Категорія може містити не більше {1} каналів.'
+  chmove_category_not_found: Категорію не знайдено. Вкажіть її назву або ID чи `none`, щоб прибрати канал із його категорії.
+  chmove_no_category: 'Канал {0} не належить до жодної категорії.'
+  chmove_removed: 'Канал {0} прибрано з категорії {1}.'
+  chmove_set: 'Канал {0} переміщено до категорії {1}.'
   chname_bad_channel: Ця команда не може перейменувати гілку.
   chname_set: '{0} перейменовано на {1}.'
   chname_too_long: 'Назва каналу може містити не більше {0} символів.'
@@ -223,9 +321,16 @@ uk-UA:
   set_topic: Нову тему каналу встановлено.
 
 vi-VN:
-  channel_change_ratelimited: Discord giới hạn tần suất thay đổi tên hoặc chủ đề của một kênh. Hãy thử lại sau.
+  channel_change_ratelimited: Discord giới hạn tần suất thay đổi một kênh. Hãy thử lại sau.
   channel_change_refused: Discord đã từ chối thay đổi.
   channel_cmd_obsolete: 'Lệnh này đã lỗi thời. Hãy dùng {0}, lệnh này nhận kênh trước.'
+  chmove_already_there: '{0} đã ở trong danh mục {1} rồi.'
+  chmove_bad_channel: Lệnh này không thể di chuyển luồng hoặc danh mục.
+  chmove_category_full: 'Danh mục {0} đã đầy. Một danh mục có thể có tối đa {1} kênh.'
+  chmove_category_not_found: Không tìm thấy danh mục. Hãy nhập tên hoặc ID của danh mục, hoặc `none` để đưa kênh ra khỏi danh mục của nó.
+  chmove_no_category: '{0} không nằm trong danh mục nào.'
+  chmove_removed: 'Đã chuyển {0} ra khỏi danh mục {1}.'
+  chmove_set: 'Đã chuyển {0} vào danh mục {1}.'
   chname_bad_channel: Lệnh này không thể đổi tên luồng.
   chname_set: 'Đã đổi tên {0} thành {1}.'
   chname_too_long: 'Tên kênh có thể dài tối đa {0} ký tự.'
@@ -239,9 +344,16 @@ vi-VN:
   set_topic: Đã đặt chủ đề kênh mới.
 
 zh-CN:
-  channel_change_ratelimited: Discord 限制了频道名称或主题的修改频率。请稍后再试。
+  channel_change_ratelimited: Discord 限制了频道的修改频率。请稍后再试。
   channel_change_refused: Discord 拒绝了此更改。
   channel_cmd_obsolete: '此命令已过时。请使用 {0}，它先接收频道。'
+  chmove_already_there: '{0} 已经在分类 {1} 中。'
+  chmove_bad_channel: 此命令无法移动子区或分类。
+  chmove_category_full: '分类 {0} 已满。一个分类最多可包含 {1} 个频道。'
+  chmove_category_not_found: 未找到分类。请提供分类的名称或 ID，或使用 `none` 将频道移出其分类。
+  chmove_no_category: '{0} 不在任何分类中。'
+  chmove_removed: '已将 {0} 移出分类 {1}。'
+  chmove_set: '已将 {0} 移动到分类 {1}。'
   chname_bad_channel: 此命令无法重命名子区。
   chname_set: '已将 {0} 重命名为 {1}。'
   chname_too_long: '频道名称最多可包含 {0} 个字符。'

@@ -11,6 +11,9 @@
     - `webSearchEngine: Exa` in `searches.yml` needs `exaApiKey` in `creds.yml`
     - DeepSeek has no safe search
 - `.emojilist` / `.emojis` / `.eml` lists the custom emojis of the server
+- `.chmove` / `.chmv` moves a channel into a category
+    - `none` takes the channel out of its category
+    - the channel keeps its own permissions
 
 ### Changed
 

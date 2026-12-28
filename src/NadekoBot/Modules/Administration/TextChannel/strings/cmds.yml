@@ -1,3 +1,16 @@
+chmove:
+  desc: |-
+    Moves a channel into a category, or out of its category. Give the channel first, as a mention, an ID or a name.
+    Put a channel name with spaces in quotes. The category needs no quotes.
+    Use `none` as the category to take the channel out of its category. If a category has the name "none", give its ID.
+    The channel keeps its own permissions. This command cannot move a thread or a category.
+  ex:
+    - '#general Community Channels'
+  params:
+    - channel:
+        desc: The channel to move, as a mention, an ID or a name.
+      category:
+        desc: The category for the channel, as a mention, an ID or a name. Use `none` to take the channel out of its category.
 chname:
   desc: |-
     Renames a channel or a category of this server. Give the channel first, as a mention, an ID or a name.

@@ -1,3 +1,6 @@
+chmove:
+  - chmove
+  - chmv
 chname:
   - chname
   - chn

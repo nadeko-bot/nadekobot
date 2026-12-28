@@ -1,6 +1,13 @@
-channel_change_ratelimited: Discord limits how often a channel name or topic can change. Try again later.
+channel_change_ratelimited: Discord limits how often a channel can change. Try again later.
 channel_change_refused: Discord refused the change.
 channel_cmd_obsolete: This command is obsolete. Use {0}, which takes the channel first.
+chmove_already_there: '{0} is already in the category {1}.'
+chmove_bad_channel: This command cannot move a thread or a category.
+chmove_category_full: The category {0} is full. A category can have at most {1} channels.
+chmove_category_not_found: Category not found. Give its name or ID, or `none` to take the channel out of its category.
+chmove_no_category: '{0} is not in a category.'
+chmove_removed: Moved {0} out of the category {1}.
+chmove_set: Moved {0} to the category {1}.
 chname_bad_channel: This command cannot rename a thread.
 chname_set: Renamed {0} to {1}.
 chname_too_long: A channel name can have at most {0} characters.
