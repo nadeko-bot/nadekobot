@@ -4,6 +4,7 @@ ar:
   activity_use_setstream: 'استخدم {0} لعرض بث.'
   autocmd_add: 'سيتم تنفيذ الأمر {0} كل {1} ثانية في هذه القناة.'
   autocmd_interval_range: 'يجب أن تكون الفترة بين {0} ثانية و{1} يومًا.'
+  autocmd_stops_bot: 'لا يمكنك إضافة {0}. هذا الأمر يوقف البوت أو يعيد تشغيله.'
   autocmdlist_none: لا توجد أوامر تلقائية في هذه الصفحة.
   bot_status: 'تم تغيير حالة البوت إلى {0}'
   bot_strings_reloaded: تم إعادة تحميل نصوص البوت.
@@ -42,6 +43,7 @@ de-DE:
   activity_use_setstream: 'Nutze {0}, um einen Stream anzuzeigen.'
   autocmd_add: 'Der Befehl {0} wird alle {1}s in diesem Kanal ausgeführt.'
   autocmd_interval_range: 'Das Intervall muss zwischen {0} Sekunden und {1} Tagen liegen.'
+  autocmd_stops_bot: 'Du kannst {0} nicht hinzufügen. Dieser Befehl stoppt den Bot oder startet ihn neu.'
   autocmdlist_none: Keine automatischen Befehle auf dieser Seite.
   bot_status: 'Der Status des Bots wurde zu {0} geändert.'
   bot_strings_reloaded: Bot Strings wurden neu geladen.
@@ -80,6 +82,7 @@ es-ES:
   activity_use_setstream: 'Usa {0} para mostrar un directo.'
   autocmd_add: 'El comando {0} se ejecutará cada {1}s en este canal.'
   autocmd_interval_range: 'El intervalo debe estar entre {0} segundos y {1} días.'
+  autocmd_stops_bot: 'No puedes añadir {0}. Ese comando detiene o reinicia el bot.'
   autocmdlist_none: No hay comandos automáticos en esta página.
   bot_status: 'Estado del bot cambiado a {0}'
   bot_strings_reloaded: Se han recargado las cadenas del bots.
@@ -118,6 +121,7 @@ fr-FR:
   activity_use_setstream: 'Utilise {0} pour afficher un stream.'
   autocmd_add: 'La commande {0} s''exécutera toutes les {1} secondes dans ce salon.'
   autocmd_interval_range: 'L''intervalle doit être compris entre {0} secondes et {1} jours.'
+  autocmd_stops_bot: 'Tu ne peux pas ajouter {0}. Cette commande arrête ou redémarre le bot.'
   autocmdlist_none: Aucune commande automatique sur cette page.
   bot_status: 'Le statut du bot a été changé pour {0}'
   bot_strings_reloaded: Les chaînes de caractères du bot ont été mises à jour.
@@ -156,6 +160,7 @@ id-ID:
   activity_use_setstream: 'Gunakan {0} untuk menampilkan stream.'
   autocmd_add: 'Perintah {0} akan dijalankan setiap {1} detik di channel ini.'
   autocmd_interval_range: 'Interval harus antara {0} detik dan {1} hari.'
+  autocmd_stops_bot: 'Kamu tidak bisa menambahkan {0}. Perintah itu mematikan atau memulai ulang bot.'
   autocmdlist_none: Tidak ada auto command di halaman ini.
   bot_status: 'Status bot diubah menjadi {0}'
   bot_strings_reloaded: String bot telah dimuat ulang.
@@ -194,6 +199,7 @@ ja-JP:
   activity_use_setstream: '配信を表示するには{0}を使ってください。'
   autocmd_add: 'コマンド{0}がこのチャンネルで{1}秒ごとに実行されます。'
   autocmd_interval_range: '間隔は{0}秒から{1}日の間で指定してください。'
+  autocmd_stops_bot: '{0}は追加できません。ボットを停止または再起動するコマンドです。'
   autocmdlist_none: このページには自動コマンドがありません。
   bot_status: 'Botのステータスが{0}に変更されました'
   bot_strings_reloaded: Botの文字列が再読み込みされました。
@@ -232,6 +238,7 @@ ko-KR:
   activity_use_setstream: '방송을 표시하려면 {0}을(를) 사용하세요.'
   autocmd_add: '명령어 {0}이(가) 이 채널에서 {1}초마다 실행돼요.'
   autocmd_interval_range: '간격은 {0}초에서 {1}일 사이여야 해요.'
+  autocmd_stops_bot: '{0} 명령어는 추가할 수 없어요. 봇을 중지하거나 재시작하는 명령어예요.'
   autocmdlist_none: 이 페이지에 자동 명령이 없어요.
   bot_status: '봇 상태가 {0}(으)로 변경되었어요'
   bot_strings_reloaded: 봇 문자열이 다시 로드되었어요.
@@ -270,6 +277,7 @@ pl-PL:
   activity_use_setstream: 'Użyj {0}, aby pokazać stream.'
   autocmd_add: 'Komenda {0} będzie wykonywana co {1}s na tym kanale.'
   autocmd_interval_range: 'Interwał musi wynosić od {0} sekund do {1} dni.'
+  autocmd_stops_bot: 'Nie możesz dodać {0}. Ta komenda zatrzymuje lub restartuje bota.'
   autocmdlist_none: Brak automatycznych komend na tej stronie.
   bot_status: 'Status bota zmieniony na {0}'
   bot_strings_reloaded: Ciągi tekstowe bota zostały przeładowane.
@@ -308,6 +316,7 @@ pt-BR:
   activity_use_setstream: 'Use {0} para mostrar uma transmissão.'
   autocmd_add: 'O comando {0} será executado a cada {1}s neste canal.'
   autocmd_interval_range: 'O intervalo deve ficar entre {0} segundos e {1} dias.'
+  autocmd_stops_bot: 'Você não pode adicionar {0}. Esse comando desliga ou reinicia o bot.'
   autocmdlist_none: Nenhum comando automático nessa página.
   bot_status: 'O status do bot foi alterado para {0}'
   bot_strings_reloaded: As strings do bot foram recarregadas.
@@ -346,6 +355,7 @@ ru-RU:
   activity_use_setstream: 'Используй {0}, чтобы показать стрим.'
   autocmd_add: 'Команда {0} будет выполняться каждые {1} в этом канале.'
   autocmd_interval_range: 'Интервал должен быть от {0} секунд до {1} дней.'
+  autocmd_stops_bot: 'Нельзя добавить {0}. Эта команда останавливает или перезапускает бота.'
   autocmdlist_none: На этой странице нет автоматических команд.
   bot_status: 'Статус бота изменен на {0}'
   bot_strings_reloaded: Строки бота были перезагружены.
@@ -384,6 +394,7 @@ sr-Cyrl-RS:
   activity_use_setstream: 'Користи {0} да прикажеш стрим.'
   autocmd_add: 'Команда {0} ће се извршавати сваких {1}с у овом каналу.'
   autocmd_interval_range: 'Интервал мора бити између {0} секунди и {1} дана.'
+  autocmd_stops_bot: 'Не можеш да додаш {0}. Та команда зауставља или рестартује бота.'
   autocmdlist_none: Нема аутоматских команди на овој страници.
   bot_status: 'Статус бота промењен у {0}'
   bot_strings_reloaded: Стрингови бота су поново учитани.
@@ -422,6 +433,7 @@ tr-TR:
   activity_use_setstream: 'Yayın göstermek için {0} kullan.'
   autocmd_add: '{0} komutu bu kanalda her {1} saniyede bir çalıştırılacak.'
   autocmd_interval_range: 'Aralık {0} saniye ile {1} gün arasında olmalı.'
+  autocmd_stops_bot: '{0} komutunu ekleyemezsin. Bu komut botu durdurur veya yeniden başlatır.'
   autocmdlist_none: Bu sayfada otomatik komut yok.
   bot_status: 'Bot durumu {0} olarak değiştirildi'
   bot_strings_reloaded: Bot dizeleri yeniden yüklendi.
@@ -460,6 +472,7 @@ ts-TS:
   activity_use_setstream: 'Use {0} to show a stream.'
   autocmd_add: 'The command {0} will execute every {1}s in this channel.'
   autocmd_interval_range: 'The interval must be between {0} seconds and {1} days. Hmph, pick a real number.'
+  autocmd_stops_bot: 'You can''t add {0}. It stops or restarts the bot. W-were you trying to get rid of me?!'
   autocmdlist_none: No auto commands on this page.
   bot_status: 'Bot status changed to {0}'
   bot_strings_reloaded: Bot strings have been reloaded.
@@ -498,6 +511,7 @@ uk-UA:
   activity_use_setstream: 'Використовуй {0}, щоб показати стрим.'
   autocmd_add: 'Команда {0} виконуватиметься кожні {1}с у цьому каналі.'
   autocmd_interval_range: 'Інтервал має бути від {0} секунд до {1} днів.'
+  autocmd_stops_bot: 'Не можна додати {0}. Ця команда зупиняє або перезапускає бота.'
   autocmdlist_none: На цій сторінці немає автокоманд.
   bot_status: 'Статус бота змінено на {0}'
   bot_strings_reloaded: Рядки бота перезавантажено.
@@ -536,6 +550,7 @@ vi-VN:
   activity_use_setstream: 'Dùng {0} để hiển thị buổi phát trực tiếp.'
   autocmd_add: 'Lệnh {0} sẽ được thực thi mỗi {1} giây trong kênh này.'
   autocmd_interval_range: 'Khoảng thời gian phải từ {0} giây đến {1} ngày.'
+  autocmd_stops_bot: 'Bạn không thể thêm {0}. Lệnh này dừng hoặc khởi động lại bot.'
   autocmdlist_none: Không có lệnh tự động nào trên trang này.
   bot_status: 'Trạng thái bot đã được đổi thành {0}'
   bot_strings_reloaded: Đã tải lại chuỗi bot.
@@ -574,6 +589,7 @@ zh-CN:
   activity_use_setstream: '使用 {0} 来显示直播。'
   autocmd_add: '命令 {0} 將在此頻道中每隔 {1} 執行一次。'
   autocmd_interval_range: '间隔必须在 {0} 秒到 {1} 天之间。'
+  autocmd_stops_bot: '你不能添加 {0}。它会停止或重启机器人。'
   autocmdlist_none: 此頁面上沒有自動命令。
   bot_status: '機器人狀態更改為 {0}'
   bot_strings_reloaded: 機器人字串已重新加載。

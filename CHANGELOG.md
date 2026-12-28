@@ -32,6 +32,7 @@
 
 - `.xpratereset` resets the voice and image xp rates immediately
 - The `.xprate` image rate of a channel applies in its threads
+- `.scadd` / `.startcmdadd` and `.acadd` / `.autocmdadd` refuse commands that stop or restart the bot
 
 ### Dev
 

@@ -7222,7 +7222,7 @@
         ".scadd",
         ".startcmdadd"
       ],
-      "Description": "Adds a command to the list of commands which will be executed automatically in the current channel, in the order they were added in, by the bot when it starts up.",
+      "Description": "Adds a command to the list of commands which will be executed automatically in the current channel, in the order they were added in, by the bot when it starts up.\nYou can't add a command which stops or restarts the bot.",
       "Usage": [
         ".scadd .stats"
       ],
@@ -7244,7 +7244,7 @@
         ".acadd",
         ".autocmdadd"
       ],
-      "Description": "Adds a command to the list of commands which will be executed automatically every X seconds.\nThe interval is 5 seconds to 30 days.",
+      "Description": "Adds a command to the list of commands which will be executed automatically every X seconds.\nThe interval is 5 seconds to 30 days.\nYou can't add a command which stops or restarts the bot.",
       "Usage": [
         ".acadd 60 .prune 1000"
       ],

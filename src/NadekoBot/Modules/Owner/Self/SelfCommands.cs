@@ -107,7 +107,7 @@ public partial class Owner
         [OwnerOnly]
         public async Task StartupCommandAdd([Leftover] string cmdText)
         {
-            if (cmdText.StartsWith(prefix + "die", StringComparison.InvariantCulture))
+            if (await ReplyStopCommandErrorAsync(cmdText))
                 return;
 
             var guser = (IGuildUser)ctx.User;
@@ -142,7 +142,7 @@ public partial class Owner
         [OwnerOnly]
         public async Task AutoCommandAdd(int interval, [Leftover] string cmdText)
         {
-            if (cmdText.StartsWith(prefix + "die", StringComparison.InvariantCulture))
+            if (await ReplyStopCommandErrorAsync(cmdText))
                 return;
 
             if (!SelfService.IsValidAutoCommandInterval(interval))
@@ -169,6 +169,15 @@ public partial class Owner
             _service.AddNewAutoCommand(cmd);
 
             await Response().Confirm(strs.autocmd_add(Format.Code(Format.Sanitize(cmdText)), cmd.Interval)).SendAsync();
+        }
+
+        private async Task<bool> ReplyStopCommandErrorAsync(string cmdText)
+        {
+            if (_service.FindStopCommand(ctx.Guild.Id, cmdText) is not { } stopCommand)
+                return false;
+
+            await Response().Error(strs.autocmd_stops_bot(Format.Code(prefix + stopCommand))).SendAsync();
+            return true;
         }
 
         [Cmd]
@@ -372,6 +381,7 @@ public partial class Owner
 
         [Cmd]
         [OwnerOnly]
+        [StopsBot]
         public async Task RestartShard(int shardId)
         {
             var success = await _coord.RestartShardAsync(shardId);
@@ -419,6 +429,7 @@ public partial class Owner
 
         [Cmd]
         [OwnerOnly]
+        [StopsBot]
         public async Task Die(bool graceful = false)
         {
             try
@@ -438,6 +449,7 @@ public partial class Owner
 
         [Cmd]
         [OwnerOnly]
+        [StopsBot]
         public async Task Restart()
         {
             var success = await _coord.RestartBotAsync();

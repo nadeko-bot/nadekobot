@@ -25,6 +25,7 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, INService
     private readonly BotConfigService _bss;
     private readonly IPubSub _pubSub;
     private readonly IMessageSenderService _sender;
+    private readonly CommandService _cmds;
 
     //keys
     private readonly TypedKey<string> _guildLeaveKey;
@@ -37,8 +38,10 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, INService
         IBotCreds creds,
         BotConfigService bss,
         IPubSub pubSub,
-        IMessageSenderService sender)
+        IMessageSenderService sender,
+        CommandService cmds)
     {
+        _cmds = cmds;
         _cmdHandler = cmdHandler;
         _db = db;
         _strings = strings;
@@ -82,6 +85,7 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, INService
                 Log.Warning("Skipping auto command {Id}: its interval of {Interval} s is over the limit", x.Id, x.Interval);
                 return false;
             })
+            .Where(x => !IsStopCommandTimer(x))
             .GroupBy(x => x.GuildId)
             .ToDictionary(x => x.Key,
                 y => y.ToDictionary(x => x.Id, TimerFromAutoCommand).ToConcurrent())
@@ -118,6 +122,31 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, INService
         return new(async obj => await ExecuteCommand((AutoCommand)obj!), x, interval, interval);
     }
 
+    // The name of the command in the text which stops or restarts the bot, or null.
+    public string FindStopCommand(ulong? guildId, string text)
+        => StopsBotAttribute.FindCommand(_cmds, _cmdHandler.GetPrefix(guildId), _client.CurrentUser.Id, text);
+
+    private bool IsStopCommandTimer(AutoCommand cmd)
+    {
+        // Every shard loads all rows, but only the shard of the server knows its prefix.
+        if (cmd.GuildId is not { } guildId
+            || !IsOnThisShard(guildId)
+            || FindStopCommand(guildId, cmd.CommandText) is not { } stopCommand)
+            return false;
+
+        LogStopCommand(cmd, stopCommand);
+        return true;
+    }
+
+    private bool IsOnThisShard(ulong guildId)
+        => (int)((guildId >> 22) % (ulong)_creds.TotalShards) == _client.ShardId;
+
+    private static void LogStopCommand(AutoCommand cmd, string stopCommand)
+        => Log.Warning("Skipping startup or auto command {Id} in server {GuildId}: {Command} stops or restarts the bot",
+            cmd.Id,
+            cmd.GuildId,
+            stopCommand);
+
     private async Task ExecuteCommand(AutoCommand cmd)
     {
         try
@@ -125,13 +154,15 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, INService
             if (cmd.GuildId is null)
                 return;
 
-            var guildShard = (int)((cmd.GuildId.Value >> 22) % (ulong)_creds.TotalShards);
-            if (guildShard != _client.ShardId)
+            if (!IsOnThisShard(cmd.GuildId.Value))
                 return;
-            var prefix = _cmdHandler.GetPrefix(cmd.GuildId);
-            //if someone already has .die as their startup command, ignore it
-            if (cmd.CommandText.StartsWith(prefix + "die", StringComparison.InvariantCulture))
+            if (FindStopCommand(cmd.GuildId, cmd.CommandText) is { } stopCommand)
+            {
+                // A timer row has its warning from the load, and a tick must not repeat it.
+                if (cmd.Interval == 0)
+                    LogStopCommand(cmd, stopCommand);
                 return;
+            }
             await _cmdHandler.ExecuteExternal(cmd.GuildId, cmd.ChannelId, cmd.CommandText);
         }
         catch (Exception ex)
