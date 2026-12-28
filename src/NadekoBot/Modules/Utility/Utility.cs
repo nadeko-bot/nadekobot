@@ -6,6 +6,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using NadekoBot.Modules.Administration;
 using NadekoBot.Modules.Searches.Common;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats;
@@ -38,6 +39,25 @@ public partial class Utility : NadekoModule
 
     private const int MAX_EMOJI_BYTES = 256 * 1024;
     private const long MAX_EMOJI_PIXELS = 1024L * 1024;
+
+    public const int MAX_SAY_FILES = 4;
+    public const int MAX_SAY_FILES_MB = 10;
+    private const int MAX_SAY_FILES_BYTES = MAX_SAY_FILES_MB * 1024 * 1024;
+
+    // IS_SPOILER in the Discord API docs; Discord.Net 3.19.0 has no name for this flag
+    private const AttachmentFlags SPOILER_FLAG = (AttachmentFlags)(1 << 3);
+
+    private static readonly TimeSpan _sayFilesCooldown = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan _saySlotTimeout = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan _sayDownloadTimeout = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan _sayUploadTimeout = TimeSpan.FromSeconds(30);
+
+    // longer than one send can take, so a server never holds two slots
+    private static readonly TimeSpan _sayFilesHold =
+        _saySlotTimeout + _sayDownloadTimeout + _sayUploadTimeout + _sayFilesCooldown;
+
+    // the files stay in memory while they are sent, so the slots bound the memory of the process
+    private static readonly SemaphoreSlim _sayFileSlots = new(2);
 
     private readonly DiscordSocketClient _client;
     private readonly ICoordinator _coord;
@@ -75,7 +95,56 @@ public partial class Utility : NadekoModule
     [RequireContext(ContextType.Guild)]
     [UserPerm(GuildPerm.ManageMessages)]
     [Priority(1)]
-    public async Task Say(ITextChannel channel, [Leftover] SmartText message)
+    public Task Say(ITextChannel channel, [Leftover] SmartText message)
+        => SayInternalAsync(channel, message);
+
+    [Cmd]
+    [RequireContext(ContextType.Guild)]
+    [UserPerm(GuildPerm.ManageMessages)]
+    [Priority(0)]
+    public async Task Say([Leftover] SmartText message)
+    {
+        // only a mention counts, because a one-word message can also be the name of a channel
+        if (message is SmartPlainText { Text: var text }
+            && GetOwnFiles(ctx.Message).Count > 0
+            && MentionUtils.TryParseChannel(text.Trim(), out var channelId)
+            && await ctx.Guild.GetTextChannelAsync(channelId, CacheMode.CacheOnly) is { } channel)
+        {
+            await SayInternalAsync(channel, null);
+            return;
+        }
+
+        await SayInternalAsync((ITextChannel)ctx.Channel, message);
+    }
+
+    // The help and the command list read the first overload, so this one stays last.
+    [Cmd]
+    [RequireContext(ContextType.Guild)]
+    [UserPerm(GuildPerm.ManageMessages)]
+    [HasOwnFiles]
+    [Priority(0)]
+    public Task Say()
+        => SayInternalAsync((ITextChannel)ctx.Channel, null);
+
+    // Without a file the overload does not match, so the member gets the usual error for a missing argument.
+    [AttributeUsage(AttributeTargets.Method)]
+    public sealed class HasOwnFilesAttribute : PreconditionAttribute
+    {
+        public override Task<PreconditionResult> CheckPermissionsAsync(
+            ICommandContext context,
+            CommandInfo command,
+            IServiceProvider services)
+            => Task.FromResult(GetOwnFiles(context.Message).Count > 0
+                ? PreconditionResult.FromSuccess()
+                : PreconditionResult.FromError("Attach a file to the message."));
+    }
+
+    private static IReadOnlyCollection<IAttachment> GetOwnFiles(IUserMessage message)
+        => message is DoAsUserMessage { HasOwnFiles: false }
+            ? []
+            : message.Attachments;
+
+    private async Task SayInternalAsync(ITextChannel channel, SmartText? message)
     {
         if (!((IGuildUser)ctx.User).GetPermissions(channel).SendMessages)
         {
@@ -89,23 +158,129 @@ public partial class Utility : NadekoModule
             return;
         }
 
-        var repCtx = new ReplacementContext(Context);
-        message = await repSvc.ReplaceAsync(message, repCtx);
+        var attachments = GetOwnFiles(ctx.Message);
+        if (attachments.Count == 0)
+        {
+            await SendSayAsync(channel, message);
+            return;
+        }
 
-        await Response()
-            .Text(message)
-            .Channel(channel)
-            .UserBasedMentions()
-            .NoReply()
-            .SendAsync();
+        if (await SayWithFilesAsync(channel, message, attachments) is { } error)
+            await Response().Error(error).SendAsync();
     }
 
-    [Cmd]
-    [RequireContext(ContextType.Guild)]
-    [UserPerm(GuildPerm.ManageMessages)]
-    [Priority(0)]
-    public Task Say([Leftover] SmartText message)
-        => Say((ITextChannel)ctx.Channel, message);
+    private async Task SendSayAsync(
+        ITextChannel channel,
+        SmartText? message,
+        IReadOnlyCollection<FileAttachment>? files = null,
+        RequestOptions? options = null)
+    {
+        var response = Response()
+            .Channel(channel)
+            .UserBasedMentions()
+            .NoReply();
+
+        if (message is not null)
+            response.Text(await repSvc.ReplaceAsync(message, new ReplacementContext(Context)));
+
+        if (files is not null)
+            response.Files(files, options);
+
+        await response.SendAsync();
+    }
+
+    // Returns the error to show, or null when the message was sent.
+    private async Task<LocStr?> SayWithFilesAsync(
+        ITextChannel channel,
+        SmartText? message,
+        IReadOnlyCollection<IAttachment> attachments)
+    {
+        if (!((IGuildUser)ctx.User).GetPermissions(channel).AttachFiles
+            || !((ctx.Guild as SocketGuild)?.CurrentUser.GetPermissions(channel).AttachFiles ?? false))
+            return strs.say_files_perms(channel.Mention);
+
+        if (attachments.Count > MAX_SAY_FILES || attachments.Sum(static x => (long)x.Size) > MAX_SAY_FILES_BYTES)
+            return strs.say_files_limit(MAX_SAY_FILES, MAX_SAY_FILES_MB);
+
+        var memberKey = new TypedKey<bool>($"say:files:user:{ctx.User.Id}");
+        if (!await _cache.AddAsync(memberKey, true, _sayFilesCooldown, overwrite: false))
+            return strs.say_files_wait(_sayFilesCooldown.TotalSeconds);
+
+        var serverKey = new TypedKey<bool>($"say:files:{ctx.Guild.Id}");
+        if (!await _cache.AddAsync(serverKey, true, _sayFilesHold, overwrite: false))
+            return strs.say_files_wait(_sayFilesCooldown.TotalSeconds);
+
+        try
+        {
+            return await SendSayFilesAsync(channel, message, attachments);
+        }
+        finally
+        {
+            await _cache.AddAsync(serverKey, true, _sayFilesCooldown);
+        }
+    }
+
+    private async Task<LocStr?> SendSayFilesAsync(
+        ITextChannel channel,
+        SmartText? message,
+        IReadOnlyCollection<IAttachment> attachments)
+    {
+        if (!await _sayFileSlots.WaitAsync(_saySlotTimeout))
+            return strs.say_files_busy;
+
+        var files = new List<FileAttachment>(attachments.Count);
+        try
+        {
+            if (!await DownloadSayFilesAsync(attachments, files))
+                return strs.say_files_download_failed;
+
+            using var cts = new CancellationTokenSource(_sayUploadTimeout);
+            await SendSayAsync(channel, message, files, new() { CancelToken = cts.Token });
+            return null;
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Could not send a message with {Count} files to {ChannelId}", files.Count, channel.Id);
+            return strs.say_files_send_failed;
+        }
+        finally
+        {
+            foreach (var file in files)
+                file.Dispose();
+
+            _sayFileSlots.Release();
+        }
+    }
+
+    private async Task<bool> DownloadSayFilesAsync(
+        IReadOnlyCollection<IAttachment> attachments,
+        List<FileAttachment> files)
+    {
+        using var cts = new CancellationTokenSource(_sayDownloadTimeout);
+        using var http = _httpFactory.CreateClient(ExternalHttp.CLIENT_NAME);
+        var bytesLeft = MAX_SAY_FILES_BYTES;
+        try
+        {
+            foreach (var attachment in attachments)
+            {
+                if (await http.GetBytesLimitedAsync(attachment.Url, bytesLeft, cts.Token) is not { } bytes)
+                    return false;
+
+                bytesLeft -= bytes.Length;
+                files.Add(new(new MemoryStream(bytes, false),
+                    attachment.Filename,
+                    attachment.Description,
+                    isSpoiler: attachment.Flags.HasFlag(SPOILER_FLAG)));
+            }
+
+            return true;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException)
+        {
+            Log.Warning(ex, "Could not download the files of message {MessageId}", ctx.Message.Id);
+            return false;
+        }
+    }
 
     [Cmd]
     [RequireContext(ContextType.Guild)]

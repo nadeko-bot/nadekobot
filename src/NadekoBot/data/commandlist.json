@@ -9810,10 +9810,11 @@
       "Aliases": [
         ".say"
       ],
-      "Description": "Make the bot say something, or in other words, make the bot send the message.\nYou can optionally specify the channel where the bot will send the message.\nIf you omit the channel name, it will send the message in the current channel.\nSupports [embeds](https://eb.nadeko.bot/)",
+      "Description": "Make the bot say something, or in other words, make the bot send the message.\nYou can optionally specify the channel where the bot will send the message.\nIf you omit the channel name, it will send the message in the current channel.\nSupports [embeds](https://eb.nadeko.bot/)\nThe bot also sends the files that you attach, with or without a message: up to 4 files, and up to 10 MB for all files together.\nYou and the bot need the Attach Files permission in that channel to send files.",
       "Usage": [
+        ".say #chat hi",
         ".say hi",
-        ".say #chat hi"
+        ".say"
       ],
       "Params": [
         {
@@ -9822,7 +9823,8 @@
         },
         {
           "message": "The message to be sent by the bot. It can contain rich text formatting."
-        }
+        },
+        {}
       ],
       "Submodule": "Utility",
       "Module": "Utility",

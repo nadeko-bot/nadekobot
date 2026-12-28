@@ -14,6 +14,8 @@
 - `.chmove` / `.chmv` moves a channel into a category
     - `none` takes the channel out of its category
     - the channel keeps its own permissions
+- `.say` also sends the files that you attach, with or without a message
+    - up to 4 files, 10 MB together
 
 ### Changed
 

@@ -18,11 +18,13 @@ namespace NadekoBot.Tests;
 public sealed class NoAiAgentTests
 {
     [Test]
-    public async Task NoAiAgent_RefusesEveryCommandWhichTheBotRunsForSomeone()
+    public async Task CommandRunForSomeone_IsRefusedByNoAiAgent_AndSayTakesOnlyFilesWhichTheMemberSentToIt()
     {
         var owner = Substitute.For<IUser>();
+        owner.Id.Returns(1UL);
         var typed = Substitute.For<IUserMessage>();
         typed.Author.Returns(owner);
+        typed.Attachments.Returns([Substitute.For<IAttachment>()]);
 
         ICommandContext Context(IUserMessage msg)
         {
@@ -40,6 +42,30 @@ public sealed class NoAiAgentTests
             var doAs = new DoAsUserMessage(typed, owner, ".sqlselect SELECT 1") { BlocksOwnerCommands = blocks };
             Assert.That((await attr.CheckPermissionsAsync(Context(doAs), null!, null!)).IsSuccess, Is.False);
         }
+
+        // an alias keeps the member's files, but the AI agent, a shop command and a schedule get none, also through an alias
+        var other = Substitute.For<IUser>();
+        other.Id.Returns(2UL);
+        var plain = Substitute.For<IUserMessage>();
+        plain.Attachments.Returns([]);
+        var asOther = new DoAsUserMessage(typed, other, ".say");
+        var scheduled = new DoAsUserMessage(typed, owner, ".say") { IsScheduled = true };
+        var byAgent = new DoAsUserMessage(typed, owner, ".say") { Output = new() };
+
+        var hasFiles = new Modules.Utility.Utility.HasOwnFilesAttribute();
+        foreach (var (msg, expected) in new[]
+                 {
+                     (typed, true),
+                     (plain, false),
+                     (new DoAsUserMessage(typed, owner, ".say"), true),
+                     (byAgent, false),
+                     (new DoAsUserMessage(byAgent, owner, ".say") { Output = byAgent.Output }, false),
+                     (scheduled, false),
+                     (new DoAsUserMessage(scheduled, owner, ".say"), false),
+                     (asOther, false),
+                     (new DoAsUserMessage(asOther, other, ".say"), false)
+                 })
+            Assert.That((await hasFiles.CheckPermissionsAsync(Context(msg), null!, null!)).IsSuccess, Is.EqualTo(expected));
     }
 
     [Test]

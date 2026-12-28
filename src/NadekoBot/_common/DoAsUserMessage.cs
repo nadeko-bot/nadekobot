@@ -18,6 +18,17 @@ public sealed class DoAsUserMessage : IUserMessage
     // Set when someone other than the user chose the text, such as the AI agent or a shop entry.
     public bool BlocksOwnerCommands { get; init; }
 
+    // Set when the command runs later than the message which started it.
+    public bool IsScheduled { get; init; }
+
+    // False when the member did not attach the files for this command: a shop entry runs as its author,
+    // the AI agent only saw the files, and a schedule can start from a message which the agent answered.
+    public bool HasOwnFiles
+        => _msg.Author.Id == _user.Id
+           && Output is null
+           && !IsScheduled
+           && _msg is not DoAsUserMessage { HasOwnFiles: false };
+
     // Set by the AI agent. Only messages sent through a ResponseBuilder reach it.
     public CommandOutputSink? Output { get; init; }
 

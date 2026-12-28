@@ -23,6 +23,8 @@ public sealed partial class ResponseBuilder
     private List<NadekoInteractionBase>? inters;
     private Stream? fileStream;
     private string? fileName;
+    private IReadOnlyCollection<FileAttachment>? files;
+    private RequestOptions? filesOptions;
     private EmbedColor color = EmbedColor.Ok;
     private LocStr? embedLocDesc;
     private bool splitOnOverflow;
@@ -121,6 +123,7 @@ public sealed partial class ResponseBuilder
             || embedBuilder is not null
             || embeds is not null
             || fileStream is not null
+            || files is not null
             || components is not null
             || inters is { Count: > 0 })
             throw new InvalidOperationException("A layout message cannot have text, an embed, a file or an interaction handler.");
@@ -170,6 +173,17 @@ public sealed partial class ResponseBuilder
                 components: msgComponents,
                 allowedMentions: model.SanitizeMentions,
                 messageReference: model.MessageReference);
+        }
+        else if (files is not null)
+        {
+            sentMsg = await model.TargetChannel.SendFilesAsync(files,
+                model.Text,
+                embed: model.Embed,
+                embeds: model.Embeds,
+                components: msgComponents,
+                allowedMentions: model.SanitizeMentions,
+                messageReference: model.MessageReference,
+                options: filesOptions);
         }
         else
         {
@@ -528,6 +542,14 @@ public sealed partial class ResponseBuilder
     {
         fileStream = stream;
         fileName = name;
+        return this;
+    }
+
+    // The caller disposes the attachments.
+    public ResponseBuilder Files(IReadOnlyCollection<FileAttachment> attachments, RequestOptions? options = null)
+    {
+        files = attachments;
+        filesOptions = options;
         return this;
     }
 
