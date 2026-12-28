@@ -33,10 +33,13 @@
 - `.xpratereset` resets the voice and image xp rates immediately
 - The `.xprate` image rate of a channel applies in its threads
 - `.scadd` / `.startcmdadd` and `.acadd` / `.autocmdadd` refuse commands that stop or restart the bot
+- `.ga start` keeps the limit of 5 giveaways when members use it at the same time
+- Giveaways count the newest reaction of each member when many members react at once.
 
 ### Dev
 
 - The hosted API reads and sets the rotating status, the server settings and the self-assignable roles.
+- Giveaway reactions go through a bounded queue.
 
 ## [7.14.1] - 25.12.2026
 
