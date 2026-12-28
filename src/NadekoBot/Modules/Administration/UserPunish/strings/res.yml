@@ -36,6 +36,7 @@ user_warned_and_punished: User {0} has been warned and {1} punishment has been a
 username: Username
 warn_cleared_by: cleared by {0}
 warn_count: '{0} current, {1} total'
+warn_expire_days_range: "The number of days must be between {0} and {1}. Use 0 to turn expiry off."
 warn_expire_reset: Warnings will no longer expire.
 warn_expire_set_clear: Warnings will be cleared after {0} days.
 warn_expire_set_delete: Warnings will be deleted after {0} days.
@@ -60,7 +61,6 @@ warnings_none: No warning on this page.
 warnlog_for: Warnlog for {0}
 warnpl_none: No punishments set.
 warns_dont_expire: Warnings have no expiry set.
-warns_expire_in: Warnings will expire in {0} days.
 mod_hidden: a moderator
 hide_mod_on: Punished users no longer see which moderator punished them or cleared their warnings.
 hide_mod_off: Punished users can see which moderator punished them or cleared their warnings again.

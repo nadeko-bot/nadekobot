@@ -139,12 +139,12 @@ public partial class Administration
         [Priority(1)]
         public async Task WarnExpire()
         {
-            var (expireDays, _) = await _service.GetWarnExpire(ctx.Guild.Id);
+            var (expireDays, delete) = await _service.GetWarnExpire(ctx.Guild.Id);
 
             if (expireDays == 0)
                 await Response().Confirm(strs.warns_dont_expire).SendAsync();
             else
-                await Response().Error(strs.warns_expire_in(expireDays)).SendAsync();
+                await Response().Confirm(GetWarnExpireText(expireDays, delete)).SendAsync();
         }
 
         [Cmd]
@@ -154,8 +154,13 @@ public partial class Administration
         [Priority(2)]
         public async Task WarnExpire(int days, params string[] args)
         {
-            if (days is < 0 or > 366)
+            if (days is < 0 or > UserPunishService.MAX_WARN_EXPIRE_DAYS)
+            {
+                await Response()
+                    .Error(strs.warn_expire_days_range(0, UserPunishService.MAX_WARN_EXPIRE_DAYS))
+                    .SendAsync();
                 return;
+            }
 
             var opts = OptionsParser.ParseFrom<WarnExpireOptions>(args);
 
@@ -168,10 +173,15 @@ public partial class Administration
                 return;
             }
 
-            if (opts.Delete)
-                await Response().Confirm(strs.warn_expire_set_delete(Format.Bold(days.ToString()))).SendAsync();
-            else
-                await Response().Confirm(strs.warn_expire_set_clear(Format.Bold(days.ToString()))).SendAsync();
+            await Response().Confirm(GetWarnExpireText(days, opts.Delete)).SendAsync();
+        }
+
+        private static LocStr GetWarnExpireText(int days, bool delete)
+        {
+            var daysText = Format.Bold(days.ToString());
+            return delete
+                ? strs.warn_expire_set_delete(daysText)
+                : strs.warn_expire_set_clear(daysText);
         }
 
         [Cmd]

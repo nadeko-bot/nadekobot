@@ -2685,17 +2685,16 @@
         ".warnexpire",
         ".warne"
       ],
-      "Description": "Gets or sets the number of days after which the warnings will be cleared automatically. This setting works retroactively. If you want to delete the warnings instead of clearing them, you can set the `--delete` optional parameter. Provide no parameter to see currently set expiry.",
+      "Description": "Sets the number of days after which warnings expire. It is one setting for all warnings on the server, not for one member.\nIt also applies to warnings which already exist, and to the notes of `.kick`, `.ban` and `.softban`.\nWithout `--delete`, the bot clears an expired warning. A cleared warning stays in `.warnlog` as cleared, but does not count toward `.warnpunish`.\nWith `--delete` / `-d`, for example `.warnexpire 30 --delete`, the bot removes it from `.warnlog` for good. This also removes old warnings which were cleared before.\nThe range is 0 to 366 days. 0 turns expiry off, but does not bring back expired warnings.\nThe bot checks for expired warnings when you set the days, and also every 12 hours.\nUse the command without arguments to see the current setting.\nTo clear the warnings of one member, use `.warnclear`.",
       "Usage": [
         ".warnexpire",
-        ".warnexpire 3",
-        ".warnexpire 6 --delete"
+        ".warnexpire 30"
       ],
       "Params": [
         {},
         {
-          "days": "The number of days after which expired warnings will be automatically cleared from the system.",
-          "args": "The list of command-line options or flags that can be passed to customize the behavior of the function."
+          "days": "The number of days after which a warning expires, from 0 to 366. 0 turns expiry off.",
+          "args": "Add --delete or -d to delete expired warnings. Without it, the bot clears them."
         }
       ],
       "Submodule": "UserPunishCommands",

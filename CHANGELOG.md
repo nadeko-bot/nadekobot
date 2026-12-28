@@ -23,6 +23,10 @@
     - a maximum of 128 characters for each status
     - no `Streaming` type
 - `.listplaying` / `.lipl` shows the statuses in pages
+- `.warnexpire` / `.warne` is clearer
+    - the help explains clear, `--delete` / `-d` and the server-wide scope
+    - without arguments shows the days and the mode
+    - shows an error for a number outside 0 to 366
 
 ### Fixed
 
