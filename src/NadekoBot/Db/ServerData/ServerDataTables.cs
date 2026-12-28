@@ -73,6 +73,7 @@ public static class ServerDataTables
         new("ImageOnlyChannels"),
         new("LineUpUser", HasIdentity: false),
         new("LinkFix"),
+        new("LinkFixHiddenEmbedGuild", HasIdentity: false),
         new("LiveChannelConfig"),
         new("LockedChannel"),
         new("LogChannels"),

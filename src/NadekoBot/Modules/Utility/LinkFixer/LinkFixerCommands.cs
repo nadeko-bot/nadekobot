@@ -1,3 +1,4 @@
+using NadekoBot.Modules.Permissions.Services;
 using NadekoBot.Modules.Utility.LinkFixer;
 
 namespace NadekoBot.Modules.Utility;
@@ -45,12 +46,34 @@ public partial class Utility
 
         [Cmd]
         [RequireContext(ContextType.Guild)]
+        [UserPerm(GuildPerm.ManageMessages)]
+        public async Task LinkFixEmbed()
+        {
+            var enabled = await _service.ToggleHideEmbedsAsync(ctx.Guild.Id);
+            await Response().Confirm(GetEmbedStatus(enabled)).SendAsync();
+
+            if (!enabled)
+                return;
+
+            if (((SocketGuild)ctx.Guild).CurrentUser is { } bot
+                && !FilterService.PermissionsIn(bot, (IGuildChannel)ctx.Channel).ManageMessages)
+                await Response().Pending(strs.linkfix_bot_cannot_hide_channel).SendAsync();
+
+            await WarnIfNoMessageContentAsync("linkfixembed");
+        }
+
+        private static LocStr GetEmbedStatus(bool enabled)
+            => enabled ? strs.linkfix_embed_on : strs.linkfix_embed_off;
+
+        [Cmd]
+        [RequireContext(ContextType.Guild)]
         public async Task LinkFixList()
         {
+            var embedStatus = GetText(GetEmbedStatus(_service.AreEmbedsHidden(ctx.Guild.Id)));
             var linkFixes = _service.GetLinkFixes(ctx.Guild.Id);
             if (linkFixes.Count == 0)
             {
-                await Response().Confirm(strs.linkfix_list_none).SendAsync();
+                await Response().Confirm($"{GetText(strs.linkfix_list_none)}\n\n{embedStatus}").SendAsync();
                 return;
             }
 
@@ -64,7 +87,7 @@ public partial class Utility
                 {
                     var eb = CreateEmbed()
                         .WithTitle(GetText(strs.linkfix_list_title))
-                        .WithDescription(string.Join('\n', items))
+                        .WithDescription($"{string.Join('\n', items)}\n\n{embedStatus}")
                         .WithOkColor();
 
                     return eb;

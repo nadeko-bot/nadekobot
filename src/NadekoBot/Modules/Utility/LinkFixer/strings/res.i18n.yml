@@ -1,6 +1,9 @@
 ar:
   linkfix_added: 'سيتم الآن تصحيح الروابط من {0} إلى {1}.'
   linkfix_already_exists: 'يوجد بالفعل تصحيح رابط لـ {0}.'
+  linkfix_bot_cannot_hide_channel: لا يملك البوت صلاحية "إدارة الرسائل" في هذه القناة، لذلك لا يمكنه إخفاء التضمينات (embeds) هنا.
+  linkfix_embed_off: تبقى تضمينات (embeds) الرسالة ظاهرة بعد أن يصحّح البوت روابطها.
+  linkfix_embed_on: يتم إخفاء تضمينات (embeds) الرسالة بعد أن يصحّح البوت روابطها.
   linkfix_invalid_domains: يجب أن يكون كلا النطاقين القديم والجديد صالحين.
   linkfix_list_none: لم يتم تكوين أي تصحيحات روابط لهذا السيرفر.
   linkfix_list_title: تصحيحات الروابط
@@ -10,6 +13,9 @@ ar:
 de-DE:
   linkfix_added: 'Links von {0} werden jetzt zu {1} korrigiert.'
   linkfix_already_exists: 'Eine Linkkorrektur für {0} existiert bereits.'
+  linkfix_bot_cannot_hide_channel: Der Bot hat in diesem Kanal nicht die Berechtigung Nachrichten verwalten und kann Embeds hier deshalb nicht ausblenden.
+  linkfix_embed_off: Die Embeds einer Nachricht bleiben sichtbar, nachdem der Bot ihre Links korrigiert hat.
+  linkfix_embed_on: Die Embeds einer Nachricht werden ausgeblendet, nachdem der Bot ihre Links korrigiert hat.
   linkfix_invalid_domains: Beide Domains, alt und neu, müssen gültig sein.
   linkfix_list_none: Für diesen Server wurden keine Linkkorrekturen konfiguriert.
   linkfix_list_title: Linkkorrekturen
@@ -19,6 +25,9 @@ de-DE:
 es-ES:
   linkfix_added: 'Los enlaces de {0} ahora serán corregidos a {1}.'
   linkfix_already_exists: 'Ya existe una corrección de enlace para {0}.'
+  linkfix_bot_cannot_hide_channel: El bot no tiene el permiso Gestionar mensajes en este canal, así que no puede ocultar los embeds aquí.
+  linkfix_embed_off: Los embeds de un mensaje siguen visibles después de que el bot corrija sus enlaces.
+  linkfix_embed_on: Los embeds de un mensaje se ocultan después de que el bot corrija sus enlaces.
   linkfix_invalid_domains: Ambos dominios, antiguo y nuevo, deben ser válidos.
   linkfix_list_none: No se han configurado correcciones de enlaces para este servidor.
   linkfix_list_title: Correcciones de Enlaces
@@ -28,6 +37,9 @@ es-ES:
 fr-FR:
   linkfix_added: 'Les liens de {0} seront maintenant corrigés vers {1}.'
   linkfix_already_exists: 'Une correction de lien pour {0} existe déjà.'
+  linkfix_bot_cannot_hide_channel: Le bot n'a pas la permission Gérer les messages dans ce salon, il ne peut donc pas masquer les embeds ici.
+  linkfix_embed_off: Les embeds d'un message restent visibles après que le bot a corrigé ses liens.
+  linkfix_embed_on: Les embeds d'un message sont masqués après que le bot a corrigé ses liens.
   linkfix_invalid_domains: Les deux domaines, ancien et nouveau, doivent être valides.
   linkfix_list_none: Aucune correction de lien n'a été configurée pour ce serveur.
   linkfix_list_title: Corrections de Liens
@@ -37,6 +49,9 @@ fr-FR:
 id-ID:
   linkfix_added: 'Link dari {0} sekarang akan diperbaiki ke {1}.'
   linkfix_already_exists: 'Perbaikan link untuk {0} sudah ada.'
+  linkfix_bot_cannot_hide_channel: Bot tidak memiliki izin Kelola Pesan di channel ini, jadi bot tidak dapat menyembunyikan embed di sini.
+  linkfix_embed_off: Embed pada pesan tetap terlihat setelah bot memperbaiki link di pesan itu.
+  linkfix_embed_on: Embed pada pesan disembunyikan setelah bot memperbaiki link di pesan itu.
   linkfix_invalid_domains: Domain lama dan baru harus valid.
   linkfix_list_none: Belum ada perbaikan link yang dikonfigurasi untuk server ini.
   linkfix_list_title: Perbaikan Link
@@ -46,6 +61,9 @@ id-ID:
 ja-JP:
   linkfix_added: '{0}からのリンクは{1}に修正されるようになります。'
   linkfix_already_exists: '{0}のリンク修正は既に存在します。'
+  linkfix_bot_cannot_hide_channel: ボットにはこのチャンネルで「メッセージの管理」権限がないため、ここでは埋め込みを非表示にできません。
+  linkfix_embed_off: ボットがリンクを修正した後も、元のメッセージの埋め込みは表示されたままになります。
+  linkfix_embed_on: ボットがリンクを修正した後、元のメッセージの埋め込みは非表示になります。
   linkfix_invalid_domains: 古いドメインと新しいドメインの両方が有効である必要があります。
   linkfix_list_none: このサーバーにリンク修正は設定されていません。
   linkfix_list_title: リンク修正
@@ -55,6 +73,9 @@ ja-JP:
 ko-KR:
   linkfix_added: '{0}의 링크가 이제 {1}(으)로 변환돼요.'
   linkfix_already_exists: '{0}에 대한 링크 수정이 이미 존재해요.'
+  linkfix_bot_cannot_hide_channel: 봇에게 이 채널의 메시지 관리 권한이 없어서 여기에서 임베드를 숨길 수 없어요.
+  linkfix_embed_off: 봇이 메시지의 링크를 수정한 후에도 그 메시지의 임베드가 계속 표시돼요.
+  linkfix_embed_on: 봇이 메시지의 링크를 수정한 후 그 메시지의 임베드가 숨겨져요.
   linkfix_invalid_domains: 이전 도메인과 새 도메인 모두 유효해야 해요.
   linkfix_list_none: 이 서버에 설정된 링크 수정이 없어요.
   linkfix_list_title: 링크 수정
@@ -64,6 +85,9 @@ ko-KR:
 pl-PL:
   linkfix_added: 'Linki z {0} będą teraz naprawiane na {1}.'
   linkfix_already_exists: 'Poprawka linków dla {0} już istnieje.'
+  linkfix_bot_cannot_hide_channel: Bot nie ma uprawnienia Zarządzanie wiadomościami na tym kanale, więc nie może ukrywać tu embedów.
+  linkfix_embed_off: Embedy wiadomości pozostają widoczne po tym, jak bot naprawi jej linki.
+  linkfix_embed_on: Embedy wiadomości są ukrywane po tym, jak bot naprawi jej linki.
   linkfix_invalid_domains: Obie domeny (stara i nowa) muszą być prawidłowe.
   linkfix_list_none: Na tym serwerze nie skonfigurowano żadnych poprawek linków.
   linkfix_list_title: Poprawki linków
@@ -73,6 +97,9 @@ pl-PL:
 pt-BR:
   linkfix_added: 'Links de {0} agora serão corrigidos para {1}.'
   linkfix_already_exists: 'Já existe uma correção de link para {0}.'
+  linkfix_bot_cannot_hide_channel: O bot não tem a permissão Gerenciar mensagens neste canal, então não pode ocultar embeds aqui.
+  linkfix_embed_off: Os embeds de uma mensagem continuam visíveis depois que o bot corrige os links dela.
+  linkfix_embed_on: Os embeds de uma mensagem são ocultados depois que o bot corrige os links dela.
   linkfix_invalid_domains: Ambos os domínios antigo e novo devem ser válidos.
   linkfix_list_none: Nenhuma correção de link foi configurada para este servidor.
   linkfix_list_title: Correções de Link
@@ -82,6 +109,9 @@ pt-BR:
 ru-RU:
   linkfix_added: 'Ссылки с {0} теперь будут исправлены на {1}.'
   linkfix_already_exists: 'Исправление ссылки для {0} уже существует.'
+  linkfix_bot_cannot_hide_channel: У бота нет права «Управлять сообщениями» в этом канале, поэтому он не может скрывать здесь эмбеды.
+  linkfix_embed_off: Эмбеды сообщения остаются видимыми после того, как бот исправит в нём ссылки.
+  linkfix_embed_on: Эмбеды сообщения скрываются после того, как бот исправит в нём ссылки.
   linkfix_invalid_domains: Оба домена, старый и новый, должны быть действительными.
   linkfix_list_none: На этом сервере не настроены исправления ссылок.
   linkfix_list_title: Исправления Ссылок
@@ -91,6 +121,9 @@ ru-RU:
 sr-Cyrl-RS:
   linkfix_added: 'Линкови са {0} ће сада бити исправљени на {1}.'
   linkfix_already_exists: 'Исправка линка за {0} већ постоји.'
+  linkfix_bot_cannot_hide_channel: Бот нема дозволу Управљање порукама на овом каналу, па не може овде да сакрива ембеде.
+  linkfix_embed_off: Ембеди поруке остају видљиви након што бот исправи њене линкове.
+  linkfix_embed_on: Ембеди поруке се сакривају након што бот исправи њене линкове.
   linkfix_invalid_domains: Оба домена морају бити валидна.
   linkfix_list_none: Нису конфигурисане исправке линкова за овај сервер.
   linkfix_list_title: Исправке линкова
@@ -100,6 +133,9 @@ sr-Cyrl-RS:
 tr-TR:
   linkfix_added: '{0} bağlantıları artık {1} olarak düzeltilecek.'
   linkfix_already_exists: '{0} için zaten bir bağlantı düzeltmesi var.'
+  linkfix_bot_cannot_hide_channel: Botun bu kanalda Mesajları Yönet izni yok, bu yüzden buradaki embed'leri gizleyemez.
+  linkfix_embed_off: Bot bir mesajdaki bağlantıları düzelttikten sonra mesajın embed'leri görünür kalır.
+  linkfix_embed_on: Bot bir mesajdaki bağlantıları düzelttikten sonra mesajın embed'leri gizlenir.
   linkfix_invalid_domains: Hem eski hem de yeni alan adları geçerli olmalı.
   linkfix_list_none: Bu sunucu için bağlantı düzeltmesi yapılandırılmamış.
   linkfix_list_title: Bağlantı Düzeltmeleri
@@ -109,6 +145,9 @@ tr-TR:
 ts-TS:
   linkfix_added: 'Links from {0} will now be fixed to {1}.'
   linkfix_already_exists: 'A link fix for {0} already exists. Pay attention!'
+  linkfix_bot_cannot_hide_channel: The bot does not have the Manage Messages permission in this channel, so it cannot hide embeds here.
+  linkfix_embed_off: The embeds of a message stay visible after the bot fixes its links.
+  linkfix_embed_on: The embeds of a message are hidden after the bot fixes its links. Hmph, much cleaner.
   linkfix_invalid_domains: Both old and new domains must be valid.
   linkfix_list_none: No link fixes configured for this server.
   linkfix_list_title: Link Fixes
@@ -118,6 +157,9 @@ ts-TS:
 uk-UA:
   linkfix_added: 'Посилання з {0} тепер будуть виправлятися на {1}.'
   linkfix_already_exists: 'Виправлення посилань для {0} вже існує.'
+  linkfix_bot_cannot_hide_channel: Бот не має дозволу Керування повідомленнями в цьому каналі, тому не може приховувати тут ембеди.
+  linkfix_embed_off: Ембеди повідомлення залишаються видимими після того, як бот виправить у ньому посилання.
+  linkfix_embed_on: Ембеди повідомлення приховуються після того, як бот виправить у ньому посилання.
   linkfix_invalid_domains: Обидва домени мають бути дійсними.
   linkfix_list_none: На цьому сервері не налаштовано жодних виправлень посилань.
   linkfix_list_title: Виправлення посилань
@@ -127,6 +169,9 @@ uk-UA:
 vi-VN:
   linkfix_added: 'Các liên kết từ {0} giờ sẽ được chuyển sang {1}.'
   linkfix_already_exists: 'Đã tồn tại một bản sửa liên kết cho {0}.'
+  linkfix_bot_cannot_hide_channel: Bot không có quyền Quản lý tin nhắn trong kênh này nên không thể ẩn embed ở đây.
+  linkfix_embed_off: Embed của tin nhắn vẫn hiển thị sau khi bot sửa các liên kết trong tin nhắn đó.
+  linkfix_embed_on: Embed của tin nhắn sẽ bị ẩn sau khi bot sửa các liên kết trong tin nhắn đó.
   linkfix_invalid_domains: Cả tên miền cũ và mới đều phải hợp lệ.
   linkfix_list_none: Chưa có bản sửa liên kết nào được cấu hình cho máy chủ này.
   linkfix_list_title: Sửa liên kết
@@ -136,6 +181,9 @@ vi-VN:
 zh-CN:
   linkfix_added: '來自 {0} 的連結現在將被修正為 {1}。'
   linkfix_already_exists: '{0} 的連結修正已存在。'
+  linkfix_bot_cannot_hide_channel: 机器人在此频道上没有管理消息权限，因此无法在这里隐藏嵌入内容。
+  linkfix_embed_off: 机器人修正消息中的链接后，该消息的嵌入内容会继续显示。
+  linkfix_embed_on: 机器人修正消息中的链接后，该消息的嵌入内容会被隐藏。
   linkfix_invalid_domains: 舊域名和新域名都必須有效。
   linkfix_list_none: 此伺服器未設定任何連結修正。
   linkfix_list_title: 連結修正

@@ -273,10 +273,11 @@ public sealed class ServerDataTests
                     DELETE FROM __ServerExportIndex WHERE TableName = 'AllowedLinkDomain';
                     DROP TABLE AllowedLinkDomain;
                     ALTER TABLE AutoThreadChannel DROP COLUMN IncludeBots;
-                    DELETE FROM __ServerExportIndex WHERE TableName IN ('HiddenWarnModGuild', 'UserReputation', 'LockedChannel');
+                    DELETE FROM __ServerExportIndex WHERE TableName IN ('HiddenWarnModGuild', 'UserReputation', 'LockedChannel', 'LinkFixHiddenEmbedGuild');
                     DROP TABLE HiddenWarnModGuild;
                     DROP TABLE UserReputation;
                     DROP TABLE LockedChannel;
+                    DROP TABLE LinkFixHiddenEmbedGuild;
                     ALTER TABLE ImageOnlyChannels DROP COLUMN Punishment;
                     ALTER TABLE Warnings DROP COLUMN Kind;
                     DELETE FROM __ServerExportIndex WHERE TableName IN ('SavedGame', 'AnimalRaceEntry');

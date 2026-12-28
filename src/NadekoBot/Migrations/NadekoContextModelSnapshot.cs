@@ -1254,6 +1254,16 @@ namespace NadekoBot.Migrations
                     b.ToTable("LinkFix");
                 });
 
+            modelBuilder.Entity("NadekoBot.Db.Models.LinkFixHiddenEmbedGuild", b =>
+                {
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("GuildId");
+
+                    b.ToTable("LinkFixHiddenEmbedGuild");
+                });
+
             modelBuilder.Entity("NadekoBot.Db.Models.LiveChannelConfig", b =>
                 {
                     b.Property<int>("Id")

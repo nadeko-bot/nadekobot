@@ -20,6 +20,9 @@
     - `.chnlfilterinv` / `.cfi`, `.chnlfilterlin` / `.cfl` and `.chnlfilterwords` / `.cfw`
     - `.imageonlychannel` / `.imageonly` / `.imagesonly` and `.linkonlychannel` / `.linkonly` / `.linkssonly`
     - `.commandonlychannel` / `.cmdonly` / `.commandsonly`
+- `.linkfixembed` / `.lfixembed` hides the embeds of the original message after the bot fixes a link
+    - off by default
+    - `.linkfixlist` / `.lfixlist` shows the setting
 
 ### Changed
 

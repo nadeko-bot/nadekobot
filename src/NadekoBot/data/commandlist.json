@@ -11381,10 +11381,29 @@
     },
     {
       "Aliases": [
+        ".linkfixembed",
+        ".lfixembed"
+      ],
+      "Description": "Toggles whether the bot hides the embeds of the original message after it replies with a fixed link. It is off by default.\nDiscord can only hide all embeds of a message at once, so the embeds of links which were not fixed are hidden too.\nThe bot needs the Manage Messages permission in the channel. Without it, the bot still replies, but the embeds stay.",
+      "Usage": [
+        ".linkfixembed"
+      ],
+      "Params": [
+        {}
+      ],
+      "Submodule": "LinkFixerCommands",
+      "Module": "Utility",
+      "Options": null,
+      "Requirements": [
+        "User: ManageMessages Server Permission"
+      ]
+    },
+    {
+      "Aliases": [
         ".linkfixlist",
         ".lfixlist"
       ],
-      "Description": "Lists all configured link fixes for the server.",
+      "Description": "Lists all configured link fixes for the server, and shows whether the bot hides the embeds of the original messages.",
       "Usage": [
         ".linkfixlist"
       ],

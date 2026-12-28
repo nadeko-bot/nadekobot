@@ -1,6 +1,9 @@
 linkfix:
   - linkfix
   - lfix
+linkfixembed:
+  - linkfixembed
+  - lfixembed
 linkfixlist:
   - linkfixlist
   - lfixlist
