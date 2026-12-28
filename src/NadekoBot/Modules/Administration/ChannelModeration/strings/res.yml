@@ -1,18 +1,27 @@
 channel_delmsgoncmd: Channel-Specific Settings
 cmdonly_disable: This channel is no longer command-only.
+cmdonly_disable_in: "{0} is no longer command-only."
 cmdonly_enable: This channel is now command-only. The bot deletes messages which run no command.
+cmdonly_enable_in: "{0} is now command-only. The bot deletes messages which run no command."
 delmsg_channel_inherit: I will auto-delete messages which successfully execute commands on this channel only if this feature is enabled on the server.
 delmsg_channel_off: I will never auto-delete messages which successfully execute commands on this channel.
 delmsg_channel_on: I will always auto-delete messages which successfully execute commands on this channel, regardless of the server setting.
 delmsg_off: I will no longer auto-delete messages which successfully execute commands on this server.
 delmsg_on: I will auto-delete messages which successfully execute commands on this server.
 imageonly_disable: This channel is no longer image-only.
+imageonly_disable_in: "{0} is no longer image-only."
 imageonly_enable: This channel is now image-only.
+imageonly_enable_in: "{0} is now image-only."
 linkonly_disable: This channel is no longer link-only.
+linkonly_disable_in: "{0} is no longer link-only."
 linkonly_enable: This channel is now link-only.
-onlych_mode_lock: "Mode: `lock`. The bot deletes other messages, and stops a member from typing here after 3 such messages."
+linkonly_enable_in: "{0} is now link-only."
+onlych_mode_lock: "Mode: `lock`. The bot deletes other messages, and stops a member from typing in the channel after 3 such messages."
 onlych_mode_delete: "Mode: `delete`. The bot deletes other messages."
 onlych_lock_perms: "The `lock` mode needs Manage Channels and Manage Permissions for the bot in this channel. Give the bot these permissions, or use the `delete` mode."
+onlych_lock_perms_in: "The `lock` mode needs Manage Channels and Manage Permissions for the bot in {0}. Give the bot these permissions, or use the `delete` mode."
+onlych_lock_no_threads: "The `lock` mode does not work in a thread. Use the `delete` mode."
+onlych_bot_perms_in: "The bot needs View Channel and Manage Messages in {0}."
 nsfw_set_false: NSFW has been disabled on this channel.
 nsfw_set_true: NSFW has been enabled on this channel.
 server_delmsgoncmd: Server Setting

@@ -156,23 +156,27 @@
         ".imageonly",
         ".imagesonly"
       ],
-      "Description": "Toggles whether the current channel only allows images. The bot deletes other messages.\nGive a mode to turn the channel on in that mode, or to change the mode of a channel which is already on.\nModes:\n- `lock` (default) also stops a member from typing in the channel after 3 such messages\n- `delete` only deletes the messages",
+      "Description": "Toggles whether a channel only allows images. The bot deletes other messages, and needs the Manage Messages permission in the channel.\nWithout a channel, the command changes the current one.\nGive a mode to turn the channel on in that mode, or to change the mode of a channel which is already on.\nModes:\n- `lock` (default) also stops a member from typing in the channel after 3 such messages\n- `delete` only deletes the messages",
       "Usage": [
         ".imageonlychannel",
-        ".imageonlychannel delete"
+        ".imageonlychannel delete",
+        ".imageonlychannel #general delete"
       ],
       "Params": [
         {},
         {
           "mode": "What the bot does to a member who posts a message without an image."
+        },
+        {
+          "channel": "The channel to change. Without it, the command changes the current channel.",
+          "mode": "What the bot does to a member who posts a message without an image. You can omit it."
         }
       ],
       "Submodule": "ChannelModerationCommands",
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "User: Administrator Server Permission",
-        "Bot: ManageMessages Channel Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -181,23 +185,27 @@
         ".linkonly",
         ".linkssonly"
       ],
-      "Description": "Toggles whether the current channel only allows links. The bot deletes other messages.\nGive a mode to turn the channel on in that mode, or to change the mode of a channel which is already on.\nModes:\n- `lock` (default) also stops a member from typing in the channel after 3 such messages\n- `delete` only deletes the messages",
+      "Description": "Toggles whether a channel only allows links. The bot deletes other messages, and needs the Manage Messages permission in the channel.\nWithout a channel, the command changes the current one.\nGive a mode to turn the channel on in that mode, or to change the mode of a channel which is already on.\nModes:\n- `lock` (default) also stops a member from typing in the channel after 3 such messages\n- `delete` only deletes the messages",
       "Usage": [
         ".linkonlychannel",
-        ".linkonlychannel delete"
+        ".linkonlychannel delete",
+        ".linkonlychannel #general delete"
       ],
       "Params": [
         {},
         {
           "mode": "What the bot does to a member who posts a message without a link."
+        },
+        {
+          "channel": "The channel to change. Without it, the command changes the current channel.",
+          "mode": "What the bot does to a member who posts a message without a link. You can omit it."
         }
       ],
       "Submodule": "ChannelModerationCommands",
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "User: Administrator Server Permission",
-        "Bot: ManageMessages Channel Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -206,19 +214,22 @@
         ".cmdonly",
         ".commandsonly"
       ],
-      "Description": "Toggles whether the current channel only allows commands. The bot deletes each message which runs no command of this bot: chat, game answers and the commands of other bots.\nThese messages stay: commands of this bot (also with wrong arguments), aliases, expressions, messages to the AI agent, and the messages of the server owner, administrators, bots and members with a role at or above the highest role of the bot.\nThe bot deletes a command which a permission rule (`.sc`) or a command cooldown (`.cmdcd`) stops.\nThe bot only deletes the messages. It does not stop a member from typing.",
+      "Description": "Toggles whether a channel only allows commands. Without a channel, the command changes the current one. The bot deletes each message which runs no command of this bot: chat, game answers and the commands of other bots.\nThese messages stay: commands of this bot (also with wrong arguments), aliases, expressions, messages to the AI agent, and the messages of the server owner, administrators, bots and members with a role at or above the highest role of the bot.\nThe bot deletes a command which a permission rule (`.sc`) or a command cooldown (`.cmdcd`) stops.\nThe bot only deletes the messages. It does not stop a member from typing. It needs the Manage Messages permission in the channel.",
       "Usage": [
-        ".commandonlychannel"
+        ".commandonlychannel",
+        ".commandonlychannel #general"
       ],
       "Params": [
-        {}
+        {},
+        {
+          "channel": "The channel to change. Without it, the command changes the current channel."
+        }
       ],
       "Submodule": "ChannelModerationCommands",
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "User: Administrator Server Permission",
-        "Bot: ManageMessages Channel Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -8259,12 +8270,16 @@
         ".chnlfilterinv",
         ".cfi"
       ],
-      "Description": "Toggles automatic deletion of invites posted in the channel. Does not negate the `.srvrfilterinv` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.",
+      "Description": "Toggles automatic deletion of invites posted in a channel. Without a channel, the command changes the current one. Does not negate the `.srvrfilterinv` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.",
       "Usage": [
-        ".chnlfilterinv"
+        ".chnlfilterinv",
+        ".chnlfilterinv #general"
       ],
       "Params": [
-        {}
+        {},
+        {
+          "channel": "The channel to change. Without it, the command changes the current channel."
+        }
       ],
       "Submodule": "FilterCommands",
       "Module": "Permissions",
@@ -8293,12 +8308,16 @@
         ".chnlfilterlin",
         ".cfl"
       ],
-      "Description": "Toggles automatic deletion of links posted in the channel. Does not negate the `.srvrfilterlin` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.\nUse `.linkallow` to let the links of one domain pass the filter.",
+      "Description": "Toggles automatic deletion of links posted in a channel. Without a channel, the command changes the current one. Does not negate the `.srvrfilterlin` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.\nUse `.linkallow` to let the links of one domain pass the filter.",
       "Usage": [
-        ".chnlfilterlin"
+        ".chnlfilterlin",
+        ".chnlfilterlin #general"
       ],
       "Params": [
-        {}
+        {},
+        {
+          "channel": "The channel to change. Without it, the command changes the current channel."
+        }
       ],
       "Submodule": "FilterCommands",
       "Module": "Permissions",
@@ -8386,12 +8405,16 @@
         ".chnlfilterwords",
         ".cfw"
       ],
-      "Description": "Toggles automatic deletion of messages containing filtered words on the channel. Does not negate the `.srvrfilterwords` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.",
+      "Description": "Toggles automatic deletion of messages containing filtered words in a channel. Without a channel, the command changes the current one. Does not negate the `.srvrfilterwords` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.",
       "Usage": [
-        ".chnlfilterwords"
+        ".chnlfilterwords",
+        ".chnlfilterwords #general"
       ],
       "Params": [
-        {}
+        {},
+        {
+          "channel": "The channel to change. Without it, the command changes the current channel."
+        }
       ],
       "Submodule": "FilterCommands",
       "Module": "Permissions",

@@ -16,6 +16,10 @@
     - the channel keeps its own permissions
 - `.say` also sends the files that you attach, with or without a message
     - up to 4 files, 10 MB together
+- The commands that change one channel take an optional channel
+    - `.chnlfilterinv` / `.cfi`, `.chnlfilterlin` / `.cfl` and `.chnlfilterwords` / `.cfw`
+    - `.imageonlychannel` / `.imageonly` / `.imagesonly` and `.linkonlychannel` / `.linkonly` / `.linkssonly`
+    - `.commandonlychannel` / `.cmdonly` / `.commandsonly`
 
 ### Changed
 
