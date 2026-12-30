@@ -22,6 +22,9 @@ public class SelfAssignedRolesService : INService, IReadyExecutor
 
     private ConcurrentHashSet<ulong> _sarAds = new();
 
+    // a command and the hosted api can change the same server, so the row and _sarAds change in one step
+    private readonly SemaphoreSlim _autoDeleteLock = new(1, 1);
+
     public SelfAssignedRolesService(DbService db, DiscordSocketClient client, IBotCreds creds)
     {
         _db = db;
@@ -182,94 +185,110 @@ public class SelfAssignedRolesService : INService, IReadyExecutor
 
     public async Task<bool> ToggleAutoDelete(ulong guildId)
     {
-        await using var ctx = _db.GetDbContext();
-
-        var delted = await ctx.GetTable<SarAutoDelete>()
-                              .DeleteAsync(x => x.GuildId == guildId);
-
-        if (delted > 0)
+        await _autoDeleteLock.WaitAsync();
+        try
         {
-            _sarAds.TryRemove(guildId);
-            return false;
+            await using var ctx = _db.GetDbContext();
+
+            var delted = await ctx.GetTable<SarAutoDelete>()
+                                  .DeleteAsync(x => x.GuildId == guildId);
+
+            if (delted > 0)
+            {
+                _sarAds.TryRemove(guildId);
+                return false;
+            }
+
+            await ctx.GetTable<SarAutoDelete>()
+                     .InsertOrUpdateAsync(() => new()
+                         {
+                             IsEnabled = true,
+                             GuildId = guildId,
+                         },
+                         (_) => new()
+                         {
+                             IsEnabled = true
+                         },
+                         () => new()
+                         {
+                             GuildId = guildId
+                         });
+
+            _sarAds.Add(guildId);
+            return true;
         }
-
-        await ctx.GetTable<SarAutoDelete>()
-                 .InsertOrUpdateAsync(() => new()
-                     {
-                         IsEnabled = true,
-                         GuildId = guildId,
-                     },
-                     (_) => new()
-                     {
-                         IsEnabled = true
-                     },
-                     () => new()
-                     {
-                         GuildId = guildId
-                     });
-
-        _sarAds.Add(guildId);
-        return true;
+        finally
+        {
+            _autoDeleteLock.Release();
+        }
     }
 
     public async Task ReplaceAsync(ulong guildId, bool autoDelete, IReadOnlyCollection<SarGroup> groups)
     {
-        await using (var ctx = _db.GetDbContext())
+        await _autoDeleteLock.WaitAsync();
+        try
         {
-            await using var tx = await ctx.Database.BeginTransactionAsync();
-
-            await ctx.GetTable<Sar>().Where(x => x.GuildId == guildId).DeleteAsync();
-            await ctx.GetTable<SarGroup>().Where(x => x.GuildId == guildId).DeleteAsync();
-
-            if (groups.Count > 0)
+            await using (var ctx = _db.GetDbContext())
             {
-                await ctx.GetTable<SarGroup>()
-                         .BulkCopyAsync(groups.OrderBy(static g => g.GroupNumber)
-                                              .Select(g => new SarGroup
-                                              {
-                                                  GuildId = guildId,
-                                                  GroupNumber = g.GroupNumber,
-                                                  Name = g.Name,
-                                                  IsExclusive = g.IsExclusive,
-                                                  RoleReq = g.RoleReq
-                                              }));
+                await using var tx = await ctx.Database.BeginTransactionAsync();
 
-                var ids = await ctx.GetTable<SarGroup>()
-                                   .Where(x => x.GuildId == guildId)
-                                   .Select(x => new { x.GroupNumber, x.Id })
-                                   .ToListAsyncLinqToDB();
-                var idByNumber = ids.ToDictionary(static x => x.GroupNumber, static x => x.Id);
+                await ctx.GetTable<Sar>().Where(x => x.GuildId == guildId).DeleteAsync();
+                await ctx.GetTable<SarGroup>().Where(x => x.GuildId == guildId).DeleteAsync();
 
-                var roles = groups.SelectMany(g => g.Roles.Select(r => new Sar
-                                  {
-                                      GuildId = guildId,
-                                      RoleId = r.RoleId,
-                                      LevelReq = r.LevelReq,
-                                      SarGroupId = idByNumber[g.GroupNumber]
-                                  }))
-                                  .ToList();
-                if (roles.Count > 0)
-                    await ctx.GetTable<Sar>().BulkCopyAsync(roles);
+                if (groups.Count > 0)
+                {
+                    await ctx.GetTable<SarGroup>()
+                             .BulkCopyAsync(groups.OrderBy(static g => g.GroupNumber)
+                                                  .Select(g => new SarGroup
+                                                  {
+                                                      GuildId = guildId,
+                                                      GroupNumber = g.GroupNumber,
+                                                      Name = g.Name,
+                                                      IsExclusive = g.IsExclusive,
+                                                      RoleReq = g.RoleReq
+                                                  }));
+
+                    var ids = await ctx.GetTable<SarGroup>()
+                                       .Where(x => x.GuildId == guildId)
+                                       .Select(x => new { x.GroupNumber, x.Id })
+                                       .ToListAsyncLinqToDB();
+                    var idByNumber = ids.ToDictionary(static x => x.GroupNumber, static x => x.Id);
+
+                    var roles = groups.SelectMany(g => g.Roles.Select(r => new Sar
+                                      {
+                                          GuildId = guildId,
+                                          RoleId = r.RoleId,
+                                          LevelReq = r.LevelReq,
+                                          SarGroupId = idByNumber[g.GroupNumber]
+                                      }))
+                                      .ToList();
+                    if (roles.Count > 0)
+                        await ctx.GetTable<Sar>().BulkCopyAsync(roles);
+                }
+
+                await ctx.GetTable<SarAutoDelete>().Where(x => x.GuildId == guildId).DeleteAsync();
+                if (autoDelete)
+                {
+                    await ctx.GetTable<SarAutoDelete>()
+                             .InsertAsync(() => new()
+                             {
+                                 GuildId = guildId,
+                                 IsEnabled = true
+                             });
+                }
+
+                await tx.CommitAsync();
             }
 
-            await ctx.GetTable<SarAutoDelete>().Where(x => x.GuildId == guildId).DeleteAsync();
             if (autoDelete)
-            {
-                await ctx.GetTable<SarAutoDelete>()
-                         .InsertAsync(() => new()
-                         {
-                             GuildId = guildId,
-                             IsEnabled = true
-                         });
-            }
-
-            await tx.CommitAsync();
+                _sarAds.Add(guildId);
+            else
+                _sarAds.TryRemove(guildId);
         }
-
-        if (autoDelete)
-            _sarAds.Add(guildId);
-        else
-            _sarAds.TryRemove(guildId);
+        finally
+        {
+            _autoDeleteLock.Release();
+        }
     }
 
     public bool GetAutoDelete(ulong guildId)
@@ -277,14 +296,22 @@ public class SelfAssignedRolesService : INService, IReadyExecutor
 
     public async Task OnReadyAsync()
     {
-        await using var uow = _db.GetDbContext();
-        var guilds = await uow.GetTable<SarAutoDelete>()
-                              .Where(Queries.GuildOnShard<SarAutoDelete>(x => x.GuildId, _creds.TotalShards, _client.ShardId))
-                              .Where(x => x.IsEnabled)
-                              .Select(x => x.GuildId)
-                              .ToListAsyncLinqToDB();
+        await _autoDeleteLock.WaitAsync();
+        try
+        {
+            await using var uow = _db.GetDbContext();
+            var guilds = await uow.GetTable<SarAutoDelete>()
+                                  .Where(Queries.GuildOnShard<SarAutoDelete>(x => x.GuildId, _creds.TotalShards, _client.ShardId))
+                                  .Where(x => x.IsEnabled)
+                                  .Select(x => x.GuildId)
+                                  .ToListAsyncLinqToDB();
 
-        _sarAds = new(guilds);
+            _sarAds = new(guilds);
+        }
+        finally
+        {
+            _autoDeleteLock.Release();
+        }
     }
 }
 
