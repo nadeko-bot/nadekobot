@@ -63,6 +63,7 @@
 - `.scadd` / `.startcmdadd` and `.acadd` / `.autocmdadd` refuse commands that stop or restart the bot
 - `.ga start` keeps the limit of 5 giveaways when members use it at the same time
 - Giveaways count the newest reaction of each member when many members react at once.
+- `.imageonlychannel` / `.imageonly` and `.linkonlychannel` / `.linkonly` delete each wrong message in a thread
 
 ### Dev
 

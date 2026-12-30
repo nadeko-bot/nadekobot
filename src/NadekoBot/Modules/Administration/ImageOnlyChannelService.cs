@@ -293,7 +293,7 @@ public sealed class SomethingOnlyChannelService : IExecOnMessage, IExecNoCommand
         if (!await ShouldDeleteAsync(tch, msg, setting))
             return false;
 
-        if (setting.Punishment == OnlyChannelPunishment.Lock && AddUserTicket(tch.GuildId, msg.Author.Id))
+        if (IsLock(tch, setting) && AddUserTicket(tch.GuildId, msg.Author.Id))
         {
             try
             {
@@ -376,7 +376,7 @@ public sealed class SomethingOnlyChannelService : IExecOnMessage, IExecNoCommand
             return false;
 
         var botPerms = botUser.GetPermissions(tch);
-        var isLock = setting.Punishment == OnlyChannelPunishment.Lock;
+        var isLock = IsLock(tch, setting);
 
         // manage roles is the channel's Manage Permissions, needed for the overwrite which stops the user
         if (!botPerms.ManageMessages || (isLock && (!botPerms.ManageChannel || !botPerms.ManageRoles)))
@@ -387,6 +387,10 @@ public sealed class SomethingOnlyChannelService : IExecOnMessage, IExecNoCommand
 
         return true;
     }
+
+    // old settings can have a lock on a thread, which has no member overwrites
+    private static bool IsLock(ITextChannel tch, OnlyChannelSetting setting)
+        => setting.Punishment == OnlyChannelPunishment.Lock && tch is not IThreadChannel;
 
     private bool AddUserTicket(ulong guildId, ulong userId)
     {
