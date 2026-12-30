@@ -41,6 +41,9 @@ public sealed class GiveawayService : INService, IReadyExecutor
     // short, because .ga end and the end loop wait for it
     private static readonly TimeSpan _flushLimit = TimeSpan.FromSeconds(10);
 
+    // how long a giveaway stays open after its end while its newest reactions can not be saved
+    private static readonly TimeSpan _saveGrace = TimeSpan.FromMinutes(5);
+
     private readonly DbService _db;
     private readonly IBotCreds _creds;
     private readonly DiscordSocketClient _client;
@@ -225,8 +228,20 @@ public sealed class GiveawayService : INService, IReadyExecutor
                                   .ToArray();
         }
 
+        if (toEnd.Length == 0)
+            return;
+
+        // the end deletes the giveaway, so reactions which are saved later would not count
+        var saved = await FlushReactionsAsync();
+
         foreach (var ga in toEnd)
         {
+            if (!saved && ga.EndsAt > DateTime.UtcNow - _saveGrace)
+            {
+                Log.Warning("Giveaway {Id} ends later, because its newest reactions are not saved yet", ga.Id);
+                continue;
+            }
+
             try
             {
                 await EndGiveawayAsync(ga.GuildId, ga.Id);
