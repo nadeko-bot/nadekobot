@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using NadekoBot.Common.Yml;
+using NadekoBot.Modules.Utility.AiAgent;
 using YamlDotNet.Core;
 
 namespace NadekoBot.Hosted;
@@ -200,12 +201,53 @@ public sealed class CredsStore(ApiKey key, ApiSettings settings, HostPaths paths
         }
     }
 
-    public async Task SetAiKeyAsync(string? aiKey)
+    // A null provider keeps the current one.
+    public async Task SetAiKeyAsync(
+        string aiKey,
+        AiProvider? provider,
+        IBotCredsProvider credsProvider,
+        AiAgentConfigService aiConfig)
     {
         await _write.WaitAsync();
         try
         {
+            var changes = provider is not null && AiProviders.FindByUrl(aiConfig.Data.ApiUrl) != provider;
+            if (changes)
+            {
+                // The old key goes first, so the new provider never gets it, also when a later write fails.
+                CredsFile.WriteAiKey(paths.Creds, null);
+                credsProvider.Reload();
+            }
+
+            // Also saves without a change: after a failed save, only the memory has the new URL.
+            aiConfig.ModifyConfig(c =>
+            {
+                if (!changes)
+                    return;
+
+                c.ApiUrl = provider!.ApiUrl;
+                c.ModelName = provider.Model;
+                c.Models = [];
+                c.ReasoningEffort = provider.ReasoningEffort;
+            });
+
+            logs.AddSecret(aiKey);
             CredsFile.WriteAiKey(paths.Creds, aiKey);
+            credsProvider.Reload();
+        }
+        finally
+        {
+            _write.Release();
+        }
+    }
+
+    public async Task ClearAiKeyAsync(IBotCredsProvider credsProvider)
+    {
+        await _write.WaitAsync();
+        try
+        {
+            CredsFile.WriteAiKey(paths.Creds, null);
+            credsProvider.Reload();
         }
         finally
         {

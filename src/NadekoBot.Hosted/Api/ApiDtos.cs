@@ -30,9 +30,10 @@ public sealed record StatusDto(
     long CommandsRan,
     IReadOnlyList<ShardStatusDto> Shards);
 
-public sealed record AiKeyStatusDto(bool Set);
+// Provider is null for a URL which is not in AiProviders. Host is only the host name, because the rest of the URL can hold a secret.
+public sealed record AiKeyStatusDto(bool Set, string? Provider, string? Host);
 
-public sealed record SetAiKeyRequest(string? Key);
+public sealed record SetAiKeyRequest(string? Key, string? Provider = null);
 
 public sealed record ShardStatusDto(
     int ShardId,

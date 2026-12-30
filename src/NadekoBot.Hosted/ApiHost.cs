@@ -130,6 +130,7 @@ public static class ApiHost
         AddBotService<ICommandHandler>(services);
         AddBotService<DbService>(services);
         AddBotService<IBotCredsProvider>(services);
+        AddBotService<NadekoBot.Modules.Utility.AiAgent.AiAgentConfigService>(services);
         AddBotService<BotActivityService>(services);
         AddBotService<IMusicService>(services);
         AddBotService<NadekoBot.Modules.Searches.Services.FeedsService>(services);

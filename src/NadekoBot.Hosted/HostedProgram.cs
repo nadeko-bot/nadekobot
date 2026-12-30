@@ -106,6 +106,7 @@ public static class HostedProgram
         logs?.AddSecret(musicService.Current?.Key);
         logs?.AddSecrets(creds.Token, settings.ApiKey);
         logs?.AddSecret(creds.OmdbApiKey);
+        logs?.AddSecret(creds.AiApiKey?.Trim());
         logs?.AddSecret(creds.DeepSeekApiKey?.Trim());
         logs?.AddSecret(creds.ExaApiKey?.Trim());
         logs?.AddSecret(creds.TwitchClientSecret);

@@ -454,12 +454,13 @@ public sealed class AiAgentService(
 
                 activity = TryCreateActivityInternal(guild, channel, message, config);
 
+                // The session reads the key now, so it needs the URL of now: both can change while the request waits.
                 var result = await agentSession.RunAsync(
                     agentPrompt,
                     context,
                     tools,
                     schemas,
-                    config,
+                    configService.Data,
                     activity,
                     cts.Token);
 

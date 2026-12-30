@@ -1,5 +1,7 @@
 using System.IO.Compression;
 using Microsoft.Data.Sqlite;
+using NadekoBot.Modules.Utility.AiAgent;
+using YamlDotNet.Core;
 
 namespace NadekoBot.Hosted;
 
@@ -13,6 +15,7 @@ public static class PendingRestore
     private const string STAGED_DATA = "data";
     private const string PRE_RESTORE_SUFFIX = ".pre-restore";
     private const string QUICK_CHECK_OK = "ok";
+    private const string AI_AGENT_FILE = "ai-agent.yml";
     private const UnixFileMode OWNER_RW = UnixFileMode.UserRead | UnixFileMode.UserWrite;
 
     private static readonly string[] _sqliteSidecars = ["-wal", "-shm"];
@@ -113,6 +116,9 @@ public static class PendingRestore
         Directory.CreateDirectory(staging);
         var staged = StageInternal(zipPath, staging);
         CheckIntegrityInternal(Path.Combine(staging, STAGED_DB));
+        // Some file systems ignore the letter case, so AI-Agent.yml can also replace the live file.
+        staged.RemoveAll(x => x.Equals(AI_AGENT_FILE, StringComparison.OrdinalIgnoreCase)
+                              && !TryKeepAiProviderInternal(paths, Path.Combine(staging, STAGED_DATA, x)));
 
         // Once the live data is aside, a retry must not move the partly restored data over it.
         if (marker.SetAside)
@@ -163,6 +169,59 @@ public static class PendingRestore
         }
 
         return staged;
+    }
+
+    // A restore keeps the AI key of creds.yml, so it also keeps the provider of that key.
+    // False when the archived file must not replace the live one.
+    private static bool TryKeepAiProviderInternal(HostPaths paths, string stagedPath)
+    {
+        var restored = ReadAiConfigInternal(stagedPath);
+        if (restored is null)
+        {
+            Log.Warning("Could not read {File} of the archive. The restore keeps the current file", AI_AGENT_FILE);
+            return false;
+        }
+
+        if (!HasAiKeyInternal(paths))
+            return true;
+
+        var livePath = Path.Combine(paths.DataDir, AI_AGENT_FILE);
+        var live = File.Exists(livePath) ? ReadAiConfigInternal(livePath) : new();
+        if (live is null)
+        {
+            // The bot does not start with an unreadable file, so the archive must replace it. Nobody knows the provider of the key now.
+            Log.Warning("Could not read the current {File}. The restore replaces it and clears the AI key", AI_AGENT_FILE);
+            CredsFile.WriteAiKey(paths.Creds, null);
+            return !HasAiKeyInternal(paths);
+        }
+
+        if (string.Equals(live.ApiUrl, restored.ApiUrl, StringComparison.Ordinal))
+            return true;
+
+        restored.ApiUrl = live.ApiUrl;
+        restored.ModelName = live.ModelName;
+        restored.Models = live.Models;
+        restored.ReasoningEffort = live.ReasoningEffort;
+        File.WriteAllText(stagedPath, new YamlSeria().Serialize(restored));
+        return true;
+    }
+
+    private static bool HasAiKeyInternal(HostPaths paths)
+    {
+        var creds = CredsFile.LoadEffective(paths.Creds);
+        return !string.IsNullOrWhiteSpace(creds.AiApiKey) || !string.IsNullOrWhiteSpace(creds.Gpt3ApiKey);
+    }
+
+    private static AiAgentConfig? ReadAiConfigInternal(string path)
+    {
+        try
+        {
+            return new YamlSeria().Deserialize<AiAgentConfig?>(File.ReadAllText(path));
+        }
+        catch (YamlException)
+        {
+            return null;
+        }
     }
 
     // ExtractToFile keeps the mode bits from the zip, which a crafted archive can set to world-writable or setuid.

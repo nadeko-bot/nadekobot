@@ -60,6 +60,7 @@
 ### Dev
 
 - The hosted API reads and sets the rotating status, the server settings and the self-assignable roles.
+- The hosted API sets the AI provider together with the AI key.
 - Giveaway reactions go through a bounded queue.
 - The stream role service uses bounded queues and loads only the servers of its shard.
 

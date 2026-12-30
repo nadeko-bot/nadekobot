@@ -21,6 +21,7 @@ using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using Nadeko.Common;
 using NadekoBot.Common;
 using NadekoBot.Common.Yml;
 using NadekoBot.Db.Models;
@@ -29,6 +30,7 @@ using NadekoBot.Hosted.Endpoints;
 using NadekoBot.Modules.Music;
 using NadekoBot.Modules.Music.Services;
 using NadekoBot.Modules.Owner.Services;
+using NadekoBot.Modules.Utility.AiAgent;
 using NadekoBot.Services;
 using NadekoBot.Tests.Owner;
 using NadekoBot.Tests.Waifu;
@@ -444,9 +446,19 @@ public sealed class ApiHttpTests
     {
         File.WriteAllText(_paths.Creds, Yaml.Serializer.Serialize(new Creds { Token = "tok", Gpt3ApiKey = "old" }));
         var creds = new FileCredsProvider(_paths.Creds);
+        var seen = new List<(string Key, string ApiUrl)>();
         var bridge = new BotBridge();
         bridge.SetPhase(BotPhase.Starting);
-        bridge.SetReady(new ServiceCollection().AddSingleton<IBotCredsProvider>(creds).BuildServiceProvider(), null);
+        var aiConfig = new AiAgentConfigService(new YamlSeria(), Substitute.For<IPubSub>(), new BotPolicy(true));
+        aiConfig.ModifyConfig(static c =>
+        {
+            c.ApiUrl = "https://user:secret@example.com/api?key=secret";
+            c.ModelName = "own-model";
+            c.Models = ["other-model"];
+        });
+        bridge.SetReady(
+            new ServiceCollection().AddSingleton<IBotCredsProvider>(creds).AddSingleton(aiConfig).BuildServiceProvider(),
+            null);
         await StartAsync(API_KEY, bridge);
         Authorize();
 
@@ -457,16 +469,40 @@ public sealed class ApiHttpTests
             Assert.That(set.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
 
         var status = await _http.GetStringAsync("/api/ai-key");
-        Assert.That(status, Is.EqualTo("""{"set":true}"""));
+        Assert.That(status, Is.EqualTo("""{"set":true,"provider":null,"host":"example.com"}"""));
         Assert.That(creds.GetCreds().AiApiKey, Is.EqualTo("sk-test"));
         Assert.That(CredsFile.Read(_paths.Creds)!.Token, Is.EqualTo("tok"));
         if (!OperatingSystem.IsWindows())
             Assert.That(File.GetUnixFileMode(_paths.Creds), Is.EqualTo(UnixFileMode.UserRead | UnixFileMode.UserWrite));
 
+        using (var unknown = await _http.PutAsync("/api/ai-key", Json(new { key = "sk-new", provider = "http://10.0.0.1" })))
+            await AssertErrorAsync(unknown, HttpStatusCode.BadRequest, "invalid_value");
+
+        Assert.That((creds.GetCreds().AiApiKey, aiConfig.Data.ModelName), Is.EqualTo(("sk-test", "own-model")));
+
+        // The new provider must never see the old key.
+        creds.Reloaded = () => seen.Add((creds.GetCreds().AiApiKey, aiConfig.Data.ApiUrl));
+        using (var change = await _http.PutAsync("/api/ai-key", Json(new { key = "sk-new", provider = "deepseek" })))
+            Assert.That(change.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+
+        Assert.That(seen, Is.EqualTo(new[]
+        {
+            ("", "https://user:secret@example.com/api?key=secret"),
+            ("sk-new", "https://api.deepseek.com")
+        }));
+        Assert.That((aiConfig.Data.ModelName, aiConfig.Data.Models.Count), Is.EqualTo(("deepseek-flash", 0)));
+
+        // A new key for the same provider keeps the model of the owner.
+        aiConfig.ModifyConfig(static c => c.ModelName = "deepseek-v4-pro");
+        using (var same = await _http.PutAsync("/api/ai-key", Json(new { key = "sk-two", provider = "deepseek" })))
+            Assert.That(same.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+
+        Assert.That((creds.GetCreds().AiApiKey, aiConfig.Data.ModelName), Is.EqualTo(("sk-two", "deepseek-v4-pro")));
+
         using (var clear = await _http.DeleteAsync("/api/ai-key"))
             Assert.That(clear.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
 
-        Assert.That(await _http.GetStringAsync("/api/ai-key"), Is.EqualTo("""{"set":false}"""));
+        Assert.That(await _http.GetStringAsync("/api/ai-key"), Is.EqualTo("""{"set":false,"provider":"deepseek","host":"api.deepseek.com"}"""));
         Assert.That(CredsFile.Read(_paths.Creds)!.Gpt3ApiKey, Is.Empty);
     }
 
@@ -868,8 +904,13 @@ public sealed class ApiHttpTests
     {
         private Creds _creds = CredsFile.Read(path)!;
 
+        public Action? Reloaded { get; set; }
+
         public void Reload()
-            => _creds = CredsFile.Read(path)!;
+        {
+            _creds = CredsFile.Read(path)!;
+            Reloaded?.Invoke();
+        }
 
         public IBotCreds GetCreds()
             => _creds;
