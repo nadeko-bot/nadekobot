@@ -9,7 +9,7 @@ public static class AgentHitFormatter
     private const int MAX_OVERLOADS = 4;
     private const int MAX_OPTIONS = 6;
     private const int MAX_EXAMPLES = 5;
-    // No score floor: small talk and real requests overlap in score (output/agent-rewrite/candidate-scores.tsv).
+    // No score floor: the scores are relative, so the best match of small talk scores as high as that of a real request.
     public const int CANDIDATES = 4;
 
     // Every request carries the candidates, so commands with long parameter texts must not fill the prompt.
@@ -113,7 +113,7 @@ public static class AgentHitFormatter
             return null;
 
         // The request must still reach the model when the search fails.
-        CommandSearchResult[] hits;
+        CommandEntry[] hits;
         try
         {
             hits = search.Search(request, CANDIDATES);
@@ -132,7 +132,7 @@ public static class AgentHitFormatter
         for (var i = 0; i < hits.Length; i++)
         {
             var before = sb.Length;
-            AppendCommand(sb, i + 1, hits[i].Command);
+            AppendCommand(sb, i + 1, hits[i]);
             if (i > 0 && sb.Length > MAX_CANDIDATE_CHARS)
             {
                 sb.Length = before;

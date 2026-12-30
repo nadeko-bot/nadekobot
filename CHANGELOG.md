@@ -28,6 +28,11 @@
 
 - The AI agent uses DeepSeek V4.1 Flash on OpenRouter by default
     - your existing `ai-agent.yml` does not change
+- The AI agent works without the Microsoft Visual C++ Redistributable
+    - the bot download is smaller
+    - you can delete the old `data/ai/models` and `data/ai/embeddings` folders
+- The AI agent sends the names of all commands with each request
+    - a request uses about 4,900 more input tokens
 - `.prefix` accepts a maximum of 10 characters
 - `.addplaying` / `.adpl` has limits
     - a maximum of 50 statuses

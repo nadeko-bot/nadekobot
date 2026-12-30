@@ -177,7 +177,7 @@ public static class SearchQuality
         var hits = new List<SearchMiss>();
         foreach (var c in Unrelated)
         {
-            var names = search.Search(c.Query, candidates).Select(static r => r.Command.Aliases[0]).ToArray();
+            var names = search.Search(c.Query, candidates).Select(static r => r.Aliases[0]).ToArray();
             if (names.Any(c.Expected.Contains))
                 hits.Add(new(c.Query, c.Expected, names));
             else
@@ -185,36 +185,6 @@ public static class SearchQuality
         }
 
         return new(Unrelated.Count, clean, clean, 0, hits, []);
-    }
-
-    public static IReadOnlyList<string> SmallTalk { get; } =
-    [
-        "yes", "no", "thanks", "thank you", "ok do it", "the second one", "hello", "lol", "what do you think?",
-        "can you help me", "nevermind", "how are you", "nice", "why?", "who are you", "good bot", "hmm",
-        "I don't know", "yeah that one", "cool, thanks!"
-    ];
-
-    // The best score for each labeled request and for each small talk text, to choose the candidate floor.
-    public static string ScoreTable(CommandSearchService search)
-    {
-        var sb = new System.Text.StringBuilder();
-        sb.AppendLine("kind\tscore\ttop1\tok\ttext");
-        foreach (var c in Cases.Concat(Holdout))
-        {
-            var r = search.Search(c.Query, 5);
-            var top = r.Length > 0 ? r[0] : null;
-            var ok = top is not null && c.Expected.Contains(top.Command.Aliases[0]);
-            sb.AppendLine($"cmd\t{top?.Score:F3}\t{top?.Command.Aliases[0]}\t{ok}\t{c.Query}");
-        }
-
-        foreach (var t in SmallTalk)
-        {
-            var r = search.Search(t, 5);
-            var top = r.Length > 0 ? r[0] : null;
-            sb.AppendLine($"talk\t{top?.Score:F3}\t{top?.Command.Aliases[0]}\t-\t{t}");
-        }
-
-        return sb.ToString();
     }
 
     public static SearchReport Run(CommandSearchService search, IReadOnlyCollection<string> knownNames, IReadOnlyList<SearchCase> cases)
@@ -238,7 +208,7 @@ public static class SearchQuality
         foreach (var c in cases)
         {
             var results = search.Search(c.Query, 5);
-            var names = results.Select(static r => r.Command.Aliases[0]).ToArray();
+            var names = results.Select(static r => r.Aliases[0]).ToArray();
 
             if (names.Length > 0 && c.Expected.Contains(names[0]))
                 top1++;

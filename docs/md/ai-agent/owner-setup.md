@@ -98,7 +98,7 @@ You can use these placeholders in the prompts:
 
 Most providers keep the start of a recent request in a cache (prompt caching). A token which the provider reads from its cache costs less, and the answer comes faster. The agent puts the parts which change least at the start of each request:
 
-1. The tools and the prompts (`SOUL.md`, `OPERATOR.md`)
+1. The tools, the prompts (`SOUL.md`, `OPERATOR.md`) and the names of all commands
 2. The server and its [skills](usage.md#skills)
 3. The channels which the member can see
 4. The recent channel messages
@@ -114,6 +114,5 @@ Each request of the agent writes one line to the log of the bot with `N prompt t
 ## Troubleshooting
 
 - **The agent does not answer.** Make sure that `enabled` is `true`, `aiApiKey` is set and the user is allowed. Look for errors from the provider in the bot's log.
-- **The log shows `AI embedding runtime (ONNX) failed to load`.** The agent is off until the next start. On Windows, install the Microsoft Visual C++ Redistributable (x64).
 - **The log shows `unknown parameter: tools`.** The model does not support tool calling. Pick a different model.
 - **A change in `SOUL.md` does not work.** The log shows `PromptLibrary: loaded SOUL` after the bot loads the file. If you do not see it, save the file again or restart the bot.

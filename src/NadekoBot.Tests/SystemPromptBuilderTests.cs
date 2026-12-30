@@ -31,7 +31,9 @@ public class SystemPromptBuilderTests
         var prompt = SystemPromptBuilder.Compose(snapshot, "Nadeko", 42, ["guide"], null);
 
         Assert.That(prompt, Does.StartWith("You are Nadeko,"));
-        Assert.That(prompt, Does.Contain("guide"));
+        Assert.That(prompt, Does.Contain("guide").And.Not.Contain("ALL COMMAND NAMES"));
+        Assert.That(SystemPromptBuilder.Compose(snapshot, "Nadeko", 42, ["guide"], null, "Music: play, queue"),
+            Does.StartWith(prompt).And.Contain("Music: play, queue"));
         Assert.That(prompt, Does.Not.Contain("Current time").And.Not.Contain("CONTEXT:").And.Not.Contain("{"));
 
         var withTokens = new PromptSnapshot("Hi {userName} in #{channelName} on {guildName}, I am {botName}", "");

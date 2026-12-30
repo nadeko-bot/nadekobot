@@ -87,6 +87,27 @@ public sealed class NoAiAgentTests
         Assert.That(entries, Has.Length.EqualTo(1));
         Assert.That(entries[0].Aliases, Is.EqualTo(new[] { "setstatus" }));
 
+        var index = new KeywordIndex<string>(
+            ["mute", "give", "queue"],
+            x => new([x], x switch
+            {
+                "mute" => "Stops a member from writing",
+                "give" => "Sends currency to a member",
+                _ => "Lists the songs which play next"
+            }));
+
+        // the last one is cut inside an emoji
+        foreach (var (query, expected) in new[]
+                 {
+                     ("MUTE him", "mute"),
+                     ("mutte him", "mute"),
+                     ("which song is next", "queue"),
+                     ("send 100 currencies", "give"),
+                     ("!?", null),
+                     ("give " + new string(' ', 994) + "\U0001F600", "give")
+                 })
+            Assert.That(index.Search(query, 1).FirstOrDefault(), Is.EqualTo(expected), query);
+
         var cmds = new CommandService();
         await cmds.AddModuleAsync<TopModule>(null);
 

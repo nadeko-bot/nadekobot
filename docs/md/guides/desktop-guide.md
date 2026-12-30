@@ -57,9 +57,6 @@ Click **Start**. The bot comes online in your server after a few seconds.
 
 **Data Folder** in **Shortcuts** opens the bot's `data` folder, which has the database and the config files.
 
-!!! note "Windows"
-    The [AI agent](../ai-agent/owner-setup.md) needs the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist). Install the x64 version (the ARM64 version on ARM) before you turn on the agent.
-
 ## Update the bot
 
 Use Upeko 1.3.2 or later. Older versions can lose your data when an update or an import fails. The bottom right corner of the window shows your version. If it shows the button **Newer Version**, your Upeko is not the latest one. Upeko does not update itself:

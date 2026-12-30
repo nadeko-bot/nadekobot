@@ -2,7 +2,7 @@ namespace NadekoBot.AiAgent;
 
 /// <summary>
 /// Marker for adapters that produce CORE AI tools (always loaded, exposed in
-/// every chat completion request) rather than data tools (semantically searched
+/// every chat completion request) rather than data tools (found by search
 /// and invoked via invoke_data_tool).
 ///
 /// Generator behaviour for IAiCoreToolGroup:

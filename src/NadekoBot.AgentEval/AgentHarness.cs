@@ -56,39 +56,29 @@ public sealed class FakeCommandRunner(FakeServer server) : IAgentCommandRunner
 
 public sealed class EvalServices
 {
-    public required EmbeddingService Embedder { get; init; }
     public required CommandSearchService Search { get; init; }
     public required DataToolSearchService DataSearch { get; init; }
     public required IBotCredsProvider Creds { get; init; }
 
-    public static async Task<EvalServices> CreateAsync(string commandListPath)
+    // The search reads data/commandlist.json of the working folder.
+    public static EvalServices Create()
     {
-        var embedder = new EmbeddingService(new FakeHttpFactory(new NoNetworkHandler()));
-        await embedder.EnsureModelReadyAsync();
-        if (!embedder.IsReady)
-            throw new InvalidOperationException("The embedding model did not load.");
-
         var botCreds = Substitute.For<IBotCreds>();
         botCreds.AiApiKey.Returns("eval-key");
         botCreds.TotalShards.Returns(1);
         var creds = Substitute.For<IBotCredsProvider>();
         creds.GetCreds().Returns(botCreds);
 
-        var search = new CommandSearchService(
-            embedder,
-            new ShardData(new DiscordSocketClient(), botCreds),
-            Substitute.For<IPubSub>());
-        await search.IndexCommandListAsync(await File.ReadAllBytesAsync(commandListPath));
+        var search = new CommandSearchService();
         if (!search.IsReady)
             throw new InvalidOperationException("The command index did not build.");
 
         IAiToolRegistry? registry = null;
-        var dataSearch = new DataToolSearchService(embedder, new Lazy<IAiToolRegistry>(() => registry!));
+        var dataSearch = new DataToolSearchService(new Lazy<IAiToolRegistry>(() => registry!));
         registry = new AiToolRegistry([]);
 
         return new()
         {
-            Embedder = embedder,
             Search = search,
             DataSearch = dataSearch,
             Creds = creds

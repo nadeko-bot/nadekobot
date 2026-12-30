@@ -271,10 +271,3 @@ public sealed class FakeHttpFactory(HttpMessageHandler handler) : IHttpClientFac
     public HttpClient CreateClient(string name)
         => new(handler, disposeHandler: false);
 }
-
-// The evaluation must not reach the network, so the embedding model must already be on disk.
-public sealed class NoNetworkHandler : HttpMessageHandler
-{
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
-        => throw new InvalidOperationException($"The evaluation does not use the network ({request.RequestUri}).");
-}

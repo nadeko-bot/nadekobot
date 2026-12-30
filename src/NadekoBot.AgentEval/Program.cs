@@ -29,18 +29,12 @@ for (var i = 0; i < args.Length; i++)
 
 var repo = FindRepoRootInternal();
 var commandList = Path.Combine(repo, "src/NadekoBot/data/commandlist.json");
-PrepareWorkDirInternal(repo);
+Directory.SetCurrentDirectory(Path.Combine(repo, "src/NadekoBot"));
 
-var services = await EvalServices.CreateAsync(commandList);
+var services = EvalServices.Create();
 var known = CommandSearchService.ParseCommandList(await File.ReadAllBytesAsync(commandList))
                                 .Select(static c => c.Aliases[0])
                                 .ToHashSet(StringComparer.Ordinal);
-
-if (mode == "scores")
-{
-    Console.WriteLine(SearchQuality.ScoreTable(services.Search));
-    return 0;
-}
 
 SearchReport? searchReport = null;
 SearchReport? holdoutReport = null;
@@ -123,30 +117,6 @@ static string FindRepoRootInternal()
     }
 
     throw new InvalidOperationException("Run the evaluation inside the NadekoBot repository.");
-}
-
-// The bot reads the model and writes the index cache relative to the working folder.
-static void PrepareWorkDirInternal(string repo)
-{
-    var work = Path.Combine(Path.GetTempPath(), "nadeko-agent-eval");
-    var modelDst = Path.Combine(work, "data/ai/models/all-MiniLM-L6-v2");
-    var modelSrc = Path.Combine(repo, "src/NadekoBot/bin/Debug/net9.0/data/ai/models/all-MiniLM-L6-v2");
-    Directory.CreateDirectory(modelDst);
-
-    foreach (var file in new[] { "model.onnx", "vocab.txt" })
-    {
-        var dst = Path.Combine(modelDst, file);
-        if (File.Exists(dst))
-            continue;
-
-        var src = Path.Combine(modelSrc, file);
-        if (!File.Exists(src))
-            throw new FileNotFoundException("Start the bot once in Debug, so that it downloads the embedding model.", src);
-
-        File.Copy(src, dst);
-    }
-
-    Directory.SetCurrentDirectory(work);
 }
 
 static string BuildMarkdownInternal(
