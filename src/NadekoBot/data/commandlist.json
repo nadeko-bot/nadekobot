@@ -6595,7 +6595,7 @@
         ".autodisconnect",
         ".autodc"
       ],
-      "Description": "Toggles whether the bot leaves the voice channel 2 minutes after the queue ends.\nThe bot stays if a song starts before that. The queue never ends while repeat is on.",
+      "Description": "Toggles whether the bot leaves the voice channel 2 minutes after the queue ends.\nThe bot stays if a song starts before that. While repeat is on, the queue ends only when it is empty.",
       "Usage": [
         ".autodisconnect"
       ],
