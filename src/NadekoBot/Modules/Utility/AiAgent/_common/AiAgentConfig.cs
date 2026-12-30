@@ -14,15 +14,15 @@ public sealed class AiAgentConfig
              Base URL for the OpenAI-compatible API.
              DO NOT add /v1/chat/completions suffix.
              """)]
-    public string ApiUrl { get; set; } = "https://api.openai.com";
+    public string ApiUrl { get; set; } = "https://openrouter.ai/api";
 
     [Comment("Which model to use for the agent. Must support tool/function calling.")]
-    public string ModelName { get; set; } = "gpt-5.4";
+    public string ModelName { get; set; } = "deepseek/deepseek-v4.1-flash-1214";
 
     [Comment("""
              Optional list of model IDs for providers that support fallback routing (e.g. OpenRouter).
              If set, this is sent as "models" instead of "model" in the request body.
-             Example: ["openai/gpt-5.4", "anthropic/claude-opus-4", "google/gemini-3.1-pro"]
+             Example: ["deepseek/deepseek-v4.1-flash-1214", "qwen/qwen4-35b-a3b", "z-ai/glm-5.3-flash"]
              """)]
     public List<string> Models { get; set; } = [];
 

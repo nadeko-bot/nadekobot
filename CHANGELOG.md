@@ -26,6 +26,8 @@
 
 ### Changed
 
+- The AI agent uses DeepSeek V4.1 Flash on OpenRouter by default
+    - your existing `ai-agent.yml` does not change
 - `.prefix` accepts a maximum of 10 characters
 - `.addplaying` / `.adpl` has limits
     - a maximum of 50 statuses
