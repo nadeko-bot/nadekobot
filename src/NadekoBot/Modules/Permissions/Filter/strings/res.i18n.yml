@@ -43,7 +43,7 @@ ar:
   filter_list_channel_missing: '{0} (القناة غير موجودة)'
   filter_bot_cannot_delete_server: 'لا يملك البوت صلاحية "إدارة الرسائل" في هذا الخادم. استخدم {0} لمعرفة القنوات التي لا يمكنه حذف الرسائل المفلترة فيها.'
   filter_bot_cannot_delete_channel: لا يملك البوت صلاحية "إدارة الرسائل" في هذه القناة، لذلك لا يمكنه حذف الرسائل المفلترة.
-  filter_bot_cannot_delete_channel_in: 'لا يملك البوت صلاحية "إدارة الرسائل" في {0}، لذلك لا يمكنه حذف الرسائل المفلترة هناك.'
+  filter_bot_cannot_delete_channel_in: 'يحتاج البوت إلى صلاحيتي "عرض القنوات" و"إدارة الرسائل" في {0} لحذف الرسائل المفلترة هناك.'
 
 de-DE:
   filter_word_add: 'Das Wort {0} wurde zu der Liste an gefilterten Wörtern hinzugefügt.'
@@ -90,7 +90,7 @@ de-DE:
   filter_list_channel_missing: '{0} (Kanal nicht gefunden)'
   filter_bot_cannot_delete_server: 'Der Bot hat auf diesem Server nicht die Berechtigung Nachrichten verwalten. Führe {0} aus, um die Kanäle zu sehen, in denen er gefilterte Nachrichten nicht löschen kann.'
   filter_bot_cannot_delete_channel: Der Bot hat in diesem Kanal nicht die Berechtigung Nachrichten verwalten und kann gefilterte Nachrichten deshalb nicht löschen.
-  filter_bot_cannot_delete_channel_in: 'Der Bot hat in {0} nicht die Berechtigung Nachrichten verwalten und kann gefilterte Nachrichten dort deshalb nicht löschen.'
+  filter_bot_cannot_delete_channel_in: 'Der Bot braucht in {0} die Berechtigungen Kanäle ansehen und Nachrichten verwalten, um gefilterte Nachrichten dort zu löschen.'
 
 es-ES:
   filter_word_add: 'Se ha añadido la palabra {0} a la lista de palabras filtradas.'
@@ -137,7 +137,7 @@ es-ES:
   filter_list_channel_missing: '{0} (canal no encontrado)'
   filter_bot_cannot_delete_server: 'El bot no tiene el permiso Gestionar mensajes en este servidor. Ejecuta {0} para ver los canales donde no puede eliminar los mensajes filtrados.'
   filter_bot_cannot_delete_channel: El bot no tiene el permiso Gestionar mensajes en este canal, así que no puede eliminar los mensajes filtrados.
-  filter_bot_cannot_delete_channel_in: 'El bot no tiene el permiso Gestionar mensajes en {0}, así que no puede eliminar los mensajes filtrados allí.'
+  filter_bot_cannot_delete_channel_in: 'El bot necesita los permisos Ver canales y Gestionar mensajes en {0} para eliminar los mensajes filtrados allí.'
 
 fr-FR:
   filter_word_add: 'Le mot {0} a été ajouté à la liste des mots filtrés.'
@@ -184,7 +184,7 @@ fr-FR:
   filter_list_channel_missing: '{0} (salon introuvable)'
   filter_bot_cannot_delete_server: 'Le bot n''a pas la permission Gérer les messages sur ce serveur. Lance {0} pour voir les salons où il ne peut pas supprimer les messages filtrés.'
   filter_bot_cannot_delete_channel: Le bot n'a pas la permission Gérer les messages dans ce salon, il ne peut donc pas supprimer les messages filtrés.
-  filter_bot_cannot_delete_channel_in: 'Le bot n''a pas la permission Gérer les messages dans {0}, il ne peut donc pas y supprimer les messages filtrés.'
+  filter_bot_cannot_delete_channel_in: 'Le bot a besoin des permissions Voir les salons et Gérer les messages dans {0} pour y supprimer les messages filtrés.'
 
 id-ID:
   filter_word_add: 'Kata {0} ditambahkan ke daftar kata yang difilter.'
@@ -231,7 +231,7 @@ id-ID:
   filter_list_channel_missing: '{0} (channel tidak ditemukan)'
   filter_bot_cannot_delete_server: 'Bot tidak memiliki izin Kelola Pesan di server ini. Jalankan {0} untuk melihat channel tempat bot tidak dapat menghapus pesan yang difilter.'
   filter_bot_cannot_delete_channel: Bot tidak memiliki izin Kelola Pesan di channel ini, jadi bot tidak dapat menghapus pesan yang difilter.
-  filter_bot_cannot_delete_channel_in: 'Bot tidak memiliki izin Kelola Pesan di {0}, jadi bot tidak dapat menghapus pesan yang difilter di sana.'
+  filter_bot_cannot_delete_channel_in: 'Bot membutuhkan izin Lihat Saluran dan Kelola Pesan di {0} untuk menghapus pesan yang difilter di sana.'
 
 ja-JP:
   filter_word_add: 'フィルター対象語句一覧に「{0}」を追加しました。'
@@ -278,7 +278,7 @@ ja-JP:
   filter_list_channel_missing: '{0}（チャンネルが見つかりません）'
   filter_bot_cannot_delete_server: 'ボットにはこのサーバーで「メッセージの管理」権限がありません。フィルター対象のメッセージを削除できないチャンネルを確認するには、{0}を実行してください。'
   filter_bot_cannot_delete_channel: ボットにはこのチャンネルで「メッセージの管理」権限がないため、フィルター対象のメッセージを削除できません。
-  filter_bot_cannot_delete_channel_in: 'ボットには{0}で「メッセージの管理」権限がないため、そこではフィルター対象のメッセージを削除できません。'
+  filter_bot_cannot_delete_channel_in: '{0}でフィルター対象のメッセージを削除するには、ボットに「チャンネルを見る」と「メッセージの管理」の権限が必要です。'
 
 ko-KR:
   filter_word_add: '필터링 단어 목록에 {0} 단어를 추가했어요.'
@@ -325,7 +325,7 @@ ko-KR:
   filter_list_channel_missing: '{0} (채널을 찾을 수 없음)'
   filter_bot_cannot_delete_server: '봇에게 이 서버의 메시지 관리 권한이 없어요. 필터링된 메시지를 삭제할 수 없는 채널을 보려면 {0} 명령어를 실행하세요.'
   filter_bot_cannot_delete_channel: 봇에게 이 채널의 메시지 관리 권한이 없어서 필터링된 메시지를 삭제할 수 없어요.
-  filter_bot_cannot_delete_channel_in: '봇에게 {0} 채널의 메시지 관리 권한이 없어서 그곳에서 필터링된 메시지를 삭제할 수 없어요.'
+  filter_bot_cannot_delete_channel_in: '봇이 {0}에서 필터링된 메시지를 삭제하려면 채널 보기, 메시지 관리 권한이 필요해요.'
 
 pl-PL:
   filter_word_add: 'Dodano słowo {0} do listy filtrowanych słów.'
@@ -372,7 +372,7 @@ pl-PL:
   filter_list_channel_missing: '{0} (nie znaleziono kanału)'
   filter_bot_cannot_delete_server: 'Bot nie ma uprawnienia Zarządzanie wiadomościami na tym serwerze. Uruchom {0}, aby zobaczyć kanały, na których nie może usuwać filtrowanych wiadomości.'
   filter_bot_cannot_delete_channel: Bot nie ma uprawnienia Zarządzanie wiadomościami na tym kanale, więc nie może usuwać filtrowanych wiadomości.
-  filter_bot_cannot_delete_channel_in: 'Bot nie ma uprawnienia Zarządzanie wiadomościami na kanale {0}, więc nie może usuwać tam filtrowanych wiadomości.'
+  filter_bot_cannot_delete_channel_in: 'Bot potrzebuje uprawnień Wyświetlanie kanałów i Zarządzanie wiadomościami na kanale {0}, aby usuwać tam filtrowane wiadomości.'
 
 pt-BR:
   filter_word_add: 'A palavra {0} foi adicionada à lista de palavras filtradas.'
@@ -419,7 +419,7 @@ pt-BR:
   filter_list_channel_missing: '{0} (canal não encontrado)'
   filter_bot_cannot_delete_server: 'O bot não tem a permissão Gerenciar mensagens neste servidor. Execute {0} para ver os canais onde ele não pode excluir mensagens filtradas.'
   filter_bot_cannot_delete_channel: O bot não tem a permissão Gerenciar mensagens neste canal, então não pode excluir mensagens filtradas.
-  filter_bot_cannot_delete_channel_in: 'O bot não tem a permissão Gerenciar mensagens em {0}, então não pode excluir mensagens filtradas lá.'
+  filter_bot_cannot_delete_channel_in: 'O bot precisa das permissões Ver canais e Gerenciar mensagens em {0} para excluir mensagens filtradas lá.'
 
 ru-RU:
   filter_word_add: 'Слово {0} было добавлено в список фильтрующихся слов.'
@@ -466,7 +466,7 @@ ru-RU:
   filter_list_channel_missing: '{0} (канал не найден)'
   filter_bot_cannot_delete_server: 'У бота нет права «Управлять сообщениями» на этом сервере. Запусти {0}, чтобы увидеть каналы, в которых он не может удалять отфильтрованные сообщения.'
   filter_bot_cannot_delete_channel: У бота нет права «Управлять сообщениями» в этом канале, поэтому он не может удалять отфильтрованные сообщения.
-  filter_bot_cannot_delete_channel_in: 'У бота нет права «Управлять сообщениями» в канале {0}, поэтому он не может удалять там отфильтрованные сообщения.'
+  filter_bot_cannot_delete_channel_in: 'Боту нужны права «Просматривать каналы» и «Управлять сообщениями» в канале {0}, чтобы удалять там отфильтрованные сообщения.'
 
 sr-Cyrl-RS:
   filter_word_add: 'Реч {0} додата на листу филтрираних речи.'
@@ -513,7 +513,7 @@ sr-Cyrl-RS:
   filter_list_channel_missing: '{0} (канал није пронађен)'
   filter_bot_cannot_delete_server: 'Бот нема дозволу Управљање порукама на овом серверу. Користи {0} да видиш канале на којима бот не може да брише филтриране поруке.'
   filter_bot_cannot_delete_channel: Бот нема дозволу Управљање порукама на овом каналу, па не може да брише филтриране поруке.
-  filter_bot_cannot_delete_channel_in: 'Бот нема дозволу Управљање порукама на каналу {0}, па не може тамо да брише филтриране поруке.'
+  filter_bot_cannot_delete_channel_in: 'Боту су потребне дозволе Преглед канала и Управљање порукама на каналу {0} да би тамо брисао филтриране поруке.'
 
 tr-TR:
   filter_word_add: '{0} kelimesi filtrelenen kelimeler listesine eklendi.'
@@ -560,7 +560,7 @@ tr-TR:
   filter_list_channel_missing: '{0} (kanal bulunamadı)'
   filter_bot_cannot_delete_server: 'Botun bu sunucuda Mesajları Yönet izni yok. Filtrelenen mesajları silemediği kanalları görmek için {0} komutunu çalıştır.'
   filter_bot_cannot_delete_channel: Botun bu kanalda Mesajları Yönet izni yok, bu yüzden filtrelenen mesajları silemez.
-  filter_bot_cannot_delete_channel_in: 'Botun {0} kanalında Mesajları Yönet izni yok, bu yüzden oradaki filtrelenen mesajları silemez.'
+  filter_bot_cannot_delete_channel_in: 'Botun {0} kanalında filtrelenen mesajları silebilmesi için orada Kanalları Görüntüle ve Mesajları Yönet izinlerine ihtiyacı var.'
 
 ts-TS:
   filter_word_add: 'Added word {0} to the filtered words list.'
@@ -607,7 +607,7 @@ ts-TS:
   filter_list_channel_missing: '{0} (channel not found)'
   filter_bot_cannot_delete_server: 'The bot does not have the Manage Messages permission on this server. Run {0} to see the channels where it cannot delete filtered messages. N-not that I care.'
   filter_bot_cannot_delete_channel: The bot does not have the Manage Messages permission in this channel, so it cannot delete filtered messages.
-  filter_bot_cannot_delete_channel_in: 'The bot does not have the Manage Messages permission in {0}, so it cannot delete filtered messages there.'
+  filter_bot_cannot_delete_channel_in: 'The bot needs View Channel and Manage Messages in {0} to delete filtered messages there, baka.'
 
 uk-UA:
   filter_word_add: 'Слово {0} додано до списку відфільтрованих слів.'
@@ -654,7 +654,7 @@ uk-UA:
   filter_list_channel_missing: '{0} (канал не знайдено)'
   filter_bot_cannot_delete_server: 'Бот не має дозволу Керування повідомленнями на цьому сервері. Запусти {0}, щоб побачити канали, де він не може видаляти відфільтровані повідомлення.'
   filter_bot_cannot_delete_channel: Бот не має дозволу Керування повідомленнями в цьому каналі, тому не може видаляти відфільтровані повідомлення.
-  filter_bot_cannot_delete_channel_in: 'Бот не має дозволу Керування повідомленнями в каналі {0}, тому не може видаляти там відфільтровані повідомлення.'
+  filter_bot_cannot_delete_channel_in: 'Боту потрібні дозволи Перегляд каналів і Керування повідомленнями в каналі {0}, щоб видаляти там відфільтровані повідомлення.'
 
 vi-VN:
   filter_word_add: 'Đã thêm từ {0} vào danh sách từ bị lọc.'
@@ -701,7 +701,7 @@ vi-VN:
   filter_list_channel_missing: '{0} (không tìm thấy kênh)'
   filter_bot_cannot_delete_server: 'Bot không có quyền Quản lý tin nhắn trên máy chủ này. Chạy {0} để xem các kênh mà bot không thể xóa tin nhắn bị lọc.'
   filter_bot_cannot_delete_channel: Bot không có quyền Quản lý tin nhắn trong kênh này nên không thể xóa tin nhắn bị lọc.
-  filter_bot_cannot_delete_channel_in: 'Bot không có quyền Quản lý tin nhắn trong {0} nên không thể xóa tin nhắn bị lọc ở đó.'
+  filter_bot_cannot_delete_channel_in: 'Bot cần quyền Xem kênh và Quản lý tin nhắn trong {0} để xóa tin nhắn bị lọc ở đó.'
 
 zh-CN:
   filter_word_add: '{0} 已加入過濾詞彙列表'
@@ -748,4 +748,4 @@ zh-CN:
   filter_list_channel_missing: '{0}（频道未找到）'
   filter_bot_cannot_delete_server: '机器人在此服务器上没有管理消息权限。运行 {0} 可查看机器人无法在其中删除已过滤消息的频道。'
   filter_bot_cannot_delete_channel: 机器人在此频道上没有管理消息权限，因此无法删除已过滤的消息。
-  filter_bot_cannot_delete_channel_in: '机器人在 {0} 上没有管理消息权限，因此无法删除那里已过滤的消息。'
+  filter_bot_cannot_delete_channel_in: '机器人需要在 {0} 拥有查看频道和管理消息权限，才能删除那里已过滤的消息。'

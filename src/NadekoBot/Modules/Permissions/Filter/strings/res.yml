@@ -42,4 +42,4 @@ filter_list_cannot_delete_fix: Give the bot the View Channel and Manage Messages
 filter_list_channel_missing: "{0} (channel not found)"
 filter_bot_cannot_delete_server: The bot does not have the Manage Messages permission on this server. Run {0} to see the channels where it cannot delete filtered messages.
 filter_bot_cannot_delete_channel: The bot does not have the Manage Messages permission in this channel, so it cannot delete filtered messages.
-filter_bot_cannot_delete_channel_in: "The bot does not have the Manage Messages permission in {0}, so it cannot delete filtered messages there."
+filter_bot_cannot_delete_channel_in: "The bot needs View Channel and Manage Messages in {0} to delete filtered messages there."

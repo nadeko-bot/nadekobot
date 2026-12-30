@@ -107,7 +107,7 @@ public partial class Administration
                 return false;
             }
 
-            if (!access.Bot.ManageMessages)
+            if (!access.Bot.ViewChannel || !access.Bot.ManageMessages)
             {
                 await Response().Error(strs.onlych_bot_perms_in(target.Mention)).SendAsync();
                 return false;

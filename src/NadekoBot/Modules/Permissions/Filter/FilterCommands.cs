@@ -101,7 +101,7 @@ public partial class Permissions
 
             var canDelete = channel is null
                 ? bot.GuildPermissions.ManageMessages
-                : FilterService.PermissionsIn(bot, channel).ManageMessages;
+                : FilterService.PermissionsIn(bot, channel) is { ViewChannel: true, ManageMessages: true };
 
             if (canDelete)
                 return;
