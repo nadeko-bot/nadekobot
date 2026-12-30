@@ -177,7 +177,7 @@ playlistshow:
 queue:
   desc: |-
     Queues up and plays a song or video based on a search query, song name, artist name, search query or youtube link.
-    Bot will join your voice channel.
+    The bot joins your voice channel, unless it is already in another one.
     **You must be in a voice channel**.
   ex:
     - Dream Of Venice
@@ -223,7 +223,7 @@ queuerepeat:
         desc: The type of repeat strategy to be set.
 queuesearch:
   desc: |-
-    Search for top 5 youtube song results using keywords, and type the index of the song to play that song. Bot will join your voice channel. **You must be in a voice channel**.
+    Search for top 5 youtube song results using keywords, and type the index of the song to play that song. The bot joins your voice channel, unless it is already in another one. **You must be in a voice channel**.
   ex:
     - Dream Of Venice
   params:

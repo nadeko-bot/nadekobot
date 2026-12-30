@@ -106,11 +106,8 @@ public sealed partial class Music : NadekoModule<IMusicService>
 
         var botUser = await ctx.Guild.GetCurrentUserAsync();
 
-        // A new song can start an idle player, so a member of another channel must not add one.
-        if (botUser.VoiceChannel is { } botChannel
-            && botChannel.Id != voiceChannelId
-            && _service.TryGetMusicPlayer(ctx.Guild.Id, out var current)
-            && (current.IsStopped || current.GetCurrentTrack(out _) is null))
+        // checked before the song is added, because the check after the voice join comes too late for that
+        if (botUser.VoiceChannel is { } botChannel && botChannel.Id != voiceChannelId)
         {
             await Response().Error(strs.not_with_bot_in_voice).SendAsync();
             return;

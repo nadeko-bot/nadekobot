@@ -50,9 +50,8 @@
     - the bot stays if a song starts before that
     - a song that you add in that time plays at once
 - The bot joins voice channels deafened.
-- The music commands answer when nothing plays
-    - `.nowplaying` / `.np`, `.trackmove` / `.tm` and `.queueshuffle` / `.shuffle` show an error
-    - `.queue` / `.q` and `.play` / `.p` refuse a song from another voice channel
+- `.nowplaying` / `.np`, `.trackmove` / `.tm` and `.queueshuffle` / `.shuffle` show an error without an active music player
+- `.queue` / `.q` and `.play` / `.p` refuse a song from another voice channel
 
 ### Fixed
 

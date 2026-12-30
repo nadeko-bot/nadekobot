@@ -6107,7 +6107,7 @@
         ".yq",
         ".enqueue"
       ],
-      "Description": "Queues up and plays a song or video based on a search query, song name, artist name, search query or youtube link.\nBot will join your voice channel.\n**You must be in a voice channel**.",
+      "Description": "Queues up and plays a song or video based on a search query, song name, artist name, search query or youtube link.\nThe bot joins your voice channel, unless it is already in another one.\n**You must be in a voice channel**.",
       "Usage": [
         ".queue Dream Of Venice"
       ],
@@ -6214,7 +6214,7 @@
         ".qs",
         ".yqs"
       ],
-      "Description": "Search for top 5 youtube song results using keywords, and type the index of the song to play that song. Bot will join your voice channel. **You must be in a voice channel**.",
+      "Description": "Search for top 5 youtube song results using keywords, and type the index of the song to play that song. The bot joins your voice channel, unless it is already in another one. **You must be in a voice channel**.",
       "Usage": [
         ".queuesearch Dream Of Venice"
       ],
