@@ -71,7 +71,7 @@ public class PaidWebSearchTests
         handler.Body = $$"""
             {"type":"text","results":[
               {"title":"First","url":"https://a.com/x#1","snippet":"# short\n## [text](https://a.com/y) #1 C# [Test](int x)","summary":"the long summary","date":null},
-              {"title":null,"url":"https://b.com/#top","snippet":null,"summary":"{{longText}}"},
+              {"title":"![](https://b.com/i.png)","url":"https://b.com/#top","snippet":"## ![](https://b.com/i.png)","summary":"{{longText}}"},
               {"title":"No summary","url":"https://e.com/","snippet":"{{longText}}","summary":""},
               {"title":"No link","url":"javascript:alert(1)","snippet":"x","summary":"x"},
               null]}

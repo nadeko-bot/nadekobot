@@ -177,6 +177,7 @@ public abstract partial class SearchApiServiceBase<TResponse>(IHttpClientFactory
             return null;
 
         text = LinkRegex().Replace(HeadingMarkRegex().Replace(text, string.Empty), "$1");
-        return string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        text = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return text.Length == 0 ? null : text;
     }
 }
