@@ -21,12 +21,16 @@ public sealed class DoAsUserMessage : IUserMessage
     // Set when the command runs later than the message which started it.
     public bool IsScheduled { get; init; }
 
+    // Set when a shop entry runs the command. The author of an entry can also buy it.
+    public bool IsShopEntry { get; init; }
+
     // False when the member did not attach the files for this command: a shop entry runs as its author,
     // the AI agent only saw the files, and a schedule can start from a message which the agent answered.
     public bool HasOwnFiles
         => _msg.Author.Id == _user.Id
            && Output is null
            && !IsScheduled
+           && !IsShopEntry
            && _msg is not DoAsUserMessage { HasOwnFiles: false };
 
     // Set by the AI agent. Only messages sent through a ResponseBuilder reach it.

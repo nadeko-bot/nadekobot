@@ -62,6 +62,7 @@ public sealed class NoAiAgentTests
                      (new DoAsUserMessage(byAgent, owner, ".say") { Output = byAgent.Output }, false),
                      (scheduled, false),
                      (new DoAsUserMessage(scheduled, owner, ".say"), false),
+                     (new DoAsUserMessage(typed, owner, ".say") { IsShopEntry = true }, false),
                      (asOther, false),
                      (new DoAsUserMessage(asOther, other, ".say"), false)
                  })
