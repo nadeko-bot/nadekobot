@@ -93,8 +93,16 @@ public sealed class MusicService : IMusicService, IPlaceholderProvider
     private void RemoveMusicPlayer(ulong guildId)
     {
         _outputChannels.TryRemove(guildId, out _);
-        var removed = _players.TryRemove(guildId, out var mp);
-        CancelLeaveWaitInternal(guildId);
+
+        // One step for the timer of the wait, or both sides could dispose the same player.
+        bool removed;
+        IMusicPlayer? mp;
+        lock (_leaveLock)
+        {
+            removed = _players.TryRemove(guildId, out mp);
+            CancelLeaveWaitInternal(guildId);
+        }
+
         if (removed)
             DisposeMusicPlayer(mp!);
     }
