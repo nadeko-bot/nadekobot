@@ -208,7 +208,11 @@ public partial class Utility : NadekoModule
 
         var serverKey = new TypedKey<bool>($"say:files:{ctx.Guild.Id}");
         if (!await _cache.AddAsync(serverKey, true, _sayFilesHold, overwrite: false))
-            return strs.say_files_wait(_sayFilesCooldown.TotalSeconds);
+        {
+            // another member sends files now, which can take much longer than the cooldown
+            await _cache.RemoveAsync(memberKey);
+            return strs.say_files_busy;
+        }
 
         try
         {
