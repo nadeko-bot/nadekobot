@@ -69,5 +69,23 @@ public class PromptLibraryTests
 
         Assert.That(ok, Is.False);
         Assert.That(error, Does.Contain("limit"));
+
+        // an old config: the prompt moves, also when the owner only added a line to the first text of the bot
+        var config = Path.Combine(_tempDir, "ai-agent.yml");
+        var soul = Path.Combine(_tempDir, "SOUL.md");
+        const string old = "You are {botName}, a helpful Discord bot assistant.\nDISCORD FORMATTING:\nCOMMAND EXECUTION:\nSpeak like a pirate: \"arr\"";
+        File.WriteAllText(config, "version: 5\nsystemPrompt: |-\n  " + old.Replace("\n", "\n  ") + "\nenabled: true\n");
+
+        Assert.That(OldSystemPrompt.TryMove(config, soul), Is.True);
+        Assert.That(File.ReadAllText(soul), Is.EqualTo(old));
+        Assert.That(File.ReadAllText(soul + ".bak"), Is.EqualTo("You are Nadeko."));
+
+        // each shard does it, and the second one must not put the new text into the copy
+        Assert.That(OldSystemPrompt.TryMove(config, soul), Is.True);
+        Assert.That(File.ReadAllText(soul + ".bak"), Is.EqualTo("You are Nadeko."));
+
+        Assert.That(File.Exists(config + ".old"), Is.False);
+        Assert.That(OldSystemPrompt.TryMove(config, Path.Combine(config, "SOUL.md")), Is.False);
+        Assert.That(OldSystemPrompt.Read(File.ReadAllText(config + ".old")), Is.EqualTo(old));
     }
 }

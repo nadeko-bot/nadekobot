@@ -1,6 +1,8 @@
 using System.IO.Compression;
 using Microsoft.Data.Sqlite;
+using NadekoBot.Common.Yml;
 using NadekoBot.Modules.Utility.AiAgent;
+using NadekoBot.Modules.Utility.AiAgent.Prompts;
 using YamlDotNet.Core;
 
 namespace NadekoBot.Hosted;
@@ -202,7 +204,14 @@ public static class PendingRestore
         restored.ModelName = live.ModelName;
         restored.Models = live.Models;
         restored.ReasoningEffort = live.ReasoningEffort;
-        File.WriteAllText(stagedPath, new YamlSeria().Serialize(restored));
+
+        // The type does not have the prompt of an old config, and the next start still moves it to its own file.
+        var oldPrompt = OldSystemPrompt.Read(File.ReadAllText(stagedPath));
+        var text = new YamlSeria().Serialize(restored);
+        if (oldPrompt is not null)
+            text += Yaml.Serializer.Serialize(new Dictionary<string, string> { [OldSystemPrompt.KEY] = oldPrompt });
+
+        File.WriteAllText(stagedPath, text);
         return true;
     }
 

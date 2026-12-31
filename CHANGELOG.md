@@ -56,6 +56,9 @@
 
 ### Fixed
 
+- The bot moves a custom `systemPrompt` from an old `ai-agent.yml` to `SOUL.md`
+    - applies to updates from 7.1.26 or older
+    - the bot keeps your changed `SOUL.md` as `SOUL.md.bak`
 - `.xpratereset` resets the voice and image xp rates immediately
 - The `.xprate` image rate of a channel applies in its threads
 - `.scadd` / `.startcmdadd` and `.acadd` / `.autocmdadd` refuse commands that stop or restart the bot

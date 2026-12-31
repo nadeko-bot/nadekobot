@@ -1,4 +1,5 @@
 using NadekoBot.Common.Configs;
+using NadekoBot.Modules.Utility.AiAgent.Prompts;
 
 namespace NadekoBot.Modules.Utility.AiAgent;
 
@@ -6,6 +7,7 @@ public sealed class AiAgentConfigService : ConfigServiceBase<AiAgentConfig>
 {
     private const string FILE_PATH = "data/ai-agent.yml";
     private static readonly TypedKey<AiAgentConfig> _changeKey = new("config.aiagent.updated");
+    private static readonly string _soulPath = Path.Combine(PromptLibrary.DEFAULT_PROMPTS_DIR, PromptLibrary.SOUL_FILE);
 
     public override string Name => "aiagent";
 
@@ -121,8 +123,9 @@ public sealed class AiAgentConfigService : ConfigServiceBase<AiAgentConfig>
 
     private void Migrate()
     {
-        if (Data.Version < 7)
-            MigrateSystemPromptToFileInternal();
+        // The save below drops the old prompt, so it waits until the prompt is in its file.
+        if (Data.Version < 7 && !OldSystemPrompt.TryMove(FILE_PATH, _soulPath))
+            return;
 
         // Versions 2-6 and 8 only removed properties and 9 only added one, so only the version number changes.
         if (Data.Version < 9)
@@ -131,54 +134,6 @@ public sealed class AiAgentConfigService : ConfigServiceBase<AiAgentConfig>
             {
                 c.Version = 9;
             });
-        }
-    }
-
-    private void MigrateSystemPromptToFileInternal()
-    {
-        try
-        {
-            if (!File.Exists(FILE_PATH))
-                return;
-
-            var raw = File.ReadAllText(FILE_PATH);
-
-            // Read before the new schema drops it, so the changes of the operator move to SOUL.md.
-            const string key = "SystemPrompt:";
-            var idx = raw.IndexOf(key, StringComparison.Ordinal);
-            if (idx < 0)
-                return;
-
-            var deserializer = new YamlDotNet.Serialization.DeserializerBuilder()
-                .IgnoreUnmatchedProperties()
-                .Build();
-
-            var dict = deserializer.Deserialize<Dictionary<string, object>>(raw);
-            if (dict is null || !dict.TryGetValue("SystemPrompt", out var promptObj))
-                return;
-
-            var promptStr = promptObj?.ToString();
-            if (string.IsNullOrWhiteSpace(promptStr))
-                return;
-
-            if (promptStr.Contains("You are {botName}, a helpful Discord bot assistant", StringComparison.Ordinal)
-                && promptStr.Contains("DISCORD FORMATTING:", StringComparison.Ordinal)
-                && promptStr.Contains("COMMAND EXECUTION:", StringComparison.Ordinal))
-            {
-                return;
-            }
-
-            var soulPath = Path.Combine("data", "ai", "prompts", "SOUL.md");
-            var dir = Path.GetDirectoryName(soulPath);
-            if (dir is not null)
-                Directory.CreateDirectory(dir);
-
-            File.WriteAllText(soulPath, promptStr);
-            Log.Information("Migrated custom SystemPrompt to {Path}", soulPath);
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to migrate SystemPrompt to SOUL.md");
         }
     }
 }

@@ -5,7 +5,7 @@ namespace NadekoBot.Modules.Utility.AiAgent.Prompts;
 public sealed class PromptLibrary : INService, IReadyExecutor
 {
     public const string DEFAULT_PROMPTS_DIR = "data/ai/prompts";
-    private const string SOUL_FILE = "SOUL.md";
+    public const string SOUL_FILE = "SOUL.md";
     private const string OPERATOR_FILE = "OPERATOR.md";
     private const int MAX_SIZE = 20 * 1024;
 

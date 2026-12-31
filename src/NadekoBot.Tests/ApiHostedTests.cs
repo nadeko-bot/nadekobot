@@ -14,6 +14,7 @@ using NadekoBot.Common;
 using NadekoBot.Common.Yml;
 using NadekoBot.Hosted;
 using NadekoBot.Modules.Utility.AiAgent;
+using NadekoBot.Modules.Utility.AiAgent.Prompts;
 using NadekoBot.Tests.Waifu;
 using NUnit.Framework;
 
@@ -189,7 +190,7 @@ public sealed class ApiHostedTests
             File.WriteAllText(aiPath, broken ? "" : Yaml.Serializer.Serialize(
                 new AiAgentConfig { ApiUrl = "https://api.deepseek.com", ModelName = "deepseek-flash", MaxToolCalls = 3 }));
             var archived = brokenArchive ? "" : Yaml.Serializer.Serialize(
-                new AiAgentConfig { ApiUrl = "https://api.openai.com", ModelName = "old-model", MaxToolCalls = 7 });
+                new AiAgentConfig { ApiUrl = "https://api.openai.com", ModelName = "old-model", MaxToolCalls = 7 }) + "systemPrompt: |-\n  My: own\n  prompt\n";
             WriteArchive(paths, ("NadekoBot.db", SqliteBytes("new")), ("data/ai-agent.yml", Encoding.UTF8.GetBytes(archived)));
             File.WriteAllText(paths.RestoreMarker, RestoreMarker.Request(BACKUP_NAME).ToString());
 
@@ -197,6 +198,7 @@ public sealed class ApiHostedTests
 
             var restored = Yaml.Deserializer.Deserialize<AiAgentConfig>(File.ReadAllText(aiPath));
             Assert.That((restored.ApiUrl, restored.ModelName, restored.MaxToolCalls), Is.EqualTo((url, model, calls)));
+            Assert.That(OldSystemPrompt.Read(File.ReadAllText(aiPath)), Is.EqualTo(brokenArchive ? null : "My: own\nprompt"));
             Assert.That(CredsFile.Read(paths.Creds)?.AiApiKey, Is.EqualTo(broken ? "" : key));
         }
 
