@@ -1250,8 +1250,8 @@
 <h2 id="pick-an-ai-provider">Pick an AI provider<a class="headerlink" href="#pick-an-ai-provider" title="Permanent link">&para;</a></h2>
 <p>The agent needs an OpenAI-compatible chat API with tool calling (function calling). These providers work:</p>
 <ul>
+<li>OpenRouter, the default, which can send a request to other models if one fails</li>
 <li>OpenAI</li>
-<li>OpenRouter, which can send a request to other models if one fails</li>
 <li>A local server (vLLM, llama.cpp) with an OpenAI-compatible API and a model with tool calling</li>
 </ul>
 <p>A provider or model without tool calling returns an error for each request of the agent, and the agent does not answer.</p>
@@ -1263,7 +1263,7 @@
 <div class="highlight"><pre><span></span><code><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="c1"># Without /v1/chat/completions at the end</span>
 <span class="nt">apiUrl</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://openrouter.ai/api</span>
-<span class="nt">modelName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">openai/gpt-5.4</span>
+<span class="nt">modelName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deepseek/deepseek-v4.1-flash-1214</span>
 </code></pre></div>
 </li>
 <li>
@@ -1271,7 +1271,7 @@
 </li>
 </ol>
 <p>The bot needs the <strong>Message Content</strong> intent (see <a href="../../creds-guide/#turn-on-the-privileged-intents">Create a Discord bot</a>). Without it, only a mention at the start of a message and a reply to the agent with the ping on start the agent. The name trigger, sessions with the <strong>End session</strong> button and the channel memory then do not work.</p>
-<p>You can also change most settings in Discord with <code>.config aiagent &lt;setting&gt; &lt;value&gt;</code>. For example: <code>.config aiagent model openai/gpt-5.4</code>. Type <code>.config aiagent</code> to see all settings.</p>
+<p>You can also change most settings in Discord with <code>.config aiagent &lt;setting&gt; &lt;value&gt;</code>. For example: <code>.config aiagent model deepseek/deepseek-v4.1-flash-1214</code>. Type <code>.config aiagent</code> to see all settings.</p>
 <table>
 <thead>
 <tr>
@@ -1288,7 +1288,7 @@
 </tr>
 <tr>
 <td><code>model</code></td>
-<td><code>gpt-5.4</code></td>
+<td><code>deepseek/deepseek-v4.1-flash-1214</code></td>
 <td>The model name</td>
 </tr>
 <tr>
@@ -1393,7 +1393,7 @@
 <h2 id="prompt-cache">Prompt cache<a class="headerlink" href="#prompt-cache" title="Permanent link">&para;</a></h2>
 <p>Most providers keep the start of a recent request in a cache (prompt caching). A token which the provider reads from its cache costs less, and the answer comes faster. The agent puts the parts which change least at the start of each request:</p>
 <ol>
-<li>The tools and the prompts (<code>SOUL.md</code>, <code>OPERATOR.md</code>)</li>
+<li>The tools, the prompts (<code>SOUL.md</code>, <code>OPERATOR.md</code>) and the names of all commands</li>
 <li>The server and its <a href="../usage/#skills">skills</a></li>
 <li>The channels which the member can see</li>
 <li>The recent channel messages</li>
@@ -1409,7 +1409,6 @@
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>The agent does not answer.</strong> Make sure that <code>enabled</code> is <code>true</code>, <code>aiApiKey</code> is set and the user is allowed. Look for errors from the provider in the bot's log.</li>
-<li><strong>The log shows <code>AI embedding runtime (ONNX) failed to load</code>.</strong> The agent is off until the next start. On Windows, install the Microsoft Visual C++ Redistributable (x64).</li>
 <li><strong>The log shows <code>unknown parameter: tools</code>.</strong> The model does not support tool calling. Pick a different model.</li>
 <li><strong>A change in <code>SOUL.md</code> does not work.</strong> The log shows <code>PromptLibrary: loaded SOUL</code> after the bot loads the file. If you do not see it, save the file again or restart the bot.</li>
 </ul>
