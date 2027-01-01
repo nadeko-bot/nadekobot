@@ -75,6 +75,17 @@ public sealed class FluxerTranslatorTests
         new FluxerJson(ids).ToBot(named);
         Assert.That(ids.TextToFluxer((string)named["nick"]!), Is.EqualTo($"{LINKED_DISCORD}"));
 
+        // Discord.Net also reads numbers, names in capital letters and events without an op. No form of an id stays without the prefix.
+        var forged = $$"""{"id":{{SERVER}},"Guild_Id":"{{SERVER}}","user":{"ID":{{SERVER}},"id":"{{SERVER}}"},"attachments":[{"id":1}]}""";
+        var translated = JsonNode.Parse(forged)!;
+        new FluxerJson(ids).ToBot(translated);
+        Assert.That(FluxerJson.Write(translated), Does.StartWith($$"""{"id":"{{server}}","user":{"id":"{{server}}""").And.Contain("\"id\":1").And.Not.Contain($"{SERVER}"));
+
+        var events = new FluxerEvents(new FluxerJson(ids));
+        foreach (var start in new[] { "", "\"op\":10,\"OP\":0,", "\"op\":0," })
+            Assert.That(events.ToBot($$"""{{{start}}"t":"CHANNEL_DELETE","D":{{forged}}}""")[0], Does.Not.Contain($"{SERVER}"));
+        Assert.That(events.ToBot($$"""{"t":"CHANNEL_DELETE","d":{{forged}}}""")[0], Does.Contain($"{server}").And.Not.Contain($"{SERVER}"));
+
         Assert.That(FluxerLinks.GetAvatarUrl(LINKED_DISCORD, "0badcafe"), Does.StartWith($"https://media.test/avatars/{LINKED_FLUXER}/0badcafe.png"));
         Assert.That(FluxerLinks.GetAvatarUrl(LINKED_DISCORD, OLD_HASH), Is.Null);
         Assert.That(FluxerLinks.GetAvatarUrl(LINKED_DISCORD, null), Is.Null);
@@ -198,6 +209,8 @@ public sealed class FluxerTranslatorTests
         {
             var command = FluxerCommand.Start();
             await Send("PATCH", $"channels/{channel}", "{}");
+            command.End();
+            Assert.That(FluxerCommand.Current, Is.Null);
             return command.NeedsTwoFactor;
         }
 
@@ -327,13 +340,16 @@ public sealed class FluxerTranslatorTests
     // The deletes of a filter wait in a long line. A command waits for one of them at most, and its own line is short.
     private static async Task ExpectQueuesAsync(FluxerRestClient rest, FakeServer server, string path)
     {
+        // Another message in the same channel, so both have one limit.
+        var commandPath = $"{path[..path.LastIndexOf('/')]}/{FluxerIdMap.PREFIX + CHANNEL}";
+
         Task<RestResponse> Delete()
             => rest.SendAsync("DELETE", path, CancellationToken.None);
 
         async Task<RestResponse> DeleteInCommandAsync()
         {
             FluxerCommand.Start();
-            return await Delete();
+            return await rest.SendAsync("DELETE", commandPath, CancellationToken.None);
         }
 
         server.Answer = static _ => (204, "");
@@ -345,10 +361,9 @@ public sealed class FluxerTranslatorTests
         var commands = Enumerable.Range(0, 20).Select(_ => DeleteInCommandAsync()).ToArray();
         Assert.ThrowsAsync<HttpException>(DeleteInCommandAsync);
 
-        var doneBefore = commands[0].ContinueWith(_ => filter.Count(static x => x.IsCompleted), TaskContinuationOptions.ExecuteSynchronously);
         server.Gate.SetResult();
         await Task.WhenAll(filter.Concat(commands)).WaitAsync(TimeSpan.FromSeconds(20));
-        Assert.That(await doneBefore, Is.LessThanOrEqualTo(2));
+        Assert.That(server.Requests.FindIndex(static x => x.EndsWith($"/messages/{CHANNEL}", StringComparison.Ordinal)), Is.InRange(1, 2));
         Assert.That(server.Requests, Has.Count.EqualTo(520));
     }
 

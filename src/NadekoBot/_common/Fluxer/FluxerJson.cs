@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using System.Globalization;
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -11,6 +12,9 @@ public sealed class FluxerJson(FluxerIdMap ids)
 {
     // The flags of an application which may use all privileged intents. Fluxer has no intents.
     private const long ALL_INTENT_FLAGS = (1L << 13) | (1L << 15) | (1L << 19);
+
+    // The place of a file in a message is a number, and it is never as large as an id.
+    private const ulong FIRST_ID = 1UL << 22;
 
     private const int MAX_ROLE_POSITION = 250;
     private const int ROLE_AGES = int.MaxValue / (MAX_ROLE_POSITION + 1);
@@ -62,6 +66,7 @@ public sealed class FluxerJson(FluxerIdMap ids)
                     ToBot(item);
                 break;
             case JsonObject obj:
+                RemoveOtherNames(obj);
                 FixShape(obj);
                 foreach (var (key, value) in obj.ToArray())
                 {
@@ -81,13 +86,11 @@ public sealed class FluxerJson(FluxerIdMap ids)
                     }
                     else if (IsId(key))
                     {
-                        // Fluxer sends its ids as text. A number is something else, for example the place of an answer in a poll.
-                        if (!leaf.TryGetValue<string>(out _))
-                            continue;
-
-                        if (TryReadId(leaf, out var id))
+                        // Discord.Net reads a number as an id too, and without the prefix it would be an id of Discord.
+                        var isText = leaf.TryGetValue<string>(out _);
+                        if (TryReadId(leaf, out var id) && (isText || id >= FIRST_ID))
                             obj[key] = Text(ids.ToBot(id));
-                        else if (key == "target_id")
+                        else if (isText && key == "target_id")
                             obj.Remove(key);
                     }
                     else if ((_names.Contains(key) || _texts.Contains(key)) && leaf.TryGetValue<string>(out var text))
@@ -139,6 +142,16 @@ public sealed class FluxerJson(FluxerIdMap ids)
                 }
 
                 break;
+        }
+    }
+
+    /// <summary>Discord.Net reads a name in capital letters too, so such an id would pass without its prefix.</summary>
+    public static void RemoveOtherNames(JsonObject obj)
+    {
+        foreach (var (key, _) in obj.ToArray())
+        {
+            if (!Ascii.IsValid(key) || key.AsSpan().ContainsAnyInRange('A', 'Z'))
+                obj.Remove(key);
         }
     }
 

@@ -32,14 +32,13 @@ public static class FluxerClient
     /// <summary>For work that gets lost when it runs while Fluxer is offline.</summary>
     public static async Task WaitUntilOnlineAsync(this DiscordSocketClient client)
     {
-        if (client.ConnectionState == ConnectionState.Connected)
+        if (client.ConnectionState == ConnectionState.Connected && client.Guilds.All(static x => x.IsConnected))
             return;
 
-        do
+        while (client.ConnectionState != ConnectionState.Connected)
             await Task.Delay(OnlineCheckInterval);
-        while (client.ConnectionState != ConnectionState.Connected);
 
-        // The servers arrive after the connection.
+        // The servers arrive after the connection. One of them can stay away for long, so this does not wait for all.
         await Task.Delay(OnlineCheckInterval);
     }
 }

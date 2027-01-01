@@ -16,11 +16,18 @@ public sealed partial class CommandHandler
             return await ExecuteCommandAsync(context, input, argPos, services, multiMatchHandling);
 
         var command = FluxerCommand.Start();
-        var result = await ExecuteCommandAsync(context, input, argPos, services, multiMatchHandling);
-        if (command.NeedsTwoFactor)
-            await ReplyTwoFactorInternalAsync(context);
+        try
+        {
+            var result = await ExecuteCommandAsync(context, input, argPos, services, multiMatchHandling);
+            if (command.NeedsTwoFactor)
+                await ReplyTwoFactorInternalAsync(context);
 
-        return result;
+            return result;
+        }
+        finally
+        {
+            command.End();
+        }
     }
 
     private async Task ReplyTwoFactorInternalAsync(ICommandContext context)

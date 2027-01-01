@@ -49,7 +49,8 @@ public sealed class FluxerEvents(FluxerJson json, TimeProvider? timeProvider = n
         if (JsonNode.Parse(frame) is not JsonObject msg)
             return [];
 
-        var op = msg["op"]?.GetValue<int>() ?? -1;
+        // Discord.Net reads a message without this number as an event.
+        var op = msg["op"]?.GetValue<int>() ?? 0;
         if (op == 12)
         {
             Log.Warning("Fluxer reported a gateway error: {Code}", FluxerErrors.CodeOf(msg["d"]));
@@ -57,7 +58,10 @@ public sealed class FluxerEvents(FluxerJson json, TimeProvider? timeProvider = n
         }
 
         if (op != 0)
-            return [frame];
+        {
+            FluxerJson.RemoveOtherNames(msg);
+            return [FluxerJson.Write(msg)];
+        }
 
         var type = msg["t"]?.ToString() ?? string.Empty;
         var seq = msg["s"]?.DeepClone();
