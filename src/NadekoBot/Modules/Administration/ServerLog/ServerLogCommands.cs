@@ -165,6 +165,12 @@ public partial class Administration
         [OwnerOnly]
         public async Task Log(LogType type)
         {
+            if (type == LogType.UserPresence && !HasButtons && _service.GetLogChannelId(ctx.Guild.Id, type) is null)
+            {
+                await Response().Error(strs.log_presence_fluxer).SendAsync();
+                return;
+            }
+
             var val = _service.Log(ctx.Guild.Id, ctx.Channel.Id, type);
 
             if (val)

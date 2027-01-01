@@ -229,7 +229,8 @@ public sealed class MuteService : INService, IReadyExecutor, IMemberLinkExecutor
         if (type is MuteType.Voice or MuteType.All)
             anySucceeded |= await MuteVoiceInternalAsync(usr);
 
-        if (!anySucceeded && chatError is not null)
+        // On Fluxer the voice mute works outside of a voice channel too, so it does not tell that the mute is complete.
+        if (chatError is not null && (!anySucceeded || FluxerIdMap.IsFluxer(usr.GuildId)))
             chatError.Throw();
 
         UserMuted(usr, mod, type, reason);
@@ -285,7 +286,12 @@ public sealed class MuteService : INService, IReadyExecutor, IMemberLinkExecutor
     {
         var muteRole = await GetMuteRole(usr.Guild);
         if (muteRole is null)
+        {
+            if (FluxerIdMap.IsFluxer(usr.GuildId))
+                throw new InvalidOperationException("The server has no mute role, and the bot could not create one");
+
             return;
+        }
 
         if (!usr.RoleIds.Contains(muteRole.Id))
             await usr.AddRoleAsync(muteRole);

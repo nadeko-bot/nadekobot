@@ -105,6 +105,7 @@ public partial class Administration
                       ProfileStatus.Wait => strs.bot_profile_wait(change.Value),
                       ProfileStatus.MissingPerm => strs.bot_profile_no_nick_perm,
                       ProfileStatus.RateLimited when ctx.Guild is not null => strs.bot_profile_wait(BotProfileService.SERVER_COOLDOWN_SECONDS),
+                      _ when !HasButtons => strs.bot_profile_refused_fluxer,
                       _ => strs.bot_profile_refused
                   })
                   .SendAsync();

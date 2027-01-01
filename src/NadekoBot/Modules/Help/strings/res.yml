@@ -5,6 +5,7 @@ commandlist_regen: Commandlist regenerated.
 commands_instr: |-
   Type `{0}h CommandName` to see the help for that specified command. e.g. `{0}h {0}8ball`
 discord_only: "This command does not work on Fluxer."
+fluxer_two_factor: 'Fluxer refused this, because this server requires two-factor authentication for moderators. The owner of the bot must turn it on for the Fluxer account which owns the bot''s application.'
 guide: |-
   **List of commands**: <{0}>
   **Hosting guides and docs can be found here**: <{1}>

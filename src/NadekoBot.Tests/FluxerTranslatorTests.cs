@@ -8,6 +8,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
+using Discord.Net;
 using Discord.Net.Rest;
 using NadekoBot.Common.Fluxer;
 using NUnit.Framework;
@@ -158,8 +159,63 @@ public sealed class FluxerTranslatorTests
         Assert.That(server.Requests[1], Does.EndWith(" {}"));
         Assert.That(server.FileNames, Is.EqualTo(new[] { $"{SERVER}_xp.png", $"{SERVER}_xp.png" }));
 
+        // Fluxer reads the spoiler mark of a file from a flag.
+        server.Requests.Clear();
+        server.Answer = static _ => (200, "{}");
+        await Send("POST", $"channels/{channel}/messages", """{"attachments":[{"id":0,"filename":"SPOILER_a.png"},{"id":1,"filename":"b.png"}]}""");
+        ExpectRequests($$"""POST channels/{{CHANNEL}}/messages {"attachments":[{"id":"0","filename":"SPOILER_a.png","flags":8},{"id":"1","filename":"b.png"}]}""");
+
+        // Only a request which needs the banner reads the profile.
+        server.Answer = static path => path.EndsWith("/profile", StringComparison.Ordinal)
+            ? (200, """{"user":{"id":"5","username":"n"},"user_profile":{"banner":"0badcafe"}}""")
+            : (200, """{"id":"5","username":"n"}""");
+        var withBanner = await rest.SendAsync("GET", $"users/{message}", CancellationToken.None, reason: FluxerRestClient.WITH_BANNER);
+        Assert.That((string?)JsonNode.Parse(withBanner.Stream)!["banner"], Is.EqualTo("0badcafe"));
+        await rest.SendAsync("GET", $"users/{message}", CancellationToken.None);
+        ExpectRequests($"GET users/{MESSAGE}/profile", $"GET users/{MESSAGE}");
+
+        // Fluxer answers 200 when it drops the bio or the banner.
+        var savedBio = "null";
+        server.Answer = path => path.Contains("/profile", StringComparison.Ordinal)
+            ? (200, $$$"""{"guild_member_profile":{"bio":{{{savedBio}}}}}""")
+            : (200, """{"user":{"id":"5"},"banner":null}""");
+        async Task<HttpStatusCode> ChangeProfileAsync(string body)
+            => (await Send("PATCH", $"guilds/{guild}/members/@me", body)).StatusCode;
+
+        Assert.That(await ChangeProfileAsync("""{"bio":"a b"}"""), Is.EqualTo(HttpStatusCode.BadRequest));
+        Assert.That(await ChangeProfileAsync("""{"banner":"data:image/png;base64,AA=="}"""), Is.EqualTo(HttpStatusCode.BadRequest));
+        Assert.That(await ChangeProfileAsync("""{"bio":null,"banner":null,"nick":"n"}"""), Is.EqualTo(HttpStatusCode.OK));
+        savedBio = "\"a  b\"";
+        Assert.That(await ChangeProfileAsync("""{"bio":"a b "}"""), Is.EqualTo(HttpStatusCode.OK));
+        savedBio = "\"old\"";
+        Assert.That(await ChangeProfileAsync("""{"bio":"a b"}"""), Is.EqualTo(HttpStatusCode.BadRequest));
+
         server.Answer = _ => (400, """{"code":"TWO_FACTOR_REQUIRED","message":"x"}""");
         Assert.That((await Send("PATCH", $"channels/{channel}", "{}")).StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
+
+        async Task<bool> NeedsTwoFactorAsync()
+        {
+            var command = FluxerCommand.Start();
+            await Send("PATCH", $"channels/{channel}", "{}");
+            return command.NeedsTwoFactor;
+        }
+
+        Assert.That(await NeedsTwoFactorAsync(), Is.True);
+        Assert.That(FluxerCommand.Current, Is.Null);
+
+        await ExpectQueuesAsync(rest, server, $"channels/{channel}/messages/{message}");
+
+        // A bucket goes only when nobody uses it and its pause is over, and then nobody can enter it.
+        var bucket = new FluxerRestClient.Bucket { FreeAt = 10 };
+        Assert.That(bucket.TryEnter(isCommand: false, 1), Is.True);
+        Assert.That(bucket.TryEnter(isCommand: false, 1), Is.False);
+        Assert.That(bucket.TryEnter(isCommand: true, 1), Is.True);
+        bucket.Leave(isCommand: true);
+        Assert.That(bucket.TryRetire(20), Is.False);
+        bucket.Leave(isCommand: false);
+        Assert.That(bucket.TryRetire(5), Is.False);
+        Assert.That(bucket.TryRetire(20), Is.True);
+        Assert.That(bucket.TryEnter(isCommand: false, 1), Is.Null);
 
         var events = new FluxerEvents(json);
 
@@ -213,6 +269,34 @@ public sealed class FluxerTranslatorTests
         Assert.That((bool?)msg["mention_everyone"], Is.True);
     }
 
+    // The deletes of a filter wait in a long line. A command waits for one of them at most, and its own line is short.
+    private static async Task ExpectQueuesAsync(FluxerRestClient rest, FakeServer server, string path)
+    {
+        Task<RestResponse> Delete()
+            => rest.SendAsync("DELETE", path, CancellationToken.None);
+
+        async Task<RestResponse> DeleteInCommandAsync()
+        {
+            FluxerCommand.Start();
+            return await Delete();
+        }
+
+        server.Answer = static _ => (204, "");
+        server.Requests.Clear();
+        server.Gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        var filter = Enumerable.Range(0, 500).Select(_ => Delete()).ToArray();
+        Assert.ThrowsAsync<HttpException>(Delete);
+
+        var commands = Enumerable.Range(0, 20).Select(_ => DeleteInCommandAsync()).ToArray();
+        Assert.ThrowsAsync<HttpException>(DeleteInCommandAsync);
+
+        var doneBefore = commands[0].ContinueWith(_ => filter.Count(static x => x.IsCompleted), TaskContinuationOptions.ExecuteSynchronously);
+        server.Gate.SetResult();
+        await Task.WhenAll(filter.Concat(commands)).WaitAsync(TimeSpan.FromSeconds(20));
+        Assert.That(await doneBefore, Is.LessThanOrEqualTo(2));
+        Assert.That(server.Requests, Has.Count.EqualTo(520));
+    }
+
     // Discord.Net keeps the type of a file part to itself.
     private static object CreateFilePart(string name)
         => Activator.CreateInstance(typeof(DefaultRestClientProvider).Assembly.GetType("Discord.Net.Rest.MultipartFile", true)!,
@@ -225,6 +309,7 @@ public sealed class FluxerTranslatorTests
         public List<string> FileNames { get; } = [];
         public List<string> Requests { get; } = [];
         public Func<string, (int Status, string Body)> Answer { get; set; } = static _ => (200, "{}");
+        public TaskCompletionSource? Gate { get; set; }
 
         public void SetHeader(string key, string value) { }
         public void SetCancelToken(CancellationToken cancelToken) { }
@@ -246,11 +331,14 @@ public sealed class FluxerTranslatorTests
             return Respond($"{method} {endpoint} {multipartParams["payload_json"]}", endpoint);
         }
 
-        private Task<RestResponse> Respond(string request, string endpoint)
+        private async Task<RestResponse> Respond(string request, string endpoint)
         {
             Requests.Add(request);
+            if (Gate is { } gate)
+                await gate.Task;
+
             var (status, body) = Answer(endpoint);
-            return Task.FromResult(new RestResponse((HttpStatusCode)status, [], new MemoryStream(Encoding.UTF8.GetBytes(body))));
+            return new((HttpStatusCode)status, [], new MemoryStream(Encoding.UTF8.GetBytes(body)));
         }
     }
 }

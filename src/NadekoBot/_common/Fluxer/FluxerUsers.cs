@@ -5,6 +5,8 @@ public static class FluxerUsers
     /// <summary>Fluxer sends some members with only an id. The rest of the bot expects a name.</summary>
     public const string UNKNOWN_NAME = "unknown-user";
 
+    private const int AUDIT_LOG_ENTRIES = 50;
+
     /// <summary>Asks Fluxer for the name of a member who left before the bot saw the name.</summary>
     public static async Task<IUser> WithNameAsync(this IUser user, DiscordSocketClient client)
     {
@@ -15,7 +17,7 @@ public static class FluxerUsers
         {
             return (IUser?)await client.Rest.GetUserAsync(user.Id) ?? user;
         }
-        catch (Exception ex) when (ex is HttpException or TimeoutException)
+        catch (Exception ex) when (ex is HttpException or HttpRequestException or TimeoutException)
         {
             Log.Debug("Could not get the name of the Fluxer user {UserId}: {Error}", user.Id, ex.Message);
             return user;
@@ -38,6 +40,30 @@ public static class FluxerUsers
         catch (Exception ex) when (ex is HttpException or HttpRequestException or TimeoutException)
         {
             Log.Warning("Could not get the Fluxer user {UserId}: {Error}", id, ex.Message);
+            return null;
+        }
+    }
+
+    public static async Task<string?> GetBannerUrlAsync(this DiscordSocketClient client, ulong id)
+    {
+        var options = client.IsFluxer() ? new RequestOptions { AuditLogReason = FluxerRestClient.WITH_BANNER } : null;
+        return (await client.Rest.GetUserAsync(id, options))?.GetBannerUrl();
+    }
+
+    /// <summary>The event of an audit log entry names only a member of the cache. Returns null on Discord.</summary>
+    public static async Task<ulong?> GetMissingFluxerModeratorAsync(this SocketGuild guild, ulong entryId, ActionType action)
+    {
+        if (!FluxerIdMap.IsFluxer(guild.Id))
+            return null;
+
+        try
+        {
+            var entries = await guild.GetAuditLogsAsync(AUDIT_LOG_ENTRIES, actionType: action).FlattenAsync();
+            return entries.FirstOrDefault(x => x.Id == entryId)?.User?.Id;
+        }
+        catch (Exception ex) when (ex is HttpException or HttpRequestException or TimeoutException)
+        {
+            Log.Warning("Could not read the audit log of the Fluxer server {GuildId}: {Error}", guild.Id, ex.Message);
             return null;
         }
     }

@@ -15,6 +15,11 @@ public sealed partial class FluxerRestClient
     private const string EMPTY_BODY = "{}";
     private const string EMOJI_STYLE = "%EF%B8%8F";
     private const int MAX_STICKER_TAGS = 10;
+    private const string SPOILER_NAME = "SPOILER_";
+    private const int SPOILER_FLAG = 1 << 3;
+
+    /// <summary>As the reason of a request for one user, this also asks for the banner. Fluxer never gets this text.</summary>
+    public const string WITH_BANNER = "nadeko:with-banner";
 
     // Fluxer has no request for one role.
     private async Task<RestResponse> GetRoleAsync(string guildId, string roleId, CancellationToken cancel)
@@ -31,6 +36,50 @@ public sealed partial class FluxerRestClient
                 Body(new JsonObject { ["code"] = (int)DiscordErrorCode.UnknownRole, ["message"] = "Unknown role" }))
             : new(HttpStatusCode.OK, list.Headers, Body(role));
     }
+
+    // Fluxer has the banner only in the profile.
+    private async Task<RestResponse> GetUserWithBannerAsync(string path, CancellationToken cancel)
+    {
+        var found = await SendAsync("GET", $"{path}/profile", cancel);
+        if (found.StatusCode != HttpStatusCode.OK || JsonNode.Parse(found.Stream) is not { } profile || profile["user"] is not JsonObject user)
+            return found;
+
+        user["banner"] = profile["user_profile"]?["banner"]?.DeepClone();
+        return new(HttpStatusCode.OK, found.Headers, Body(user));
+    }
+
+    // Fluxer drops the bio and the banner without an error when the bot may not have its own ones in a server.
+    private async Task<RestResponse> CheckOwnProfileAsync(string guildId, string body, RestResponse response, CancellationToken cancel)
+    {
+        var change = JsonNode.Parse(body);
+        var member = JsonNode.Parse(response.Stream);
+        response.Stream.Position = 0;
+
+        var isDropped = HasText(change?["banner"]) && !HasText(member?["banner"]);
+        if (!isDropped && HasText(change?["bio"]) && FluxerJson.TryReadId(member?["user"]?["id"], out var ownId))
+        {
+            // The answer to a change has no bio.
+            var found = await SendAsync("GET", $"users/{ownId}/profile?guild_id={guildId}", cancel);
+            isDropped = found.StatusCode == HttpStatusCode.OK
+                        && !IsSameText(change?["bio"], JsonNode.Parse(found.Stream)?["guild_member_profile"]?["bio"]);
+        }
+
+        return isDropped
+            ? new(HttpStatusCode.BadRequest,
+                response.Headers,
+                Body(new JsonObject { ["code"] = 0, ["message"] = "Fluxer ignored the bio or the banner" }))
+            : response;
+    }
+
+    // Fluxer can change the spaces and the special characters of a text.
+    private static bool IsSameText(JsonNode? wanted, JsonNode? saved)
+        => HasText(saved) && string.Equals(LettersOf(wanted), LettersOf(saved), StringComparison.Ordinal);
+
+    private static string LettersOf(JsonNode? text)
+        => string.Concat((text?.ToString() ?? string.Empty).Normalize(NormalizationForm.FormKC).Where(char.IsLetterOrDigit));
+
+    private static bool HasText(JsonNode? node)
+        => node is JsonValue value && value.TryGetValue<string>(out var text) && text.Length > 0;
 
     private async Task<RestResponse> SearchMembersAsync(string guildId, string query, CancellationToken cancel)
     {
@@ -130,6 +179,22 @@ public sealed partial class FluxerRestClient
             : Activator.CreateInstance(type, FileOf(part), translated, type.GetProperty("ContentType")?.GetValue(part))!;
     }
 
+    // Discord reads the spoiler mark from the name of the file. Fluxer has a flag for it.
+    private static void FixSpoilers(JsonObject msg)
+    {
+        if (msg["attachments"] is not JsonArray files)
+            return;
+
+        foreach (var item in files)
+        {
+            if (item is not JsonObject file || file["filename"]?.ToString().StartsWith(SPOILER_NAME, StringComparison.Ordinal) != true)
+                continue;
+
+            var flags = file["flags"] is JsonValue value && value.TryGetValue(out int number) ? number : 0;
+            file["flags"] = flags | SPOILER_FLAG;
+        }
+    }
+
     private static void FixChange(string path, JsonObject change)
     {
         if (OneGuildRegex().IsMatch(path))
@@ -164,6 +229,15 @@ public sealed partial class FluxerRestClient
 
     [GeneratedRegex("^guilds/[0-9]+/bans/[0-9]+$", RegexOptions.CultureInvariant)]
     private static partial Regex BanRegex();
+
+    [GeneratedRegex("^guilds/[0-9]+/members/[0-9]+/roles/[0-9]+$", RegexOptions.CultureInvariant)]
+    private static partial Regex MemberRoleRegex();
+
+    [GeneratedRegex("^guilds/([0-9]+)/members/@me$", RegexOptions.CultureInvariant)]
+    private static partial Regex OwnMemberRegex();
+
+    [GeneratedRegex("^users/[0-9]+$", RegexOptions.CultureInvariant)]
+    private static partial Regex OneUserRegex();
 
     [GeneratedRegex("^guilds/[0-9]+$", RegexOptions.CultureInvariant)]
     private static partial Regex OneGuildRegex();

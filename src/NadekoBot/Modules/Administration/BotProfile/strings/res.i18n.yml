@@ -11,6 +11,7 @@ ar:
   bot_profile_no_name: 'اكتب الاسم الجديد بعد الأمر.'
   bot_profile_no_nick_perm: يحتاج البوت إلى صلاحية تغيير اللقب.
   bot_profile_refused: رفض Discord التغيير. انتظر قليلا، أو جرّب صورة أو نصا آخر.
+  bot_profile_refused_fluxer: لم يقبل Fluxer التغيير. لا يمكن أن يكون للبوت نبذة وبانر خاصان به في الخادم إلا إذا كان موقع Fluxer هذا يسمح بذلك. في غير ذلك، انتظر قليلًا أو جرّب صورة أو نصًا آخر.
   bot_profile_too_long: 'يمكن أن يحتوي النص على {0} حرفا على الأكثر.'
   bot_profile_wait: 'يمكنك تغيير ملف البوت في هذا الخادم مرة أخرى بعد {0} ثانية.'
   set_avatar: تم تعيين صورة رمزية جديدة!
@@ -29,6 +30,7 @@ de-DE:
   bot_profile_no_name: 'Schreib den neuen Namen hinter den Befehl.'
   bot_profile_no_nick_perm: Der Bot braucht die Berechtigung Nickname ändern.
   bot_profile_refused: Discord hat die Änderung abgelehnt. Warte eine Weile oder versuch ein anderes Bild oder einen anderen Text.
+  bot_profile_refused_fluxer: Fluxer hat die Änderung nicht übernommen. Ein Bot kann in einem Server nur dann eine eigene Bio und ein eigenes Banner haben, wenn diese Fluxer-Seite es erlaubt. Warte sonst eine Weile oder probier ein anderes Bild oder einen anderen Text.
   bot_profile_too_long: 'Der Text darf höchstens {0} Zeichen haben.'
   bot_profile_wait: 'Du kannst das Profil des Bots auf diesem Server in {0} Sekunden wieder ändern.'
   set_avatar: Neuer Avatar festgelegt!
@@ -47,6 +49,7 @@ es-ES:
   bot_profile_no_name: 'Escribe el nuevo nombre después del comando.'
   bot_profile_no_nick_perm: El bot necesita el permiso Cambiar apodo.
   bot_profile_refused: Discord rechazó el cambio. Espera un poco o prueba con otra imagen u otro texto.
+  bot_profile_refused_fluxer: Fluxer no aceptó el cambio. Un bot solo puede tener su propia biografía y su propio banner en un servidor si este sitio de Fluxer lo permite. Si lo permite, espera un rato o prueba con otra imagen u otro texto.
   bot_profile_too_long: 'El texto puede tener como máximo {0} caracteres.'
   bot_profile_wait: 'Podrás volver a cambiar el perfil del bot en este servidor en {0} segundos.'
   set_avatar: ¡Nuevo avatar establecido!
@@ -65,6 +68,7 @@ fr-FR:
   bot_profile_no_name: 'Écris le nouveau nom après la commande.'
   bot_profile_no_nick_perm: Le bot a besoin de la permission Changer le pseudo.
   bot_profile_refused: Discord a refusé le changement. Attends un peu, ou essaie une autre image ou un autre texte.
+  bot_profile_refused_fluxer: 'Fluxer n''a pas pris en compte le changement. Un bot ne peut avoir sa propre bio et sa propre bannière sur un serveur que si ce site Fluxer le permet. Sinon, attends un peu ou essaie une autre image ou un autre texte.'
   bot_profile_too_long: 'Le texte peut contenir au maximum {0} caractères.'
   bot_profile_wait: 'Tu pourras de nouveau modifier le profil du bot sur ce serveur dans {0} secondes.'
   set_avatar: Nouvel avatar défini!
@@ -83,6 +87,7 @@ id-ID:
   bot_profile_no_name: 'Tulis nama baru setelah perintahnya.'
   bot_profile_no_nick_perm: Bot butuh izin Ubah Nama Panggilan.
   bot_profile_refused: Discord menolak perubahan ini. Tunggu sebentar, atau coba gambar atau teks lain.
+  bot_profile_refused_fluxer: Fluxer tidak menerima perubahan ini. Bot hanya bisa punya bio dan banner sendiri di sebuah server kalau situs Fluxer ini mengizinkannya. Kalau diizinkan, tunggu sebentar atau coba gambar atau teks lain.
   bot_profile_too_long: 'Teks maksimal {0} karakter.'
   bot_profile_wait: 'Kamu bisa mengubah profil bot di server ini lagi dalam {0} detik.'
   set_avatar: Avatar baru disetel!
@@ -101,6 +106,7 @@ ja-JP:
   bot_profile_no_name: 'コマンドの後に新しい名前を書いてください。'
   bot_profile_no_nick_perm: ボットには「ニックネームの変更」権限が必要です。
   bot_profile_refused: Discord に変更を拒否されました。少し待つか、別の画像やテキストを試してください。
+  bot_profile_refused_fluxer: Fluxerが変更を受け付けませんでした。このFluxerサイトが許可している場合だけ、Botはサーバーごとの自己紹介とバナーを持てます。許可されている場合は、しばらく待つか、別の画像や文章をお試しください。
   bot_profile_too_long: 'テキストは最大 {0} 文字までです。'
   bot_profile_wait: 'このサーバーでのボットのプロフィールは {0} 秒後にまた変更できます。'
   set_avatar: 新しいアバターが設定されました！
@@ -119,6 +125,7 @@ ko-KR:
   bot_profile_no_name: '명령어 뒤에 새 이름을 적어 주세요.'
   bot_profile_no_nick_perm: 봇에게 별명 변경 권한이 필요해요.
   bot_profile_refused: Discord가 변경을 거부했어요. 잠시 기다리거나 다른 이미지나 텍스트로 시도해 주세요.
+  bot_profile_refused_fluxer: Fluxer가 변경을 받아들이지 않았어요. 이 Fluxer 사이트에서 허용할 때만 봇이 서버별 소개와 배너를 가질 수 있어요. 허용된 경우라면 잠시 기다리거나 다른 이미지나 글로 시도해 주세요.
   bot_profile_too_long: '텍스트는 최대 {0}자까지 쓸 수 있어요.'
   bot_profile_wait: '{0}초 후에 이 서버에서 봇의 프로필을 다시 바꿀 수 있어요.'
   set_avatar: 새 아바타가 설정되었어요!
@@ -137,6 +144,7 @@ pl-PL:
   bot_profile_no_name: 'Wpisz nową nazwę po komendzie.'
   bot_profile_no_nick_perm: Bot potrzebuje uprawnienia Zmień pseudonim.
   bot_profile_refused: Discord odrzucił zmianę. Poczekaj chwilę albo spróbuj innego obrazu lub tekstu.
+  bot_profile_refused_fluxer: Fluxer nie przyjął zmiany. Bot może mieć własne bio i baner na serwerze tylko wtedy, gdy ta strona Fluxera na to pozwala. Jeśli pozwala, poczekaj chwilę albo spróbuj innego obrazu lub tekstu.
   bot_profile_too_long: 'Tekst może mieć maksymalnie {0} znaków.'
   bot_profile_wait: 'Profil bota na tym serwerze możesz znowu zmienić za {0} s.'
   set_avatar: Nowy avatar ustawiony!
@@ -155,6 +163,7 @@ pt-BR:
   bot_profile_no_name: 'Escreva o novo nome depois do comando.'
   bot_profile_no_nick_perm: O bot precisa da permissão Alterar apelido.
   bot_profile_refused: O Discord recusou a alteração. Espere um pouco ou tente outra imagem ou texto.
+  bot_profile_refused_fluxer: O Fluxer não aceitou a mudança. Um bot só pode ter bio e banner próprios em um servidor se este site do Fluxer permitir. Se permitir, espere um pouco ou tente outra imagem ou outro texto.
   bot_profile_too_long: 'O texto pode ter no máximo {0} caracteres.'
   bot_profile_wait: 'Você pode alterar o perfil do bot neste servidor de novo em {0} segundos.'
   set_avatar: Nova foto selecionada!
@@ -173,6 +182,7 @@ ru-RU:
   bot_profile_no_name: 'Напиши новое имя после команды.'
   bot_profile_no_nick_perm: Боту нужно право «Изменить никнейм».
   bot_profile_refused: Discord отклонил изменение. Подожди немного или попробуй другую картинку или текст.
+  bot_profile_refused_fluxer: Fluxer не принял изменение. У бота может быть своё описание и свой баннер на сервере, только если этот сайт Fluxer это разрешает. Если разрешает, подожди немного или попробуй другую картинку или текст.
   bot_profile_too_long: 'Текст может содержать не больше {0} символов.'
   bot_profile_wait: 'Снова изменить профиль бота на этом сервере можно через {0} сек.'
   set_avatar: Новый аватар установлен!
@@ -191,6 +201,7 @@ sr-Cyrl-RS:
   bot_profile_no_name: 'Напиши ново име после команде.'
   bot_profile_no_nick_perm: Боту је потребна дозвола Промени надимак.
   bot_profile_refused: Discord је одбио промену. Сачекај мало или пробај другу слику или текст.
+  bot_profile_refused_fluxer: Fluxer није прихватио промену. Бот може да има свој опис и свој банер на серверу само ако овај Fluxer сајт то дозвољава. Ако дозвољава, сачекај мало или пробај другу слику или текст.
   bot_profile_too_long: 'Текст може имати највише {0} карактера.'
   bot_profile_wait: 'Профил бота на овом серверу можеш поново да промениш за {0} с.'
   set_avatar: Нови аватар постављен!
@@ -209,6 +220,7 @@ tr-TR:
   bot_profile_no_name: 'Yeni adı komuttan sonra yaz.'
   bot_profile_no_nick_perm: Botun Kullanıcı Adını Değiştir iznine ihtiyacı var.
   bot_profile_refused: Discord değişikliği reddetti. Biraz bekle ya da başka bir görsel veya metin dene.
+  bot_profile_refused_fluxer: Fluxer değişikliği kabul etmedi. Bir bot, bir sunucuda ancak bu Fluxer sitesi izin veriyorsa kendi biyografisine ve bannerına sahip olabilir. İzin veriyorsa biraz bekle ya da başka bir görsel veya metin dene.
   bot_profile_too_long: 'Metin en fazla {0} karakter olabilir.'
   bot_profile_wait: 'Botun bu sunucudaki profilini {0} saniye sonra yeniden değiştirebilirsin.'
   set_avatar: Yeni avatar ayarlandı!
@@ -227,6 +239,7 @@ ts-TS:
   bot_profile_no_name: 'Write the new name after the command.'
   bot_profile_no_nick_perm: I need the Change Nickname permission.
   bot_profile_refused: Discord refused the change. Wait a while, or try a different image or text.
+  bot_profile_refused_fluxer: 'Fluxer didn''t take the change. I can have my own bio and banner in a server only if this Fluxer site allows it. Otherwise, wait a while or try a different image or text.'
   bot_profile_too_long: 'The text can have at most {0} characters. Keep it short.'
   bot_profile_wait: 'S-slow down! You can change my profile in this server again in {0} seconds.'
   set_avatar: New avatar set!
@@ -245,6 +258,7 @@ uk-UA:
   bot_profile_no_name: 'Напиши нове ім''я після команди.'
   bot_profile_no_nick_perm: Боту потрібен дозвіл «Змінювати нікнейм».
   bot_profile_refused: Discord відхилив зміну. Зачекай трохи або спробуй інше зображення чи текст.
+  bot_profile_refused_fluxer: Fluxer не прийняв зміну. Бот може мати власний опис і банер на сервері, лише якщо цей сайт Fluxer це дозволяє. Якщо дозволяє, зачекай трохи або спробуй інше зображення чи текст.
   bot_profile_too_long: 'Текст може містити не більше {0} символів.'
   bot_profile_wait: 'Знову змінити профіль бота на цьому сервері можна через {0} с.'
   set_avatar: Новий аватар встановлено!
@@ -263,6 +277,7 @@ vi-VN:
   bot_profile_no_name: 'Hãy viết tên mới sau lệnh.'
   bot_profile_no_nick_perm: Bot cần quyền Đổi biệt danh.
   bot_profile_refused: Discord đã từ chối thay đổi. Hãy đợi một lúc, hoặc thử ảnh hay nội dung khác.
+  bot_profile_refused_fluxer: Fluxer không nhận thay đổi này. Bot chỉ có thể có phần giới thiệu và banner riêng trong một server nếu trang Fluxer này cho phép. Nếu được phép, hãy đợi một lúc hoặc thử ảnh hay nội dung khác.
   bot_profile_too_long: 'Nội dung chỉ được tối đa {0} ký tự.'
   bot_profile_wait: 'Bạn có thể đổi hồ sơ của bot trong server này lại sau {0} giây.'
   set_avatar: Đã thiết lập ảnh đại diện mới!
@@ -281,6 +296,7 @@ zh-CN:
   bot_profile_no_name: '请在命令后面写上新名称。'
   bot_profile_no_nick_perm: 机器人需要「更改昵称」权限。
   bot_profile_refused: Discord 拒绝了这次更改。请稍等一会儿，或者换一张图片或文字再试。
+  bot_profile_refused_fluxer: Fluxer 没有接受这项修改。只有当此 Fluxer 站点允许时，机器人才能在服务器中拥有自己的简介和横幅。如果允许，请稍等片刻，或换一张图片或一段文字再试。
   bot_profile_too_long: '文字最多只能有 {0} 个字符。'
   bot_profile_wait: '{0} 秒后才能再次更改机器人在这个服务器中的资料。'
   set_avatar: 已设置新头像！

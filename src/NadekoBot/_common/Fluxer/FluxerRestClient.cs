@@ -11,15 +11,22 @@ namespace NadekoBot.Common.Fluxer;
 /// <summary>Sends the requests of Discord.Net to a Fluxer server, and keeps to the limits of that server.</summary>
 public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids, FluxerJson json) : IRestClient
 {
-    private const int MAX_WAITING = 20;
-    private static readonly TimeSpan _maxWait = TimeSpan.FromSeconds(10);
+    private const long CLEANUP_INTERVAL_MS = 60_000;
+
+    private static readonly Queue _queue = new(20, TimeSpan.FromSeconds(10));
 
     // The bot bans a list of members in one step, and a refused ban is a member who stays.
-    private const int MAX_WAITING_BANS = 5_000;
-    private static readonly TimeSpan _maxBanWait = TimeSpan.FromHours(1);
+    private static readonly Queue _banQueue = new(5_000, TimeSpan.FromHours(1));
+
+    // In a wave of spam, the filters delete more messages than Fluxer takes at once.
+    private static readonly Queue _deleteQueue = new(500, TimeSpan.FromSeconds(60));
+
+    // When many members join at once, each one waits for the sticky roles and the automatic roles.
+    private static readonly Queue _roleQueue = new(2_000, TimeSpan.FromMinutes(5));
 
     private readonly ConcurrentDictionary<string, Bucket> _buckets = new(StringComparer.Ordinal);
     private long _globalFreeAt;
+    private long _nextCleanupAt;
 
     public void SetHeader(string key, string value)
         => inner.SetHeader(key, value);
@@ -39,6 +46,9 @@ public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids,
 
         if (method == "GET" && MemberSearchRegex().Match(path) is { Success: true } search)
             return SearchMembersAsync(search.Groups[1].Value, search.Groups[2].Value, cancelToken);
+
+        if (method == "GET" && reason == WITH_BANNER && OneUserRegex().IsMatch(path))
+            return GetUserWithBannerAsync(path, cancelToken);
 
         return SendReactionAsync(path,
             x => LimitAsync(method, x, headerOnly, cancelToken, true,
@@ -60,6 +70,9 @@ public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids,
 
         if (method == "POST" && response.StatusCode == HttpStatusCode.OK && NewRoleRegex().IsMatch(path))
             return await FinishRoleAsync(path, text, response, cancelToken, reason);
+
+        if (method == "PATCH" && response.StatusCode == HttpStatusCode.OK && OwnMemberRegex().Match(path) is { Success: true } own)
+            return await CheckOwnProfileAsync(own.Groups[1].Value, text, response, cancelToken);
 
         // Fluxer always refuses a reply to a deleted message. The bot asks for a normal message then.
         if (response.StatusCode != HttpStatusCode.NotFound || withoutReply is null || !IsUnknownMessage(response))
@@ -148,6 +161,7 @@ public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids,
             return (FluxerJson.Write(node), null);
 
         FixMentions(msg);
+        FixSpoilers(msg);
         msg.Remove("components");
         if (method == "PATCH")
             FixChange(path, msg);
@@ -216,60 +230,128 @@ public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids,
     private async Task<RestResponse> LimitAsync(string method, string path, bool headerOnly, CancellationToken cancel, bool canResend,
         Func<Task<RestResponse>> send)
     {
-        var isBan = method == "PUT" && BanRegex().IsMatch(path);
-        var maxWait = isBan ? _maxBanWait : _maxWait;
-        var bucket = _buckets.GetOrAdd(BucketKey(method, path), static _ => new());
-        if (Interlocked.Increment(ref bucket.Waiting) > (isBan ? MAX_WAITING_BANS : MAX_WAITING))
-        {
-            Interlocked.Decrement(ref bucket.Waiting);
-            throw LimitReached();
-        }
+        RemoveIdleBuckets();
 
+        var isCommand = FluxerCommand.Current is not null;
+        var queue = QueueOf(method, path, isCommand);
+        var bucket = EnterBucket(BucketKey(method, path), isCommand, queue.Places);
         try
         {
-            var giveUpAt = Environment.TickCount64 + (long)maxWait.TotalMilliseconds;
-            if (!await bucket.Turn.WaitAsync(maxWait, cancel))
+            var giveUpAt = Environment.TickCount64 + (long)queue.MaxWait.TotalMilliseconds;
+            if (isCommand)
+                return await SendInTurnAsync();
+
+            if (!await bucket.BackgroundTurn.WaitAsync(queue.MaxWait, cancel))
                 throw LimitReached();
 
             try
             {
-                while (true)
-                {
-                    var freeAt = Math.Max(bucket.FreeAt, Volatile.Read(ref _globalFreeAt));
-                    if (freeAt > giveUpAt)
-                        throw LimitReached();
-
-                    var wait = freeAt - Environment.TickCount64;
-                    if (wait > 0)
-                        await Task.Delay((int)wait, cancel);
-
-                    var response = await send();
-                    var limit = Limit.Read(response.Headers);
-                    if (response.StatusCode != HttpStatusCode.TooManyRequests)
-                    {
-                        bucket.FreeAt = Environment.TickCount64 + limit.NextSlotMs;
-                        return Translate(method, path, response, headerOnly);
-                    }
-
-                    Log.Warning("Fluxer rate limit: {Method} {Route}", method, RouteOf(path));
-                    var pause = Environment.TickCount64 + RetryAfterMs(response, limit);
-                    if (limit.IsGlobal)
-                        Volatile.Write(ref _globalFreeAt, (long)pause);
-                    else
-                        bucket.FreeAt = pause;
-
-                    if (!canResend)
-                        throw LimitReached();
-                }
+                return await SendInTurnAsync();
             }
             finally
             {
-                bucket.Turn.Release();
+                bucket.BackgroundTurn.Release();
+            }
+
+            async Task<RestResponse> SendInTurnAsync()
+            {
+                var timeLeft = Math.Max(0, giveUpAt - Environment.TickCount64);
+                if (!await bucket.Turn.WaitAsync(TimeSpan.FromMilliseconds(timeLeft), cancel))
+                    throw LimitReached();
+
+                try
+                {
+                    return await SendWithinLimitAsync(method, path, headerOnly, cancel, canResend, send, bucket, giveUpAt);
+                }
+                finally
+                {
+                    bucket.Turn.Release();
+                }
             }
         }
         finally
         {
-            Interlocked.Decrement(ref bucket.Waiting);
+            bucket.Leave(isCommand);
+        }
+    }
+
+    private async Task<RestResponse> SendWithinLimitAsync(string method, string path, bool headerOnly, CancellationToken cancel,
+        bool canResend, Func<Task<RestResponse>> send, Bucket bucket, long giveUpAt)
+    {
+        while (true)
+        {
+            var freeAt = Math.Max(bucket.FreeAt, Volatile.Read(ref _globalFreeAt));
+            if (freeAt > giveUpAt)
+                throw LimitReached();
+
+            var wait = freeAt - Environment.TickCount64;
+            if (wait > 0)
+                await Task.Delay((int)wait, cancel);
+
+            var response = await send();
+            var limit = Limit.Read(response.Headers);
+            if (response.StatusCode != HttpStatusCode.TooManyRequests)
+            {
+                bucket.FreeAt = Environment.TickCount64 + limit.NextSlotMs;
+                return Translate(method, path, response, headerOnly);
+            }
+
+            Log.Warning("Fluxer rate limit: {Method} {Route}", method, RouteOf(path));
+            var pause = Environment.TickCount64 + RetryAfterMs(response, limit);
+            if (limit.IsGlobal)
+                Volatile.Write(ref _globalFreeAt, (long)pause);
+            else
+                bucket.FreeAt = pause;
+
+            if (!canResend)
+                throw LimitReached();
+        }
+    }
+
+    // A member waits for the answer of a command, so it gets the short queue, except for a ban.
+    private static Queue QueueOf(string method, string path, bool isCommand)
+    {
+        if (method == "PUT" && BanRegex().IsMatch(path))
+            return _banQueue;
+
+        if (isCommand)
+            return _queue;
+
+        if (method == "DELETE" && MessageRegex().IsMatch(path))
+            return _deleteQueue;
+
+        return method is "PUT" or "DELETE" && MemberRoleRegex().IsMatch(path) ? _roleQueue : _queue;
+    }
+
+    private Bucket EnterBucket(string key, bool isCommand, int places)
+    {
+        while (true)
+        {
+            var bucket = _buckets.GetOrAdd(key, static _ => new());
+            switch (bucket.TryEnter(isCommand, places))
+            {
+                case true:
+                    return bucket;
+                case false:
+                    throw LimitReached();
+                default:
+                    _buckets.TryRemove(new KeyValuePair<string, Bucket>(key, bucket));
+                    break;
+            }
+        }
+    }
+
+    private void RemoveIdleBuckets()
+    {
+        var now = Environment.TickCount64;
+        var cleanupAt = Volatile.Read(ref _nextCleanupAt);
+        if (now < cleanupAt || Interlocked.CompareExchange(ref _nextCleanupAt, now + CLEANUP_INTERVAL_MS, cleanupAt) != cleanupAt)
+            return;
+
+        foreach (var entry in _buckets)
+        {
+            if (entry.Value.TryRetire(now))
+                _buckets.TryRemove(entry);
         }
     }
 
@@ -300,6 +382,9 @@ public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids,
         if (failed)
         {
             var (status, error) = FluxerErrors.ToDiscord(response.StatusCode, node);
+            if (error["code"]?.GetValue<int>() == (int)DiscordErrorCode.Requires2FA)
+                FluxerCommand.Current?.RefuseWithoutTwoFactor();
+
             return new(status, headers, Body(error));
         }
 
@@ -372,11 +457,56 @@ public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids,
     [GeneratedRegex(@"<@&([0-9]+)>", RegexOptions.CultureInvariant)]
     private static partial Regex RoleMentionRegex();
 
+    private sealed record Queue(int Places, TimeSpan MaxWait);
+
     public sealed class Bucket
     {
+        private readonly Lock _lock = new();
+        private int _commands;
+        private int _background;
+        private bool _isRetired;
+
         public readonly SemaphoreSlim Turn = new(1, 1);
+
+        /// <summary>The background work waits here first, so a command waits for at most one request of it.</summary>
+        public readonly SemaphoreSlim BackgroundTurn = new(1, 1);
+
         public double FreeAt;
-        public int Waiting;
+
+        /// <summary>False when all places are taken, and null when the bucket is not in use any more.</summary>
+        public bool? TryEnter(bool isCommand, int places)
+        {
+            lock (_lock)
+            {
+                if (_isRetired)
+                    return null;
+
+                ref var waiting = ref isCommand ? ref _commands : ref _background;
+                if (waiting >= places)
+                    return false;
+
+                waiting++;
+                return true;
+            }
+        }
+
+        public void Leave(bool isCommand)
+        {
+            lock (_lock)
+            {
+                if (isCommand)
+                    _commands--;
+                else
+                    _background--;
+            }
+        }
+
+        /// <summary>A bucket without a request and without a pause holds nothing that a new one does not have.</summary>
+        public bool TryRetire(long now)
+        {
+            lock (_lock)
+                return _isRetired = _isRetired || (_commands == 0 && _background == 0 && FreeAt <= now);
+        }
     }
 
     /// <summary>Fluxer gives back one request at a time. Its reset time is the time until all requests are back.</summary>

@@ -270,7 +270,7 @@ public sealed partial class CommandHandler : INService, ICommandHandler
         if (isPrefixCommand || messageContent.StartsWith(prefix, StringComparison.Ordinal))
         {
             var context = new CommandContext(_client, cmdMsg);
-            var (success, error, info, status) = await ExecuteCommandAsync(context,
+            var (success, error, info, status) = await ExecuteOnPlatformAsync(context,
                 messageContent,
                 isPrefixCommand ? 1 : prefix.Length,
                 _services,

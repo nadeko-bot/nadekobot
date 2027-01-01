@@ -17,6 +17,7 @@ log_ignore_category: Logging will ignore category {0}
 log_not_ignore_category: Logging will no longer ignore category {0}
 log_not_ignore_chan: Logging will no longer ignore channel {0}
 log_not_ignore_user: Logging will no longer ignore user {0}
+log_presence_fluxer: Fluxer does not tell the bot when members go online or offline, so the bot cannot log this event here.
 log_stop: Stopped logging {0} event.
 message_id: Message ID
 author_id: Author ID

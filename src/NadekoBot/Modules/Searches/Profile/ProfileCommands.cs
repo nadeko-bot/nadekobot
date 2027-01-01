@@ -32,7 +32,7 @@ public partial class Searches
             usr ??= (IGuildUser)ctx.User;
 
             var bannerUrl = usr.GetGuildBannerUrl(size: 2048)
-                            ?? (await ((DiscordSocketClient)ctx.Client).Rest.GetUserAsync(usr.Id))?.GetBannerUrl();
+                            ?? await ((DiscordSocketClient)ctx.Client).GetBannerUrlAsync(usr.Id);
 
             if (bannerUrl is null)
             {

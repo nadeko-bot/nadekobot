@@ -18,6 +18,7 @@ ar:
   log_not_ignore_category: 'لن يتجاهل التسجيل الفئة {0} بعد الآن'
   log_not_ignore_chan: 'لن يتجاهل التسجيل القناة {0} بعد الآن'
   log_not_ignore_user: 'لن يتجاهل التسجيل المستخدم {0} بعد الآن'
+  log_presence_fluxer: لا يُبلغ Fluxer البوت عندما يتصل الأعضاء أو ينقطع اتصالهم، لذلك لا يمكن للبوت تسجيل هذا الحدث هنا.
   log_stop: 'تم إيقاف تسجيل حدث {0}.'
   message_id: معرّف الرسالة
   author_id: معرّف المؤلف
@@ -87,6 +88,7 @@ de-DE:
   log_not_ignore_category: 'Logging wird nicht länger Kategorie {0} ignorieren'
   log_not_ignore_chan: 'Logging wird nicht länger Kanal {0} ignorieren'
   log_not_ignore_user: 'Logging wird nicht länger User {0} ignorieren'
+  log_presence_fluxer: Fluxer sagt dem Bot nicht, wann Mitglieder online oder offline gehen, deshalb kann der Bot dieses Ereignis hier nicht protokollieren.
   log_stop: 'Protokollierung des {0} Ereignisses wurde gestoppt.'
   message_id: Nachrichten-ID
   author_id: Autor-ID
@@ -156,6 +158,7 @@ es-ES:
   log_not_ignore_category: 'El registro ya no ignorará la categoría {0}'
   log_not_ignore_chan: 'El registro ya no ignorará el canal {0}'
   log_not_ignore_user: 'El registró ya no ignorará al usuario {0}'
+  log_presence_fluxer: Fluxer no avisa al bot cuando los miembros se conectan o se desconectan, así que el bot no puede registrar este evento aquí.
   log_stop: 'Se detuvo el registro del evento {0}.'
   message_id: ID del mensaje
   author_id: ID del autor
@@ -225,6 +228,7 @@ fr-FR:
   log_not_ignore_category: 'La journalisation n''ignorera plus la catégorie {0}'
   log_not_ignore_chan: 'La journalisation n''ignorera plus le salon {0}'
   log_not_ignore_user: 'La journalisation n''ignorera plus le membre {0}'
+  log_presence_fluxer: Fluxer ne prévient pas le bot quand les membres se connectent ou se déconnectent, le bot ne peut donc pas journaliser cet événement ici.
   log_stop: 'La journalisation de l''évènement {0} arrêtée.'
   message_id: ID du message
   author_id: ID de l'auteur
@@ -294,6 +298,7 @@ id-ID:
   log_not_ignore_category: 'Pencatatan log tidak lagi mengabaikan kategori {0}'
   log_not_ignore_chan: 'Pencatatan log tidak lagi mengabaikan channel {0}'
   log_not_ignore_user: 'Pencatatan log tidak lagi mengabaikan user {0}'
+  log_presence_fluxer: Fluxer tidak memberi tahu bot saat member online atau offline, jadi bot tidak bisa mencatat event ini di sini.
   log_stop: 'Berhenti mencatat event {0}.'
   message_id: ID pesan
   author_id: ID penulis
@@ -363,6 +368,7 @@ ja-JP:
   log_not_ignore_category: 'ログはカテゴリ{0}を無視しなくなります'
   log_not_ignore_chan: 'ログはチャンネル{0}を無視しなくなります'
   log_not_ignore_user: 'ログはユーザー{0}を無視しなくなります'
+  log_presence_fluxer: Fluxerはメンバーのオンライン・オフラインをBotに知らせないため、ここではこのイベントを記録できません。
   log_stop: '{0}イベントの記録が停止されました。'
   message_id: メッセージID
   author_id: 投稿者ID
@@ -432,6 +438,7 @@ ko-KR:
   log_not_ignore_category: '로깅이 더 이상 카테고리 {0}을(를) 무시하지 않아요'
   log_not_ignore_chan: '로깅이 더 이상 채널 {0}을(를) 무시하지 않아요'
   log_not_ignore_user: '로깅이 더 이상 사용자 {0}을(를) 무시하지 않아요'
+  log_presence_fluxer: Fluxer는 멤버의 온라인·오프라인 상태를 봇에게 알려 주지 않아서 여기서는 이 이벤트를 기록할 수 없어요.
   log_stop: '{0} 이벤트 기록을 중단했어요.'
   message_id: 메시지 ID
   author_id: 작성자 ID
@@ -501,6 +508,7 @@ pl-PL:
   log_not_ignore_category: 'Logowanie nie będzie już ignorować kategorii {0}'
   log_not_ignore_chan: 'Logowanie nie będzie już ignorować kanału {0}'
   log_not_ignore_user: 'Logowanie nie będzie już ignorować użytkownika {0}'
+  log_presence_fluxer: Fluxer nie informuje bota, kiedy członkowie są online lub offline, więc bot nie może tu zapisywać tego zdarzenia.
   log_stop: 'Zatrzymano logowanie zdarzenia {0}.'
   message_id: ID wiadomości
   author_id: ID autora
@@ -570,6 +578,7 @@ pt-BR:
   log_not_ignore_category: 'O registro de logs não vai mais ignorar a categoria {0}'
   log_not_ignore_chan: 'O registro de logs não vai mais ignorar o canal {0}'
   log_not_ignore_user: 'O registro de logs não vai mais ignorar o usuário {0}'
+  log_presence_fluxer: O Fluxer não avisa o bot quando os membros ficam online ou offline, então o bot não consegue registrar este evento aqui.
   log_stop: 'Parando de registrar evento {0}.'
   message_id: ID da mensagem
   author_id: ID do autor
@@ -639,6 +648,7 @@ ru-RU:
   log_not_ignore_category: 'Логирование больше не будет игнорировать категорию {0}'
   log_not_ignore_chan: 'Логирование больше не будет игнорировать канал {0}'
   log_not_ignore_user: 'Логирование больше не будет игнорировать пользователя {0}'
+  log_presence_fluxer: Fluxer не сообщает боту, когда участники входят в сеть или выходят из неё, поэтому здесь бот не может записывать это событие.
   log_stop: 'Прекращено ведение журнала события {0}.'
   message_id: ID сообщения
   author_id: ID автора
@@ -708,6 +718,7 @@ sr-Cyrl-RS:
   log_not_ignore_category: 'Логовање више неће игнорисати категорију {0}'
   log_not_ignore_chan: 'Логовање више неће игнорисати канал {0}'
   log_not_ignore_user: 'Логовање више неће игнорисати корисника {0}'
+  log_presence_fluxer: Fluxer не јавља боту када су чланови на мрежи или ван ње, па бот овде не може да бележи овај догађај.
   log_stop: 'Заустављено логовање догађаја {0}.'
   message_id: ИД поруке
   author_id: ИД аутора
@@ -777,6 +788,7 @@ tr-TR:
   log_not_ignore_category: 'Kayıt sistemi artık {0} kategorisini yok saymayacak'
   log_not_ignore_chan: 'Kayıt sistemi artık {0} kanalını yok saymayacak'
   log_not_ignore_user: 'Kayıt sistemi artık {0} kullanıcısını yok saymayacak'
+  log_presence_fluxer: Fluxer, üyelerin çevrimiçi veya çevrimdışı olduğunu bota bildirmez, bu yüzden bot bu olayı burada kaydedemez.
   log_stop: '{0} olayının kaydı durduruldu.'
   message_id: Mesaj ID'si
   author_id: Yazar ID'si
@@ -846,6 +858,7 @@ ts-TS:
   log_not_ignore_category: 'Logging will no longer ignore category {0}'
   log_not_ignore_chan: 'Logging will no longer ignore channel {0}'
   log_not_ignore_user: 'Logging will no longer ignore user {0}'
+  log_presence_fluxer: 'Fluxer doesn''t tell me when members go online or offline, so I can''t log this event here. Hmph.'
   log_stop: 'Stopped logging {0} event.'
   message_id: Message ID
   author_id: Author ID
@@ -915,6 +928,7 @@ uk-UA:
   log_not_ignore_category: 'Логування більше не ігноруватиме категорію {0}'
   log_not_ignore_chan: 'Логування більше не ігноруватиме канал {0}'
   log_not_ignore_user: 'Логування більше не ігноруватиме користувача {0}'
+  log_presence_fluxer: Fluxer не повідомляє боту, коли учасники заходять у мережу чи виходять з неї, тому тут бот не може записувати цю подію.
   log_stop: 'Логування події {0} зупинено.'
   message_id: ID повідомлення
   author_id: ID автора
@@ -984,6 +998,7 @@ vi-VN:
   log_not_ignore_category: 'Ghi log sẽ không còn bỏ qua danh mục {0} nữa'
   log_not_ignore_chan: 'Ghi log sẽ không còn bỏ qua kênh {0} nữa'
   log_not_ignore_user: 'Ghi log sẽ không còn bỏ qua người dùng {0} nữa'
+  log_presence_fluxer: Fluxer không báo cho bot khi thành viên online hay offline, nên bot không thể ghi lại sự kiện này ở đây.
   log_stop: 'Đã dừng ghi log sự kiện {0}.'
   message_id: ID tin nhắn
   author_id: ID tác giả
@@ -1053,6 +1068,7 @@ zh-CN:
   log_not_ignore_category: '日志记录将不再忽略分类 {0}'
   log_not_ignore_chan: '日誌記錄將不再忽略頻道 {0}'
   log_not_ignore_user: '日誌記錄將不再忽略用戶 {0}'
+  log_presence_fluxer: Fluxer 不会告诉机器人成员何时上线或离线，所以机器人无法在这里记录此事件。
   log_stop: '已停止記錄 {0} 事件。'
   message_id: 訊息 ID
   author_id: 作者 ID

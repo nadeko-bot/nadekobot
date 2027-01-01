@@ -39,6 +39,7 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor, IMem
 
     private readonly record struct KickEntry(
         ulong GuildId,
+        ulong EntryId,
         ulong TargetId,
         string? TargetName,
         ulong? ModeratorId,
@@ -395,7 +396,7 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor, IMem
                          ?? guild.GetUser(targetId)?.Username;
 
         // Discord.Net sets User only when the moderator is in the member cache.
-        _kicks.Writer.TryWrite(new(guild.Id, targetId, targetName, entry.User?.Id, entry.Reason));
+        _kicks.Writer.TryWrite(new(guild.Id, entry.Id, targetId, targetName, entry.User?.Id, entry.Reason));
         return Task.CompletedTask;
     }
 
@@ -1348,11 +1349,16 @@ public sealed class LogCommandService : ILogCommandService, IReadyExecutor, IMem
         if (logChannel is null)
             return;
 
-        var member = kick.TargetName is null
-            ? $"<@{kick.TargetId}>\n{kick.TargetId}"
-            : $"<@{kick.TargetId}>\n{Format.Sanitize(kick.TargetName)}\n{kick.TargetId}";
+        var targetName = kick.TargetName;
+        if (targetName is null or FluxerUsers.UNKNOWN_NAME)
+            targetName = (await _client.GetMissingFluxerUserAsync(kick.TargetId))?.Username ?? targetName;
 
-        var moderator = kick.ModeratorId is { } modId ? $"<@{modId}>" : "-";
+        var member = targetName is null
+            ? $"<@{kick.TargetId}>\n{kick.TargetId}"
+            : $"<@{kick.TargetId}>\n{Format.Sanitize(targetName)}\n{kick.TargetId}";
+
+        var moderatorId = kick.ModeratorId ?? await guild.GetMissingFluxerModeratorAsync(kick.EntryId, ActionType.Kick);
+        var moderator = moderatorId is { } modId ? $"<@{modId}>" : "-";
 
         var reason = string.IsNullOrWhiteSpace(kick.Reason)
             ? "-"

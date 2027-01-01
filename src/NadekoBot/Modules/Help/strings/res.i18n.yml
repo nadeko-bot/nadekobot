@@ -4,6 +4,7 @@ ar:
   commandlist_regen: تم إعادة إنشاء قائمة الأوامر.
   commands_instr: 'اكتب `{0}h اسم_الأمر` لرؤية المساعدة لذلك الأمر. مثال: `{0}h {0}8ball`'
   discord_only: هذا الأمر لا يعمل على Fluxer.
+  fluxer_two_factor: رفض Fluxer هذا الإجراء لأن هذا الخادم يشترط المصادقة الثنائية على المشرفين. يجب على مالك البوت تفعيلها في حساب Fluxer الذي يملك تطبيق البوت.
   guide: |-
     **قائمة الأوامر**: <{0}>
     **أدلة الاستضافة والتوثيق تجدها هنا**: <{1}>
@@ -34,6 +35,7 @@ de-DE:
   commandlist_regen: Befehlsliste regeneriert.
   commands_instr: 'Schreibe `{0}h CommandName` um die Hilfe für diesen spezifischen Command zu sehen, zum Beispiel `{0}h {0}8ball`'
   discord_only: Dieser Befehl funktioniert auf Fluxer nicht.
+  fluxer_two_factor: Fluxer hat das abgelehnt, weil dieser Server von Moderatoren eine Zwei-Faktor-Authentifizierung verlangt. Der Besitzer des Bots muss sie für das Fluxer-Konto einschalten, dem die Anwendung des Bots gehört.
   guide: |-
     **Liste der Kommandos**: <{0}>
     **Hosting Leitfäden und Dokumentation können hier gefunden werden**: <{1}>
@@ -64,6 +66,7 @@ es-ES:
   commandlist_regen: Lista de comandos regenerada.
   commands_instr: 'Escribe `{0}h NombreDelComando` para recibir ayuda específica de ese comando. Ejemplo: `{0}h {0}8ball`.'
   discord_only: Este comando no funciona en Fluxer.
+  fluxer_two_factor: Fluxer lo rechazó porque este servidor exige la autenticación en dos pasos a los moderadores. El dueño del bot debe activarla en la cuenta de Fluxer a la que pertenece la aplicación del bot.
   guide: |-
     **Lista de comandos**: <{0}>
     **Guías para hospedar y más pueden ser encontradas aquí**: <{1}>
@@ -94,6 +97,7 @@ fr-FR:
   commandlist_regen: Liste de commandes régénérée.
   commands_instr: 'Taper `{0}h NomCommande` pour voir l''aide de cette commande spécifique. Ex : `{0}h {0}8ball`'
   discord_only: Cette commande ne fonctionne pas sur Fluxer.
+  fluxer_two_factor: 'Fluxer a refusé, car ce serveur exige l''authentification à deux facteurs pour les modérateurs. Le propriétaire du bot doit l''activer sur le compte Fluxer qui possède l''application du bot.'
   guide: |-
     **Liste de commandes** : <{0}>
     **Des guides et documents d'hébergement peuvent être trouvés ici** : <{1}>
@@ -124,6 +128,7 @@ id-ID:
   commandlist_regen: Daftar perintah sudah dibuat ulang.
   commands_instr: 'Ketik `{0}h NamaPerintah` untuk melihat bantuan perintah tersebut. Contoh: `{0}h {0}8ball`'
   discord_only: Perintah ini tidak bisa dipakai di Fluxer.
+  fluxer_two_factor: Fluxer menolak ini karena server ini mewajibkan autentikasi dua faktor untuk moderator. Pemilik bot harus mengaktifkannya di akun Fluxer yang memiliki aplikasi bot.
   guide: |-
     **Daftar perintah**: <{0}>
     **Panduan hosting dan dokumentasi bisa ditemukan di sini**: <{1}>
@@ -154,6 +159,7 @@ ja-JP:
   commandlist_regen: コマンドリストが再生成されました。
   commands_instr: '`{0}h コマンド名`と入力すると、そのコマンドのヘルプが表示されます。例: `{0}h {0}8ball`'
   discord_only: このコマンドはFluxerでは使えません。
+  fluxer_two_factor: このサーバーではモデレーターに二要素認証が必要なため、Fluxerに拒否されました。Botの所有者は、Botのアプリケーションを所有するFluxerアカウントで二要素認証を有効にする必要があります。
   guide: |-
     **コマンド一覧**: <{0}>
     **運営ガイドとドキュメントはこちら**: <{1}>
@@ -184,6 +190,7 @@ ko-KR:
   commandlist_regen: 명령어 목록이 재생성되었어요.
   commands_instr: '특정 명령어의 도움말을 보려면 `{0}h 명령어이름`을 입력하세요. 예시: `{0}h {0}8ball`'
   discord_only: 이 명령어는 Fluxer에서 사용할 수 없어요.
+  fluxer_two_factor: 이 서버는 관리자에게 2단계 인증을 요구해서 Fluxer가 거부했어요. 봇 소유자가 봇의 애플리케이션을 소유한 Fluxer 계정에서 2단계 인증을 켜야 해요.
   guide: |-
     **명령어 목록**: <{0}>
     **호스팅 가이드 및 문서는 여기에서 확인하세요**: <{1}>
@@ -214,6 +221,7 @@ pl-PL:
   commandlist_regen: Lista komend została wygenerowana ponownie.
   commands_instr: 'Wpisz `{0}h NazwaKomendy` aby zobaczyć pomoc dla danej komendy. np. `{0}h {0}8ball`'
   discord_only: Ta komenda nie działa na Fluxerze.
+  fluxer_two_factor: Fluxer odmówił, bo ten serwer wymaga od moderatorów uwierzytelniania dwuskładnikowego. Właściciel bota musi je włączyć na koncie Fluxera, do którego należy aplikacja bota.
   guide: |-
     **Lista komend**: <{0}>
     **Poradniki hostingu i dokumentacja są tutaj**: <{1}>
@@ -244,6 +252,7 @@ pt-BR:
   commandlist_regen: Lista de comando gerada.
   commands_instr: 'Digite `{0}h NomeDoCommando` para obter ajuda para o comando especificado. Ex: `{0}h {0}8ball`'
   discord_only: Este comando não funciona no Fluxer.
+  fluxer_two_factor: O Fluxer recusou, porque este servidor exige autenticação de dois fatores dos moderadores. O dono do bot precisa ativá-la na conta do Fluxer que é dona do aplicativo do bot.
   guide: |-
     **Lista de comandos**: <{0}>
     **Guias de Hosting a documentos podem ser encontrados aqui**: <{1}>
@@ -274,6 +283,7 @@ ru-RU:
   commandlist_regen: Список команд восстановлен.
   commands_instr: 'Наберите `{0}h команда` чтобы получить помощь по указанной команде. Например: `{0}h {0}ball`'
   discord_only: Эта команда не работает на Fluxer.
+  fluxer_two_factor: Fluxer отказал, потому что этот сервер требует от модераторов двухфакторную аутентификацию. Владелец бота должен включить её в аккаунте Fluxer, которому принадлежит приложение бота.
   guide: |-
     ** Список команд **: <{0}>
     ** Руководства и документы по хостингу можно найти здесь **: <{1}>
@@ -304,6 +314,7 @@ sr-Cyrl-RS:
   commandlist_regen: Листа команди је регенерисана.
   commands_instr: 'Укуцај `{0}h ИмеКоманде` да видиш помоћ за ту команду. нпр. `{0}h {0}8ball`'
   discord_only: Ова команда не ради на Fluxer-у.
+  fluxer_two_factor: Fluxer је ово одбио јер овај сервер од модератора тражи двофакторску аутентификацију. Власник бота мора да је укључи на Fluxer налогу коме припада апликација бота.
   guide: |-
     **Листа команди**: <{0}>
     **Водичи за хостовање и документација се налазе овде**: <{1}>
@@ -334,6 +345,7 @@ tr-TR:
   commandlist_regen: Komut listesi yeniden oluşturuldu.
   commands_instr: 'Belirtilen komutun yardımını görmek için `{0}h KomutAdı` yaz. Örn: `{0}h {0}8ball`'
   discord_only: Bu komut Fluxer'da çalışmaz.
+  fluxer_two_factor: Bu sunucu moderatörlerden iki faktörlü kimlik doğrulama istediği için Fluxer bunu reddetti. Bot sahibi, botun uygulamasının sahibi olan Fluxer hesabında bunu açmalı.
   guide: |-
     **Komut listesi**: <{0}>
     **Kurulum rehberleri ve dökümantasyon burada**: <{1}>
@@ -364,6 +376,7 @@ ts-TS:
   commandlist_regen: Commandlist regenerated.
   commands_instr: 'Type `{0}h CommandName` to see help for that command. E.g. `{0}h {0}8ball`'
   discord_only: This command doesn't work on Fluxer.
+  fluxer_two_factor: 'Fluxer refused this, because this server requires two-factor authentication for moderators. My owner must turn it on for the Fluxer account which owns my application. It''s not my fault, okay?'
   guide: |-
     **List of commands**: <{0}>
     **Hosting guides and docs**: <{1}>
@@ -394,6 +407,7 @@ uk-UA:
   commandlist_regen: Список команд перегенеровано.
   commands_instr: 'Напиши `{0}h НазваКоманди`, щоб побачити довідку по цій команді. Наприклад: `{0}h {0}8ball`'
   discord_only: Ця команда не працює на Fluxer.
+  fluxer_two_factor: Fluxer відмовив, бо цей сервер вимагає від модераторів двофакторну автентифікацію. Власник бота має увімкнути її в акаунті Fluxer, якому належить застосунок бота.
   guide: |-
     **Список команд**: <{0}>
     **Гайди з хостингу та документація тут**: <{1}>
@@ -424,6 +438,7 @@ vi-VN:
   commandlist_regen: Đã tạo lại danh sách lệnh.
   commands_instr: 'Gõ `{0}h TênLệnh` để xem hướng dẫn cho lệnh đó. Ví dụ: `{0}h {0}8ball`'
   discord_only: Lệnh này không dùng được trên Fluxer.
+  fluxer_two_factor: Fluxer đã từ chối vì server này yêu cầu moderator bật xác thực hai yếu tố. Chủ bot phải bật tính năng này cho tài khoản Fluxer sở hữu ứng dụng của bot.
   guide: |-
     **Danh sách lệnh**: <{0}>
     **Hướng dẫn cài đặt và tài liệu có tại đây**: <{1}>
@@ -454,6 +469,7 @@ zh-CN:
   commandlist_regen: 命令列表重新生成。
   commands_instr: '輸入 `{0}h 指令` 來查看該指令的說明，例如 `{0}h {0}8ball`'
   discord_only: 此命令在 Fluxer 上无法使用。
+  fluxer_two_factor: Fluxer 拒绝了此操作，因为该服务器要求管理人员启用双重验证。机器人的所有者必须为拥有该机器人应用的 Fluxer 账号开启双重验证。
   guide: '**命令列表**：<{0}> **可在此處找到託管指南和文檔**：<{1}>'
   list_of_modules: 模組列表
   module_description_administration: 管理、懲罰、設定可領取的身分組和歡迎訊息
