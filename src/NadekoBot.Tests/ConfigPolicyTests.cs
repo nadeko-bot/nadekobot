@@ -252,6 +252,14 @@ public sealed class ConfigPolicyTests
             Assert.That(Bot().Data.Prefix, Is.EqualTo("~"));
             Assert.That(Bot().Data.Prefix, Is.EqualTo("~"));
 
+            // Only an explicit false lets other bots in.
+            System.IO.File.WriteAllText(botPath, "version: 15\nprefix: .\n");
+            var ignoresWithoutLine = Bot().Data.IgnoreOtherBots;
+            System.IO.File.Delete(botPath);
+            var ignoresWithoutFile = Bot().Data.IgnoreOtherBots;
+            System.IO.File.WriteAllText(botPath, "version: 15\nprefix: .\nignoreOtherBots: false\n");
+            Assert.That((ignoresWithoutLine, ignoresWithoutFile, Bot().Data.IgnoreOtherBots), Is.EqualTo((true, true, false)));
+
             // Both bot types start with text which is not a link, put bad and missing pictures back to the stock links,
             // and keep an empty optional list. Only the self-hosted bot keeps the http link.
             System.IO.File.WriteAllText(imagesPath,

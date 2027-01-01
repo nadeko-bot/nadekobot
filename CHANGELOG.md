@@ -2,6 +2,12 @@
 
 *a,c,f,r,o,d*
 
+## [7.15.1] - TBD
+
+### Fixed
+
+- The bot ignores other bots when `bot.yml` has no `ignoreOtherBots` line
+
 ## [7.15.0] - 31.12.2026
 
 ### Added
