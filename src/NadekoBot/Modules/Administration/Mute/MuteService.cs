@@ -2,6 +2,8 @@
 using LinqToDB.EntityFrameworkCore;
 using NadekoBot.Common.ModuleBehaviors;
 using NadekoBot.Db.Models;
+using System.Data.Common;
+using System.Net;
 using System.Runtime.ExceptionServices;
 
 namespace NadekoBot.Modules.Administration.Services;
@@ -20,6 +22,9 @@ public sealed class MuteService : INService, IReadyExecutor, IMemberLinkExecutor
     private static readonly TimeSpan _maxTimerDuration = TimeSpan.FromDays(20);
     private static readonly TimeSpan _loopRetryDelay = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan _actionCooldown = TimeSpan.FromMilliseconds(500);
+
+    // One server with a full rate limit must not hold up the timers of the others.
+    private static readonly TimeSpan _unmuteTimeout = TimeSpan.FromSeconds(30);
 
     private static readonly OverwritePermissions _denyOverwrite = new(addReactions: PermValue.Deny,
         sendMessages: PermValue.Deny,
@@ -230,45 +235,48 @@ public sealed class MuteService : INService, IReadyExecutor, IMemberLinkExecutor
         UserMuted(usr, mod, type, reason);
     }
 
-    public async Task UnmuteUser(
-        ulong guildId,
-        ulong usrId,
-        IUser mod,
-        MuteType type = MuteType.All,
-        string reason = "")
+    /// <summary>Throws when a part of the mute stays. The timers of the mute stay too in that case.</summary>
+    public async Task UnmuteUser(IGuildUser usr, IUser mod, MuteType type = MuteType.All, string reason = "")
     {
-        await ClearUnmuteTimerAsync(guildId, usrId, type);
+        // A timer which comes while this runs belongs to a new mute, and must stay.
+        var timerIds = await GetUnmuteTimerIdsInternalAsync(usr.GuildId, usr.Id, type);
 
-        ExceptionDispatchInfo? chatError = null;
-        var anySucceeded = false;
+        await UnmuteInternalAsync(usr, mod, type, reason, needsVoice: type == MuteType.Voice);
+
+        if (timerIds.Length == 0)
+            return;
+
+        await using var uow = _db.GetDbContext();
+        await uow.GetTable<UnmuteTimer>()
+            .Where(x => timerIds.Contains(x.Id))
+            .DeleteAsync();
+    }
+
+    private async Task UnmuteInternalAsync(
+        IGuildUser usr,
+        IUser mod,
+        MuteType type,
+        string reason,
+        bool needsVoice,
+        RequestOptions? options = null)
+    {
+        // a failure on one surface must not skip the other
+        Exception? error = null;
 
         if (type is MuteType.Chat or MuteType.All)
-        {
-            try
-            {
-                await UnmuteChatInternalAsync(guildId, usrId);
-                anySucceeded = true;
-            }
-            catch (Exception ex)
-            {
-                chatError = ExceptionDispatchInfo.Capture(ex);
-            }
-        }
-
-        var usr = _client.GetGuild(guildId)?.GetUser(usrId);
-        if (usr is null)
-        {
-            if (!anySucceeded && chatError is not null)
-                chatError.Throw();
-
-            return;
-        }
+            error = await UnmuteChatInternalAsync(usr, options);
 
         if (type is MuteType.Voice or MuteType.All)
-            anySucceeded |= await UnmuteVoiceInternalAsync(usr);
+        {
+            var voiceError = await UnmuteVoiceInternalAsync(usr, options);
 
-        if (!anySucceeded && chatError is not null)
-            chatError.Throw();
+            // most members are not in a voice channel when their mute ends
+            if (needsVoice || voiceError is not HttpException { DiscordCode: DiscordErrorCode.TargetUserNotInVoice })
+                error ??= voiceError;
+        }
+
+        if (error is not null)
+            ExceptionDispatchInfo.Throw(error);
 
         UserUnmuted(usr, mod, type, reason);
     }
@@ -315,7 +323,8 @@ public sealed class MuteService : INService, IReadyExecutor, IMemberLinkExecutor
         }
     }
 
-    private async Task UnmuteChatInternalAsync(ulong guildId, ulong usrId)
+    // After this, the bot does not mute the member again when they leave and join.
+    private async Task ForgetMutedUserInternalAsync(ulong guildId, ulong usrId)
     {
         await using (var uow = _db.GetDbContext())
         {
@@ -326,34 +335,52 @@ public sealed class MuteService : INService, IReadyExecutor, IMemberLinkExecutor
 
         if (_mutedUsers.TryGetValue(guildId, out var muted))
             muted.TryRemove(usrId);
+    }
 
-        var usr = _client.GetGuild(guildId)?.GetUser(usrId);
-        if (usr is null)
-            return;
+    // Returns the error when the member still has the mute role.
+    private async Task<Exception?> UnmuteChatInternalAsync(IGuildUser usr, RequestOptions? options)
+    {
+        await ForgetMutedUserInternalAsync(usr.GuildId, usr.Id);
 
         try
         {
-            var muteRole = await GetMuteRole(usr.Guild);
+            // not GetMuteRole: an error in the permissions of a channel must not leave the role on the member
+            var muteRole = await ResolveMuteRoleInternalAsync(usr.Guild);
             if (muteRole is not null)
-                await usr.RemoveRoleAsync(muteRole);
+                await usr.RemoveRoleAsync(muteRole, options);
+
+            return null;
         }
-        catch
+        catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.NotFound)
         {
-            // role might have been deleted
+            // the role or the member is gone
+            return null;
+        }
+        catch (Exception ex)
+        {
+            return ex;
         }
     }
 
-    private async Task<bool> UnmuteVoiceInternalAsync(IGuildUser usr)
+    // Returns the error when the member still has the voice mute.
+    private async Task<Exception?> UnmuteVoiceInternalAsync(IGuildUser usr, RequestOptions? options)
     {
+        // Only a member from REST tells if the server muted them, also outside of a voice channel.
+        if (usr is not SocketGuildUser && !usr.IsMuted)
+            return null;
+
         try
         {
-            await usr.ModifyAsync(x => x.Mute = false);
-            return true;
+            await usr.ModifyAsync(x => x.Mute = false, options);
+            return null;
         }
-        catch
+        catch (HttpException ex) when (ex.HttpCode == HttpStatusCode.NotFound)
         {
-            // user might not be in a voice channel
-            return false;
+            return null;
+        }
+        catch (Exception ex)
+        {
+            return ex;
         }
     }
 
@@ -518,6 +545,15 @@ public sealed class MuteService : INService, IReadyExecutor, IMemberLinkExecutor
         await query.DeleteAsync();
     }
 
+    private async Task<int[]> GetUnmuteTimerIdsInternalAsync(ulong guildId, ulong userId, MuteType type)
+    {
+        await using var uow = _db.GetDbContext();
+        return await uow.GetTable<UnmuteTimer>()
+            .Where(x => x.GuildId == guildId && x.UserId == userId && (type == MuteType.All || x.Type == type))
+            .Select(x => x.Id)
+            .ToArrayAsyncLinqToDB();
+    }
+
     public async Task OnReadyAsync()
     {
         await using (var uow = _db.GetDbContext())
@@ -578,6 +614,71 @@ public sealed class MuteService : INService, IReadyExecutor, IMemberLinkExecutor
         }
     }
 
+    /// <summary>Ends a timed mute, or gives its timer a later try when the reason of the failure can go away.</summary>
+    public async Task RunUnmuteTimerAsync(IGuild? guild, UnmuteTimer timer, DateTime cutoff)
+    {
+        await using var uow = _db.GetDbContext();
+
+        // UnmuteAt <= cutoff keeps a timer which a new timed mute set while the bot worked.
+        var row = uow.GetTable<UnmuteTimer>().Where(x => x.Id == timer.Id && x.UnmuteAt <= cutoff);
+
+        // The timers before this one took time, and a moderator can mute or unmute the member meanwhile.
+        if (!await row.AnyAsyncLinqToDB())
+            return;
+
+        var retry = await TryUnmuteInternalAsync(guild, timer);
+        if (!retry)
+        {
+            await row.DeleteAsync();
+            return;
+        }
+
+        var retryAt = DateTime.UtcNow + TimedAction.RetryDelay;
+        await row.Set(x => x.UnmuteAt, retryAt).UpdateAsync();
+    }
+
+    // Returns true when the unmute can work later.
+    private async Task<bool> TryUnmuteInternalAsync(IGuild? guild, UnmuteTimer timer)
+    {
+        if (guild is SocketGuild { IsConnected: false })
+            return true;
+
+        using var cts = new CancellationTokenSource(_unmuteTimeout);
+        var options = new RequestOptions { CancelToken = cts.Token };
+        try
+        {
+            // The bot does not download all members, so a member who is not cached comes from REST.
+            var usr = guild is null ? null : await guild.GetUserAsync(timer.UserId, options: options);
+            if (usr is null)
+            {
+                // the bot or the member left the server, and the roles of the member went with them
+                if (timer.Type is MuteType.Chat or MuteType.All)
+                    await ForgetMutedUserInternalAsync(timer.GuildId, timer.UserId);
+
+                return false;
+            }
+
+            await UnmuteInternalAsync(usr,
+                _client.CurrentUser,
+                timer.Type,
+                "Timed mute expired",
+                needsVoice: false,
+                options);
+            return false;
+        }
+        // an error of the database goes to the loop, which starts again with the same timer
+        catch (Exception ex) when (ex is not DbException)
+        {
+            var retry = TimedAction.ShouldRetry(ex);
+            Log.Warning("Couldn't unmute user {UserId} in guild {GuildId} (retry: {Retry}): {ErrorMessage}",
+                timer.UserId,
+                timer.GuildId,
+                retry,
+                ex.Message);
+            return retry;
+        }
+    }
+
     private async Task UnmuteLoopInternalAsync()
     {
         while (true)
@@ -623,27 +724,12 @@ public sealed class MuteService : INService, IReadyExecutor, IMemberLinkExecutor
                             _shardData.TotalShards,
                             _shardData.ShardId))
                         .Where(x => x.UnmuteAt <= now)
-                        .DeleteWithOutputAsync();
+                        .ToArrayAsyncLinqToDB();
                 }
 
                 foreach (var timer in expired)
                 {
-                    try
-                    {
-                        await UnmuteUser(timer.GuildId,
-                            timer.UserId,
-                            _client.CurrentUser,
-                            timer.Type,
-                            "Timed mute expired");
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Warning(ex,
-                            "Couldn't unmute user {UserId} in guild {GuildId}",
-                            timer.UserId,
-                            timer.GuildId);
-                    }
-
+                    await RunUnmuteTimerAsync(_client.GetGuild(timer.GuildId), timer, now);
                     await Task.Delay(_actionCooldown);
                 }
             }

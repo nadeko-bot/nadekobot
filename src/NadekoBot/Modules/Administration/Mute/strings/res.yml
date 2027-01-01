@@ -13,3 +13,5 @@ user_voice_mute: '{0} has been **voice muted**.'
 user_voice_mute_time: '{0} has been **voice muted** for {1} minutes.'
 user_voice_unmute: '{0} has been **voice unmuted**.'
 mute_rejoin_no_members: "The bot does not have the Server Members intent. If the member leaves and joins again, the bot does not mute them again."
+unmute_failed: 'I could not fully unmute {0}. Try again in a moment.'
+unmute_not_in_voice: '{0} is not in a voice channel, so I cannot remove the voice mute now. Try again when they are in one.'

@@ -14,6 +14,8 @@ ar:
   user_voice_mute_time: 'تم **كتم صوت** {0} لمدة {1} دقيقة.'
   user_voice_unmute: 'تم **إلغاء كتم صوت** {0}.'
   mute_rejoin_no_members: البوت لا يملك الـ intent المسمى Server Members. إذا غادر العضو ثم انضم مرة أخرى، فلن يكتمه البوت من جديد.
+  unmute_failed: 'لم أتمكن من إلغاء كتم {0} بالكامل. حاول مرة أخرى بعد قليل.'
+  unmute_not_in_voice: '{0} ليس في قناة صوتية، لذلك لا يمكنني إلغاء الكتم الصوتي الآن. حاول مرة أخرى عندما يكون في قناة صوتية.'
 
 de-DE:
   mute_error: Ich habe dafür wahrscheinlich nicht genügend Rechte.
@@ -31,6 +33,8 @@ de-DE:
   user_voice_mute_time: '{0} wurde **sprach gestummt** für {1} Minuten.'
   user_voice_unmute: '{0} wurde im **Sprachkanal entstummt**.'
   mute_rejoin_no_members: Der Bot hat den Server Members Intent nicht. Wenn das Mitglied den Server verlässt und wieder beitritt, stummt der Bot es nicht erneut.
+  unmute_failed: 'Ich konnte die Stummschaltung von {0} nicht ganz aufheben. Versuch es gleich noch einmal.'
+  unmute_not_in_voice: '{0} ist in keinem Sprachkanal, deshalb kann ich die Stummschaltung im Sprachkanal jetzt nicht aufheben. Versuch es noch einmal, wenn das Mitglied in einem ist.'
 
 es-ES:
   mute_error: Es probable que no tengas los permisos necesarios.
@@ -48,6 +52,8 @@ es-ES:
   user_voice_mute_time: '{0} ha sido **silenciado en la llamada** durante {1} minutos.'
   user_voice_unmute: '{0} ha sido **desilenciado de voz**.'
   mute_rejoin_no_members: El bot no tiene el intent Server Members. Si el miembro sale y vuelve a entrar, el bot no lo silenciará de nuevo.
+  unmute_failed: 'No pude quitar del todo el silencio a {0}. Inténtalo de nuevo en un momento.'
+  unmute_not_in_voice: '{0} no está en un canal de voz, así que ahora no puedo quitarle el silencio de voz. Inténtalo de nuevo cuando esté en uno.'
 
 fr-FR:
   mute_error: Je n'ai certainement pas les permissions nécessaires pour cela.
@@ -65,6 +71,8 @@ fr-FR:
   user_voice_mute_time: '{0} a été **rendu muet à l''oral** pendant {1} minutes.'
   user_voice_unmute: '{0} n''est **plus muet** en vocal.'
   mute_rejoin_no_members: Le bot n'a pas l'intent Server Members. Si le membre quitte le serveur puis revient, le bot ne le rend pas muet à nouveau.
+  unmute_failed: 'Je n''ai pas pu rendre complètement la parole à {0}. Réessaie dans un instant.'
+  unmute_not_in_voice: '{0} n''est pas dans un salon vocal, je ne peux donc pas lui rendre le micro maintenant. Réessaie quand ce membre sera dans un salon vocal.'
 
 id-ID:
   mute_error: Kemungkinan besar saya tidak punya izin yang diperlukan untuk itu.
@@ -82,6 +90,8 @@ id-ID:
   user_voice_mute_time: '{0} telah **dimute suaranya** selama {1} menit.'
   user_voice_unmute: '{0} telah **diunmute suaranya**.'
   mute_rejoin_no_members: Bot tidak punya intent Server Members. Kalau member keluar lalu bergabung lagi, bot tidak akan mute dia lagi.
+  unmute_failed: 'Aku tidak bisa membuka mute {0} sepenuhnya. Coba lagi sebentar lagi.'
+  unmute_not_in_voice: '{0} tidak sedang di channel suara, jadi aku tidak bisa membuka mute suaranya sekarang. Coba lagi saat dia ada di channel suara.'
 
 ja-JP:
   mute_error: 必要な権限がおそらくBotにありません。
@@ -99,6 +109,8 @@ ja-JP:
   user_voice_mute_time: '{0}が{1}分間**ボイスミュート**されました。'
   user_voice_unmute: '{0}の**音声ミュートが解除されました**。'
   mute_rejoin_no_members: BotにServer Members intentがありません。メンバーが退出して再参加した場合、Botは再度ミュートしません。
+  unmute_failed: '{0}のミュートを完全には解除できませんでした。少し待ってからもう一度お試しください。'
+  unmute_not_in_voice: '{0}はボイスチャンネルにいないため、今はボイスミュートを解除できません。ボイスチャンネルにいるときにもう一度お試しください。'
 
 ko-KR:
   mute_error: 해당 작업에 필요한 권한이 없는 것 같습니다.
@@ -116,6 +128,8 @@ ko-KR:
   user_voice_mute_time: '{0}님이 {1}분 동안 **음성 뮤트**되었습니다.'
   user_voice_unmute: '{0}님의 **음성 뮤트가 해제**되었습니다.'
   mute_rejoin_no_members: 봇에 Server Members intent가 없습니다. 멤버가 나갔다가 다시 들어오면 봇이 다시 뮤트하지 않습니다.
+  unmute_failed: '{0}님의 뮤트를 완전히 해제하지 못했어요. 잠시 후 다시 시도해 주세요.'
+  unmute_not_in_voice: '{0}님이 음성 채널에 없어서 지금은 음성 뮤트를 해제할 수 없어요. 음성 채널에 있을 때 다시 시도해 주세요.'
 
 pl-PL:
   mute_error: Najprawdopodobniej nie mam wystarczających uprawnień.
@@ -133,6 +147,8 @@ pl-PL:
   user_voice_mute_time: '{0} został(a) **wyciszony(a)** głosowo na {1} minut.'
   user_voice_unmute: '{0} został(a) **odciszony(a)** głosowo.'
   mute_rejoin_no_members: Bot nie ma intencji Server Members. Jeśli członek wyjdzie i dołączy ponownie, bot nie wyciszy go ponownie.
+  unmute_failed: 'Nie udało mi się w pełni odciszyć {0}. Spróbuj ponownie za chwilę.'
+  unmute_not_in_voice: '{0} nie jest na kanale głosowym, więc nie mogę teraz zdjąć wyciszenia głosu. Spróbuj ponownie, gdy ta osoba będzie na kanale głosowym.'
 
 pt-BR:
   mute_error: Não tenho a permissão necessária para isso.
@@ -150,6 +166,8 @@ pt-BR:
   user_voice_mute_time: '{0} foi **silenciado nos canais de voz** por {1} minutos.'
   user_voice_unmute: '{0} foi **desmutado** nos chats de voz.'
   mute_rejoin_no_members: O bot não tem o intent Server Members. Se o membro sair e entrar de novo, o bot não vai silenciá-lo novamente.
+  unmute_failed: 'Não consegui desmutar {0} por completo. Tente de novo daqui a pouco.'
+  unmute_not_in_voice: '{0} não está em um canal de voz, então não consigo tirar o mute de voz agora. Tente de novo quando a pessoa estiver em um.'
 
 ru-RU:
   mute_error: У меня, скорее всего, нет прав на это.
@@ -167,6 +185,8 @@ ru-RU:
   user_voice_mute_time: '{0} был ** отключен звук ** в течение {1} минут.'
   user_voice_unmute: '{0} было выдано разрешение на общение в **голосовом чате**'
   mute_rejoin_no_members: У бота нет интента Server Members. Если участник выйдет и зайдёт снова, бот не замьютит его повторно.
+  unmute_failed: 'Не получилось полностью снять мут с {0}. Попробуй ещё раз чуть позже.'
+  unmute_not_in_voice: '{0} сейчас не в голосовом канале, поэтому снять голосовой мут не получится. Попробуй ещё раз, когда участник будет в голосовом канале.'
 
 sr-Cyrl-RS:
   mute_error: Највероватније немам потребну дозволу за то.
@@ -184,6 +204,8 @@ sr-Cyrl-RS:
   user_voice_mute_time: '{0} је **гласовно мутиран/а** на {1} минута.'
   user_voice_unmute: '{0} је **гласовно одмутиран/а**.'
   mute_rejoin_no_members: Бот нема Server Members интент. Ако члан изађе и поново уђе, бот га неће поново мутирати.
+  unmute_failed: 'Нисам успео да потпуно одмутирам {0}. Покушај поново за који тренутак.'
+  unmute_not_in_voice: '{0} није у гласовном каналу, па сада не могу да уклоним гласовни мут. Покушај поново када буде у неком.'
 
 tr-TR:
   mute_error: Büyük ihtimalle bunun için gerekli iznim yok.
@@ -201,6 +223,8 @@ tr-TR:
   user_voice_mute_time: '{0}, {1} dakikalığına **sesli sohbetten susturuldu**.'
   user_voice_unmute: '{0} kullanıcısının **sesli sohbet susturması kaldırıldı**.'
   mute_rejoin_no_members: Botta Server Members intent'i yok. Üye sunucudan çıkıp tekrar katılırsa bot onu yeniden susturmaz.
+  unmute_failed: '{0} kullanıcısının susturmasını tamamen kaldıramadım. Birazdan tekrar dene.'
+  unmute_not_in_voice: '{0} bir ses kanalında değil, bu yüzden ses susturmasını şu anda kaldıramıyorum. Bir ses kanalındayken tekrar dene.'
 
 ts-TS:
   mute_error: I don't have the right permissions for that, most likely.
@@ -218,6 +242,8 @@ ts-TS:
   user_voice_mute_time: '{0} has been **voice muted** for {1} minutes.'
   user_voice_unmute: '{0} has been **voice unmuted**.'
   mute_rejoin_no_members: No Server Members intent. If the member leaves and joins again, the bot won't mute them again.
+  unmute_failed: 'I couldn''t fully unmute {0}. Try again in a moment, and don''t look at me like that.'
+  unmute_not_in_voice: '{0} isn''t even in a voice channel, so I can''t remove the voice mute now. Try again when they are in one.'
 
 uk-UA:
   mute_error: Скоріш за все, у мене немає необхідних дозволів для цього.
@@ -235,6 +261,8 @@ uk-UA:
   user_voice_mute_time: '{0} був **замучений** у голосовому чаті на {1} хвилин.'
   user_voice_unmute: '{0} був **розмучений** у голосовому чаті.'
   mute_rejoin_no_members: Бот не має інтенту Server Members. Якщо учасник вийде й зайде знову, бот не заглушить його повторно.
+  unmute_failed: 'Не вдалося повністю зняти мут з {0}. Спробуй ще раз за мить.'
+  unmute_not_in_voice: '{0} зараз не в голосовому каналі, тому зняти голосовий мут не вийде. Спробуй ще раз, коли учасник буде в голосовому каналі.'
 
 vi-VN:
   mute_error: Mình có thể không có đủ quyền để làm điều đó.
@@ -252,6 +280,8 @@ vi-VN:
   user_voice_mute_time: '{0} đã bị **mute thoại** trong {1} phút.'
   user_voice_unmute: '{0} đã được **bỏ mute thoại**.'
   mute_rejoin_no_members: Bot không có intent Server Members. Nếu thành viên rời đi rồi vào lại, bot sẽ không mute họ lại.
+  unmute_failed: 'Mình không thể bỏ mute hoàn toàn cho {0}. Hãy thử lại sau giây lát.'
+  unmute_not_in_voice: '{0} không ở trong kênh thoại nên mình chưa thể bỏ mute thoại lúc này. Hãy thử lại khi người đó ở trong kênh thoại.'
 
 zh-CN:
   mute_error: 機器人很可能沒有權限進行這個操作
@@ -269,3 +299,5 @@ zh-CN:
   user_voice_mute_time: '{0} 已被靜音 {1} 分鐘'
   user_voice_unmute: '{0} 已被**解除靜音**。'
   mute_rejoin_no_members: 机器人没有 Server Members intent。如果该成员退出后重新加入，机器人不会再次禁言他。
+  unmute_failed: '无法完全解除 {0} 的禁言。请稍后再试。'
+  unmute_not_in_voice: '{0} 不在语音频道中，所以现在无法解除语音禁言。请在对方进入语音频道后再试。'

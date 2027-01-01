@@ -70,16 +70,13 @@ public class TimedLimitsTests
 
         foreach (var name in new[] { nameof(SelfCommands.Die), nameof(SelfCommands.Restart), nameof(SelfCommands.RestartShard) })
             Assert.That(typeof(SelfCommands).GetMethod(name)!.IsDefined(typeof(StopsBotAttribute), false), Is.True, name);
-    }
 
-    [Test]
-    public async Task WarnPunish_LimitsOnlyTimeoutsToTwentyEightDays()
-    {
+        // .warnpunish limits only timeouts to 28 days.
         var svc = new UserPunishService(null!, _db, null!, null!, null!, null!, null!);
-        var max = TimeSpan.FromDays(UserPunishService.MAX_TIMEOUT_DAYS);
+        var maxTimeout = TimeSpan.FromDays(UserPunishService.MAX_TIMEOUT_DAYS);
 
-        Assert.That(await svc.WarnPunish(1, 3, PunishmentAction.TimeOut, max), Is.True);
-        Assert.That(await svc.WarnPunish(1, 3, PunishmentAction.TimeOut, max + TimeSpan.FromMinutes(1)), Is.False);
+        Assert.That(await svc.WarnPunish(1, 3, PunishmentAction.TimeOut, maxTimeout), Is.True);
+        Assert.That(await svc.WarnPunish(1, 3, PunishmentAction.TimeOut, maxTimeout + TimeSpan.FromMinutes(1)), Is.False);
         Assert.That(await svc.WarnPunish(1, 4, PunishmentAction.Ban, TimeSpan.FromDays(59)), Is.True);
     }
 }

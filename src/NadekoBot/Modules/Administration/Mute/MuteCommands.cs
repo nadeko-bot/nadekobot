@@ -1,6 +1,7 @@
 ﻿#nullable disable
 using NadekoBot.Common.TypeReaders.Models;
 using NadekoBot.Modules.Administration.Services;
+using System.Net;
 
 namespace NadekoBot.Modules.Administration;
 
@@ -73,12 +74,21 @@ public partial class Administration
 
             try
             {
-                await _service.UnmuteUser(user.GuildId, user.Id, ctx.User, type, reason);
+                await _service.UnmuteUser(user, ctx.User, type, reason);
                 await Response().Confirm(success).SendAsync();
             }
-            catch
+            catch (Exception ex)
             {
-                await Response().Error(strs.mute_error).SendAsync();
+                Log.Warning(ex, "Error in unmute command");
+                var name = Format.Bold(user.ToString());
+                await Response()
+                      .Error(ex switch
+                      {
+                          HttpException { DiscordCode: DiscordErrorCode.TargetUserNotInVoice } => strs.unmute_not_in_voice(name),
+                          HttpException { HttpCode: HttpStatusCode.Forbidden } => strs.mute_error,
+                          _ => strs.unmute_failed(name)
+                      })
+                      .SendAsync();
             }
         }
 
