@@ -1,6 +1,8 @@
 ﻿using NadekoBot.Modules.Searches.Bing;
 using NadekoBot.Modules.Searches.Brave;
+using NadekoBot.Modules.Searches.DeepSeek;
 using NadekoBot.Modules.Searches.DuckDuckGo;
+using NadekoBot.Modules.Searches.Exa;
 using NadekoBot.Modules.Searches.GoogleScrape;
 using NadekoBot.Modules.Searches.Youtube;
 
@@ -18,6 +20,8 @@ public sealed class DefaultSearchServiceFactory : ISearchServiceFactory, INServi
     private readonly GoogleScrapeService _gscs;
     private readonly BraveSearchService _brave;
     private readonly DuckDuckGoScrapeService _ddg;
+    private readonly DeepSeekSearchService _deepSeek;
+    private readonly ExaSearchService _exa;
     private readonly BotPolicy _policy;
 
     public DefaultSearchServiceFactory(
@@ -31,6 +35,8 @@ public sealed class DefaultSearchServiceFactory : ISearchServiceFactory, INServi
         ServiceYtSearchService serviceYt,
         BraveSearchService brave,
         DuckDuckGoScrapeService ddg,
+        DeepSeekSearchService deepSeek,
+        ExaSearchService exa,
         BotPolicy policy)
     {
         _scs = scs;
@@ -43,6 +49,8 @@ public sealed class DefaultSearchServiceFactory : ISearchServiceFactory, INServi
         _ytdata = ytdata;
         _brave = brave;
         _ddg = ddg;
+        _deepSeek = deepSeek;
+        _exa = exa;
         _policy = policy;
     }
 
@@ -54,6 +62,8 @@ public sealed class DefaultSearchServiceFactory : ISearchServiceFactory, INServi
             WebSearchEngine.Searx => _sss,
             WebSearchEngine.Brave => _brave,
             WebSearchEngine.DuckDuckGo => _ddg,
+            WebSearchEngine.DeepSeek => _deepSeek,
+            WebSearchEngine.Exa => _exa,
             _ => _bing
         };
 

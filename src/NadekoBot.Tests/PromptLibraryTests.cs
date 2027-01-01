@@ -34,26 +34,7 @@ public class PromptLibraryTests
     }
 
     [Test]
-    public void TryWrite_WritesFileForEachKindAndRejectsOversizeContent()
-    {
-        var ok = _lib.TryWrite(PromptKind.Soul, "You are Nadeko.", out var error);
-
-        Assert.That(ok, Is.True, error);
-        Assert.That(File.ReadAllText(Path.Combine(_tempDir, "SOUL.md")), Is.EqualTo("You are Nadeko."));
-
-        ok = _lib.TryWrite(PromptKind.Operator, "Be helpful.", out error);
-
-        Assert.That(ok, Is.True, error);
-        Assert.That(File.ReadAllText(Path.Combine(_tempDir, "OPERATOR.md")), Is.EqualTo("Be helpful."));
-
-        ok = _lib.TryWrite(PromptKind.Soul, new string('x', 25 * 1024), out error);
-
-        Assert.That(ok, Is.False);
-        Assert.That(error, Does.Contain("limit"));
-    }
-
-    [Test]
-    public async Task ReloadAsync_LoadsFilesInFullAndAMissingFileAsEmpty()
+    public async Task Files_LoadInFullAMissingFileIsEmptyAndAWriteRejectsOversizeContent()
     {
         var huge = new string('x', 25 * 1024);
         File.WriteAllText(Path.Combine(_tempDir, "SOUL.md"), huge);
@@ -71,5 +52,40 @@ public class PromptLibraryTests
         Assert.That(_lib.GetSoul(), Is.EqualTo("soul content"));
         Assert.That(_lib.Read(PromptKind.Soul), Is.EqualTo("soul content"));
         Assert.That(_lib.GetOperatorDoc(), Is.EqualTo("operator content"));
+
+        File.Delete(Path.Combine(_tempDir, "SOUL.md"));
+        File.Delete(Path.Combine(_tempDir, "OPERATOR.md"));
+        var ok = _lib.TryWrite(PromptKind.Soul, "You are Nadeko.", out var error);
+
+        Assert.That(ok, Is.True, error);
+        Assert.That(File.ReadAllText(Path.Combine(_tempDir, "SOUL.md")), Is.EqualTo("You are Nadeko."));
+
+        ok = _lib.TryWrite(PromptKind.Operator, "Be helpful.", out error);
+
+        Assert.That(ok, Is.True, error);
+        Assert.That(File.ReadAllText(Path.Combine(_tempDir, "OPERATOR.md")), Is.EqualTo("Be helpful."));
+
+        ok = _lib.TryWrite(PromptKind.Soul, new string('x', 25 * 1024), out error);
+
+        Assert.That(ok, Is.False);
+        Assert.That(error, Does.Contain("limit"));
+
+        // an old config: the prompt moves, also when the owner only added a line to the first text of the bot
+        var config = Path.Combine(_tempDir, "ai-agent.yml");
+        var soul = Path.Combine(_tempDir, "SOUL.md");
+        const string old = "You are {botName}, a helpful Discord bot assistant.\nDISCORD FORMATTING:\nCOMMAND EXECUTION:\nSpeak like a pirate: \"arr\"";
+        File.WriteAllText(config, "version: 5\nsystemPrompt: |-\n  " + old.Replace("\n", "\n  ") + "\nenabled: true\n");
+
+        Assert.That(OldSystemPrompt.TryMove(config, soul), Is.True);
+        Assert.That(File.ReadAllText(soul), Is.EqualTo(old));
+        Assert.That(File.ReadAllText(soul + ".bak"), Is.EqualTo("You are Nadeko."));
+
+        // each shard does it, and the second one must not put the new text into the copy
+        Assert.That(OldSystemPrompt.TryMove(config, soul), Is.True);
+        Assert.That(File.ReadAllText(soul + ".bak"), Is.EqualTo("You are Nadeko."));
+
+        Assert.That(File.Exists(config + ".old"), Is.False);
+        Assert.That(OldSystemPrompt.TryMove(config, Path.Combine(config, "SOUL.md")), Is.False);
+        Assert.That(OldSystemPrompt.Read(File.ReadAllText(config + ".old")), Is.EqualTo(old));
     }
 }

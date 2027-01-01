@@ -2,7 +2,7 @@
 
 *a,c,f,r,o,d*
 
-## [7.14.1] - TBD
+## [7.16.0] - TBD
 
 ### Added
 
@@ -17,6 +17,81 @@
 - `.notify` changes a notification by its number, for example `.notify 3`
     - `.notify all disable` turns all of them off
 - `.starboard` changes a setting by its name, for example `.starboard threshold 5`
+
+## [7.15.0] - 31.12.2026
+
+### Added
+
+- `.google` / `.search` / `.g` and the AI agent can search with DeepSeek or Exa
+    - `webSearchEngine: DeepSeek` in `searches.yml` needs `deepSeekApiKey` in `creds.yml`
+    - `webSearchEngine: Exa` in `searches.yml` needs `exaApiKey` in `creds.yml`
+    - DeepSeek has no safe search
+- `.emojilist` / `.emojis` / `.eml` lists the custom emojis of the server
+- `.chmove` / `.chmv` moves a channel into a category
+    - `none` takes the channel out of its category
+    - the channel keeps its own permissions
+- `.say` also sends the files that you attach, with or without a message
+    - up to 4 files, 10 MB together
+- The commands that change one channel take an optional channel
+    - `.chnlfilterinv` / `.cfi`, `.chnlfilterlin` / `.cfl` and `.chnlfilterwords` / `.cfw`
+    - `.imageonlychannel` / `.imageonly` / `.imagesonly` and `.linkonlychannel` / `.linkonly` / `.linkssonly`
+    - `.commandonlychannel` / `.cmdonly` / `.commandsonly`
+- `.linkfixembed` / `.lfixembed` hides the embeds of the original message after the bot fixes a link
+    - off by default
+    - `.linkfixlist` / `.lfixlist` shows the setting
+
+### Changed
+
+- The AI agent uses DeepSeek V4.1 Flash on OpenRouter by default
+    - your existing `ai-agent.yml` does not change
+- The AI agent works without the Microsoft Visual C++ Redistributable
+    - the bot download is smaller
+    - you can delete the old `data/ai/models` and `data/ai/embeddings` folders
+- The AI agent sends the names of all commands with each request
+    - a request uses about 4,900 more input tokens
+- `.prefix` accepts a maximum of 10 characters
+- `.addplaying` / `.adpl` has limits
+    - a maximum of 50 statuses
+    - a maximum of 128 characters for each status
+    - no `Streaming` type
+- `.listplaying` / `.lipl` shows the statuses in pages
+- `.warnexpire` / `.warne` is clearer
+    - the help explains clear, `--delete` / `-d` and the server-wide scope
+    - without arguments shows the days and the mode
+    - shows an error for a number outside 0 to 366
+- `.streamrole` stays on when the bot cannot assign the role
+    - works again after you fix the permissions
+    - the stream role commands answer at once
+- `.autodisconnect` / `.autodc` leaves the voice channel 2 minutes after the queue ends
+    - the bot stays if a song starts before that
+    - a song that you add in that time plays at once
+- The bot joins voice channels deafened.
+- `.nowplaying` / `.np`, `.trackmove` / `.tm` and `.queueshuffle` / `.shuffle` show an error without an active music player
+- `.queue` / `.q` and `.play` / `.p` refuse a song from another voice channel
+
+### Fixed
+
+- The bot moves a custom `systemPrompt` from an old `ai-agent.yml` to `SOUL.md`
+    - applies to updates from 7.1.26 or older
+    - the bot keeps your changed `SOUL.md` as `SOUL.md.bak`
+- `.xpratereset` resets the voice and image xp rates immediately
+- The `.xprate` image rate of a channel applies in its threads
+- `.scadd` / `.startcmdadd` and `.acadd` / `.autocmdadd` refuse commands that stop or restart the bot
+- `.ga start` keeps the limit of 5 giveaways when members use it at the same time
+- Giveaways count the newest reaction of each member when many members react at once.
+- `.imageonlychannel` / `.imageonly` and `.linkonlychannel` / `.linkonly` delete each wrong message in a thread
+
+### Dev
+
+- The hosted API reads and sets the rotating status, the server settings and the self-assignable roles.
+- The hosted API sets the AI provider together with the AI key.
+- Giveaway reactions go through a bounded queue.
+- The stream role service uses bounded queues and loads only the servers of its shard.
+
+## [7.14.1] - 25.12.2026
+
+### Added
+
 - The docs have a guide to migrate a v2 to v6 bot.
 
 ### Fixed

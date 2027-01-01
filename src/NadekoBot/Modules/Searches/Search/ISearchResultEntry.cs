@@ -6,4 +6,7 @@ public interface ISearchResultEntry
     string Url { get; }
     string DisplayUrl { get; }
     string? Description { get; }
+
+    // A longer text for the AI agent. Null when the engine has only the description.
+    string? Excerpt => null;
 }

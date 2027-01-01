@@ -142,7 +142,7 @@ public sealed class AyuVoiceStateService : INService
         => InvokeSendVoiceStateUpdateAsync(guildId);
 
     private Task SendJoinVoiceChannelInternalAsync(ulong guildId, ulong channelId)
-        => InvokeSendVoiceStateUpdateAsync(guildId, channelId);
+        => InvokeSendVoiceStateUpdateAsync(guildId, channelId, isDeafened: true);
 
     private SemaphoreSlim GetVoiceGatewayLock(ulong guildId)
         => _voiceGatewayLocks.GetOrAdd(guildId, new SemaphoreSlim(1, 1));

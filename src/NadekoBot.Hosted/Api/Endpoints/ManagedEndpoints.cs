@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Routing;
+using NadekoBot.Modules.Utility.AiAgent;
 using IResult = Microsoft.AspNetCore.Http.IResult;
 
 namespace NadekoBot.Hosted.Endpoints;
@@ -26,29 +27,40 @@ public static class ManagedEndpoints
         return owner;
     }
 
-    private static IResult GetAiKey(IBotCredsProvider credsProvider)
-        => Results.Json(
-            new AiKeyStatusDto(!string.IsNullOrWhiteSpace(credsProvider.GetCreds().AiApiKey)),
+    private static IResult GetAiKey(IBotCredsProvider credsProvider, AiAgentConfigService aiConfig)
+    {
+        var apiUrl = aiConfig.Data.ApiUrl;
+        var host = Uri.TryCreate(apiUrl, UriKind.Absolute, out var uri) && uri.Host.Length > 0 ? uri.Host : null;
+
+        return Results.Json(
+            new AiKeyStatusDto(
+                !string.IsNullOrWhiteSpace(credsProvider.GetCreds().AiApiKey),
+                AiProviders.FindByUrl(apiUrl)?.Id,
+                host),
             ApiJsonContext.Default.AiKeyStatusDto);
+    }
 
     private static async Task<IResult> SetAiKey(
         SetAiKeyRequest body,
         CredsStore creds,
-        IBotCredsProvider credsProvider)
+        IBotCredsProvider credsProvider,
+        AiAgentConfigService aiConfig)
     {
         var key = body.Key?.Trim();
         if (key is null || !CredsFile.IsValidAiKey(key))
             return ApiErrors.InvalidValue;
 
-        await creds.SetAiKeyAsync(key);
-        credsProvider.Reload();
+        var provider = body.Provider is null ? null : AiProviders.Find(body.Provider);
+        if (body.Provider is not null && provider is null)
+            return ApiErrors.InvalidValue;
+
+        await creds.SetAiKeyAsync(key, provider, credsProvider, aiConfig);
         return Results.NoContent();
     }
 
     private static async Task<IResult> ClearAiKey(CredsStore creds, IBotCredsProvider credsProvider)
     {
-        await creds.SetAiKeyAsync(null);
-        credsProvider.Reload();
+        await creds.ClearAiKeyAsync(credsProvider);
         return Results.NoContent();
     }
 

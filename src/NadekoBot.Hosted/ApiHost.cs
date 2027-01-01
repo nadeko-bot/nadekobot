@@ -124,8 +124,13 @@ public static class ApiHost
         AddBotService<XpFormulaService>(services);
         AddBotService<NadekoBot.Modules.Administration.Services.AutoAssignRoleService>(services);
         AddBotService<NadekoBot.Modules.Administration.StickyRolesService>(services);
+        AddBotService<SelfAssignedRolesService>(services);
+        AddBotService<GuildTimezoneService>(services);
+        AddBotService<ILocalization>(services);
+        AddBotService<ICommandHandler>(services);
         AddBotService<DbService>(services);
         AddBotService<IBotCredsProvider>(services);
+        AddBotService<NadekoBot.Modules.Utility.AiAgent.AiAgentConfigService>(services);
         AddBotService<BotActivityService>(services);
         AddBotService<IMusicService>(services);
         AddBotService<NadekoBot.Modules.Searches.Services.FeedsService>(services);

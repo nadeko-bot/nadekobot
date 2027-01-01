@@ -1,25 +1,34 @@
 chnlfilterinv:
   desc: |-
-    Toggles automatic deletion of invites posted in the channel. Does not negate the `{0}srvrfilterinv` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.
+    Toggles automatic deletion of invites posted in a channel. Without a channel, the command changes the current one. Does not negate the `{0}srvrfilterinv` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.
   ex:
     - ''
+    - '#general'
   params:
     - {}
+    - channel:
+        desc: "The channel to change. Without it, the command changes the current channel."
 chnlfilterlin:
   desc: |-
-    Toggles automatic deletion of links posted in the channel. Does not negate the `{0}srvrfilterlin` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.
+    Toggles automatic deletion of links posted in a channel. Without a channel, the command changes the current one. Does not negate the `{0}srvrfilterlin` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.
     Use `{0}linkallow` to let the links of one domain pass the filter.
   ex:
     - ''
+    - '#general'
   params:
     - {}
+    - channel:
+        desc: "The channel to change. Without it, the command changes the current channel."
 chnlfilterwords:
   desc: |-
-    Toggles automatic deletion of messages containing filtered words on the channel. Does not negate the `{0}srvrfilterwords` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.
+    Toggles automatic deletion of messages containing filtered words in a channel. Without a channel, the command changes the current one. Does not negate the `{0}srvrfilterwords` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.
   ex:
     - ''
+    - '#general'
   params:
     - {}
+    - channel:
+        desc: "The channel to change. Without it, the command changes the current channel."
 filterlist:
   desc: Shows the status and the channels of the invite, link and word filters. Also lists the channels where the bot cannot delete filtered messages.
   ex:

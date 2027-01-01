@@ -2,6 +2,7 @@ ar:
   no_results: لم يتم العثور على نتائج.
   results_in: '{0} نتيجة في {1} ثانية'
   search_for: ''
+  search_failed: 'لم ينجح البحث في الويب. حاول مرة أخرى لاحقًا.'
   shorts_query_too_long: 'يمكن أن يحتوي بحث YouTube Shorts على {0} حرف كحد أقصى.'
   shorts_server_busy: 'أجرى هذا الخادم بحثًا في YouTube Shorts قبل لحظات. حاول مرة أخرى بعد بضع ثوانٍ.'
   shorts_search_failed: 'لم ينجح البحث في YouTube. حاول مرة أخرى لاحقًا.'
@@ -19,6 +20,7 @@ de-DE:
   no_results: Keine Ergebnisse.
   results_in: '{0} Ergebnisse in {1}s'
   search_for: ''
+  search_failed: 'Die Websuche ist fehlgeschlagen. Versuche es später erneut.'
   shorts_query_too_long: 'Eine Suche in YouTube Shorts darf höchstens {0} Zeichen haben.'
   shorts_server_busy: 'Dieser Server hat gerade YouTube Shorts durchsucht. Versuche es in ein paar Sekunden erneut.'
   shorts_search_failed: 'Die Suche bei YouTube ist fehlgeschlagen. Versuche es später erneut.'
@@ -36,6 +38,7 @@ es-ES:
   no_results: Sin resultados.
   results_in: '{0} resultados en {1}s'
   search_for: ''
+  search_failed: 'La búsqueda web no funcionó. Inténtalo de nuevo más tarde.'
   shorts_query_too_long: 'Una búsqueda de YouTube Shorts puede tener un máximo de {0} caracteres.'
   shorts_server_busy: 'Este servidor buscó en YouTube Shorts hace un momento. Inténtalo de nuevo en unos segundos.'
   shorts_search_failed: 'La búsqueda en YouTube no funcionó. Inténtalo de nuevo más tarde.'
@@ -53,6 +56,7 @@ fr-FR:
   no_results: Aucun résultats.
   results_in: '{0} résulte en {1}s'
   search_for: ''
+  search_failed: 'La recherche web n''a pas fonctionné. Réessayez plus tard.'
   shorts_query_too_long: 'Une recherche YouTube Shorts peut contenir au maximum {0} caractères.'
   shorts_server_busy: 'Ce serveur a fait une recherche YouTube Shorts il y a un instant. Réessayez dans quelques secondes.'
   shorts_search_failed: 'La recherche YouTube n''a pas fonctionné. Réessayez plus tard.'
@@ -70,6 +74,7 @@ id-ID:
   no_results: Tidak ada hasil ditemukan.
   results_in: '{0} hasil dalam {1} detik'
   search_for: ''
+  search_failed: 'Pencarian web tidak berhasil. Coba lagi nanti.'
   shorts_query_too_long: 'Pencarian YouTube Shorts bisa berisi maksimal {0} karakter.'
   shorts_server_busy: 'Server ini baru saja mencari di YouTube Shorts. Coba lagi dalam beberapa detik.'
   shorts_search_failed: 'Pencarian YouTube tidak berhasil. Coba lagi nanti.'
@@ -87,6 +92,7 @@ ja-JP:
   no_results: 結果が見つかりません。
   results_in: '{0}件の結果（{1}秒）'
   search_for: ''
+  search_failed: 'ウェブ検索に失敗しました。しばらくしてからもう一度お試しください。'
   shorts_query_too_long: 'YouTubeショートの検索キーワードは最大{0}文字までです。'
   shorts_server_busy: 'このサーバーは先ほどYouTubeショートを検索しました。数秒後にもう一度お試しください。'
   shorts_search_failed: 'YouTubeの検索に失敗しました。しばらくしてからもう一度お試しください。'
@@ -104,6 +110,7 @@ ko-KR:
   no_results: 결과를 찾을 수 없어요.
   results_in: '{0}개의 결과 ({1}초)'
   search_for: ''
+  search_failed: '웹 검색에 실패했어요. 나중에 다시 시도해 주세요.'
   shorts_query_too_long: 'YouTube Shorts 검색어는 최대 {0}자까지 입력할 수 있어요.'
   shorts_server_busy: '이 서버에서 방금 YouTube Shorts를 검색했어요. 몇 초 후에 다시 시도해 주세요.'
   shorts_search_failed: 'YouTube 검색에 실패했어요. 나중에 다시 시도해 주세요.'
@@ -121,6 +128,7 @@ pl-PL:
   no_results: Brak wyników.
   results_in: '{0} wyników w {1}s'
   search_for: ''
+  search_failed: 'Wyszukiwanie w sieci nie powiodło się. Spróbuj ponownie później.'
   shorts_query_too_long: 'Wyszukiwanie w YouTube Shorts może mieć maksymalnie {0} znaków.'
   shorts_server_busy: 'Ten serwer przed chwilą szukał w YouTube Shorts. Spróbuj ponownie za kilka sekund.'
   shorts_search_failed: 'Wyszukiwanie w YouTube nie powiodło się. Spróbuj ponownie później.'
@@ -138,6 +146,7 @@ pt-BR:
   no_results: Nenhum resultado encontrado.
   results_in: '{0} resultados em {1}s'
   search_for: ''
+  search_failed: 'A busca na web não funcionou. Tente novamente mais tarde.'
   shorts_query_too_long: 'Uma busca no YouTube Shorts pode ter no máximo {0} caracteres.'
   shorts_server_busy: 'Este servidor pesquisou no YouTube Shorts há pouco. Tente novamente em alguns segundos.'
   shorts_search_failed: 'A busca no YouTube não funcionou. Tente novamente mais tarde.'
@@ -155,6 +164,7 @@ ru-RU:
   no_results: Нет результатов.
   results_in: '{0} результатов за {1} сек.'
   search_for: ''
+  search_failed: 'Не удалось выполнить поиск в интернете. Попробуйте позже.'
   shorts_query_too_long: 'Поиск в YouTube Shorts может содержать не более {0} символов.'
   shorts_server_busy: 'Этот сервер только что искал в YouTube Shorts. Попробуйте снова через несколько секунд.'
   shorts_search_failed: 'Не удалось выполнить поиск в YouTube. Попробуйте позже.'
@@ -172,6 +182,7 @@ sr-Cyrl-RS:
   no_results: Нема резултата.
   results_in: '{0} резултата за {1}с'
   search_for: ''
+  search_failed: 'Претрага веба није успела. Покушај поново касније.'
   shorts_query_too_long: 'Претрага YouTube Shorts може имати највише {0} карактера.'
   shorts_server_busy: 'Овај сервер је малопре претраживао YouTube Shorts. Покушај поново за неколико секунди.'
   shorts_search_failed: 'Претрага YouTube-а није успела. Покушај поново касније.'
@@ -189,6 +200,7 @@ tr-TR:
   no_results: Sonuç bulunamadı.
   results_in: '{0} sonuç {1} saniyede'
   search_for: ''
+  search_failed: 'Web araması başarısız oldu. Daha sonra tekrar dene.'
   shorts_query_too_long: 'Bir YouTube Shorts araması en fazla {0} karakter olabilir.'
   shorts_server_busy: 'Bu sunucu az önce YouTube Shorts''ta arama yaptı. Birkaç saniye sonra tekrar dene.'
   shorts_search_failed: 'YouTube araması başarısız oldu. Daha sonra tekrar dene.'
@@ -206,6 +218,7 @@ ts-TS:
   no_results: No results found. Hmph.
   results_in: '{0} results in {1}s'
   search_for: ''
+  search_failed: 'The web search did not work. Not my fault! Try again later, baka.'
   shorts_query_too_long: 'A YouTube Shorts search can have a maximum of {0} characters. Hmph.'
   shorts_server_busy: 'This server searched YouTube Shorts a moment ago. Try again in a few seconds, baka.'
   shorts_search_failed: 'The YouTube search did not work. Not my fault! Try again later, baka.'
@@ -223,6 +236,7 @@ uk-UA:
   no_results: Нічого не знайдено.
   results_in: '{0} результатів за {1}с'
   search_for: ''
+  search_failed: 'Пошук в інтернеті не вдався. Спробуй пізніше.'
   shorts_query_too_long: 'Пошук у YouTube Shorts може містити не більше {0} символів.'
   shorts_server_busy: 'Цей сервер щойно шукав у YouTube Shorts. Спробуй знову за кілька секунд.'
   shorts_search_failed: 'Пошук у YouTube не вдався. Спробуй пізніше.'
@@ -240,6 +254,7 @@ vi-VN:
   no_results: Không tìm thấy kết quả nào.
   results_in: '{0} kết quả trong {1}s'
   search_for: ''
+  search_failed: 'Tìm kiếm trên web không thành công. Hãy thử lại sau.'
   shorts_query_too_long: 'Tìm kiếm YouTube Shorts chỉ được tối đa {0} ký tự.'
   shorts_server_busy: 'Máy chủ này vừa tìm kiếm YouTube Shorts. Hãy thử lại sau vài giây.'
   shorts_search_failed: 'Tìm kiếm YouTube không thành công. Hãy thử lại sau.'
@@ -257,6 +272,7 @@ zh-CN:
   no_results: 沒有結果
   results_in: '{0} 个结果,用时 {1} 秒'
   search_for: ''
+  search_failed: '网页搜索失败。请稍后再试。'
   shorts_query_too_long: 'YouTube Shorts 的搜索内容最多 {0} 个字符。'
   shorts_server_busy: '此服务器刚刚搜索过 YouTube Shorts。请几秒后再试。'
   shorts_search_failed: 'YouTube 搜索失败。请稍后再试。'

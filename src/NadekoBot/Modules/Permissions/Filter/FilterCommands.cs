@@ -1,5 +1,6 @@
 ﻿#nullable disable
 using NadekoBot.Modules.Permissions.Services;
+using NadekoBot.Modules.Utility.AiAgent;
 
 namespace NadekoBot.Modules.Permissions;
 
@@ -92,23 +93,44 @@ public partial class Permissions
         }
 
         // The filters delete nothing without Manage Messages, so the admin learns it when a filter turns on.
-        private async Task WarnIfBotCannotDeleteAsync(bool serverWide)
+        // Without a channel, it checks the whole server.
+        private async Task WarnIfBotCannotDeleteAsync(ITextChannel channel = null)
         {
             if (((SocketGuild)ctx.Guild).CurrentUser is not { } bot)
                 return;
 
-            var canDelete = serverWide
+            var canDelete = channel is null
                 ? bot.GuildPermissions.ManageMessages
-                : FilterService.PermissionsIn(bot, (IGuildChannel)ctx.Channel).ManageMessages;
+                : FilterService.PermissionsIn(bot, channel) is { ViewChannel: true, ManageMessages: true };
 
             if (canDelete)
                 return;
 
-            await Response()
-                  .Pending(serverWide
-                      ? strs.filter_bot_cannot_delete_server(Format.Code(prefix + "filterlist"))
-                      : strs.filter_bot_cannot_delete_channel)
-                  .SendAsync();
+            LocStr warning;
+            if (channel is null)
+                warning = strs.filter_bot_cannot_delete_server(Format.Code(prefix + "filterlist"));
+            else if (channel.Id == ctx.Channel.Id)
+                warning = strs.filter_bot_cannot_delete_channel;
+            else
+                warning = strs.filter_bot_cannot_delete_channel_in(channel.Mention);
+
+            await Response().Pending(warning).SendAsync();
+        }
+
+        // Null when the member cannot write in the channel, because the permission checks cover only the current one.
+        private async Task<ITextChannel> GetTargetAsync(ITextChannel channel)
+        {
+            if (channel is null)
+                return (ITextChannel)ctx.Channel;
+
+            var member = (IGuildUser)ctx.User;
+            if (((SocketGuild)ctx.Guild).CurrentUser is { } bot
+                && AgentPermissions.Access(member, bot, channel, ctx.Channel.Id) is not null
+                && AgentPermissions.CanSend(member, channel))
+                return channel;
+
+            await Response().Error(strs.insuf_perms_u).SendAsync();
+            return null;
         }
 
         [Cmd]
@@ -122,7 +144,7 @@ public partial class Permissions
             if (enabled)
             {
                 await Response().Confirm(strs.invite_filter_server_on).SendAsync();
-                await WarnIfBotCannotDeleteAsync(serverWide: true);
+                await WarnIfBotCannotDeleteAsync();
                 await WarnIfNoMessageContentAsync("srvrfilterinv");
             }
             else
@@ -133,21 +155,27 @@ public partial class Permissions
 
         [Cmd]
         [RequireContext(ContextType.Guild)]
-        public async Task ChnlFilterInv()
+        public async Task ChnlFilterInv([Leftover] ITextChannel channel = null)
         {
-            var channel = (ITextChannel)ctx.Channel;
+            if (await GetTargetAsync(channel) is not { } target)
+                return;
 
-            var enabled = await _service.ToggleChannelInviteFilteringAsync(channel.Guild.Id, channel.Id);
+            var enabled = await _service.ToggleChannelInviteFilteringAsync(ctx.Guild.Id, target.Id);
+            var isCurrent = target.Id == ctx.Channel.Id;
 
             if (enabled)
             {
-                await Response().Confirm(strs.invite_filter_channel_on).SendAsync();
-                await WarnIfBotCannotDeleteAsync(serverWide: false);
+                await Response()
+                      .Confirm(isCurrent ? strs.invite_filter_channel_on : strs.invite_filter_channel_on_in(target.Mention))
+                      .SendAsync();
+                await WarnIfBotCannotDeleteAsync(target);
                 await WarnIfNoMessageContentAsync("chnlfilterinv");
             }
             else
             {
-                await Response().Confirm(strs.invite_filter_channel_off).SendAsync();
+                await Response()
+                      .Confirm(isCurrent ? strs.invite_filter_channel_off : strs.invite_filter_channel_off_in(target.Mention))
+                      .SendAsync();
             }
         }
 
@@ -162,7 +190,7 @@ public partial class Permissions
             if (enabled)
             {
                 await Response().Confirm(strs.link_filter_server_on).SendAsync();
-                await WarnIfBotCannotDeleteAsync(serverWide: true);
+                await WarnIfBotCannotDeleteAsync();
                 await WarnIfNoMessageContentAsync("srvrfilterlin");
             }
             else
@@ -173,21 +201,27 @@ public partial class Permissions
 
         [Cmd]
         [RequireContext(ContextType.Guild)]
-        public async Task ChnlFilterLin()
+        public async Task ChnlFilterLin([Leftover] ITextChannel channel = null)
         {
-            var channel = (ITextChannel)ctx.Channel;
+            if (await GetTargetAsync(channel) is not { } target)
+                return;
 
-            var enabled = await _service.ToggleChannelLinkFilteringAsync(channel.Guild.Id, channel.Id);
+            var enabled = await _service.ToggleChannelLinkFilteringAsync(ctx.Guild.Id, target.Id);
+            var isCurrent = target.Id == ctx.Channel.Id;
 
             if (enabled)
             {
-                await Response().Confirm(strs.link_filter_channel_on).SendAsync();
-                await WarnIfBotCannotDeleteAsync(serverWide: false);
+                await Response()
+                      .Confirm(isCurrent ? strs.link_filter_channel_on : strs.link_filter_channel_on_in(target.Mention))
+                      .SendAsync();
+                await WarnIfBotCannotDeleteAsync(target);
                 await WarnIfNoMessageContentAsync("chnlfilterlin");
             }
             else
             {
-                await Response().Confirm(strs.link_filter_channel_off).SendAsync();
+                await Response()
+                      .Confirm(isCurrent ? strs.link_filter_channel_off : strs.link_filter_channel_off_in(target.Mention))
+                      .SendAsync();
             }
         }
 
@@ -264,7 +298,7 @@ public partial class Permissions
             if (enabled)
             {
                 await Response().Confirm(strs.word_filter_server_on).SendAsync();
-                await WarnIfBotCannotDeleteAsync(serverWide: true);
+                await WarnIfBotCannotDeleteAsync();
                 await WarnIfNoMessageContentAsync("srvrfilterwords");
             }
             else
@@ -275,21 +309,27 @@ public partial class Permissions
 
         [Cmd]
         [RequireContext(ContextType.Guild)]
-        public async Task ChnlFilterWords()
+        public async Task ChnlFilterWords([Leftover] ITextChannel channel = null)
         {
-            var channel = (ITextChannel)ctx.Channel;
+            if (await GetTargetAsync(channel) is not { } target)
+                return;
 
-            var enabled = await _service.ToggleChannelWordFilteringAsync(channel.Guild.Id, channel.Id);
+            var enabled = await _service.ToggleChannelWordFilteringAsync(ctx.Guild.Id, target.Id);
+            var isCurrent = target.Id == ctx.Channel.Id;
 
             if (enabled)
             {
-                await Response().Confirm(strs.word_filter_channel_on).SendAsync();
-                await WarnIfBotCannotDeleteAsync(serverWide: false);
+                await Response()
+                      .Confirm(isCurrent ? strs.word_filter_channel_on : strs.word_filter_channel_on_in(target.Mention))
+                      .SendAsync();
+                await WarnIfBotCannotDeleteAsync(target);
                 await WarnIfNoMessageContentAsync("chnlfilterwords");
             }
             else
             {
-                await Response().Confirm(strs.word_filter_channel_off).SendAsync();
+                await Response()
+                      .Confirm(isCurrent ? strs.word_filter_channel_off : strs.word_filter_channel_off_in(target.Mention))
+                      .SendAsync();
             }
         }
 

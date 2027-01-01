@@ -1271,6 +1271,16 @@ namespace NadekoBot.Migrations
                     b.ToTable("LinkFix");
                 });
 
+            modelBuilder.Entity("NadekoBot.Db.Models.LinkFixHiddenEmbedGuild", b =>
+                {
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("GuildId");
+
+                    b.ToTable("LinkFixHiddenEmbedGuild");
+                });
+
             modelBuilder.Entity("NadekoBot.Db.Models.LinkedAccount", b =>
                 {
                     b.Property<ulong>("FluxerUserId")

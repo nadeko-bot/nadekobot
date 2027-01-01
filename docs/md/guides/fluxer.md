@@ -11,7 +11,7 @@ This page is for the owner of a self-hosted bot.
 
 ## Before you start
 
-- Install NadekoBot 7.14.1 or later. Use the [Desktop](desktop-guide.md), [CLI](cli-guide.md), [Docker](docker-guide.md) or [source](source-guide.md) guide.
+- Install NadekoBot 7.16.0 or later. Use the [Desktop](desktop-guide.md), [CLI](cli-guide.md), [Docker](docker-guide.md) or [source](source-guide.md) guide.
 - Make a backup of the `data` folder. An older version of the bot can delete the reminders of your Fluxer members. If you go back to an older version, use this backup.
 - Make a Fluxer account and confirm its email address.
 

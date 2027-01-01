@@ -2,6 +2,7 @@
 using NadekoBot.Common.TypeReaders.Models;
 using NadekoBot.Db.Models;
 using NadekoBot.Modules.Administration.Services;
+using NadekoBot.Modules.Utility.AiAgent;
 
 namespace NadekoBot.Modules.Administration;
 
@@ -41,41 +42,102 @@ public partial class Administration
         [Cmd]
         [RequireContext(ContextType.Guild)]
         [UserPerm(GuildPerm.Administrator)]
-        [BotPerm(ChannelPerm.ManageMessages)]
         public Task ImageOnlyChannel()
             => OnlyChannelInternalAsync(OnlyChannelType.Image, null);
 
         [Cmd]
         [RequireContext(ContextType.Guild)]
         [UserPerm(GuildPerm.Administrator)]
-        [BotPerm(ChannelPerm.ManageMessages)]
+        [Priority(1)]
         public Task ImageOnlyChannel(OnlyChannelPunishment mode)
             => OnlyChannelInternalAsync(OnlyChannelType.Image, mode);
 
         [Cmd]
         [RequireContext(ContextType.Guild)]
         [UserPerm(GuildPerm.Administrator)]
-        [BotPerm(ChannelPerm.ManageMessages)]
+        public Task ImageOnlyChannel(ITextChannel channel, OnlyChannelPunishment? mode = null)
+            => OnlyChannelInternalAsync(OnlyChannelType.Image, mode, channel);
+
+        [Cmd]
+        [RequireContext(ContextType.Guild)]
+        [UserPerm(GuildPerm.Administrator)]
         public Task LinkOnlyChannel()
             => OnlyChannelInternalAsync(OnlyChannelType.Link, null);
 
         [Cmd]
         [RequireContext(ContextType.Guild)]
         [UserPerm(GuildPerm.Administrator)]
-        [BotPerm(ChannelPerm.ManageMessages)]
+        [Priority(1)]
         public Task LinkOnlyChannel(OnlyChannelPunishment mode)
             => OnlyChannelInternalAsync(OnlyChannelType.Link, mode);
 
         [Cmd]
         [RequireContext(ContextType.Guild)]
         [UserPerm(GuildPerm.Administrator)]
-        [BotPerm(ChannelPerm.ManageMessages)]
-        public Task CommandOnlyChannel()
-            => OnlyChannelInternalAsync(OnlyChannelType.Command, null);
+        public Task LinkOnlyChannel(ITextChannel channel, OnlyChannelPunishment? mode = null)
+            => OnlyChannelInternalAsync(OnlyChannelType.Link, mode, channel);
 
-        private async Task OnlyChannelInternalAsync(OnlyChannelType type, OnlyChannelPunishment? mode)
+        [Cmd]
+        [RequireContext(ContextType.Guild)]
+        [UserPerm(GuildPerm.Administrator)]
+        public Task CommandOnlyChannel([Leftover] ITextChannel channel = null)
+            => OnlyChannelInternalAsync(OnlyChannelType.Command, null, channel);
+
+        // [BotPerm] would check the current channel also when the member names another one.
+        private async Task<bool> CheckTargetInternalAsync(ITextChannel target, bool isCurrent)
         {
-            var current = somethingOnly.GetSetting(ctx.Guild.Id, ctx.Channel.Id);
+            if (isCurrent)
+            {
+                var result = await new BotPermAttribute(ChannelPerm.ManageMessages)
+                    .CheckPermissionsAsync(ctx, null, null);
+
+                if (!result.IsSuccess)
+                    await Response().Error(result.ErrorReason).SendAsync();
+
+                return result.IsSuccess;
+            }
+
+            // the member must be able to write there, as if he ran the command in that channel
+            var bot = ((SocketGuild)ctx.Guild).CurrentUser;
+            var member = (IGuildUser)ctx.User;
+            if (AgentPermissions.Access(member, bot, target, ctx.Channel.Id) is not { } access
+                || !AgentPermissions.CanSend(member, target))
+            {
+                await Response().Error(strs.insuf_perms_u).SendAsync();
+                return false;
+            }
+
+            if (!access.Bot.ViewChannel || !access.Bot.ManageMessages)
+            {
+                await Response().Error(strs.onlych_bot_perms_in(target.Mention)).SendAsync();
+                return false;
+            }
+
+            return true;
+        }
+
+        private static LocStr GetToggleText(OnlyChannelType type, bool isOn, bool isCurrent, string mention)
+            => (type, isOn) switch
+            {
+                (OnlyChannelType.Image, true) => isCurrent ? strs.imageonly_enable : strs.imageonly_enable_in(mention),
+                (OnlyChannelType.Image, false) => isCurrent ? strs.imageonly_disable : strs.imageonly_disable_in(mention),
+                (OnlyChannelType.Link, true) => isCurrent ? strs.linkonly_enable : strs.linkonly_enable_in(mention),
+                (OnlyChannelType.Link, false) => isCurrent ? strs.linkonly_disable : strs.linkonly_disable_in(mention),
+                (_, true) => isCurrent ? strs.cmdonly_enable : strs.cmdonly_enable_in(mention),
+                (_, false) => isCurrent ? strs.cmdonly_disable : strs.cmdonly_disable_in(mention)
+            };
+
+        private async Task OnlyChannelInternalAsync(
+            OnlyChannelType type,
+            OnlyChannelPunishment? mode,
+            ITextChannel channel = null)
+        {
+            var target = channel ?? (ITextChannel)ctx.Channel;
+            var isCurrent = target.Id == ctx.Channel.Id;
+            if (!await CheckTargetInternalAsync(target, isCurrent))
+                return;
+
+            var current = somethingOnly.GetSetting(ctx.Guild.Id, target.Id);
             var turnsOff = mode is null && current?.Type == type;
             var punishment = type == OnlyChannelType.Command
                 ? OnlyChannelPunishment.Delete
@@ -83,42 +145,44 @@ public partial class Administration
 
             if (!turnsOff && punishment == OnlyChannelPunishment.Lock)
             {
+                // a thread has no member overwrites, so the lock cannot work there
+                if (target is IThreadChannel)
+                {
+                    await Response().Error(strs.onlych_lock_no_threads).SendAsync();
+                    return;
+                }
+
                 // the lock is a member overwrite, which needs Manage Channels and Manage Permissions
-                var botPerms = ((SocketGuild)ctx.Guild).CurrentUser.GetPermissions((IGuildChannel)ctx.Channel);
+                var botPerms = ((SocketGuild)ctx.Guild).CurrentUser.GetPermissions(target);
                 if (!botPerms.ManageChannel || !botPerms.ManageRoles)
                 {
-                    await Response().Error(strs.onlych_lock_perms).SendAsync();
+                    await Response()
+                        .Error(isCurrent ? strs.onlych_lock_perms : strs.onlych_lock_perms_in(target.Mention))
+                        .SendAsync();
                     return;
                 }
             }
 
-            var isOn = await somethingOnly.ToggleAsync(ctx.Guild.Id, ctx.Channel.Id, type, mode);
+            var isOn = await somethingOnly.ToggleAsync(ctx.Guild.Id, target.Id, type, mode);
+            var toggleText = GetToggleText(type, isOn, isCurrent, target.Mention);
             if (!isOn)
             {
-                await Response()
-                    .Pending(type switch
-                    {
-                        OnlyChannelType.Image => strs.imageonly_disable,
-                        OnlyChannelType.Link => strs.linkonly_disable,
-                        _ => strs.cmdonly_disable
-                    })
-                    .SendAsync();
+                await Response().Pending(toggleText).SendAsync();
                 return;
             }
 
             if (type == OnlyChannelType.Command)
             {
                 // a command-only channel has one mode, which the text names
-                await Response().Confirm(strs.cmdonly_enable).SendAsync();
+                await Response().Confirm(toggleText).SendAsync();
             }
             else
             {
-                var enabled = GetText(type == OnlyChannelType.Image ? strs.imageonly_enable : strs.linkonly_enable);
                 var modeText = GetText(punishment == OnlyChannelPunishment.Delete
                     ? strs.onlych_mode_delete
                     : strs.onlych_mode_lock);
 
-                await Response().Confirm(enabled + "\n" + modeText).SendAsync();
+                await Response().Confirm(GetText(toggleText) + "\n" + modeText).SendAsync();
             }
 
             await WarnIfNoMessageContentAsync(type switch

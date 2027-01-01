@@ -18,11 +18,13 @@ namespace NadekoBot.Tests;
 public sealed class NoAiAgentTests
 {
     [Test]
-    public async Task NoAiAgent_RefusesEveryCommandWhichTheBotRunsForSomeone()
+    public async Task CommandRunForSomeone_IsRefusedByNoAiAgent_AndSayTakesOnlyFilesWhichTheMemberSentToIt()
     {
         var owner = Substitute.For<IUser>();
+        owner.Id.Returns(1UL);
         var typed = Substitute.For<IUserMessage>();
         typed.Author.Returns(owner);
+        typed.Attachments.Returns([Substitute.For<IAttachment>()]);
 
         ICommandContext Context(IUserMessage msg)
         {
@@ -40,6 +42,31 @@ public sealed class NoAiAgentTests
             var doAs = new DoAsUserMessage(typed, owner, ".sqlselect SELECT 1") { BlocksOwnerCommands = blocks };
             Assert.That((await attr.CheckPermissionsAsync(Context(doAs), null!, null!)).IsSuccess, Is.False);
         }
+
+        // an alias keeps the member's files, but the AI agent, a shop command and a schedule get none, also through an alias
+        var other = Substitute.For<IUser>();
+        other.Id.Returns(2UL);
+        var plain = Substitute.For<IUserMessage>();
+        plain.Attachments.Returns([]);
+        var asOther = new DoAsUserMessage(typed, other, ".say");
+        var scheduled = new DoAsUserMessage(typed, owner, ".say") { IsScheduled = true };
+        var byAgent = new DoAsUserMessage(typed, owner, ".say") { Output = new() };
+
+        var hasFiles = new Modules.Utility.Utility.HasOwnFilesAttribute();
+        foreach (var (msg, expected) in new[]
+                 {
+                     (typed, true),
+                     (plain, false),
+                     (new DoAsUserMessage(typed, owner, ".say"), true),
+                     (byAgent, false),
+                     (new DoAsUserMessage(byAgent, owner, ".say") { Output = byAgent.Output }, false),
+                     (scheduled, false),
+                     (new DoAsUserMessage(scheduled, owner, ".say"), false),
+                     (new DoAsUserMessage(typed, owner, ".say") { IsShopEntry = true }, false),
+                     (asOther, false),
+                     (new DoAsUserMessage(asOther, other, ".say"), false)
+                 })
+            Assert.That((await hasFiles.CheckPermissionsAsync(Context(msg), null!, null!)).IsSuccess, Is.EqualTo(expected));
     }
 
     [Test]
@@ -60,6 +87,27 @@ public sealed class NoAiAgentTests
 
         Assert.That(entries, Has.Length.EqualTo(1));
         Assert.That(entries[0].Aliases, Is.EqualTo(new[] { "setstatus" }));
+
+        var index = new KeywordIndex<string>(
+            ["mute", "give", "queue"],
+            x => new([x], x switch
+            {
+                "mute" => "Stops a member from writing",
+                "give" => "Sends currency to a member",
+                _ => "Lists the songs which play next"
+            }));
+
+        // the last one is cut inside an emoji
+        foreach (var (query, expected) in new[]
+                 {
+                     ("MUTE him", "mute"),
+                     ("mutte him", "mute"),
+                     ("which song is next", "queue"),
+                     ("send 100 currencies", "give"),
+                     ("!?", null),
+                     ("give " + new string(' ', 994) + "\U0001F600", "give")
+                 })
+            Assert.That(index.Search(query, 1).FirstOrDefault(), Is.EqualTo(expected), query);
 
         var cmds = new CommandService();
         await cmds.AddModuleAsync<TopModule>(null);

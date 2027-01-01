@@ -11,7 +11,7 @@ using NadekoBot.Db;
 namespace NadekoBot.Migrations
 {
     [DbContext(typeof(NadekoContext))]
-    [Migration("20261225010018_init")]
+    [Migration("20270101075730_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -1272,6 +1272,16 @@ namespace NadekoBot.Migrations
                         .IsUnique();
 
                     b.ToTable("LinkFix");
+                });
+
+            modelBuilder.Entity("NadekoBot.Db.Models.LinkFixHiddenEmbedGuild", b =>
+                {
+                    b.Property<ulong>("GuildId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("GuildId");
+
+                    b.ToTable("LinkFixHiddenEmbedGuild");
                 });
 
             modelBuilder.Entity("NadekoBot.Db.Models.LinkedAccount", b =>

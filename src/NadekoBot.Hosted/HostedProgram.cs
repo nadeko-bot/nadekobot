@@ -107,6 +107,9 @@ public static class HostedProgram
         logs?.AddSecrets(creds.Token, settings.ApiKey);
         logs?.AddSecret(creds.Fluxer?.Token);
         logs?.AddSecret(creds.OmdbApiKey);
+        logs?.AddSecret(creds.AiApiKey?.Trim());
+        logs?.AddSecret(creds.DeepSeekApiKey?.Trim());
+        logs?.AddSecret(creds.ExaApiKey?.Trim());
         logs?.AddSecret(creds.TwitchClientSecret);
         logs?.AddSecret(Environment.GetEnvironmentVariable(NadekoBot.Modules.Searches.Services.MovieService.KEY_ENV_VAR));
 

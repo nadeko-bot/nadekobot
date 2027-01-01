@@ -177,9 +177,12 @@ say:
     You can optionally specify the channel where the bot will send the message.
     If you omit the channel name, it will send the message in the current channel.
     Supports [embeds](https://eb.nadeko.bot/)
+    The bot also sends the files that you attach, with or without a message: up to 4 files, and up to 10 MB for all files together.
+    You and the bot need the Attach Files permission in that channel to send files.
   ex:
-    - hi
     - '#chat hi'
+    - hi
+    - ''
   params:
     - channel:
         desc: The destination where the bot will send the message.
@@ -189,6 +192,7 @@ say:
     - message:
         desc: |-
           The message to be sent by the bot. It can contain rich text formatting.
+    - {}
 servercolorerror:
   desc: Sets the Error color for this server.
   ex:

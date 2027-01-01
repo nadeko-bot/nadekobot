@@ -4,7 +4,6 @@ using System.Text;
 using Nadeko.Common.Medusa;
 using NadekoBot.Common.ModuleBehaviors;
 using NadekoBot.Modules.Patronage;
-using NadekoBot.Modules.Utility.AiAgent;
 using Newtonsoft.Json;
 
 namespace NadekoBot.Modules.Help;
@@ -14,7 +13,6 @@ public sealed partial class CommandListGenerator(
     IMedusaLoaderService medusae,
     IBotStrings strings,
     ShardData shardData,
-    IPubSub pubSub,
     IPatronageService patronage
 ) : INService, IReadyExecutor
 {
@@ -33,13 +31,8 @@ public sealed partial class CommandListGenerator(
     public const string DefaultPrefix = ".";
 
     // Persisted list consumed by the AI agent's command search (and external docs).
-    public async Task RefreshCommandListFileAsync()
-    {
-        await WriteCommandListFileAsync("data/commandlist.json", patronage.IsEnabled);
-
-        // Shards which became ready before this write indexed the previous list.
-        await pubSub.Pub(CommandSearchService.ReloadKey, true);
-    }
+    public Task RefreshCommandListFileAsync()
+        => WriteCommandListFileAsync("data/commandlist.json", patronage.IsEnabled);
 
     // The same bytes on every OS, so the copy in the repository (which nadeko.bot shows and CI
     // compares with `NadekoBot --commandlist`) changes only when a command or its strings change.

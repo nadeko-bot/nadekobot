@@ -12,6 +12,9 @@ public interface IMusicPlayer : IDisposable
     public PlayerRepeatType Repeat { get; }
     bool AutoPlay { get; set; }
 
+    // When the queue has ended, the next added track plays at once and not only after .play.
+    bool ResumeOnEnqueue { get; set; }
+
     void Stop();
     void Clear();
     IReadOnlyCollection<IQueuedTrackInfo> GetQueuedTracks();
@@ -22,6 +25,9 @@ public interface IMusicPlayer : IDisposable
     void SetVolume(int newVolume);
 
     void Kill();
+
+    // False when a track plays or is about to play.
+    bool TryKillIdle();
     bool TryRemoveTrackAt(int index, out IQueuedTrackInfo? trackInfo);
     void SetProxy(IVoiceProxy proxy);
 
@@ -52,7 +58,6 @@ public interface IMusicPlayer : IDisposable
         bool asNext,
         bool allowLocalNetwork);
 
-    void EnqueueTracks(IEnumerable<ITrackInfo> tracks, string queuer);
     void SetRepeat(PlayerRepeatType type);
     void ShuffleQueue();
     void SetFairplay();

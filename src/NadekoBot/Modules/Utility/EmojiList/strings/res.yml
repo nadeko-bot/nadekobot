@@ -1,0 +1,4 @@
+emojilist_counts: 'Static: {0} | Animated: {1}'
+emojilist_none: This server has no custom emojis.
+emojilist_title: Custom emojis ({0})
+emojilist_unusable: (I cannot use this emoji)

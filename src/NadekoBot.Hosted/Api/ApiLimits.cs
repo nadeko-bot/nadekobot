@@ -37,7 +37,7 @@ public static class ApiLimits
     public const int MAX_DELETE_TIMER_SECONDS = 3600;
 
     // .warnexpire
-    public const int MAX_WARN_EXPIRE_DAYS = 366;
+    public const int MAX_WARN_EXPIRE_DAYS = Modules.Administration.Services.UserPunishService.MAX_WARN_EXPIRE_DAYS;
 
     public const int DISCORD_CALLS_PER_GUILD = 5;
     public static readonly TimeSpan DiscordCallWindow = TimeSpan.FromMinutes(1);

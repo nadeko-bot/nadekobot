@@ -11,8 +11,17 @@ linkfix:
         desc: The domain to be replaced.
       newDomain:
         desc: The domain to replace with.
+linkfixembed:
+  desc: |-
+    Toggles whether the bot hides the embeds of the original message after it replies with a fixed link. It is off by default.
+    Discord can only hide all embeds of a message at once, so the embeds of links which were not fixed are hidden too.
+    The bot needs the Manage Messages permission in the channel. Without it, the bot still replies, but the embeds stay.
+  ex:
+    - ''
+  params:
+    - {}
 linkfixlist:
-  desc: Lists all configured link fixes for the server.
+  desc: Lists all configured link fixes for the server, and shows whether the bot hides the embeds of the original messages.
   ex:
     - ''
   params:

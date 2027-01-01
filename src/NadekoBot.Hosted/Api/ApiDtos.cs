@@ -30,9 +30,10 @@ public sealed record StatusDto(
     long CommandsRan,
     IReadOnlyList<ShardStatusDto> Shards);
 
-public sealed record AiKeyStatusDto(bool Set);
+// Provider is null for a URL which is not in AiProviders. Host is only the host name, because the rest of the URL can hold a secret.
+public sealed record AiKeyStatusDto(bool Set, string? Provider, string? Host);
 
-public sealed record SetAiKeyRequest(string? Key);
+public sealed record SetAiKeyRequest(string? Key, string? Provider = null);
 
 public sealed record ShardStatusDto(
     int ShardId,
@@ -62,7 +63,7 @@ public sealed record GuildInfoDto(
 
 public sealed record ChannelDto(string Id, string Name, string Type);
 
-public sealed record RoleDto(string Id, string Name, string? IconUrl, string Color);
+public sealed record RoleDto(string Id, string Name, string? IconUrl, string Color, bool Managed);
 
 public sealed record EmojiDto(string Name, string Code, string Url);
 
@@ -218,6 +219,37 @@ public sealed record JoinRolesDto(IReadOnlyList<string> RoleIds, int Max, bool S
 // Both fields must be in the body; an empty list turns auto-assign off.
 public sealed record SetJoinRolesRequest(string?[] RoleIds, bool StickyRoles);
 
+// Null: the server has no value of its own and uses the one in Defaults.
+public sealed record ServerSettingsDto(string? Prefix, string? Locale, string? Timezone, ServerSettingsDefaultsDto Defaults);
+
+public sealed record ServerSettingsDefaultsDto(string Prefix, string Locale, string Timezone);
+
+// Each field must be in the body; null removes the value of the server.
+public sealed record SetServerSettingsRequest(string? Prefix, string? Locale, string? Timezone);
+
+public sealed record SelfRolesDto(bool AutoDelete, int MaxGroups, IReadOnlyList<SelfRoleGroupDto> Groups);
+
+public sealed record SelfRoleGroupDto(
+    int Number,
+    string? Name,
+    bool Exclusive,
+    string? RequiredRoleId,
+    IReadOnlyList<SelfRoleDto> Roles);
+
+public sealed record SelfRoleDto(string RoleId, int Level);
+
+// Each field must be in the body; the groups replace the saved ones.
+public sealed record SetSelfRolesRequest(bool AutoDelete, SetSelfRoleGroupRequest?[] Groups);
+
+public sealed record SetSelfRoleGroupRequest(
+    int Number,
+    string? Name,
+    bool Exclusive,
+    string? RequiredRoleId,
+    SetSelfRoleRequest?[] Roles);
+
+public sealed record SetSelfRoleRequest(string? RoleId, int Level);
+
 public sealed record ErrorDto(string Error);
 
 public sealed record SetCredsRequest(string ApiKey, string? Token = null, string?[]? OwnerIds = null);
@@ -240,6 +272,15 @@ public sealed record PresenceActivityDto(string Type, string Text, string? Url);
 public sealed record SetPresenceRequest(string? Status, SetPresenceActivityRequest? Activity);
 
 public sealed record SetPresenceActivityRequest(string? Type, string? Text, string? Url = null);
+
+public sealed record RotationDto(bool Enabled, int Max, IReadOnlyList<RotationStatusDto> Statuses);
+
+public sealed record RotationStatusDto(string Type, string Text);
+
+// Both fields must be in the body; the list replaces the saved one.
+public sealed record SetRotationRequest(bool Enabled, SetRotationStatusRequest?[] Statuses);
+
+public sealed record SetRotationStatusRequest(string? Type, string? Text);
 
 // Template and Props rebuild the message part of Text; ExceptionAt is the index of the \n before the exception.
 public sealed record LogLineDto(

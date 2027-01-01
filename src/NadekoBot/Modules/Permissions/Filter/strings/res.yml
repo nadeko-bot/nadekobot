@@ -7,15 +7,21 @@ filter_word_wildcard_invalid: "A wildcard word has `*` only at its start or end,
 filter_word_wildcard_limit: This server already has {0} wildcard words. Remove one before you add another.
 fw_cleared: Removed all filtered words and filtered words channel settings.
 invite_filter_channel_off: Invite filtering disabled on this channel.
+invite_filter_channel_off_in: "Invite filtering disabled in {0}."
 invite_filter_channel_on: Invite filtering enabled on this channel.
+invite_filter_channel_on_in: "Invite filtering enabled in {0}."
 invite_filter_server_off: Invite filtering disabled on this server.
 invite_filter_server_on: Invite filtering enabled on this server.
 link_filter_channel_off: Link filtering disabled on this channel.
+link_filter_channel_off_in: "Link filtering disabled in {0}."
 link_filter_channel_on: Link filtering enabled on this channel.
+link_filter_channel_on_in: "Link filtering enabled in {0}."
 link_filter_server_off: Link filtering disabled on this server.
 link_filter_server_on: Link filtering enabled on this server.
 word_filter_channel_off: Word filtering disabled on this channel.
+word_filter_channel_off_in: "Word filtering disabled in {0}."
 word_filter_channel_on: Word filtering enabled on this channel.
+word_filter_channel_on_in: "Word filtering enabled in {0}."
 word_filter_server_off: Word filtering disabled on this server.
 word_filter_server_on: Word filtering enabled on this server.
 link_allow_added: "Links to {0} and its subdomains now pass the link filter."
@@ -36,3 +42,4 @@ filter_list_cannot_delete_fix: Give the bot the View Channel and Manage Messages
 filter_list_channel_missing: "{0} (channel not found)"
 filter_bot_cannot_delete_server: The bot does not have the Manage Messages permission on this server. Run {0} to see the channels where it cannot delete filtered messages.
 filter_bot_cannot_delete_channel: The bot does not have the Manage Messages permission in this channel, so it cannot delete filtered messages.
+filter_bot_cannot_delete_channel_in: "The bot needs View Channel and Manage Messages in {0} to delete filtered messages there."

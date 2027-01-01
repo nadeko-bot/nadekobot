@@ -156,23 +156,27 @@
         ".imageonly",
         ".imagesonly"
       ],
-      "Description": "Toggles whether the current channel only allows images. The bot deletes other messages.\nGive a mode to turn the channel on in that mode, or to change the mode of a channel which is already on.\nModes:\n- `lock` (default) also stops a member from typing in the channel after 3 such messages\n- `delete` only deletes the messages",
+      "Description": "Toggles whether a channel only allows images. The bot deletes other messages, and needs the Manage Messages permission in the channel.\nWithout a channel, the command changes the current one.\nGive a mode to turn the channel on in that mode, or to change the mode of a channel which is already on.\nModes:\n- `lock` (default) also stops a member from typing in the channel after 3 such messages\n- `delete` only deletes the messages",
       "Usage": [
         ".imageonlychannel",
-        ".imageonlychannel delete"
+        ".imageonlychannel delete",
+        ".imageonlychannel #general delete"
       ],
       "Params": [
         {},
         {
           "mode": "What the bot does to a member who posts a message without an image."
+        },
+        {
+          "channel": "The channel to change. Without it, the command changes the current channel.",
+          "mode": "What the bot does to a member who posts a message without an image. You can omit it."
         }
       ],
       "Submodule": "ChannelModerationCommands",
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "User: Administrator Server Permission",
-        "Bot: ManageMessages Channel Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -181,23 +185,27 @@
         ".linkonly",
         ".linkssonly"
       ],
-      "Description": "Toggles whether the current channel only allows links. The bot deletes other messages.\nGive a mode to turn the channel on in that mode, or to change the mode of a channel which is already on.\nModes:\n- `lock` (default) also stops a member from typing in the channel after 3 such messages\n- `delete` only deletes the messages",
+      "Description": "Toggles whether a channel only allows links. The bot deletes other messages, and needs the Manage Messages permission in the channel.\nWithout a channel, the command changes the current one.\nGive a mode to turn the channel on in that mode, or to change the mode of a channel which is already on.\nModes:\n- `lock` (default) also stops a member from typing in the channel after 3 such messages\n- `delete` only deletes the messages",
       "Usage": [
         ".linkonlychannel",
-        ".linkonlychannel delete"
+        ".linkonlychannel delete",
+        ".linkonlychannel #general delete"
       ],
       "Params": [
         {},
         {
           "mode": "What the bot does to a member who posts a message without a link."
+        },
+        {
+          "channel": "The channel to change. Without it, the command changes the current channel.",
+          "mode": "What the bot does to a member who posts a message without a link. You can omit it."
         }
       ],
       "Submodule": "ChannelModerationCommands",
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "User: Administrator Server Permission",
-        "Bot: ManageMessages Channel Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -206,19 +214,22 @@
         ".cmdonly",
         ".commandsonly"
       ],
-      "Description": "Toggles whether the current channel only allows commands. The bot deletes each message which runs no command of this bot: chat, game answers and the commands of other bots.\nThese messages stay: commands of this bot (also with wrong arguments), aliases, expressions, messages to the AI agent, and the messages of the server owner, administrators, bots and members with a role at or above the highest role of the bot.\nThe bot deletes a command which a permission rule (`.sc`) or a command cooldown (`.cmdcd`) stops.\nThe bot only deletes the messages. It does not stop a member from typing.",
+      "Description": "Toggles whether a channel only allows commands. Without a channel, the command changes the current one. The bot deletes each message which runs no command of this bot: chat, game answers and the commands of other bots.\nThese messages stay: commands of this bot (also with wrong arguments), aliases, expressions, messages to the AI agent, and the messages of the server owner, administrators, bots and members with a role at or above the highest role of the bot.\nThe bot deletes a command which a permission rule (`.sc`) or a command cooldown (`.cmdcd`) stops.\nThe bot only deletes the messages. It does not stop a member from typing. It needs the Manage Messages permission in the channel.",
       "Usage": [
-        ".commandonlychannel"
+        ".commandonlychannel",
+        ".commandonlychannel #general"
       ],
       "Params": [
-        {}
+        {},
+        {
+          "channel": "The channel to change. Without it, the command changes the current channel."
+        }
       ],
       "Submodule": "ChannelModerationCommands",
       "Module": "Administration",
       "Options": null,
       "Requirements": [
-        "User: Administrator Server Permission",
-        "Bot: ManageMessages Channel Permission"
+        "User: Administrator Server Permission"
       ]
     },
     {
@@ -2461,6 +2472,29 @@
     },
     {
       "Aliases": [
+        ".chmove",
+        ".chmv"
+      ],
+      "Description": "Moves a channel into a category, or out of its category. Give the channel first, as a mention, an ID or a name.\nPut a channel name with spaces in quotes. The category needs no quotes.\nUse `none` as the category to take the channel out of its category. If a category has the name \"none\", give its ID.\nThe channel keeps its own permissions. This command cannot move a thread or a category.",
+      "Usage": [
+        ".chmove #general Community Channels"
+      ],
+      "Params": [
+        {
+          "channel": "The channel to move, as a mention, an ID or a name.",
+          "category": "The category for the channel, as a mention, an ID or a name. Use `none` to take the channel out of its category."
+        }
+      ],
+      "Submodule": "TextChannelCommands",
+      "Module": "Administration",
+      "Options": null,
+      "Requirements": [
+        "User: ManageChannels Server Permission",
+        "Bot: ManageChannels Server Permission"
+      ]
+    },
+    {
+      "Aliases": [
         ".threadcreate",
         ".thcr"
       ],
@@ -2662,17 +2696,16 @@
         ".warnexpire",
         ".warne"
       ],
-      "Description": "Gets or sets the number of days after which the warnings will be cleared automatically. This setting works retroactively. If you want to delete the warnings instead of clearing them, you can set the `--delete` optional parameter. Provide no parameter to see currently set expiry.",
+      "Description": "Sets the number of days after which warnings expire. It is one setting for all warnings on the server, not for one member.\nIt also applies to warnings which already exist, and to the notes of `.kick`, `.ban` and `.softban`.\nWithout `--delete`, the bot clears an expired warning. A cleared warning stays in `.warnlog` as cleared, but does not count toward `.warnpunish`.\nWith `--delete` / `-d`, for example `.warnexpire 30 --delete`, the bot removes it from `.warnlog` for good. This also removes old warnings which were cleared before.\nThe range is 0 to 366 days. 0 turns expiry off, but does not bring back expired warnings.\nThe bot checks for expired warnings when you set the days, and also every 12 hours.\nUse the command without arguments to see the current setting.\nTo clear the warnings of one member, use `.warnclear`.",
       "Usage": [
         ".warnexpire",
-        ".warnexpire 3",
-        ".warnexpire 6 --delete"
+        ".warnexpire 30"
       ],
       "Params": [
         {},
         {
-          "days": "The number of days after which expired warnings will be automatically cleared from the system.",
-          "args": "The list of command-line options or flags that can be passed to customize the behavior of the function."
+          "days": "The number of days after which a warning expires, from 0 to 366. 0 turns expiry off.",
+          "args": "Add --delete or -d to delete expired warnings. Without it, the bot clears them."
         }
       ],
       "Submodule": "UserPunishCommands",
@@ -6074,7 +6107,7 @@
         ".yq",
         ".enqueue"
       ],
-      "Description": "Queues up and plays a song or video based on a search query, song name, artist name, search query or youtube link.\nBot will join your voice channel.\n**You must be in a voice channel**.",
+      "Description": "Queues up and plays a song or video based on a search query, song name, artist name, search query or youtube link.\nThe bot joins your voice channel, unless it is already in another one.\n**You must be in a voice channel**.",
       "Usage": [
         ".queue Dream Of Venice"
       ],
@@ -6181,7 +6214,7 @@
         ".qs",
         ".yqs"
       ],
-      "Description": "Search for top 5 youtube song results using keywords, and type the index of the song to play that song. Bot will join your voice channel. **You must be in a voice channel**.",
+      "Description": "Search for top 5 youtube song results using keywords, and type the index of the song to play that song. The bot joins your voice channel, unless it is already in another one. **You must be in a voice channel**.",
       "Usage": [
         ".queuesearch Dream Of Venice"
       ],
@@ -6562,7 +6595,7 @@
         ".autodisconnect",
         ".autodc"
       ],
-      "Description": "Toggles whether the bot should disconnect from the voice channel once it's done playing all of the songs and queue repeat option is set to `none`.",
+      "Description": "Toggles whether the bot leaves the voice channel 2 minutes after the queue ends.\nThe bot stays if a song starts before that. While repeat is on, the queue ends only when it is empty.",
       "Usage": [
         ".autodisconnect"
       ],
@@ -7200,7 +7233,7 @@
         ".scadd",
         ".startcmdadd"
       ],
-      "Description": "Adds a command to the list of commands which will be executed automatically in the current channel, in the order they were added in, by the bot when it starts up.",
+      "Description": "Adds a command to the list of commands which will be executed automatically in the current channel, in the order they were added in, by the bot when it starts up.\nYou can't add a command which stops or restarts the bot.",
       "Usage": [
         ".scadd .stats"
       ],
@@ -7222,7 +7255,7 @@
         ".acadd",
         ".autocmdadd"
       ],
-      "Description": "Adds a command to the list of commands which will be executed automatically every X seconds.\nThe interval is 5 seconds to 30 days.",
+      "Description": "Adds a command to the list of commands which will be executed automatically every X seconds.\nThe interval is 5 seconds to 30 days.\nYou can't add a command which stops or restarts the bot.",
       "Usage": [
         ".acadd 60 .prune 1000"
       ],
@@ -8237,12 +8270,16 @@
         ".chnlfilterinv",
         ".cfi"
       ],
-      "Description": "Toggles automatic deletion of invites posted in the channel. Does not negate the `.srvrfilterinv` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.",
+      "Description": "Toggles automatic deletion of invites posted in a channel. Without a channel, the command changes the current one. Does not negate the `.srvrfilterinv` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.",
       "Usage": [
-        ".chnlfilterinv"
+        ".chnlfilterinv",
+        ".chnlfilterinv #general"
       ],
       "Params": [
-        {}
+        {},
+        {
+          "channel": "The channel to change. Without it, the command changes the current channel."
+        }
       ],
       "Submodule": "FilterCommands",
       "Module": "Permissions",
@@ -8271,12 +8308,16 @@
         ".chnlfilterlin",
         ".cfl"
       ],
-      "Description": "Toggles automatic deletion of links posted in the channel. Does not negate the `.srvrfilterlin` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.\nUse `.linkallow` to let the links of one domain pass the filter.",
+      "Description": "Toggles automatic deletion of links posted in a channel. Without a channel, the command changes the current one. Does not negate the `.srvrfilterlin` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.\nUse `.linkallow` to let the links of one domain pass the filter.",
       "Usage": [
-        ".chnlfilterlin"
+        ".chnlfilterlin",
+        ".chnlfilterlin #general"
       ],
       "Params": [
-        {}
+        {},
+        {
+          "channel": "The channel to change. Without it, the command changes the current channel."
+        }
       ],
       "Submodule": "FilterCommands",
       "Module": "Permissions",
@@ -8364,12 +8405,16 @@
         ".chnlfilterwords",
         ".cfw"
       ],
-      "Description": "Toggles automatic deletion of messages containing filtered words on the channel. Does not negate the `.srvrfilterwords` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.",
+      "Description": "Toggles automatic deletion of messages containing filtered words in a channel. Without a channel, the command changes the current one. Does not negate the `.srvrfilterwords` enabled setting. Does not affect users with the Administrator permission or with Manage Messages in the channel.",
       "Usage": [
-        ".chnlfilterwords"
+        ".chnlfilterwords",
+        ".chnlfilterwords #general"
       ],
       "Params": [
-        {}
+        {},
+        {
+          "channel": "The channel to change. Without it, the command changes the current channel."
+        }
       ],
       "Submodule": "FilterCommands",
       "Module": "Permissions",
@@ -9788,10 +9833,11 @@
       "Aliases": [
         ".say"
       ],
-      "Description": "Make the bot say something, or in other words, make the bot send the message.\nYou can optionally specify the channel where the bot will send the message.\nIf you omit the channel name, it will send the message in the current channel.\nSupports [embeds](https://eb.nadeko.bot/)",
+      "Description": "Make the bot say something, or in other words, make the bot send the message.\nYou can optionally specify the channel where the bot will send the message.\nIf you omit the channel name, it will send the message in the current channel.\nSupports [embeds](https://eb.nadeko.bot/)\nThe bot also sends the files that you attach, with or without a message: up to 4 files, and up to 10 MB for all files together.\nYou and the bot need the Attach Files permission in that channel to send files.",
       "Usage": [
+        ".say #chat hi",
         ".say hi",
-        ".say #chat hi"
+        ".say"
       ],
       "Params": [
         {
@@ -9800,7 +9846,8 @@
         },
         {
           "message": "The message to be sent by the bot. It can contain rich text formatting."
-        }
+        },
+        {}
       ],
       "Submodule": "Utility",
       "Module": "Utility",
@@ -10828,6 +10875,26 @@
     },
     {
       "Aliases": [
+        ".emojilist",
+        ".emojis",
+        ".eml"
+      ],
+      "Description": "Lists the custom emojis of this server with their names, sorted by name.\nAn emoji which the bot cannot use shows only its name.",
+      "Usage": [
+        ".emojilist"
+      ],
+      "Params": [
+        {
+          "page": "The page number to display."
+        }
+      ],
+      "Submodule": "EmojiListCommands",
+      "Module": "Utility",
+      "Options": null,
+      "Requirements": []
+    },
+    {
+      "Aliases": [
         ".ga start"
       ],
       "Description": "Starts a giveaway. Specify the duration (up to 30 days) followed by the prize.\nTo pick more than one winner, put the number of winners and `w` before the prize, for example `3w`. The maximum is 20 winners.",
@@ -11335,10 +11402,29 @@
     },
     {
       "Aliases": [
+        ".linkfixembed",
+        ".lfixembed"
+      ],
+      "Description": "Toggles whether the bot hides the embeds of the original message after it replies with a fixed link. It is off by default.\nDiscord can only hide all embeds of a message at once, so the embeds of links which were not fixed are hidden too.\nThe bot needs the Manage Messages permission in the channel. Without it, the bot still replies, but the embeds stay.",
+      "Usage": [
+        ".linkfixembed"
+      ],
+      "Params": [
+        {}
+      ],
+      "Submodule": "LinkFixerCommands",
+      "Module": "Utility",
+      "Options": null,
+      "Requirements": [
+        "User: ManageMessages Server Permission"
+      ]
+    },
+    {
+      "Aliases": [
         ".linkfixlist",
         ".lfixlist"
       ],
-      "Description": "Lists all configured link fixes for the server.",
+      "Description": "Lists all configured link fixes for the server, and shows whether the bot hides the embeds of the original messages.",
       "Usage": [
         ".linkfixlist"
       ],

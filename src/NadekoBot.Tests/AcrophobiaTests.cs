@@ -10,7 +10,7 @@ namespace NadekoBot.Tests;
 public class AcrophobiaTests
 {
     [Test]
-    public async Task Game_AcceptsOneMatchingAnswerPerUser_AndAllTopVotedAnswersWin()
+    public async Task Game_AcceptsOneMatchingAnswerPerUserAndEveryTopVotedSubmissionWins()
     {
         KeyValuePair<AcrophobiaUser, int> Vote(ulong id, int votes)
             => new(new(id, $"user{id}", "x"), votes);

@@ -27,7 +27,7 @@ public class LineUpServiceTests
         => _db.Dispose();
 
     [Test]
-    public async Task Join_KeepsOrder_RejectsDuplicates_AndPagesInOrder()
+    public async Task Lineup_KeepsOrder_RejectsDuplicates_AndGivesEachMemberOnceEvenConcurrently()
     {
         Assert.That(await _svc.TryJoinLineupAsync(GUILD, CHANNEL, 30, "first"), Is.EqualTo((true, 1)));
         Assert.That(await _svc.TryJoinLineupAsync(GUILD, CHANNEL, 10, null), Is.EqualTo((true, 2)));
@@ -42,23 +42,20 @@ public class LineUpServiceTests
         Assert.That(page.Select(x => x.UserId), Is.EqualTo(new ulong[] { 30, 10 }));
         Assert.That(page[0].Reason, Is.EqualTo("first"));
         Assert.That(page[0].DateAdded.Kind, Is.EqualTo(DateTimeKind.Utc));
-    }
 
-    [Test]
-    public async Task Next_GivesEachMemberOnce_EvenWhenCalledConcurrently()
-    {
+        const ulong nextChannel = CHANNEL + 2;
         for (ulong u = 1; u <= 5; u++)
-            await _svc.TryJoinLineupAsync(GUILD, CHANNEL, u, null);
+            await _svc.TryJoinLineupAsync(GUILD, nextChannel, u, null);
 
-        var first = await _svc.GetNextInLineupAsync(GUILD, CHANNEL);
+        var first = await _svc.GetNextInLineupAsync(GUILD, nextChannel);
         Assert.That(first?.UserId, Is.EqualTo(1));
         Assert.That(first!.DateAdded.Kind, Is.EqualTo(DateTimeKind.Utc));
 
         var rest = await Task.WhenAll(Enumerable.Range(0, 6)
-            .Select(_ => _svc.GetNextInLineupAsync(GUILD, CHANNEL)));
+            .Select(_ => _svc.GetNextInLineupAsync(GUILD, nextChannel)));
 
         var popped = rest.Where(x => x is not null).Select(x => x!.UserId).OrderBy(x => x).ToArray();
         Assert.That(popped, Is.EqualTo(new ulong[] { 2, 3, 4, 5 }));
-        Assert.That(await _svc.GetLineupCountAsync(GUILD, CHANNEL), Is.Zero);
+        Assert.That(await _svc.GetLineupCountAsync(GUILD, nextChannel), Is.Zero);
     }
 }

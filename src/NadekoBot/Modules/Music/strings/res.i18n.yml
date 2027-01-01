@@ -2,7 +2,7 @@ ar:
   attempting_to_queue: 'جارٍ محاولة إضافة {0} مقطع إلى قائمة الانتظار...'
   joined_voice: 'تم الانضمام إلى القناة الصوتية {0}.'
   autodc_disable: لن أقوم بالانفصال عن القناة الصوتية بعد الآن عند عدم وجود مقاطع أخرى للتشغيل.
-  autodc_enable: سأقوم بالانفصال عن القناة الصوتية عند عدم وجود مقاطع أخرى للتشغيل.
+  autodc_enable: سأغادر القناة الصوتية بعد دقيقتين من انتهاء قائمة الانتظار.
   autoplaying: يتم إضافة مقاطع ذات صلة تلقائيًا.
   dir_queue_complete: اكتملت إضافة المجلد إلى قائمة الانتظار.
   fairplay: ''
@@ -54,7 +54,7 @@ de-DE:
   attempting_to_queue: 'Versuche {0} Lieder in die Warteschlange zu setzen...'
   joined_voice: 'Sprachkanal {0} beigetreten.'
   autodc_disable: Ich werde nicht mehr den Sprachkanal verlassen, sobald es keine Lieder mehr zu spielen gibt.
-  autodc_enable: Ich werde den Sprachkanal verlassen, sobald es keine Lieder mehr zu spielen gibt.
+  autodc_enable: Ich werde den Sprachkanal 2 Minuten nach dem Ende der Warteschlange verlassen.
   autoplaying: Fügt automatisch verwandte Titel hinzu.
   dir_queue_complete: Verzeichnis Warteschlange komplett.
   fairplay: ''
@@ -106,7 +106,7 @@ es-ES:
   attempting_to_queue: 'Intentando añadir a la cola {0} canciones...'
   joined_voice: 'Se unió al canal de voz {0}.'
   autodc_disable: Ya no me desconectaré del canal de voz cuando no queden canciones por reproducir.
-  autodc_enable: Me desconectaré del canal de voz cuando no queden más canciones por reproducir.
+  autodc_enable: Me desconectaré del canal de voz 2 minutos después de que termine la cola.
   autoplaying: Añade automáticamente pistas relacionadas.
   dir_queue_complete: Cola de directorio completa.
   fairplay: ''
@@ -158,7 +158,7 @@ fr-FR:
   attempting_to_queue: 'Tentative d''ajout de {0} morceaux à la file d''attente...'
   joined_voice: 'Rejoint le salon vocal {0}.'
   autodc_disable: Je ne me déconnecterai plus du salon vocal lorsqu'il n'y aura plus de morceaux à jouer.
-  autodc_enable: Je me déconnecterai du salon vocal lorsqu'il n'y aura plus de morceaux à jouer.
+  autodc_enable: Je me déconnecterai du salon vocal 2 minutes après la fin de la file d'attente.
   autoplaying: Ajout automatique des pistes relatives.
   dir_queue_complete: File d'attente du répertoire terminée.
   fairplay: ''
@@ -210,7 +210,7 @@ id-ID:
   attempting_to_queue: 'Mencoba mengantrikan {0} lagu...'
   joined_voice: 'Bergabung ke voice channel {0}.'
   autodc_disable: Aku tidak akan lagi keluar dari voice channel saat tidak ada lagu yang tersisa.
-  autodc_enable: Aku akan keluar dari voice channel saat tidak ada lagu yang tersisa.
+  autodc_enable: Aku akan keluar dari voice channel 2 menit setelah antrean habis.
   autoplaying: Otomatis menambahkan lagu terkait.
   dir_queue_complete: Antrean direktori selesai.
   fairplay: ''
@@ -262,7 +262,7 @@ ja-JP:
   attempting_to_queue: 'キューに{0}曲追加しようとしています...'
   joined_voice: 'ボイスチャンネル {0} に参加しました。'
   autodc_disable: 再生する曲がなくなってもボイスチャンネルから切断しません。
-  autodc_enable: 再生する曲がなくなればボイスチャンネルから切断します。
+  autodc_enable: キューの再生が終わってから2分後にボイスチャンネルから切断します。
   autoplaying: 自動再生
   dir_queue_complete: ディレクトリからの読み込みが完了しました。
   fairplay: ''
@@ -314,7 +314,7 @@ ko-KR:
   attempting_to_queue: '{0}개의 트랙을 대기열에 추가하는 중...'
   joined_voice: '음성 채널 {0}에 참가했어요.'
   autodc_disable: 더 이상 재생할 트랙이 없어도 음성 채널에서 나가지 않을게요.
-  autodc_enable: 더 이상 재생할 트랙이 없으면 음성 채널에서 나갈게요.
+  autodc_enable: 대기열이 끝나고 2분 후에 음성 채널에서 나갈게요.
   autoplaying: 관련 트랙을 자동으로 추가해요.
   dir_queue_complete: 디렉토리 대기열 추가 완료.
   fairplay: ''
@@ -366,7 +366,7 @@ pl-PL:
   attempting_to_queue: 'Próba dodania {0} utworów do kolejki...'
   joined_voice: 'Dołączono do kanału głosowego {0}.'
   autodc_disable: Nie będę już rozłączać się z kanału głosowego, gdy nie ma więcej utworów do odtworzenia.
-  autodc_enable: Rozłączę się z kanału głosowego, gdy nie będzie więcej utworów do odtworzenia.
+  autodc_enable: Rozłączę się z kanału głosowego 2 minuty po zakończeniu kolejki.
   autoplaying: Automatycznie dodaje powiązane utwory.
   dir_queue_complete: Kolejkowanie katalogu zakończone.
   fairplay: ''
@@ -418,7 +418,7 @@ pt-BR:
   attempting_to_queue: 'Tentando adicionar {0} músicas à fila...'
   joined_voice: 'Entrou no canal de voz {0}.'
   autodc_disable: Não me desconectarei do canal de voz quando não houver mais músicas para serem reproduzidas.
-  autodc_enable: Desconectarei do canal de voz quando não houver mais músicas para reproduzir.
+  autodc_enable: Vou me desconectar do canal de voz 2 minutos após o fim da fila.
   autoplaying: Trilhas similares automaticamente adicionadas.
   dir_queue_complete: Diretório adicionado à fila.
   fairplay: ''
@@ -470,7 +470,7 @@ ru-RU:
   attempting_to_queue: 'Пробую поставить в очередь {0} песен...'
   joined_voice: 'Присоединился к голосовому каналу {0}.'
   autodc_disable: Я больше не буду отключаться от голосового канала, когда больше нет песен для воспроизведения.
-  autodc_enable: Я отключусь от голосового канала, когда больше не будет песен для воспроизведения.
+  autodc_enable: Я отключусь от голосового канала через 2 минуты после того, как закончится очередь.
   autoplaying: Автоматически добавляет похожие треки.
   dir_queue_complete: Очередь каталогов завершена.
   fairplay: ''
@@ -522,7 +522,7 @@ sr-Cyrl-RS:
   attempting_to_queue: 'Покушавам да додам {0} нумера у ред...'
   joined_voice: 'Придружио се гласовном каналу {0}.'
   autodc_disable: Више се нећу дисконектовати из гласовног канала кад нема више нумера за пуштање.
-  autodc_enable: Дисконектоваћу се из гласовног канала кад нема више нумера за пуштање.
+  autodc_enable: Дисконектоваћу се из гласовног канала 2 минута након што се ред заврши.
   autoplaying: Аутоматски додаје сличне нумере.
   dir_queue_complete: Ред фасцикле завршен.
   fairplay: ''
@@ -574,7 +574,7 @@ tr-TR:
   attempting_to_queue: '{0} parça sıraya ekleniyor...'
   joined_voice: 'Ses kanalına katıldı: {0}.'
   autodc_disable: Çalacak parça kalmadığında artık ses kanalından ayrılmayacağım.
-  autodc_enable: Çalacak parça kalmadığında ses kanalından ayrılacağım.
+  autodc_enable: Sıra bittikten 2 dakika sonra ses kanalından ayrılacağım.
   autoplaying: İlgili parçaları otomatik olarak ekler.
   dir_queue_complete: Klasör sıraya ekleme tamamlandı.
   fairplay: ''
@@ -626,7 +626,7 @@ ts-TS:
   attempting_to_queue: 'Attempting to queue {0} tracks...'
   joined_voice: 'Joined voice channel {0}.'
   autodc_disable: I'll stay in the voice channel even when there's nothing to play.
-  autodc_enable: I'll disconnect from voice when there's nothing left to play.
+  autodc_enable: I'll leave the voice channel 2 minutes after the queue ends.
   autoplaying: Automatically adding related tracks.
   dir_queue_complete: Directory queue complete.
   fairplay: ''
@@ -678,7 +678,7 @@ uk-UA:
   attempting_to_queue: 'Спроба додати в чергу {0} треків...'
   joined_voice: 'Приєднався до голосового каналу {0}.'
   autodc_disable: Я більше не буду від''єднуватися від голосового каналу, коли треки закінчаться.
-  autodc_enable: Я від''єднаюся від голосового каналу, коли треки закінчаться.
+  autodc_enable: Я від'єднаюся від голосового каналу через 2 хвилини після того, як закінчиться черга.
   autoplaying: Автоматично додає пов''язані треки.
   dir_queue_complete: Чергу з директорії додано.
   fairplay: ''
@@ -730,7 +730,7 @@ vi-VN:
   attempting_to_queue: 'Đang thử thêm {0} bài vào hàng đợi...'
   joined_voice: 'Đã tham gia kênh thoại {0}.'
   autodc_disable: Mình sẽ không rời kênh thoại khi hết bài hát nữa.
-  autodc_enable: Mình sẽ rời kênh thoại khi hết bài hát.
+  autodc_enable: Mình sẽ rời kênh thoại 2 phút sau khi hàng đợi kết thúc.
   autoplaying: Tự động thêm các bài liên quan.
   dir_queue_complete: Đã thêm xong thư mục vào hàng đợi.
   fairplay: ''
@@ -782,7 +782,7 @@ zh-CN:
   attempting_to_queue: '正在嘗試將 {0} 首歌加入播放清單'
   joined_voice: '已加入語音頻道 {0}。'
   autodc_disable: 我將不會在沒有任何歌曲可以播放時退出語音頻道
-  autodc_enable: 我將會在沒有任何歌曲可以播放時退出語音頻道
+  autodc_enable: 我会在队列播放完 2 分钟后退出语音频道。
   autoplaying: 自動添加相關曲目。
   dir_queue_complete: 目錄列隊完成。
   fairplay: ''

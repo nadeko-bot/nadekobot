@@ -12,6 +12,7 @@ public class UserPunishService : INService, IReadyExecutor
 {
     public const string EXPIRY_FORGIVER = "expiry";
     public const int MAX_WARN_REASON_LENGTH = 1000;
+    public const int MAX_WARN_EXPIRE_DAYS = 366;
 
     private readonly MuteService _mute;
     private readonly DbService _db;

@@ -28,7 +28,25 @@ public partial class Owner
         [OwnerOnly]
         public async Task AddPlaying(ActivityType statusType, [Leftover] string status)
         {
-            await _service.AddPlaying(statusType, status);
+            if (statusType == ActivityType.Streaming)
+            {
+                await Response().Error(strs.activity_use_setstream(Format.Code(prefix + "setstream"))).SendAsync();
+                return;
+            }
+
+            var error = await _service.AddPlaying(statusType, status);
+            if (error != PresenceError.None)
+            {
+                await Response()
+                      .Error(error switch
+                      {
+                          PresenceError.Text => strs.activity_text_too_long(BotPresence.MAX_TEXT_LENGTH),
+                          PresenceError.TooMany => strs.ropl_limit(BotPresence.MAX_ROTATING),
+                          _ => strs.invalid_format
+                      })
+                      .SendAsync();
+                return;
+            }
 
             await Response().Confirm(strs.ropl_added).SendAsync();
         }
@@ -43,10 +61,18 @@ public partial class Owner
                 await Response().Error(strs.ropl_not_set).SendAsync();
             else
             {
-                var i = 1;
+                var lines = statuses
+                            .Select(static (rs, i)
+                                => $"`{i + 1}.` *{rs.Type}* {rs.Status?.TrimTo(BotPresence.MAX_TEXT_LENGTH)}")
+                            .ToList();
+
                 await Response()
-                      .Confirm(strs.ropl_list(string.Join("\n\t",
-                          statuses.Select(rs => $"`{i++}.` *{rs.Type}* {rs.Status}"))))
+                      .Paginated()
+                      .Items(lines)
+                      .PageSize(10)
+                      .Page((items, _) => CreateEmbed()
+                                          .WithOkColor()
+                                          .WithDescription(GetText(strs.ropl_list(string.Join("\n\t", items)))))
                       .SendAsync();
             }
         }

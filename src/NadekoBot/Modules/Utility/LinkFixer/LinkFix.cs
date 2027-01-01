@@ -39,3 +39,18 @@ public class LinkFixConfiguration : IEntityTypeConfiguration<LinkFix>
         builder.HasIndex(x => new { x.GuildId, x.OldDomain }).IsUnique();
     }
 }
+
+[ShardFiltered]
+public sealed class LinkFixHiddenEmbedGuild
+{
+    public ulong GuildId { get; set; }
+}
+
+public sealed class LinkFixHiddenEmbedGuildConfiguration : IEntityTypeConfiguration<LinkFixHiddenEmbedGuild>
+{
+    public void Configure(EntityTypeBuilder<LinkFixHiddenEmbedGuild> builder)
+    {
+        builder.HasKey(x => x.GuildId);
+        builder.Property(x => x.GuildId).ValueGeneratedNever();
+    }
+}

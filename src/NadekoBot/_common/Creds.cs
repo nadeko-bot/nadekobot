@@ -159,6 +159,18 @@ public sealed class Creds : IBotCreds
     public string BraveSearchApiKey { get; set; }
 
     [Comment("""
+             DeepSeek API key. Create one at https://platform.deepseek.com/api_keys
+             Used for the .search command and the web search of the AI agent when webSearchEngine is set to 'DeepSeek' in searches.yml
+             """)]
+    public string DeepSeekApiKey { get; set; }
+
+    [Comment("""
+             Exa API key. Create one at https://dashboard.exa.ai/api-keys
+             Used for the .search command and the web search of the AI agent when webSearchEngine is set to 'Exa' in searches.yml
+             """)]
+    public string ExaApiKey { get; set; }
+
+    [Comment("""
              OMDb API key. Used only for the .movie command.
              Get a free key (1,000 requests per day) at https://www.omdbapi.com/apikey.aspx
              The NADEKOBOT_OMDB_API_KEY environment variable overrides this value.
@@ -193,6 +205,8 @@ public sealed class Creds : IBotCreds
         Seq = new();
         SteamApiKey = string.Empty;
         BraveSearchApiKey = string.Empty;
+        DeepSeekApiKey = string.Empty;
+        ExaApiKey = string.Empty;
         OmdbApiKey = string.Empty;
     }
 

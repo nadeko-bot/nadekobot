@@ -49,6 +49,12 @@ presence_txt: |-
 roleid: '{0} of the role {1} is {2}'
 roles_all_page: 'Page #{0} of all roles on this server:'
 roles_page: 'Page #{0} of roles for {1}'
+say_files_busy: I am busy sending other files. Try again in a moment.
+say_files_download_failed: I could not download the attached files, so I did not send the message. Try again.
+say_files_limit: I can send a maximum of {0} files, and a maximum of {1} MB for all files together. I did not send the message.
+say_files_perms: You and I both need the Attach Files permission in {0} to send files there.
+say_files_send_failed: I could not send the message with the files. Discord may be slow, or the text or the embed is too long or invalid.
+say_files_wait: You and this server must wait {0} seconds after each message with files. Try again in a moment.
 server_color_set: Successfully set a new server color.
 serverid: '{0} of this server is {1}'
 shard: Shard

@@ -328,6 +328,157 @@ public sealed class ApiHealthActivityTests
     }
 
     [Test]
+    public async Task ServerSettings_ReadWithoutAWriteRefuseBadValuesAndRemoveThePrefix()
+    {
+        var client = Substitute.For<DiscordSocketClient>();
+        var shard = new ShardData(1, 0);
+        var bss = Owner.BotPresenceTests.CreateConfig();
+        var timezones = new GuildTimezoneService(_db, Substitute.For<IReplacementPatternStore>(), shard, client, bss);
+        var localization = new Localization(bss, _db, shard);
+        var commands = CreateCommands();
+
+        CommandHandler CreateCommands()
+            => new(client, _db, null!, bss, null!, null!, shard, IntentState.All);
+
+        Task<ServerSettingsDto> ReadSettings()
+            => ServerSettingsEndpoints.ReadAsync(GUILD, _db, commands, localization, timezones);
+
+        var none = await ReadSettings();
+        Assert.That((none.Prefix, none.Locale, none.Timezone), Is.EqualTo(((string?)null, (string?)null, (string?)null)));
+        Assert.That(none.Defaults, Is.EqualTo(new ServerSettingsDefaultsDto(bss.Data.Prefix, bss.Data.DefaultLocale.Name, "Etc/UTC")));
+        await using (var ctx = _db.GetDbContext())
+            Assert.That(await ctx.GetTable<GuildConfig>().CountAsyncLinqToDB(), Is.Zero);
+
+        const string longPrefix = "elevenchars";
+        var old = none with { Prefix = longPrefix };
+        (SetServerSettingsRequest Body, ServerSettingsDto Saved, bool Ok)[] cases =
+        [
+            (new(null, null, null), none, true),
+            (new("nadeko ", "de-DE", "Europe/Berlin"), none, true),
+            (new("!", "ts-TS", "Etc/UTC"), none, true),
+            (new(null, null, "UTC"), none, true),
+            (new(null, "de", "berlin"), none with { Locale = "de", Timezone = "berlin" }, true),
+            (new("", null, null), none, false),
+            (new("  ", null, null), none, false),
+            (new(longPrefix, null, null), none, false),
+            (new(longPrefix, "de-DE", null), old, true),
+            (new(null, "de", null), none, false),
+            (new(null, "xx-XX", null), none, false),
+            (new(null, null, "berlin"), none, false),
+            (new(null, null, "europe/berlin"), none, false),
+            (new(null, null, "GMT Standard Time"), none, false),
+            (new(null, null, "/etc/localtime"), none, false)
+        ];
+        foreach (var (body, saved, ok) in cases)
+            Assert.That(ServerSettingsEndpoints.TryCheck(body, saved, out _), Is.EqualTo(ok), body.ToString());
+
+        Assert.Throws<System.Text.Json.JsonException>(() =>
+            System.Text.Json.JsonSerializer.Deserialize("""{"prefix":null,"locale":null}""", ApiJsonContext.Default.SetServerSettingsRequest));
+
+        var guild = Substitute.For<IGuild>();
+        guild.Id.Returns(GUILD);
+
+        Task<bool> Save(string? prefix, string? locale, string? timezone)
+            => ServerSettingsEndpoints.TrySaveAsync(guild, new(prefix, locale, timezone), _db, commands, localization, timezones);
+
+        Assert.That(await Save("!", "de-DE", "Europe/Berlin"), Is.True);
+        var set = await ReadSettings();
+        Assert.That((set.Prefix, set.Locale, set.Timezone), Is.EqualTo(("!", "de-DE", "Europe/Berlin")));
+
+        Assert.That(await Save(longPrefix, "fr-FR", null), Is.False);
+        Assert.That(await ReadSettings(), Is.EqualTo(set));
+
+        Assert.That(await Save(null, "de-DE", "Europe/Berlin"), Is.True);
+        Assert.That(await ReadSettings(), Is.EqualTo(set with { Prefix = null }));
+        Assert.That(commands.GetPrefix(GUILD), Is.EqualTo(bss.Data.Prefix));
+        commands = CreateCommands();
+        await commands.InitializeAsync();
+        Assert.That(commands.GetPrefix(GUILD), Is.EqualTo(bss.Data.Prefix));
+
+        await timezones.SetTimeZoneAsync(GUILD, TimeZoneInfo.FindSystemTimeZoneById("GMT Standard Time"));
+        Assert.That((await ReadSettings()).Timezone, Is.EqualTo("Europe/London"));
+
+        Assert.That(await Save(null, null, null), Is.True);
+        Assert.That(await ReadSettings(), Is.EqualTo(none));
+    }
+
+    [Test]
+    public async Task SelfRoles_ReplaceTheWholeListOnlyWhenEachCheckPasses()
+    {
+        const ulong ROLE_A = 10, ROLE_B = 11, TOO_HIGH = 12, MANAGED = 13, EVERYONE = 14;
+        var roles = new Dictionary<ulong, HealthRole>
+        {
+            [ROLE_A] = new(5, false, false),
+            [ROLE_B] = new(6, false, false),
+            [TOO_HIGH] = new(BOT_HIERARCHY, false, false),
+            [MANAGED] = new(1, true, false),
+            [EVERYONE] = new(0, false, true)
+        };
+        var guild = new FakeGuild(new GuildPermissions(manageRoles: true), topRoleId: null, roles, new());
+        var noPerms = new FakeGuild(new GuildPermissions(viewChannel: true), topRoleId: null, roles, new());
+
+        static SetSelfRoleGroupRequest Group(int number, string? name, string? required, params (string? Id, int Level)[] ids)
+            => new(number, name, number != 0, required, ids.Select(static x => new SetSelfRoleRequest(x.Id, x.Level)).ToArray());
+
+        (FakeGuild Guild, SetSelfRoleGroupRequest?[] Groups, ulong[] Saved, object? Error)[] cases =
+        [
+            (guild, [], [], null),
+            (guild, [Group(1, " Colors ", "13", ("11", 0), ("10", 5)), Group(0, null, null)], [], null),
+            (guild, Enumerable.Range(0, 51).Select(static i => Group(i, null, null)).ToArray(), [], ApiErrors.LimitReached),
+            (guild, [null], [], ApiErrors.InvalidValue),
+            (guild, [Group(1, null, null), Group(1, null, null)], [], ApiErrors.InvalidValue),
+            (guild, [Group(1, null, null, ("10", 0)), Group(2, null, null, ("10", 0))], [], ApiErrors.InvalidValue),
+            (guild, [Group(1, "  ", null)], [], ApiErrors.InvalidValue),
+            (guild, [Group(1, new string('a', 101), null)], [], ApiErrors.InvalidValue),
+            (guild, [Group(1, null, null, ("x", 0))], [], ApiErrors.InvalidValue),
+            (guild, [Group(1, null, null, ("10", -1))], [], ApiErrors.InvalidValue),
+            (guild, [Group(1, null, null, ("10", ApiLimits.MAX_XP_LEVEL + 1))], [], ApiErrors.InvalidValue),
+            (guild, [Group(1, null, null, ("13", 0))], [], ApiErrors.InvalidValue),
+            (guild, [Group(1, null, null, ("14", 0))], [], ApiErrors.InvalidValue),
+            (guild, [Group(1, null, "14")], [], ApiErrors.InvalidValue),
+            (guild, [Group(1, null, "99")], [], ApiErrors.RoleNotFound),
+            (guild, [Group(1, null, null, ("99", 0))], [], ApiErrors.RoleNotFound),
+            (guild, [Group(1, null, null, ("12", 0))], [], ApiErrors.MissingPermissions),
+            (guild, [Group(1, null, null, ("12", 0))], [TOO_HIGH], null),
+            (noPerms, [Group(1, null, null, ("10", 0))], [], ApiErrors.MissingPermissions),
+            (noPerms, [Group(1, null, null, ("10", 0))], [ROLE_A], null)
+        ];
+        for (var i = 0; i < cases.Length; i++)
+        {
+            var (g, groups, saved, error) = cases[i];
+            Assert.That(SelfRoleEndpoints.Check(g, new(false, groups), saved.ToHashSet(), false, out _), Is.SameAs(error), $"case {i}");
+        }
+
+        Assert.That(SelfRoleEndpoints.Check(guild, new(true, []), new HashSet<ulong>(), false, out _), Is.SameAs(ApiErrors.MissingPermissions));
+        Assert.That(SelfRoleEndpoints.Check(guild, new(true, []), new HashSet<ulong>(), true, out _), Is.Null);
+
+        var sar = new SelfAssignedRolesService(_db, new ShardData(1, 0));
+        await sar.AddAsync(OTHER_GUILD, ROLE_A, 1);
+        await sar.AddAsync(GUILD, TOO_HIGH, 7);
+
+        SelfRoleEndpoints.Check(guild, new(false, cases[1].Groups), new HashSet<ulong>(), false, out var parsed);
+        const string expected = """{"autoDelete":true,"maxGroups":50,"groups":[{"number":0,"name":null,"exclusive":false,"requiredRoleId":null,"roles":[]},{"number":1,"name":"Colors","exclusive":true,"requiredRoleId":"13","roles":[{"roleId":"11","level":0},{"roleId":"10","level":5}]}]}""";
+        for (var i = 0; i < 2; i++)
+        {
+            await sar.ReplaceAsync(GUILD, true, parsed);
+            var json = System.Text.Json.JsonSerializer.Serialize(await SelfRoleEndpoints.ReadAsync(GUILD, sar), ApiJsonContext.Default.SelfRolesDto);
+            Assert.That(json, Is.EqualTo(expected));
+        }
+
+        // ReadAsync takes autoDelete from the cache, so the row needs its own check.
+        await using (var ctx = _db.GetDbContext())
+            Assert.That(await ctx.GetTable<SarAutoDelete>().CountAsyncLinqToDB(x => x.GuildId == GUILD), Is.EqualTo(1));
+
+        await sar.AddAsync(GUILD, TOO_HIGH, 0);
+        Assert.That((await SelfRoleEndpoints.ReadAsync(GUILD, sar)).Groups[0].Roles, Is.EqualTo(new[] { new SelfRoleDto("12", 0) }));
+
+        await sar.ReplaceAsync(GUILD, false, []);
+        var cleared = await SelfRoleEndpoints.ReadAsync(GUILD, sar);
+        Assert.That((cleared.AutoDelete, cleared.Groups.Count), Is.EqualTo((false, 0)));
+        Assert.That((await SelfRoleEndpoints.ReadAsync(OTHER_GUILD, sar)).Groups.Single().Roles, Is.EqualTo(new[] { new SelfRoleDto("10", 0) }));
+    }
+
+    [Test]
     public async Task Activity_KeepsCountsAcrossARestartByDayAndHour()
     {
         var time = new FakeTimeProvider(_start);

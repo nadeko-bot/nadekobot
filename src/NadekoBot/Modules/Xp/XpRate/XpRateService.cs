@@ -143,7 +143,8 @@ public class XpRateService(DbService db, ShardData shardData, XpConfigService xc
             .Where(x => x.GuildId == guildId)
             .DeleteAsync();
 
-        _guildRates.TryRemove((XpRateType.Text, guildId), out _);
+        foreach (var type in Enum.GetValues<XpRateType>())
+            _guildRates.TryRemove((type, guildId), out _);
 
         return deleted > 0;
     }
@@ -156,7 +157,10 @@ public class XpRateService(DbService db, ShardData shardData, XpConfigService xc
             .DeleteAsync();
 
         if (_channelRates.TryGetValue(guildId, out var channelRates))
-            channelRates.TryRemove((XpRateType.Text, channelId), out _);
+        {
+            foreach (var type in Enum.GetValues<XpRateType>())
+                channelRates.TryRemove((type, channelId), out _);
+        }
 
         return deleted > 0;
     }
@@ -182,5 +186,14 @@ public class XpRateService(DbService db, ShardData shardData, XpConfigService xc
         };
 
         return (toReturn, false);
+    }
+
+    public XpRate GetMessageXpRate(XpRateType type, ulong guildId, ulong channelId, ulong? parentChannelId)
+    {
+        var (rate, isChannelRate) = GetXpRate(type, guildId, channelId);
+        if (!isChannelRate && parentChannelId is { } parentId)
+            (rate, _) = GetXpRate(type, guildId, parentId);
+
+        return rate;
     }
 }

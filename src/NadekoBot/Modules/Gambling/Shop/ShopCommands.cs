@@ -289,7 +289,7 @@ public partial class Gambling
                             msg,
                             user,
                             cmd
-                        ) { BlocksOwnerCommands = true });
+                        ) { BlocksOwnerCommands = true, IsShopEntry = true });
 
                     try
                     {

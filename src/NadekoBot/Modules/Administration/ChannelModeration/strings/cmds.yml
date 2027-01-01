@@ -6,17 +6,21 @@ agerestricttoggle:
     - {}
 commandonlychannel:
   desc: |-
-    Toggles whether the current channel only allows commands. The bot deletes each message which runs no command of this bot: chat, game answers and the commands of other bots.
+    Toggles whether a channel only allows commands. Without a channel, the command changes the current one. The bot deletes each message which runs no command of this bot: chat, game answers and the commands of other bots.
     These messages stay: commands of this bot (also with wrong arguments), aliases, expressions, messages to the AI agent, and the messages of the server owner, administrators, bots and members with a role at or above the highest role of the bot.
     The bot deletes a command which a permission rule (`{0}sc`) or a command cooldown (`{0}cmdcd`) stops.
-    The bot only deletes the messages. It does not stop a member from typing.
+    The bot only deletes the messages. It does not stop a member from typing. It needs the Manage Messages permission in the channel.
   ex:
     - ''
+    - '#general'
   params:
     - {}
+    - channel:
+        desc: "The channel to change. Without it, the command changes the current channel."
 imageonlychannel:
   desc: |-
-    Toggles whether the current channel only allows images. The bot deletes other messages.
+    Toggles whether a channel only allows images. The bot deletes other messages, and needs the Manage Messages permission in the channel.
+    Without a channel, the command changes the current one.
     Give a mode to turn the channel on in that mode, or to change the mode of a channel which is already on.
     Modes:
     - `lock` (default) also stops a member from typing in the channel after 3 such messages
@@ -24,13 +28,19 @@ imageonlychannel:
   ex:
     - ''
     - 'delete'
+    - '#general delete'
   params:
     - {}
     - mode:
         desc: "What the bot does to a member who posts a message without an image."
+    - channel:
+        desc: "The channel to change. Without it, the command changes the current channel."
+      mode:
+        desc: "What the bot does to a member who posts a message without an image. You can omit it."
 linkonlychannel:
   desc: |-
-    Toggles whether the current channel only allows links. The bot deletes other messages.
+    Toggles whether a channel only allows links. The bot deletes other messages, and needs the Manage Messages permission in the channel.
+    Without a channel, the command changes the current one.
     Give a mode to turn the channel on in that mode, or to change the mode of a channel which is already on.
     Modes:
     - `lock` (default) also stops a member from typing in the channel after 3 such messages
@@ -38,10 +48,15 @@ linkonlychannel:
   ex:
     - ''
     - 'delete'
+    - '#general delete'
   params:
     - {}
     - mode:
         desc: "What the bot does to a member who posts a message without a link."
+    - channel:
+        desc: "The channel to change. Without it, the command changes the current channel."
+      mode:
+        desc: "What the bot does to a member who posts a message without a link. You can omit it."
 slowmode:
   desc: |-
     Toggles slowmode on the current channel with the specified amount of time. Maximum is 6 hours. Provide no parameters to disable.

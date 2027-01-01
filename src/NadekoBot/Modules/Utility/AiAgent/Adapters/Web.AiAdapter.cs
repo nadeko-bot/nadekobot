@@ -93,7 +93,7 @@ public sealed partial class WebAiAdapter(
             var entry = entries[i];
             sb.AppendLine($"[{i + 1}] {entry.Title}");
             sb.AppendLine($"URL: {entry.Url}");
-            sb.AppendLine($"Snippet: {entry.Description ?? "-"}");
+            sb.AppendLine($"Snippet: {entry.Excerpt ?? entry.Description ?? "-"}");
 
             if (pageContents.TryGetValue(entry.Url, out var content))
             {

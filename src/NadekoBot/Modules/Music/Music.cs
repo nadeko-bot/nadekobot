@@ -107,6 +107,13 @@ public sealed partial class Music : NadekoModule<IMusicService>
 
         var botUser = await ctx.Guild.GetCurrentUserAsync();
 
+        // checked before the song is added, because the check after the voice join comes too late for that
+        if (botUser.VoiceChannel is { } botChannel && botChannel.Id != voiceChannelId)
+        {
+            await Response().Error(strs.not_with_bot_in_voice).SendAsync();
+            return;
+        }
+
         // create the player early (doesn't need voice proxy yet)
         var mp = await _service.GetOrCreateMusicPlayerAsync((ITextChannel)ctx.Channel);
         if (mp.IsQueueFull)
@@ -648,7 +655,11 @@ public sealed partial class Music : NadekoModule<IMusicService>
         if (!valid)
             return;
 
-        var mp = await _service.GetOrCreateMusicPlayerAsync((ITextChannel)ctx.Channel);
+        if (!_service.TryGetMusicPlayer(ctx.Guild.Id, out var mp))
+        {
+            await Response().Error(strs.no_player).SendAsync();
+            return;
+        }
 
         var track = mp.MoveTrack(from, to);
         if (track is null)
@@ -707,11 +718,11 @@ public sealed partial class Music : NadekoModule<IMusicService>
     [RequireContext(ContextType.Guild)]
     public async Task NowPlaying()
     {
-        var mp = await _service.GetOrCreateMusicPlayerAsync((ITextChannel)ctx.Channel);
-
-        var currentTrack = mp.GetCurrentTrack(out _);
-        if (currentTrack is null)
+        if (!_service.TryGetMusicPlayer(ctx.Guild.Id, out var mp) || mp.GetCurrentTrack(out _) is not { } currentTrack)
+        {
+            await Response().Error(strs.no_player).SendAsync();
             return;
+        }
 
         var embed = CreateEmbed()
             .WithOkColor()
@@ -732,7 +743,11 @@ public sealed partial class Music : NadekoModule<IMusicService>
         if (!valid)
             return;
 
-        var mp = await _service.GetOrCreateMusicPlayerAsync((ITextChannel)ctx.Channel);
+        if (!_service.TryGetMusicPlayer(ctx.Guild.Id, out var mp))
+        {
+            await Response().Error(strs.no_player).SendAsync();
+            return;
+        }
 
         mp.ShuffleQueue();
         await Response().Confirm(strs.queue_shuffled).SendAsync();

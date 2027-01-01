@@ -16,15 +16,15 @@ ar:
   emoji_not_removed: 'لم تتم إزالة الإيموجيات التالية: {0}'
   emoji_roles: 'لا يستطيع استخدام {0} إلا الأعضاء الذين لديهم أحد هذه الأدوار: {1}'
   emoji_roles_everyone: 'لا يوجد حد للأدوار على {0}. يمكن للجميع استخدامه.'
-  emoji_roles_none: 'لا يوجد إيموجي في هذا الخادم له حد للأدوار.'
-  emoji_roles_list_title: 'الإيموجيات التي لها حد للأدوار'
-  emoji_roles_bot_warning: 'لا أملك أيًا من هذه الأدوار، لذا لم أعد أستطيع استخدام هذا الإيموجي، مثلًا في أدوار التفاعل.'
-  emoji_roles_not_found: 'هذا ليس إيموجيًا مخصصًا لهذا الخادم.'
-  emoji_roles_managed: 'يدير هذا الإيموجي أحد التكاملات. لا يمكنك تغيير أدواره.'
-  emoji_roles_no_everyone: 'لا يمكنك إضافة دور @everyone. عندما لا يكون للإيموجي أدوار، يمكن للجميع استخدامه.'
+  emoji_roles_none: لا يوجد إيموجي في هذا الخادم له حد للأدوار.
+  emoji_roles_list_title: الإيموجيات التي لها حد للأدوار
+  emoji_roles_bot_warning: لا أملك أيًا من هذه الأدوار، لذا لم أعد أستطيع استخدام هذا الإيموجي، مثلًا في أدوار التفاعل.
+  emoji_roles_not_found: هذا ليس إيموجيًا مخصصًا لهذا الخادم.
+  emoji_roles_managed: يدير هذا الإيموجي أحد التكاملات. لا يمكنك تغيير أدواره.
+  emoji_roles_no_everyone: لا يمكنك إضافة دور @everyone. عندما لا يكون للإيموجي أدوار، يمكن للجميع استخدامه.
   emoji_roles_too_many_args: 'يمكنك إعطاء {0} أدوار كحد أقصى في أمر واحد.'
   emoji_roles_too_many: 'يمكن أن يكون للإيموجي {0} أدوار كحد أقصى.'
-  emoji_roles_ratelimited: 'يحدّ Discord من تغييرات الإيموجي. حاول مرة أخرى لاحقًا.'
+  emoji_roles_ratelimited: يحدّ Discord من تغييرات الإيموجي. حاول مرة أخرى لاحقًا.
   emoji_roles_cooldown: 'يمكنك تغيير أدوار الإيموجي مرة أخرى بعد {0} ثانية.'
   inrole_users: المستخدمون
   inrole_nobody: لم يتم العثور على مستخدمين
@@ -49,6 +49,12 @@ ar:
   roleid: '{0} للدور {1} هو {2}'
   roles_all_page: 'الصفحة #{0} من جميع الأدوار في هذا الخادم:'
   roles_page: 'الصفحة #{0} من أدوار {1}'
+  say_files_busy: أنا مشغول بإرسال ملفات أخرى. حاول مرة أخرى بعد قليل.
+  say_files_download_failed: لم أتمكن من تنزيل الملفات المرفقة، لذلك لم أرسل الرسالة. حاول مرة أخرى.
+  say_files_limit: 'يمكنني إرسال {0} ملفات كحد أقصى، على ألا يتجاوز حجم جميع الملفات معًا {1} ميغابايت. لم أرسل الرسالة.'
+  say_files_perms: 'يحتاج كلانا، أنا وأنت، إلى صلاحية "إرفاق الملفات" في {0} لإرسال الملفات هناك.'
+  say_files_send_failed: لم أتمكن من إرسال الرسالة مع الملفات. قد يكون Discord بطيئًا، أو أن النص أو التضمين (embed) طويل جدًا أو غير صالح.
+  say_files_wait: 'يجب عليك وعلى هذا الخادم الانتظار {0} ثوانٍ بعد كل رسالة تحتوي على ملفات. حاول مرة أخرى بعد قليل.'
   server_color_set: تم تعيين لون الخادم الجديد بنجاح.
   serverid: '{0} لهذا الخادم هو {1}'
   shard: الجزء
@@ -84,15 +90,15 @@ de-DE:
   emoji_not_removed: 'Die folgenden Emojis wurden nicht entfernt: {0}'
   emoji_roles: 'Nur Mitglieder mit einer dieser Rollen können {0} nutzen: {1}'
   emoji_roles_everyone: '{0} hat keine Rollenbeschränkung. Jeder kann es nutzen.'
-  emoji_roles_none: 'Kein Emoji auf diesem Server hat eine Rollenbeschränkung.'
-  emoji_roles_list_title: 'Emojis mit Rollenbeschränkung'
-  emoji_roles_bot_warning: 'Ich habe keine dieser Rollen, deshalb kann ich dieses Emoji nicht mehr nutzen, zum Beispiel in Reaktionsrollen.'
-  emoji_roles_not_found: 'Das ist kein eigenes Emoji dieses Servers.'
-  emoji_roles_managed: 'Eine Integration verwaltet dieses Emoji. Du kannst seine Rollen nicht ändern.'
-  emoji_roles_no_everyone: 'Du kannst die Rolle @everyone nicht hinzufügen. Wenn ein Emoji keine Rollen hat, kann es jeder nutzen.'
+  emoji_roles_none: Kein Emoji auf diesem Server hat eine Rollenbeschränkung.
+  emoji_roles_list_title: Emojis mit Rollenbeschränkung
+  emoji_roles_bot_warning: Ich habe keine dieser Rollen, deshalb kann ich dieses Emoji nicht mehr nutzen, zum Beispiel in Reaktionsrollen.
+  emoji_roles_not_found: Das ist kein eigenes Emoji dieses Servers.
+  emoji_roles_managed: Eine Integration verwaltet dieses Emoji. Du kannst seine Rollen nicht ändern.
+  emoji_roles_no_everyone: Du kannst die Rolle @everyone nicht hinzufügen. Wenn ein Emoji keine Rollen hat, kann es jeder nutzen.
   emoji_roles_too_many_args: 'Du kannst in einem Befehl höchstens {0} Rollen angeben.'
   emoji_roles_too_many: 'Ein Emoji kann höchstens {0} Rollen haben.'
-  emoji_roles_ratelimited: 'Discord begrenzt Emoji-Änderungen. Versuche es später erneut.'
+  emoji_roles_ratelimited: Discord begrenzt Emoji-Änderungen. Versuche es später erneut.
   emoji_roles_cooldown: 'Du kannst Emoji-Rollen in {0} Sekunden wieder ändern.'
   inrole_users: Benutzer
   inrole_nobody: Keine Benutzer gefunden
@@ -117,6 +123,12 @@ de-DE:
   roleid: '{0} der Rolle {1} ist {2}'
   roles_all_page: 'Seite #{0} von allen Rollen auf diesem Server:'
   roles_page: 'Seite #{0} der Rollen für {1}'
+  say_files_busy: Ich sende gerade andere Dateien. Versuche es gleich noch einmal.
+  say_files_download_failed: Ich konnte die angehängten Dateien nicht herunterladen, deshalb habe ich die Nachricht nicht gesendet. Versuche es erneut.
+  say_files_limit: 'Ich kann höchstens {0} Dateien senden, und alle Dateien zusammen dürfen höchstens {1} MB groß sein. Ich habe die Nachricht nicht gesendet.'
+  say_files_perms: 'Wir beide, du und ich, brauchen in {0} die Berechtigung Dateien anhängen, um dort Dateien zu senden.'
+  say_files_send_failed: Ich konnte die Nachricht mit den Dateien nicht senden. Vielleicht ist Discord gerade langsam, oder der Text oder das Embed ist zu lang oder ungültig.
+  say_files_wait: 'Du und dieser Server müsst nach jeder Nachricht mit Dateien {0} Sekunden warten. Versuche es gleich noch einmal.'
   server_color_set: Neue Serverfarbe erfolgreich festgelegt.
   serverid: '{0} von diesem Server ist {1}'
   shard: Shard
@@ -152,15 +164,15 @@ es-ES:
   emoji_not_removed: 'Los siguientes emojis no fueron eliminados: {0}'
   emoji_roles: 'Solo los miembros con uno de estos roles pueden usar {0}: {1}'
   emoji_roles_everyone: '{0} no tiene límite de roles. Todos pueden usarlo.'
-  emoji_roles_none: 'Ningún emoji de este servidor tiene un límite de roles.'
-  emoji_roles_list_title: 'Emojis con límite de roles'
-  emoji_roles_bot_warning: 'No tengo ninguno de estos roles, así que ya no puedo usar este emoji, por ejemplo en roles de reacción.'
-  emoji_roles_not_found: 'Ese no es un emoji personalizado de este servidor.'
-  emoji_roles_managed: 'Una integración administra este emoji. No puedes cambiar sus roles.'
-  emoji_roles_no_everyone: 'No puedes agregar el rol @everyone. Cuando un emoji no tiene roles, todos pueden usarlo.'
+  emoji_roles_none: Ningún emoji de este servidor tiene un límite de roles.
+  emoji_roles_list_title: Emojis con límite de roles
+  emoji_roles_bot_warning: No tengo ninguno de estos roles, así que ya no puedo usar este emoji, por ejemplo en roles de reacción.
+  emoji_roles_not_found: Ese no es un emoji personalizado de este servidor.
+  emoji_roles_managed: Una integración administra este emoji. No puedes cambiar sus roles.
+  emoji_roles_no_everyone: No puedes agregar el rol @everyone. Cuando un emoji no tiene roles, todos pueden usarlo.
   emoji_roles_too_many_args: 'Puedes dar un máximo de {0} roles en un comando.'
   emoji_roles_too_many: 'Un emoji puede tener un máximo de {0} roles.'
-  emoji_roles_ratelimited: 'Discord limita los cambios de emoji. Inténtalo más tarde.'
+  emoji_roles_ratelimited: Discord limita los cambios de emoji. Inténtalo más tarde.
   emoji_roles_cooldown: 'Podrás cambiar los roles de emoji de nuevo en {0} segundos.'
   inrole_users: Usuarios
   inrole_nobody: No se encontraron usuarios
@@ -185,6 +197,12 @@ es-ES:
   roleid: '{0} del rol {1} es {2}'
   roles_all_page: 'Página #{0} de todos los roles en este servidor:'
   roles_page: 'Página #{0} de roles para {1}'
+  say_files_busy: Estoy ocupado enviando otros archivos. Inténtalo de nuevo en un momento.
+  say_files_download_failed: No pude descargar los archivos adjuntos, así que no envié el mensaje. Inténtalo de nuevo.
+  say_files_limit: 'Puedo enviar un máximo de {0} archivos, y un máximo de {1} MB entre todos los archivos. No envié el mensaje.'
+  say_files_perms: 'Tanto tú como yo necesitamos el permiso Adjuntar archivos en {0} para enviar archivos allí.'
+  say_files_send_failed: No pude enviar el mensaje con los archivos. Puede que Discord vaya lento, o que el texto o el embed sea demasiado largo o no sea válido.
+  say_files_wait: 'Tú y este servidor debéis esperar {0} segundos después de cada mensaje con archivos. Inténtalo de nuevo en un momento.'
   server_color_set: Nuevo color del servidor establecido con éxito.
   serverid: '{0} de este servidor es {1}'
   shard: Fragmento
@@ -220,15 +238,15 @@ fr-FR:
   emoji_not_removed: 'Les emojis suivants n''ont pas été supprimés : {0}'
   emoji_roles: 'Seuls les membres qui ont l''un de ces rôles peuvent utiliser {0} : {1}'
   emoji_roles_everyone: '{0} n''a aucune restriction de rôle. Tout le monde peut l''utiliser.'
-  emoji_roles_none: 'Aucun emoji de ce serveur n''a de restriction de rôle.'
-  emoji_roles_list_title: 'Emojis avec une restriction de rôle'
-  emoji_roles_bot_warning: 'Je n''ai aucun de ces rôles, donc je ne peux plus utiliser cet emoji, par exemple dans les rôles de réaction.'
-  emoji_roles_not_found: 'Ce n''est pas un emoji personnalisé de ce serveur.'
-  emoji_roles_managed: 'Une intégration gère cet emoji. Vous ne pouvez pas modifier ses rôles.'
-  emoji_roles_no_everyone: 'Vous ne pouvez pas ajouter le rôle @everyone. Quand un emoji n''a aucun rôle, tout le monde peut l''utiliser.'
+  emoji_roles_none: Aucun emoji de ce serveur n'a de restriction de rôle.
+  emoji_roles_list_title: Emojis avec une restriction de rôle
+  emoji_roles_bot_warning: Je n'ai aucun de ces rôles, donc je ne peux plus utiliser cet emoji, par exemple dans les rôles de réaction.
+  emoji_roles_not_found: Ce n'est pas un emoji personnalisé de ce serveur.
+  emoji_roles_managed: Une intégration gère cet emoji. Vous ne pouvez pas modifier ses rôles.
+  emoji_roles_no_everyone: Vous ne pouvez pas ajouter le rôle @everyone. Quand un emoji n'a aucun rôle, tout le monde peut l'utiliser.
   emoji_roles_too_many_args: 'Vous pouvez donner au maximum {0} rôles dans une seule commande.'
   emoji_roles_too_many: 'Un emoji peut avoir au maximum {0} rôles.'
-  emoji_roles_ratelimited: 'Discord limite les modifications d''emojis. Réessayez plus tard.'
+  emoji_roles_ratelimited: Discord limite les modifications d'emojis. Réessayez plus tard.
   emoji_roles_cooldown: 'Vous pourrez à nouveau modifier les rôles des emojis dans {0} secondes.'
   inrole_users: Utilisateurs
   inrole_nobody: Aucun utilisateur trouvé
@@ -253,6 +271,12 @@ fr-FR:
   roleid: '{0} du rôle {1} est {2}'
   roles_all_page: 'Page #{0} de tous les rôles dans ce serveur:'
   roles_page: 'Page #{0} des rôles pour {1}'
+  say_files_busy: Je suis en train d'envoyer d'autres fichiers. Réessayez dans un instant.
+  say_files_download_failed: Je n'ai pas pu télécharger les fichiers joints, donc je n'ai pas envoyé le message. Réessayez.
+  say_files_limit: 'Je peux envoyer au maximum {0} fichiers, et au maximum {1} Mo pour tous les fichiers réunis. Je n''ai pas envoyé le message.'
+  say_files_perms: 'Vous et moi avons tous les deux besoin de la permission Joindre des fichiers dans {0} pour y envoyer des fichiers.'
+  say_files_send_failed: Je n'ai pas pu envoyer le message avec les fichiers. Discord est peut-être lent, ou bien le texte ou l'embed est trop long ou invalide.
+  say_files_wait: 'Vous et ce serveur devez attendre {0} secondes après chaque message avec des fichiers. Réessayez dans un instant.'
   server_color_set: Nouvelle couleur du serveur définie avec succès.
   serverid: '{0} de ce serveur est {1}'
   shard: Fragment
@@ -288,15 +312,15 @@ id-ID:
   emoji_not_removed: 'Emoji berikut tidak bisa dihapus: {0}'
   emoji_roles: 'Hanya anggota dengan salah satu role ini yang bisa memakai {0}: {1}'
   emoji_roles_everyone: '{0} tidak punya batas role. Semua orang bisa memakainya.'
-  emoji_roles_none: 'Tidak ada emoji di server ini yang punya batas role.'
-  emoji_roles_list_title: 'Emoji dengan batas role'
-  emoji_roles_bot_warning: 'Aku tidak punya satu pun role ini, jadi aku tidak bisa memakai emoji ini lagi, misalnya di reaction role.'
-  emoji_roles_not_found: 'Itu bukan emoji kustom server ini.'
-  emoji_roles_managed: 'Integrasi mengelola emoji ini. Kamu tidak bisa mengubah role-nya.'
-  emoji_roles_no_everyone: 'Kamu tidak bisa menambahkan role @everyone. Kalau emoji tidak punya role, semua orang bisa memakainya.'
+  emoji_roles_none: Tidak ada emoji di server ini yang punya batas role.
+  emoji_roles_list_title: Emoji dengan batas role
+  emoji_roles_bot_warning: Aku tidak punya satu pun role ini, jadi aku tidak bisa memakai emoji ini lagi, misalnya di reaction role.
+  emoji_roles_not_found: Itu bukan emoji kustom server ini.
+  emoji_roles_managed: Integrasi mengelola emoji ini. Kamu tidak bisa mengubah role-nya.
+  emoji_roles_no_everyone: Kamu tidak bisa menambahkan role @everyone. Kalau emoji tidak punya role, semua orang bisa memakainya.
   emoji_roles_too_many_args: 'Kamu bisa memberi maksimal {0} role dalam satu perintah.'
   emoji_roles_too_many: 'Satu emoji bisa punya maksimal {0} role.'
-  emoji_roles_ratelimited: 'Discord membatasi perubahan emoji. Coba lagi nanti.'
+  emoji_roles_ratelimited: Discord membatasi perubahan emoji. Coba lagi nanti.
   emoji_roles_cooldown: 'Kamu bisa mengubah role emoji lagi dalam {0} detik.'
   inrole_users: Pengguna
   inrole_nobody: Tidak ada pengguna ditemukan
@@ -321,6 +345,12 @@ id-ID:
   roleid: '{0} dari role {1} adalah {2}'
   roles_all_page: 'Halaman #{0} dari semua role di server ini:'
   roles_page: 'Halaman #{0} dari role untuk {1}'
+  say_files_busy: Aku sedang sibuk mengirim file lain. Coba lagi sebentar lagi.
+  say_files_download_failed: Aku tidak bisa mengunduh file yang dilampirkan, jadi pesannya tidak aku kirim. Coba lagi.
+  say_files_limit: 'Aku bisa mengirim maksimal {0} file, dan maksimal {1} MB untuk semua file sekaligus. Pesannya tidak aku kirim.'
+  say_files_perms: 'Kamu dan aku sama-sama butuh izin Lampirkan File di {0} untuk mengirim file ke sana.'
+  say_files_send_failed: Aku tidak bisa mengirim pesan dengan file tersebut. Mungkin Discord sedang lambat, atau teks atau embed-nya terlalu panjang atau tidak valid.
+  say_files_wait: 'Kamu dan server ini harus menunggu {0} detik setelah setiap pesan dengan file. Coba lagi sebentar lagi.'
   server_color_set: Berhasil mengatur warna server baru.
   serverid: '{0} dari server ini adalah {1}'
   shard: Shard
@@ -356,15 +386,15 @@ ja-JP:
   emoji_not_removed: '以下の絵文字は削除されませんでした: {0}'
   emoji_roles: '{0} を使用できるのは、次のいずれかのロールを持つメンバーだけです: {1}'
   emoji_roles_everyone: '{0} にはロール制限がありません。誰でも使用できます。'
-  emoji_roles_none: 'このサーバーにロール制限のある絵文字はありません。'
-  emoji_roles_list_title: 'ロール制限のある絵文字'
-  emoji_roles_bot_warning: 'ボットはこれらのロールを持っていないため、リアクションロールなどでこの絵文字を使用できなくなりました。'
-  emoji_roles_not_found: 'それはこのサーバーのカスタム絵文字ではありません。'
-  emoji_roles_managed: 'この絵文字は連携サービスが管理しているため、ロールを変更できません。'
+  emoji_roles_none: このサーバーにロール制限のある絵文字はありません。
+  emoji_roles_list_title: ロール制限のある絵文字
+  emoji_roles_bot_warning: ボットはこれらのロールを持っていないため、リアクションロールなどでこの絵文字を使用できなくなりました。
+  emoji_roles_not_found: それはこのサーバーのカスタム絵文字ではありません。
+  emoji_roles_managed: この絵文字は連携サービスが管理しているため、ロールを変更できません。
   emoji_roles_no_everyone: '@everyone ロールは追加できません。絵文字にロールがない場合は、誰でも使用できます。'
   emoji_roles_too_many_args: '1回のコマンドで指定できるロールは最大 {0} 個です。'
   emoji_roles_too_many: '絵文字に設定できるロールは最大 {0} 個です。'
-  emoji_roles_ratelimited: 'Discordは絵文字の変更回数を制限しています。しばらくしてからもう一度お試しください。'
+  emoji_roles_ratelimited: Discordは絵文字の変更回数を制限しています。しばらくしてからもう一度お試しください。
   emoji_roles_cooldown: '絵文字のロールは {0} 秒後に再度変更できます。'
   inrole_users: ユーザー
   inrole_nobody: ユーザーが見つかりませんでした
@@ -389,6 +419,12 @@ ja-JP:
   roleid: 'ロール{1}の{0}は{2}です'
   roles_all_page: 'このサーバーの全役割一覧 {0}ページ目'
   roles_page: '{1}の役割一覧 {0}ページ目'
+  say_files_busy: 他のファイルを送信中です。少ししてからもう一度お試しください。
+  say_files_download_failed: 添付ファイルをダウンロードできなかったため、メッセージを送信しませんでした。もう一度お試しください。
+  say_files_limit: '送信できるファイルは最大{0}個、全ファイルの合計で最大{1} MBまでです。メッセージは送信しませんでした。'
+  say_files_perms: '{0}にファイルを送信するには、あなたとボットの両方にそのチャンネルでの「ファイルを添付」権限が必要です。'
+  say_files_send_failed: ファイル付きのメッセージを送信できませんでした。Discordの応答が遅いか、テキストまたは埋め込みが長すぎるか無効である可能性があります。
+  say_files_wait: 'ファイル付きのメッセージを送信するたびに、あなたもこのサーバーも{0}秒待つ必要があります。少ししてからもう一度お試しください。'
   server_color_set: 新しいサーバーカラーが正常に設定されました。
   serverid: 'このサーバーの{0}は{1}です。'
   shard: Shard
@@ -424,15 +460,15 @@ ko-KR:
   emoji_not_removed: '다음 이모지가 제거되지 않았어요: {0}'
   emoji_roles: '이 역할 중 하나를 가진 멤버만 {0}을(를) 사용할 수 있어요: {1}'
   emoji_roles_everyone: '{0}에는 역할 제한이 없어요. 누구나 사용할 수 있어요.'
-  emoji_roles_none: '이 서버에는 역할 제한이 있는 이모지가 없어요.'
-  emoji_roles_list_title: '역할 제한이 있는 이모지'
-  emoji_roles_bot_warning: '저는 이 역할 중 아무것도 가지고 있지 않아서, 반응 역할 등에서 이 이모지를 더 이상 사용할 수 없어요.'
-  emoji_roles_not_found: '이 서버의 커스텀 이모지가 아니에요.'
-  emoji_roles_managed: '이 이모지는 연동 기능이 관리하고 있어요. 역할을 변경할 수 없어요.'
+  emoji_roles_none: 이 서버에는 역할 제한이 있는 이모지가 없어요.
+  emoji_roles_list_title: 역할 제한이 있는 이모지
+  emoji_roles_bot_warning: 저는 이 역할 중 아무것도 가지고 있지 않아서, 반응 역할 등에서 이 이모지를 더 이상 사용할 수 없어요.
+  emoji_roles_not_found: 이 서버의 커스텀 이모지가 아니에요.
+  emoji_roles_managed: 이 이모지는 연동 기능이 관리하고 있어요. 역할을 변경할 수 없어요.
   emoji_roles_no_everyone: '@everyone 역할은 추가할 수 없어요. 이모지에 역할이 없으면 누구나 사용할 수 있어요.'
   emoji_roles_too_many_args: '한 명령어에 역할을 최대 {0}개까지 지정할 수 있어요.'
   emoji_roles_too_many: '이모지에는 역할을 최대 {0}개까지 지정할 수 있어요.'
-  emoji_roles_ratelimited: 'Discord는 이모지 변경 횟수를 제한해요. 나중에 다시 시도해 주세요.'
+  emoji_roles_ratelimited: Discord는 이모지 변경 횟수를 제한해요. 나중에 다시 시도해 주세요.
   emoji_roles_cooldown: '{0}초 후에 이모지 역할을 다시 변경할 수 있어요.'
   inrole_users: 유저
   inrole_nobody: 유저를 찾을 수 없어요
@@ -457,6 +493,12 @@ ko-KR:
   roleid: '{1} 역할의 {0}은(는) {2}이에요'
   roles_all_page: '이 서버 전체 역할의 {0}페이지:'
   roles_page: '{1}의 역할 {0}페이지'
+  say_files_busy: 다른 파일을 보내는 중이에요. 잠시 후 다시 시도해 주세요.
+  say_files_download_failed: 첨부 파일을 다운로드할 수 없어서 메시지를 보내지 않았어요. 다시 시도해 주세요.
+  say_files_limit: '파일은 최대 {0}개, 모든 파일을 합쳐 최대 {1} MB까지 보낼 수 있어요. 메시지를 보내지 않았어요.'
+  say_files_perms: '{0}에 파일을 보내려면 당신과 봇 모두 그 채널의 파일 첨부 권한이 필요해요.'
+  say_files_send_failed: 파일이 포함된 메시지를 보낼 수 없었어요. Discord가 느리거나, 텍스트 또는 임베드가 너무 길거나 올바르지 않을 수 있어요.
+  say_files_wait: '파일이 포함된 메시지를 보낼 때마다 당신과 이 서버는 {0}초를 기다려야 해요. 잠시 후 다시 시도해 주세요.'
   server_color_set: 새 서버 색상이 설정되었어요.
   serverid: '이 서버의 {0}은(는) {1}이에요'
   shard: 샤드
@@ -492,15 +534,15 @@ pl-PL:
   emoji_not_removed: 'Następujące emoji nie zostały usunięte: {0}'
   emoji_roles: 'Tylko członkowie z jedną z tych ról mogą używać {0}: {1}'
   emoji_roles_everyone: '{0} nie ma limitu ról. Każdy może go używać.'
-  emoji_roles_none: 'Żadne emoji na tym serwerze nie ma limitu ról.'
-  emoji_roles_list_title: 'Emoji z limitem ról'
-  emoji_roles_bot_warning: 'Nie mam żadnej z tych ról, więc nie mogę już używać tego emoji, na przykład w rolach reakcji.'
-  emoji_roles_not_found: 'To nie jest własne emoji tego serwera.'
-  emoji_roles_managed: 'To emoji jest zarządzane przez integrację. Nie możesz zmienić jego ról.'
-  emoji_roles_no_everyone: 'Nie możesz dodać roli @everyone. Gdy emoji nie ma ról, każdy może go używać.'
+  emoji_roles_none: Żadne emoji na tym serwerze nie ma limitu ról.
+  emoji_roles_list_title: Emoji z limitem ról
+  emoji_roles_bot_warning: Nie mam żadnej z tych ról, więc nie mogę już używać tego emoji, na przykład w rolach reakcji.
+  emoji_roles_not_found: To nie jest własne emoji tego serwera.
+  emoji_roles_managed: To emoji jest zarządzane przez integrację. Nie możesz zmienić jego ról.
+  emoji_roles_no_everyone: Nie możesz dodać roli @everyone. Gdy emoji nie ma ról, każdy może go używać.
   emoji_roles_too_many_args: 'Możesz podać najwyżej {0} ról w jednej komendzie.'
   emoji_roles_too_many: 'Emoji może mieć najwyżej {0} ról.'
-  emoji_roles_ratelimited: 'Discord ogranicza zmiany emoji. Spróbuj ponownie później.'
+  emoji_roles_ratelimited: Discord ogranicza zmiany emoji. Spróbuj ponownie później.
   emoji_roles_cooldown: 'Możesz zmienić role emoji ponownie za {0} s.'
   inrole_users: Użytkownicy
   inrole_nobody: Nie znaleziono użytkowników
@@ -525,6 +567,12 @@ pl-PL:
   roleid: '{0} roli {1} to {2}'
   roles_all_page: 'Strona #{0} wszystkich ról na tym serwerze:'
   roles_page: 'Strona #{0} ról dla {1}'
+  say_files_busy: Jestem zajęty wysyłaniem innych plików. Spróbuj ponownie za chwilę.
+  say_files_download_failed: Nie udało mi się pobrać załączonych plików, więc wiadomość nie została wysłana. Spróbuj ponownie.
+  say_files_limit: 'Mogę wysłać maksymalnie {0} pliki, a ich łączny rozmiar może wynosić maksymalnie {1} MB. Wiadomość nie została wysłana.'
+  say_files_perms: 'Aby wysyłać pliki w {0}, zarówno ty, jak i ja potrzebujemy tam uprawnienia Załączanie plików.'
+  say_files_send_failed: Nie udało mi się wysłać wiadomości z plikami. Być może Discord działa wolno albo tekst lub embed jest za długi lub nieprawidłowy.
+  say_files_wait: 'Po każdej wiadomości z plikami ty i ten serwer musicie odczekać {0} s. Spróbuj ponownie za chwilę.'
   server_color_set: Pomyślnie ustawiono nowy kolor serwera.
   serverid: '{0} tego serwera to {1}'
   shard: Shard
@@ -560,15 +608,15 @@ pt-BR:
   emoji_not_removed: 'Os seguintes emojis não foram removidos: {0}'
   emoji_roles: 'Apenas membros com um destes cargos podem usar {0}: {1}'
   emoji_roles_everyone: '{0} não tem limite de cargos. Qualquer pessoa pode usá-lo.'
-  emoji_roles_none: 'Nenhum emoji deste servidor tem limite de cargos.'
-  emoji_roles_list_title: 'Emojis com limite de cargos'
-  emoji_roles_bot_warning: 'Eu não tenho nenhum destes cargos, então não posso mais usar este emoji, por exemplo em cargos de reação.'
-  emoji_roles_not_found: 'Esse não é um emoji personalizado deste servidor.'
-  emoji_roles_managed: 'Uma integração gerencia este emoji. Você não pode alterar os cargos dele.'
-  emoji_roles_no_everyone: 'Você não pode adicionar o cargo @everyone. Quando um emoji não tem cargos, todos podem usá-lo.'
+  emoji_roles_none: Nenhum emoji deste servidor tem limite de cargos.
+  emoji_roles_list_title: Emojis com limite de cargos
+  emoji_roles_bot_warning: Eu não tenho nenhum destes cargos, então não posso mais usar este emoji, por exemplo em cargos de reação.
+  emoji_roles_not_found: Esse não é um emoji personalizado deste servidor.
+  emoji_roles_managed: Uma integração gerencia este emoji. Você não pode alterar os cargos dele.
+  emoji_roles_no_everyone: Você não pode adicionar o cargo @everyone. Quando um emoji não tem cargos, todos podem usá-lo.
   emoji_roles_too_many_args: 'Você pode informar no máximo {0} cargos em um comando.'
   emoji_roles_too_many: 'Um emoji pode ter no máximo {0} cargos.'
-  emoji_roles_ratelimited: 'O Discord limita alterações de emoji. Tente novamente mais tarde.'
+  emoji_roles_ratelimited: O Discord limita alterações de emoji. Tente novamente mais tarde.
   emoji_roles_cooldown: 'Você pode alterar os cargos de emoji novamente em {0} segundos.'
   inrole_users: Usuários
   inrole_nobody: Nenhum usuário encontrado
@@ -593,6 +641,12 @@ pt-BR:
   roleid: '{0} do cargo {1} é {2}'
   roles_all_page: 'Paginá #{0} de todos os cargos desse servidor:'
   roles_page: 'Página #{0} de cargos para {1}'
+  say_files_busy: Estou ocupado enviando outros arquivos. Tente novamente em instantes.
+  say_files_download_failed: Não consegui baixar os arquivos anexados, então não enviei a mensagem. Tente novamente.
+  say_files_limit: 'Posso enviar no máximo {0} arquivos, e no máximo {1} MB somando todos os arquivos. Não enviei a mensagem.'
+  say_files_perms: 'Tanto você quanto eu precisamos da permissão Anexar arquivos em {0} para enviar arquivos lá.'
+  say_files_send_failed: Não consegui enviar a mensagem com os arquivos. O Discord pode estar lento, ou o texto ou o embed é longo demais ou inválido.
+  say_files_wait: 'Você e este servidor precisam esperar {0} segundos após cada mensagem com arquivos. Tente novamente em instantes.'
   server_color_set: Nova cor do servidor definida com sucesso.
   serverid: '{0} desse servidor é {1}'
   shard: Shard
@@ -628,15 +682,15 @@ ru-RU:
   emoji_not_removed: 'Следующие эмодзи не были удалены: {0}'
   emoji_roles: 'Только участники с одной из этих ролей могут использовать {0}: {1}'
   emoji_roles_everyone: 'У {0} нет ограничения по ролям. Использовать его может каждый.'
-  emoji_roles_none: 'Ни у одного эмодзи на этом сервере нет ограничения по ролям.'
-  emoji_roles_list_title: 'Эмодзи с ограничением по ролям'
-  emoji_roles_bot_warning: 'У меня нет ни одной из этих ролей, поэтому я больше не могу использовать этот эмодзи, например в ролях по реакциям.'
-  emoji_roles_not_found: 'Это не пользовательский эмодзи этого сервера.'
-  emoji_roles_managed: 'Этим эмодзи управляет интеграция. Вы не можете изменить его роли.'
-  emoji_roles_no_everyone: 'Нельзя добавить роль @everyone. Если у эмодзи нет ролей, его может использовать каждый.'
+  emoji_roles_none: Ни у одного эмодзи на этом сервере нет ограничения по ролям.
+  emoji_roles_list_title: Эмодзи с ограничением по ролям
+  emoji_roles_bot_warning: У меня нет ни одной из этих ролей, поэтому я больше не могу использовать этот эмодзи, например в ролях по реакциям.
+  emoji_roles_not_found: Это не пользовательский эмодзи этого сервера.
+  emoji_roles_managed: Этим эмодзи управляет интеграция. Вы не можете изменить его роли.
+  emoji_roles_no_everyone: Нельзя добавить роль @everyone. Если у эмодзи нет ролей, его может использовать каждый.
   emoji_roles_too_many_args: 'В одной команде можно указать не более {0} ролей.'
   emoji_roles_too_many: 'У эмодзи может быть не более {0} ролей.'
-  emoji_roles_ratelimited: 'Discord ограничивает частоту изменения эмодзи. Попробуйте позже.'
+  emoji_roles_ratelimited: Discord ограничивает частоту изменения эмодзи. Попробуйте позже.
   emoji_roles_cooldown: 'Вы сможете снова изменить роли эмодзи через {0} с.'
   inrole_users: Пользователи
   inrole_nobody: Пользователи не найдены
@@ -661,6 +715,12 @@ ru-RU:
   roleid: '{0} роли {1} - {2}'
   roles_all_page: 'Страница #{0} всех ролей на этом сервере:'
   roles_page: 'Страница #{0} ролей для {1}'
+  say_files_busy: Я занят отправкой других файлов. Попробуйте снова чуть позже.
+  say_files_download_failed: Не удалось скачать прикреплённые файлы, поэтому я не отправил сообщение. Попробуйте ещё раз.
+  say_files_limit: 'Я могу отправить не более {0} файлов, а их общий размер не должен превышать {1} МБ. Я не отправил сообщение.'
+  say_files_perms: 'Чтобы отправлять файлы в {0}, право «Прикреплять файлы» там нужно и вам, и мне.'
+  say_files_send_failed: Не удалось отправить сообщение с файлами. Возможно, Discord работает медленно, либо текст или эмбед слишком длинный или некорректный.
+  say_files_wait: 'После каждого сообщения с файлами вам и этому серверу нужно подождать {0} с. Попробуйте снова чуть позже.'
   server_color_set: Новый цвет сервера успешно установлен.
   serverid: '{0} этого сервера - {1}'
   shard: Шард
@@ -696,15 +756,15 @@ sr-Cyrl-RS:
   emoji_not_removed: 'Следећи емоџији нису уклоњени: {0}'
   emoji_roles: 'Само чланови са једном од ових улога могу да користе {0}: {1}'
   emoji_roles_everyone: '{0} нема ограничење улога. Сви могу да га користе.'
-  emoji_roles_none: 'Ниједан емоџи на овом серверу нема ограничење улога.'
-  emoji_roles_list_title: 'Емоџији са ограничењем улога'
-  emoji_roles_bot_warning: 'Немам ниједну од ових улога, па не могу више да користим овај емоџи, на пример у реакционим улогама.'
-  emoji_roles_not_found: 'То није прилагођени емоџи овог сервера.'
-  emoji_roles_managed: 'Овим емоџијем управља интеграција. Не можеш да му промениш улоге.'
-  emoji_roles_no_everyone: 'Не можеш да додаш улогу @everyone. Када емоџи нема улога, сви могу да га користе.'
+  emoji_roles_none: Ниједан емоџи на овом серверу нема ограничење улога.
+  emoji_roles_list_title: Емоџији са ограничењем улога
+  emoji_roles_bot_warning: Немам ниједну од ових улога, па не могу више да користим овај емоџи, на пример у реакционим улогама.
+  emoji_roles_not_found: То није прилагођени емоџи овог сервера.
+  emoji_roles_managed: Овим емоџијем управља интеграција. Не можеш да му промениш улоге.
+  emoji_roles_no_everyone: Не можеш да додаш улогу @everyone. Када емоџи нема улога, сви могу да га користе.
   emoji_roles_too_many_args: 'У једној команди можеш да наведеш највише {0} улога.'
   emoji_roles_too_many: 'Емоџи може да има највише {0} улога.'
-  emoji_roles_ratelimited: 'Discord ограничава промене емоџија. Покушај поново касније.'
+  emoji_roles_ratelimited: Discord ограничава промене емоџија. Покушај поново касније.
   emoji_roles_cooldown: 'Улоге емоџија можеш поново да промениш за {0} секунди.'
   inrole_users: Корисници
   inrole_nobody: Нису пронађени корисници
@@ -729,6 +789,12 @@ sr-Cyrl-RS:
   roleid: '{0} улоге {1} је {2}'
   roles_all_page: 'Страница #{0} свих улога на овом серверу:'
   roles_page: 'Страница #{0} улога за {1}'
+  say_files_busy: Заузет сам слањем других фајлова. Покушај поново за тренутак.
+  say_files_download_failed: Нисам успео да преузмем приложене фајлове, па нисам послао поруку. Покушај поново.
+  say_files_limit: 'Могу да пошаљем највише {0} фајла, а сви фајлови заједно могу имати највише {1} MB. Нисам послао поруку.'
+  say_files_perms: 'Да би се фајлови слали у {0}, дозвола Прилагање фајлова је тамо потребна и теби и мени.'
+  say_files_send_failed: Нисам успео да пошаљем поруку са фајловима. Можда је Discord спор, или је текст или ембед предуг или неисправан.
+  say_files_wait: 'После сваке поруке са фајловима, ти и овај сервер морате да сачекате {0} секунди. Покушај поново за тренутак.'
   server_color_set: Успешно постављена нова боја сервера.
   serverid: '{0} овог сервера је {1}'
   shard: Шард
@@ -764,15 +830,15 @@ tr-TR:
   emoji_not_removed: 'Şu emojiler kaldırılamadı: {0}'
   emoji_roles: '{0} emojisini yalnızca şu rollerden birine sahip üyeler kullanabilir: {1}'
   emoji_roles_everyone: '{0} için rol sınırı yok. Herkes kullanabilir.'
-  emoji_roles_none: 'Bu sunucuda rol sınırı olan emoji yok.'
-  emoji_roles_list_title: 'Rol sınırı olan emojiler'
-  emoji_roles_bot_warning: 'Bu rollerin hiçbiri bende yok, bu yüzden bu emojiyi artık kullanamam, örneğin tepki rollerinde.'
-  emoji_roles_not_found: 'Bu, bu sunucunun özel emojilerinden biri değil.'
-  emoji_roles_managed: 'Bu emojiyi bir entegrasyon yönetiyor. Rollerini değiştiremezsin.'
+  emoji_roles_none: Bu sunucuda rol sınırı olan emoji yok.
+  emoji_roles_list_title: Rol sınırı olan emojiler
+  emoji_roles_bot_warning: Bu rollerin hiçbiri bende yok, bu yüzden bu emojiyi artık kullanamam, örneğin tepki rollerinde.
+  emoji_roles_not_found: Bu, bu sunucunun özel emojilerinden biri değil.
+  emoji_roles_managed: Bu emojiyi bir entegrasyon yönetiyor. Rollerini değiştiremezsin.
   emoji_roles_no_everyone: '@everyone rolünü ekleyemezsin. Bir emojinin rolü olmadığında herkes kullanabilir.'
   emoji_roles_too_many_args: 'Bir komutta en fazla {0} rol verebilirsin.'
   emoji_roles_too_many: 'Bir emojinin en fazla {0} rolü olabilir.'
-  emoji_roles_ratelimited: 'Discord emoji değişikliklerini sınırlıyor. Daha sonra tekrar dene.'
+  emoji_roles_ratelimited: Discord emoji değişikliklerini sınırlıyor. Daha sonra tekrar dene.
   emoji_roles_cooldown: 'Emoji rollerini {0} saniye sonra tekrar değiştirebilirsin.'
   inrole_users: Kullanıcılar
   inrole_nobody: Kullanıcı bulunamadı
@@ -797,6 +863,12 @@ tr-TR:
   roleid: '{1} rolünün {0} değeri {2}'
   roles_all_page: 'Bu sunucudaki tüm rollerin #{0}. sayfası:'
   roles_page: '{1} için rollerin #{0}. sayfası'
+  say_files_busy: Şu anda başka dosyalar gönderiyorum. Birazdan tekrar dene.
+  say_files_download_failed: Ekli dosyaları indiremedim, bu yüzden mesajı göndermedim. Tekrar dene.
+  say_files_limit: 'En fazla {0} dosya gönderebilirim ve tüm dosyaların toplamı en fazla {1} MB olabilir. Mesajı göndermedim.'
+  say_files_perms: 'Oraya dosya göndermek için {0} kanalında hem senin hem de benim Dosya Ekle iznimiz olmalı.'
+  say_files_send_failed: Mesajı dosyalarla birlikte gönderemedim. Discord yavaş olabilir ya da metin veya embed çok uzun veya geçersiz.
+  say_files_wait: 'Dosya içeren her mesajdan sonra senin ve bu sunucunun {0} saniye beklemesi gerekiyor. Birazdan tekrar dene.'
   server_color_set: Yeni sunucu rengi başarıyla ayarlandı.
   serverid: 'Bu sunucunun {0} değeri {1}'
   shard: Shard
@@ -832,15 +904,15 @@ ts-TS:
   emoji_not_removed: 'These emojis couldn''t be removed: {0}'
   emoji_roles: 'Only members with one of these roles can use {0}: {1}. Not that I care.'
   emoji_roles_everyone: '{0} has no role limit. Everyone can use it, even you.'
-  emoji_roles_none: 'No emoji on this server has a role limit. Hmph, so plain.'
-  emoji_roles_list_title: 'Emojis with a role limit'
-  emoji_roles_bot_warning: 'I have none of these roles, so I can no longer use this emoji, for example in reaction roles. D-did you think that through?'
-  emoji_roles_not_found: 'That''s not a custom emoji of this server. Look properly.'
-  emoji_roles_managed: 'An integration manages this emoji. You can''t change its roles, baka.'
-  emoji_roles_no_everyone: 'You can''t add the @everyone role. When an emoji has no roles, everyone can use it anyway.'
+  emoji_roles_none: No emoji on this server has a role limit. Hmph, so plain.
+  emoji_roles_list_title: Emojis with a role limit
+  emoji_roles_bot_warning: I have none of these roles, so I can no longer use this emoji, for example in reaction roles. D-did you think that through?
+  emoji_roles_not_found: That's not a custom emoji of this server. Look properly.
+  emoji_roles_managed: An integration manages this emoji. You can't change its roles, baka.
+  emoji_roles_no_everyone: You can't add the @everyone role. When an emoji has no roles, everyone can use it anyway.
   emoji_roles_too_many_args: 'You can give at most {0} roles in one command. Keep it together.'
   emoji_roles_too_many: 'An emoji can have at most {0} roles, that''s the limit.'
-  emoji_roles_ratelimited: 'Discord limits emoji changes. Try again later, hmph.'
+  emoji_roles_ratelimited: Discord limits emoji changes. Try again later, hmph.
   emoji_roles_cooldown: 'You can change emoji roles again in {0} seconds. Wait patiently.'
   inrole_users: Users
   inrole_nobody: No users found. Hmph, how empty.
@@ -865,6 +937,12 @@ ts-TS:
   roleid: '{0} of the role {1} is {2}'
   roles_all_page: 'Page #{0} of all roles on this server:'
   roles_page: 'Page #{0} of roles for {1}'
+  say_files_busy: I'm busy sending other files, okay?! Try again in a moment.
+  say_files_download_failed: I couldn't download the attached files, so I didn't send the message. Try again.
+  say_files_limit: 'I can send at most {0} files, and at most {1} MB for all files together. I didn''t send the message.'
+  say_files_perms: 'You and I both need the Attach Files permission in {0} to send files there.'
+  say_files_send_failed: I couldn't send the message with the files. Discord may be slow, or the text or the embed is too long or invalid. N-not my fault!
+  say_files_wait: 'You and this server must wait {0} seconds after each message with files. Be patient and try again in a moment.'
   server_color_set: New server color set.
   serverid: '{0} of this server is {1}'
   shard: Shard
@@ -900,15 +978,15 @@ uk-UA:
   emoji_not_removed: 'Ці емодзі не було видалено: {0}'
   emoji_roles: 'Використовувати {0} можуть лише учасники з однією з цих ролей: {1}'
   emoji_roles_everyone: 'Для {0} немає обмеження за ролями. Використовувати може кожен.'
-  emoji_roles_none: 'На цьому сервері жодне емодзі не має обмеження за ролями.'
-  emoji_roles_list_title: 'Емодзі з обмеженням за ролями'
-  emoji_roles_bot_warning: 'У мене немає жодної з цих ролей, тому я більше не можу використовувати це емодзі, наприклад у ролях за реакціями.'
-  emoji_roles_not_found: 'Це не власне емодзі цього сервера.'
-  emoji_roles_managed: 'Цим емодзі керує інтеграція. Ти не можеш змінити його ролі.'
-  emoji_roles_no_everyone: 'Не можна додати роль @everyone. Коли емодзі не має ролей, його може використовувати кожен.'
+  emoji_roles_none: На цьому сервері жодне емодзі не має обмеження за ролями.
+  emoji_roles_list_title: Емодзі з обмеженням за ролями
+  emoji_roles_bot_warning: У мене немає жодної з цих ролей, тому я більше не можу використовувати це емодзі, наприклад у ролях за реакціями.
+  emoji_roles_not_found: Це не власне емодзі цього сервера.
+  emoji_roles_managed: Цим емодзі керує інтеграція. Ти не можеш змінити його ролі.
+  emoji_roles_no_everyone: Не можна додати роль @everyone. Коли емодзі не має ролей, його може використовувати кожен.
   emoji_roles_too_many_args: 'В одній команді можна вказати щонайбільше {0} ролей.'
   emoji_roles_too_many: 'Емодзі може мати щонайбільше {0} ролей.'
-  emoji_roles_ratelimited: 'Discord обмежує зміни емодзі. Спробуй пізніше.'
+  emoji_roles_ratelimited: Discord обмежує зміни емодзі. Спробуй пізніше.
   emoji_roles_cooldown: 'Ти зможеш змінити ролі емодзі знову через {0} с.'
   inrole_users: Користувачі
   inrole_nobody: Користувачів не знайдено
@@ -933,6 +1011,12 @@ uk-UA:
   roleid: '{0} ролі {1} - {2}'
   roles_all_page: 'Сторінка #{0} усіх ролей на цьому сервері:'
   roles_page: 'Сторінка #{0} ролей для {1}'
+  say_files_busy: Я зайнятий надсиланням інших файлів. Спробуй знову трохи пізніше.
+  say_files_download_failed: Не вдалося завантажити прикріплені файли, тому я не надіслав повідомлення. Спробуй ще раз.
+  say_files_limit: 'Я можу надіслати щонайбільше {0} файли, а їхній загальний розмір не має перевищувати {1} МБ. Я не надіслав повідомлення.'
+  say_files_perms: 'Щоб надсилати файли в {0}, дозвіл Прикріплення файлів там потрібен і тобі, і мені.'
+  say_files_send_failed: Не вдалося надіслати повідомлення з файлами. Можливо, Discord працює повільно, або текст чи ембед задовгий або некоректний.
+  say_files_wait: 'Після кожного повідомлення з файлами тобі й цьому серверу треба зачекати {0} с. Спробуй знову трохи пізніше.'
   server_color_set: Новий колір сервера успішно встановлено.
   serverid: '{0} цього сервера - {1}'
   shard: Шард
@@ -968,15 +1052,15 @@ vi-VN:
   emoji_not_removed: 'Các emoji sau không được xóa: {0}'
   emoji_roles: 'Chỉ thành viên có một trong các vai trò này mới dùng được {0}: {1}'
   emoji_roles_everyone: '{0} không có giới hạn vai trò. Mọi người đều dùng được.'
-  emoji_roles_none: 'Không có emoji nào trên máy chủ này có giới hạn vai trò.'
-  emoji_roles_list_title: 'Emoji có giới hạn vai trò'
-  emoji_roles_bot_warning: 'Tôi không có vai trò nào trong số này, nên tôi không thể dùng emoji này nữa, ví dụ trong reaction role.'
-  emoji_roles_not_found: 'Đó không phải là emoji tùy chỉnh của máy chủ này.'
-  emoji_roles_managed: 'Một tích hợp đang quản lý emoji này. Bạn không thể thay đổi vai trò của nó.'
-  emoji_roles_no_everyone: 'Bạn không thể thêm vai trò @everyone. Khi emoji không có vai trò nào, mọi người đều dùng được.'
+  emoji_roles_none: Không có emoji nào trên máy chủ này có giới hạn vai trò.
+  emoji_roles_list_title: Emoji có giới hạn vai trò
+  emoji_roles_bot_warning: Tôi không có vai trò nào trong số này, nên tôi không thể dùng emoji này nữa, ví dụ trong reaction role.
+  emoji_roles_not_found: Đó không phải là emoji tùy chỉnh của máy chủ này.
+  emoji_roles_managed: Một tích hợp đang quản lý emoji này. Bạn không thể thay đổi vai trò của nó.
+  emoji_roles_no_everyone: Bạn không thể thêm vai trò @everyone. Khi emoji không có vai trò nào, mọi người đều dùng được.
   emoji_roles_too_many_args: 'Bạn chỉ có thể đưa tối đa {0} vai trò trong một lệnh.'
   emoji_roles_too_many: 'Một emoji có tối đa {0} vai trò.'
-  emoji_roles_ratelimited: 'Discord giới hạn số lần thay đổi emoji. Hãy thử lại sau.'
+  emoji_roles_ratelimited: Discord giới hạn số lần thay đổi emoji. Hãy thử lại sau.
   emoji_roles_cooldown: 'Bạn có thể thay đổi lại vai trò emoji sau {0} giây.'
   inrole_users: Người dùng
   inrole_nobody: Không tìm thấy người dùng
@@ -1001,6 +1085,12 @@ vi-VN:
   roleid: '{0} của vai trò {1} là {2}'
   roles_all_page: 'Trang #{0} tất cả vai trò trên server này:'
   roles_page: 'Trang #{0} vai trò của {1}'
+  say_files_busy: Tôi đang bận gửi các tệp khác. Hãy thử lại sau giây lát.
+  say_files_download_failed: Tôi không thể tải xuống các tệp đính kèm nên đã không gửi tin nhắn. Hãy thử lại.
+  say_files_limit: 'Tôi có thể gửi tối đa {0} tệp, và tổng dung lượng tất cả các tệp tối đa là {1} MB. Tôi đã không gửi tin nhắn.'
+  say_files_perms: 'Cả bạn và tôi đều cần quyền Đính kèm tệp trong {0} để gửi tệp ở đó.'
+  say_files_send_failed: Tôi không thể gửi tin nhắn kèm tệp. Có thể Discord đang chậm, hoặc văn bản hay embed quá dài hoặc không hợp lệ.
+  say_files_wait: 'Bạn và máy chủ này phải chờ {0} giây sau mỗi tin nhắn kèm tệp. Hãy thử lại sau giây lát.'
   server_color_set: Đã đặt màu server mới thành công.
   serverid: '{0} của server này là {1}'
   shard: Shard
@@ -1036,15 +1126,15 @@ zh-CN:
   emoji_not_removed: '以下表情符號未被移除：{0}'
   emoji_roles: '只有拥有这些角色之一的成员才能使用 {0}：{1}'
   emoji_roles_everyone: '{0} 没有角色限制。所有人都可以使用。'
-  emoji_roles_none: '本服务器没有任何表情符号设有角色限制。'
-  emoji_roles_list_title: '设有角色限制的表情符号'
-  emoji_roles_bot_warning: '我没有任何这些角色，所以我无法再使用这个表情符号，例如在反应角色中。'
-  emoji_roles_not_found: '这不是本服务器的自定义表情符号。'
-  emoji_roles_managed: '这个表情符号由集成管理。你无法更改它的角色。'
-  emoji_roles_no_everyone: '你无法添加 @everyone 角色。当表情符号没有角色时，所有人都可以使用它。'
+  emoji_roles_none: 本服务器没有任何表情符号设有角色限制。
+  emoji_roles_list_title: 设有角色限制的表情符号
+  emoji_roles_bot_warning: 我没有任何这些角色，所以我无法再使用这个表情符号，例如在反应角色中。
+  emoji_roles_not_found: 这不是本服务器的自定义表情符号。
+  emoji_roles_managed: 这个表情符号由集成管理。你无法更改它的角色。
+  emoji_roles_no_everyone: 你无法添加 @everyone 角色。当表情符号没有角色时，所有人都可以使用它。
   emoji_roles_too_many_args: '一条命令最多只能指定 {0} 个角色。'
   emoji_roles_too_many: '一个表情符号最多只能有 {0} 个角色。'
-  emoji_roles_ratelimited: 'Discord 限制了表情符号的更改。请稍后再试。'
+  emoji_roles_ratelimited: Discord 限制了表情符号的更改。请稍后再试。
   emoji_roles_cooldown: '你可以在 {0} 秒后再次更改表情符号的角色。'
   inrole_users: 用户
   inrole_nobody: 未找到用户
@@ -1066,6 +1156,12 @@ zh-CN:
   roleid: '{1}的{0}是{2}'
   roles_all_page: '此伺服器上所有身分組的第 #{0} 頁：'
   roles_page: '{1} 的第 #{0} 頁角色'
+  say_files_busy: 我正在发送其他文件。请稍等片刻再试。
+  say_files_download_failed: 我无法下载附件，所以没有发送这条消息。请重试。
+  say_files_limit: '我最多可以发送 {0} 个文件，所有文件加起来最多 {1} MB。我没有发送这条消息。'
+  say_files_perms: '要在 {0} 中发送文件，你和我都需要在那里拥有附加文件权限。'
+  say_files_send_failed: 我无法发送带文件的消息。可能是 Discord 响应缓慢，也可能是文本或嵌入内容过长或无效。
+  say_files_wait: '每次发送带文件的消息后，你和本服务器都必须等待 {0} 秒。请稍等片刻再试。'
   server_color_set: 已成功設定新的伺服器顏色。
   serverid: '這個伺服器的{0}是{1}'
   shard: 資料分片

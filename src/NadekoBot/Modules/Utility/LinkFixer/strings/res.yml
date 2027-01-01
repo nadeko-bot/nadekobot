@@ -1,5 +1,8 @@
 linkfix_added: Links from {0} will now be fixed to {1}.
 linkfix_already_exists: A link fix for {0} already exists.
+linkfix_bot_cannot_hide_channel: The bot does not have the Manage Messages permission in this channel, so it cannot hide embeds here.
+linkfix_embed_off: The embeds of a message stay visible after the bot fixes its links.
+linkfix_embed_on: The embeds of a message are hidden after the bot fixes its links.
 linkfix_invalid_domains: Both old and new domains must be valid.
 linkfix_list_none: No link fixes have been configured for this server.
 linkfix_list_title: Link Fixes

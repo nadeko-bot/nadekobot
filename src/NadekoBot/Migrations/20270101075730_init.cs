@@ -752,6 +752,17 @@ namespace NadekoBot.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "LinkFixHiddenEmbedGuild",
+                columns: table => new
+                {
+                    GuildId = table.Column<ulong>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_LinkFixHiddenEmbedGuild", x => x.GuildId);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "LiveChannelConfig",
                 columns: table => new
                 {
@@ -3164,6 +3175,9 @@ namespace NadekoBot.Migrations
 
             migrationBuilder.DropTable(
                 name: "LinkFix");
+
+            migrationBuilder.DropTable(
+                name: "LinkFixHiddenEmbedGuild");
 
             migrationBuilder.DropTable(
                 name: "LiveChannelConfig");

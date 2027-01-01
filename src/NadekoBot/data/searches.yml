@@ -1,11 +1,13 @@
 # DO NOT CHANGE THE VERSION MANUALLY
-version: 9
+version: 10
 # Which engine should .search command
 # 'bing' - default. Scrapes the Bing webpage for results. May break. Requires no api keys.
 # 'google_scrape' - scrapes the Google webpage for results. May break. Requires no api keys.
 # 'searx' - requires at least one searx instance specified in the 'searxInstances' property below
 # 'brave' - Brave Search API. Requires braveSearchApiKey set in creds.yml
 # 'duckduckgo' - scrapes DuckDuckGo HTML results. Requires no api keys. May break.
+# 'deepseek' - DeepSeek Search API. Paid. Requires deepSeekApiKey set in creds.yml. Has no safe search, so results can be adult.
+# 'exa' - Exa Search API. Paid, with free monthly credits. Requires exaApiKey set in creds.yml
 webSearchEngine: Bing
 # Which engine should .image command use
 # 'bing' - default. Scrapes the Bing webpage for image results. May break. Requires no api keys.

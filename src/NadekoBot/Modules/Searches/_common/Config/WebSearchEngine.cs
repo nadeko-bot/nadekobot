@@ -9,4 +9,6 @@ public enum WebSearchEngine
     Brave,
     DuckDuckGo,
     Bing,
+    DeepSeek,
+    Exa,
 }

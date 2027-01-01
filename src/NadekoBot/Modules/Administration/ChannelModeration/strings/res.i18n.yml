@@ -1,319 +1,463 @@
 ar:
   channel_delmsgoncmd: إعدادات خاصة بالقناة
-  cmdonly_disable: 'لم تعد هذه القناة مقتصرة على الأوامر فقط.'
-  cmdonly_enable: 'أصبحت هذه القناة مقتصرة على الأوامر فقط. يحذف البوت الرسائل التي لا تشغّل أي أمر.'
+  cmdonly_disable: لم تعد هذه القناة مقتصرة على الأوامر فقط.
+  cmdonly_disable_in: 'لم تعد القناة {0} مقتصرة على الأوامر فقط.'
+  cmdonly_enable: أصبحت هذه القناة مقتصرة على الأوامر فقط. يحذف البوت الرسائل التي لا تشغّل أي أمر.
+  cmdonly_enable_in: 'أصبحت القناة {0} مقتصرة على الأوامر فقط. يحذف البوت الرسائل التي لا تشغّل أي أمر.'
   delmsg_channel_inherit: سأحذف الرسائل التي تنفّذ أوامر بنجاح في هذه القناة تلقائيًا فقط إذا كانت هذه الميزة مفعّلة على مستوى الخادم.
   delmsg_channel_off: لن أحذف الرسائل التي تنفّذ أوامر بنجاح في هذه القناة تلقائيًا أبدًا.
   delmsg_channel_on: سأحذف دائمًا الرسائل التي تنفّذ أوامر بنجاح في هذه القناة تلقائيًا، بغض النظر عن إعداد الخادم.
   delmsg_off: لن أحذف الرسائل التي تنفّذ أوامر بنجاح في هذا الخادم تلقائيًا بعد الآن.
   delmsg_on: سأحذف الرسائل التي تنفّذ أوامر بنجاح في هذا الخادم تلقائيًا.
   imageonly_disable: لم تعد هذه القناة مقتصرة على الصور فقط.
+  imageonly_disable_in: 'لم تعد القناة {0} مقتصرة على الصور فقط.'
   imageonly_enable: أصبحت هذه القناة مقتصرة على الصور فقط.
+  imageonly_enable_in: 'أصبحت القناة {0} مقتصرة على الصور فقط.'
   linkonly_disable: لم تعد هذه القناة مقتصرة على الروابط فقط.
+  linkonly_disable_in: 'لم تعد القناة {0} مقتصرة على الروابط فقط.'
   linkonly_enable: أصبحت هذه القناة مقتصرة على الروابط فقط.
-  onlych_mode_lock: 'الوضع: `lock`. يحذف البوت الرسائل الأخرى، ويمنع العضو من الكتابة هنا بعد 3 منها.'
+  linkonly_enable_in: 'أصبحت القناة {0} مقتصرة على الروابط فقط.'
+  onlych_mode_lock: 'الوضع: `lock`. يحذف البوت الرسائل الأخرى، ويمنع العضو من الكتابة في القناة بعد 3 منها.'
   onlych_mode_delete: 'الوضع: `delete`. يحذف البوت الرسائل الأخرى.'
   onlych_lock_perms: يحتاج وضع `lock` إلى صلاحيتي إدارة القنوات وإدارة الصلاحيات للبوت في هذه القناة. امنح البوت هذه الصلاحيات، أو استخدم وضع `delete`.
+  onlych_lock_perms_in: 'يحتاج وضع `lock` إلى صلاحيتي إدارة القنوات وإدارة الصلاحيات للبوت في {0}. امنح البوت هذه الصلاحيات، أو استخدم وضع `delete`.'
+  onlych_lock_no_threads: لا يعمل وضع `lock` في سلسلة رسائل (thread). استخدم وضع `delete`.
+  onlych_bot_perms_in: 'يحتاج البوت إلى صلاحيتي عرض القنوات وإدارة الرسائل في {0}.'
   nsfw_set_false: تم تعطيل محتوى NSFW في هذه القناة.
   nsfw_set_true: تم تفعيل محتوى NSFW في هذه القناة.
   server_delmsgoncmd: إعداد الخادم
 
 de-DE:
   channel_delmsgoncmd: Kanal spezifische Einstellungen
-  cmdonly_disable: 'Dieser Kanal ist nicht mehr auf Befehle beschränkt.'
-  cmdonly_enable: 'Dieser Kanal ist jetzt auf Befehle beschränkt. Der Bot löscht Nachrichten, die keinen Befehl ausführen.'
+  cmdonly_disable: Dieser Kanal ist nicht mehr auf Befehle beschränkt.
+  cmdonly_disable_in: '{0} ist nicht mehr auf Befehle beschränkt.'
+  cmdonly_enable: Dieser Kanal ist jetzt auf Befehle beschränkt. Der Bot löscht Nachrichten, die keinen Befehl ausführen.
+  cmdonly_enable_in: '{0} ist jetzt auf Befehle beschränkt. Der Bot löscht Nachrichten, die keinen Befehl ausführen.'
   delmsg_channel_inherit: Ich werde nur automatisch Nachrichten löschen, in denen erfolgreich Befehle in diesem Kanal ausgeführt wurden, wenn diese Funktion auf dem Server aktiviert ist.
   delmsg_channel_off: Ich werde niemals automatisch Nachrichten löschen, in denen erfolgreich Befehle in diesem Kanal ausgeführt wurden.
   delmsg_channel_on: Ich werde immer automatisch Nachrichten löschen, in denen erfolgreich Befehle in diesem Kanal ausgeführt wurden, trotz der Server Einstellungen.
   delmsg_off: Ich werde nicht mehr automatisch Nachrichten löschen, in denen erfolgreich Befehle auf dem Server ausgeführt wurden.
   delmsg_on: Ich werde automatisch Nachrichten löschen, in denen erfolgreich Befehle auf dem Server ausgeführt wurden.
   imageonly_disable: Dieser Kanal ist nicht mehr auf Bilder beschränkt.
+  imageonly_disable_in: '{0} ist nicht mehr auf Bilder beschränkt.'
   imageonly_enable: Dieser Kanal ist jetzt auf Bilder beschränkt.
+  imageonly_enable_in: '{0} ist jetzt auf Bilder beschränkt.'
   linkonly_disable: Dieser Kanal ist nicht mehr auf Links beschränkt.
+  linkonly_disable_in: '{0} ist nicht mehr auf Links beschränkt.'
   linkonly_enable: Dieser Kanal ist jetzt auf Links beschränkt.
-  onlych_mode_lock: 'Modus: `lock`. Der Bot löscht andere Nachrichten und hindert ein Mitglied nach 3 davon am Schreiben.'
+  linkonly_enable_in: '{0} ist jetzt auf Links beschränkt.'
+  onlych_mode_lock: 'Modus: `lock`. Der Bot löscht andere Nachrichten und hindert ein Mitglied nach 3 davon am Schreiben im Kanal.'
   onlych_mode_delete: 'Modus: `delete`. Der Bot löscht andere Nachrichten.'
   onlych_lock_perms: Der Modus `lock` braucht für den Bot in diesem Kanal die Berechtigungen Kanäle verwalten und Berechtigungen verwalten. Gib dem Bot diese Berechtigungen oder nutze den Modus `delete`.
+  onlych_lock_perms_in: 'Der Modus `lock` braucht für den Bot in {0} die Berechtigungen Kanäle verwalten und Berechtigungen verwalten. Gib dem Bot diese Berechtigungen oder nutze den Modus `delete`.'
+  onlych_lock_no_threads: Der Modus `lock` funktioniert nicht in einem Thread. Nutze den Modus `delete`.
+  onlych_bot_perms_in: 'Der Bot braucht in {0} die Berechtigungen Kanäle ansehen und Nachrichten verwalten.'
   nsfw_set_false: NSFW wurde in diesem Kanal deaktiviert.
   nsfw_set_true: NSFW wurde in diesem Kanal aktiviert.
   server_delmsgoncmd: Server Einstellung
 
 es-ES:
   channel_delmsgoncmd: Configuración de canal específico
-  cmdonly_disable: 'Este canal ya no es exclusivo para comandos.'
-  cmdonly_enable: 'Este canal ahora es exclusivo para comandos. El bot borra los mensajes que no ejecutan ningún comando.'
+  cmdonly_disable: Este canal ya no es exclusivo para comandos.
+  cmdonly_disable_in: '{0} ya no es exclusivo para comandos.'
+  cmdonly_enable: Este canal ahora es exclusivo para comandos. El bot borra los mensajes que no ejecutan ningún comando.
+  cmdonly_enable_in: '{0} ahora es exclusivo para comandos. El bot borra los mensajes que no ejecutan ningún comando.'
   delmsg_channel_inherit: Eliminaré automáticamente los mensajes que ejecuten con éxito un comando en este canal solamente si esta función está activada en el servidor.
   delmsg_channel_off: Nunca eliminaré automáticamente los mensajes que ejecuten con éxito un comando en este canal.
   delmsg_channel_on: Siempre eliminaré automáticamente los mensajes que ejecuten con éxito un comando en este canal, independientemente de la configuración del servidor.
   delmsg_off: Ya no eliminaré automáticamente los mensajes que ejecuten con éxito un comando en este servidor.
   delmsg_on: Eliminaré automáticamente los mensajes que ejecuten con éxito un comando en este servidor.
   imageonly_disable: Este canal ya no es exclusivo para imágenes.
+  imageonly_disable_in: '{0} ya no es exclusivo para imágenes.'
   imageonly_enable: Este canal ahora es exclusivo para imágenes.
+  imageonly_enable_in: '{0} ahora es exclusivo para imágenes.'
   linkonly_disable: Este canal ya no es solo para enlaces.
+  linkonly_disable_in: '{0} ya no es solo para enlaces.'
   linkonly_enable: Este canal ahora es solo para enlaces.
-  onlych_mode_lock: 'Modo: `lock`. El bot borra los demás mensajes y evita que un miembro escriba aquí después de 3 de ellos.'
+  linkonly_enable_in: '{0} ahora es solo para enlaces.'
+  onlych_mode_lock: 'Modo: `lock`. El bot borra los demás mensajes y evita que un miembro escriba en el canal después de 3 de ellos.'
   onlych_mode_delete: 'Modo: `delete`. El bot borra los demás mensajes.'
   onlych_lock_perms: El modo `lock` necesita los permisos Gestionar canales y Gestionar permisos para el bot en este canal. Dale estos permisos al bot o usa el modo `delete`.
+  onlych_lock_perms_in: 'El modo `lock` necesita los permisos Gestionar canales y Gestionar permisos para el bot en {0}. Dale estos permisos al bot o usa el modo `delete`.'
+  onlych_lock_no_threads: El modo `lock` no funciona en un hilo. Usa el modo `delete`.
+  onlych_bot_perms_in: 'El bot necesita los permisos Ver canales y Gestionar mensajes en {0}.'
   nsfw_set_false: NSFW ha sido prohibido en este canal.
   nsfw_set_true: NSFW ha sido permitido en este canal.
   server_delmsgoncmd: Configuración del servidor
 
 fr-FR:
   channel_delmsgoncmd: Réglages propre aux salons
-  cmdonly_disable: 'Ce salon n''est plus exclusivement pour les commandes.'
-  cmdonly_enable: 'Ce salon est maintenant exclusivement pour les commandes. Le bot supprime les messages qui n''exécutent aucune commande.'
+  cmdonly_disable: Ce salon n'est plus exclusivement pour les commandes.
+  cmdonly_disable_in: '{0} n''est plus exclusivement pour les commandes.'
+  cmdonly_enable: Ce salon est maintenant exclusivement pour les commandes. Le bot supprime les messages qui n'exécutent aucune commande.
+  cmdonly_enable_in: '{0} est maintenant exclusivement pour les commandes. Le bot supprime les messages qui n''exécutent aucune commande.'
   delmsg_channel_inherit: Les messages exécutant une commande avec succès seront supprimés automatiquement sur ce salon seulement si l'option est activée sur le serveur.
   delmsg_channel_off: Les messages exécutant une commande avec succès ne seront jamais supprimés sur ce salon.
   delmsg_channel_on: Les messages exécutant une commande avec succès seront toujours supprimés automatiquement sur ce salon, en dehors des réglages du serveur.
   delmsg_off: Les messages exécutant une commande avec succès ne seront plus supprimés automatiquement sur ce serveur.
   delmsg_on: Les messages exécutant une commande avec succès seront supprimés automatiquement sur ce serveur.
   imageonly_disable: Ce salon n'est plus exclusivement pour les images.
+  imageonly_disable_in: '{0} n''est plus exclusivement pour les images.'
   imageonly_enable: Ce salon est maintenant exclusivement pour les images.
+  imageonly_enable_in: '{0} est maintenant exclusivement pour les images.'
   linkonly_disable: Ce channel n'est désormais plus limité aux liens.
+  linkonly_disable_in: '{0} n''est désormais plus limité aux liens.'
   linkonly_enable: Ce channel est désormais limité aux liens.
-  onlych_mode_lock: 'Mode : `lock`. Le bot supprime les autres messages, et empêche un membre d''écrire ici après 3 messages.'
+  linkonly_enable_in: '{0} est désormais limité aux liens.'
+  onlych_mode_lock: 'Mode : `lock`. Le bot supprime les autres messages, et empêche un membre d''écrire dans le salon après 3 messages de ce type.'
   onlych_mode_delete: 'Mode : `delete`. Le bot supprime les autres messages.'
   onlych_lock_perms: Le mode `lock` demande les permissions Gérer les salons et Gérer les permissions pour le bot dans ce salon. Donne ces permissions au bot, ou utilise le mode `delete`.
+  onlych_lock_perms_in: 'Le mode `lock` demande les permissions Gérer les salons et Gérer les permissions pour le bot dans {0}. Donne ces permissions au bot, ou utilise le mode `delete`.'
+  onlych_lock_no_threads: Le mode `lock` ne fonctionne pas dans un fil. Utilise le mode `delete`.
+  onlych_bot_perms_in: 'Le bot a besoin des permissions Voir les salons et Gérer les messages dans {0}.'
   nsfw_set_false: Le NSFW a été **désactivé** sur ce salon.
   nsfw_set_true: Le NSFW a été **activé** sur ce salon.
   server_delmsgoncmd: Paramètres du serveur
 
 id-ID:
   channel_delmsgoncmd: Pengaturan Khusus Channel
-  cmdonly_disable: 'Channel ini tidak lagi hanya untuk perintah.'
-  cmdonly_enable: 'Channel ini sekarang hanya untuk perintah. Bot menghapus pesan yang tidak menjalankan perintah.'
+  cmdonly_disable: Channel ini tidak lagi hanya untuk perintah.
+  cmdonly_disable_in: '{0} tidak lagi hanya untuk perintah.'
+  cmdonly_enable: Channel ini sekarang hanya untuk perintah. Bot menghapus pesan yang tidak menjalankan perintah.
+  cmdonly_enable_in: '{0} sekarang hanya untuk perintah. Bot menghapus pesan yang tidak menjalankan perintah.'
   delmsg_channel_inherit: Saya akan otomatis menghapus pesan yang berhasil menjalankan perintah di channel ini hanya jika fitur ini diaktifkan di server.
   delmsg_channel_off: Saya tidak akan pernah otomatis menghapus pesan yang berhasil menjalankan perintah di channel ini.
   delmsg_channel_on: Saya akan selalu otomatis menghapus pesan yang berhasil menjalankan perintah di channel ini, terlepas dari pengaturan server.
   delmsg_off: Saya tidak akan lagi otomatis menghapus pesan yang berhasil menjalankan perintah di server ini.
   delmsg_on: Saya akan otomatis menghapus pesan yang berhasil menjalankan perintah di server ini.
   imageonly_disable: Channel ini tidak lagi hanya untuk gambar.
+  imageonly_disable_in: '{0} tidak lagi hanya untuk gambar.'
   imageonly_enable: Channel ini sekarang hanya untuk gambar.
+  imageonly_enable_in: '{0} sekarang hanya untuk gambar.'
   linkonly_disable: Channel ini tidak lagi hanya untuk link.
+  linkonly_disable_in: '{0} tidak lagi hanya untuk link.'
   linkonly_enable: Channel ini sekarang hanya untuk link.
-  onlych_mode_lock: 'Mode: `lock`. Bot menghapus pesan lain, dan menghentikan member mengetik di sini setelah 3 pesan.'
+  linkonly_enable_in: '{0} sekarang hanya untuk link.'
+  onlych_mode_lock: 'Mode: `lock`. Bot menghapus pesan lain, dan menghentikan member mengetik di channel tersebut setelah 3 pesan seperti itu.'
   onlych_mode_delete: 'Mode: `delete`. Bot menghapus pesan lain.'
   onlych_lock_perms: Mode `lock` membutuhkan izin Kelola Saluran dan Kelola Izin untuk bot di channel ini. Beri bot izin tersebut, atau gunakan mode `delete`.
+  onlych_lock_perms_in: 'Mode `lock` membutuhkan izin Kelola Saluran dan Kelola Izin untuk bot di {0}. Beri bot izin tersebut, atau gunakan mode `delete`.'
+  onlych_lock_no_threads: Mode `lock` tidak berfungsi di thread. Gunakan mode `delete`.
+  onlych_bot_perms_in: 'Bot membutuhkan izin Lihat Saluran dan Kelola Pesan di {0}.'
   nsfw_set_false: NSFW telah dinonaktifkan di channel ini.
   nsfw_set_true: NSFW telah diaktifkan di channel ini.
   server_delmsgoncmd: Pengaturan Server
 
 ja-JP:
   channel_delmsgoncmd: チャンネル固有の設定
-  cmdonly_disable: 'このチャンネルはコマンド専用ではなくなりました。'
-  cmdonly_enable: 'このチャンネルはコマンド専用になりました。ボットはコマンドを実行しないメッセージを削除します。'
+  cmdonly_disable: このチャンネルはコマンド専用ではなくなりました。
+  cmdonly_disable_in: '{0}はコマンド専用ではなくなりました。'
+  cmdonly_enable: このチャンネルはコマンド専用になりました。ボットはコマンドを実行しないメッセージを削除します。
+  cmdonly_enable_in: '{0}はコマンド専用になりました。ボットはコマンドを実行しないメッセージを削除します。'
   delmsg_channel_inherit: このチャンネルでコマンドが正常に実行されたメッセージの自動削除は、サーバーでこの機能が有効な場合のみ行われます。
   delmsg_channel_off: このチャンネルでコマンドが正常に実行されたメッセージを自動削除しません。
   delmsg_channel_on: サーバーの設定に関わらず、このチャンネルでコマンドが正常に実行されたメッセージを常に自動削除します。
   delmsg_off: 成功したコマンド呼び出しの自動削除を停止しました。
   delmsg_on: 成功したコマンド呼び出しは自動的に削除されるようになりました。
   imageonly_disable: このチャンネルは画像専用ではなくなりました。
+  imageonly_disable_in: '{0}は画像専用ではなくなりました。'
   imageonly_enable: このチャンネルは画像専用になりました。
+  imageonly_enable_in: '{0}は画像専用になりました。'
   linkonly_disable: このチャンネルはリンク専用ではなくなりました。
+  linkonly_disable_in: '{0}はリンク専用ではなくなりました。'
   linkonly_enable: このチャンネルはリンク専用になりました。
-  onlych_mode_lock: 'モード: `lock`。ボットは他のメッセージを削除し、3回投稿したメンバーはここに書き込めなくなります。'
+  linkonly_enable_in: '{0}はリンク専用になりました。'
+  onlych_mode_lock: 'モード: `lock`。ボットは他のメッセージを削除し、3回投稿したメンバーはそのチャンネルに書き込めなくなります。'
   onlych_mode_delete: 'モード: `delete`。ボットは他のメッセージを削除します。'
   onlych_lock_perms: '`lock` モードでは、このチャンネルでボットに「チャンネルの管理」と「権限の管理」の権限が必要です。ボットにこの権限を与えるか、`delete` モードを使ってください。'
+  onlych_lock_perms_in: '`lock` モードでは、{0}でボットに「チャンネルの管理」と「権限の管理」の権限が必要です。ボットにこの権限を与えるか、`delete` モードを使ってください。'
+  onlych_lock_no_threads: '`lock` モードはスレッドでは使えません。`delete` モードを使ってください。'
+  onlych_bot_perms_in: 'ボットには{0}で「チャンネルを見る」と「メッセージの管理」の権限が必要です。'
   nsfw_set_false: このチャンネルのNSFWが無効になりました。
   nsfw_set_true: このチャンネルのNSFWが有効になりました。
   server_delmsgoncmd: サーバー設定
 
 ko-KR:
   channel_delmsgoncmd: 채널별 설정
-  cmdonly_disable: '이 채널의 명령어 전용 모드가 해제되었습니다.'
-  cmdonly_enable: '이 채널이 명령어 전용 모드로 설정되었습니다. 봇이 명령어를 실행하지 않는 메시지를 삭제합니다.'
+  cmdonly_disable: 이 채널의 명령어 전용 모드가 해제되었습니다.
+  cmdonly_disable_in: '{0} 채널의 명령어 전용 모드가 해제되었습니다.'
+  cmdonly_enable: 이 채널이 명령어 전용 모드로 설정되었습니다. 봇이 명령어를 실행하지 않는 메시지를 삭제합니다.
+  cmdonly_enable_in: '{0} 채널이 명령어 전용 모드로 설정되었습니다. 봇이 명령어를 실행하지 않는 메시지를 삭제합니다.'
   delmsg_channel_inherit: 서버에서 이 기능이 활성화된 경우에만, 이 채널에서 성공적으로 실행된 명령어 메시지를 자동 삭제합니다.
   delmsg_channel_off: 이 채널에서 성공적으로 실행된 명령어 메시지를 자동 삭제하지 않습니다.
   delmsg_channel_on: 서버 설정에 관계없이, 이 채널에서 성공적으로 실행된 명령어 메시지를 항상 자동 삭제합니다.
   delmsg_off: 이 서버에서 성공적으로 실행된 명령어 메시지를 더 이상 자동 삭제하지 않습니다.
   delmsg_on: 이 서버에서 성공적으로 실행된 명령어 메시지를 자동 삭제합니다.
   imageonly_disable: 이 채널의 이미지 전용 모드가 해제되었습니다.
+  imageonly_disable_in: '{0} 채널의 이미지 전용 모드가 해제되었습니다.'
   imageonly_enable: 이 채널이 이미지 전용 모드로 설정되었습니다.
+  imageonly_enable_in: '{0} 채널이 이미지 전용 모드로 설정되었습니다.'
   linkonly_disable: 이 채널의 링크 전용 모드가 해제되었습니다.
+  linkonly_disable_in: '{0} 채널의 링크 전용 모드가 해제되었습니다.'
   linkonly_enable: 이 채널이 링크 전용 모드로 설정되었습니다.
-  onlych_mode_lock: '모드: `lock`. 봇이 다른 메시지를 삭제하고, 3개를 쓰면 유저가 여기에 입력하지 못하게 해요.'
+  linkonly_enable_in: '{0} 채널이 링크 전용 모드로 설정되었습니다.'
+  onlych_mode_lock: '모드: `lock`. 봇이 다른 메시지를 삭제하고, 3개를 쓰면 유저가 그 채널에 입력하지 못하게 해요.'
   onlych_mode_delete: '모드: `delete`. 봇이 다른 메시지를 삭제해요.'
   onlych_lock_perms: '`lock` 모드는 이 채널에서 봇에게 채널 관리, 권한 관리 권한이 필요해요. 봇에게 이 권한을 주거나 `delete` 모드를 사용해 주세요.'
+  onlych_lock_perms_in: '`lock` 모드는 {0}에서 봇에게 채널 관리, 권한 관리 권한이 필요해요. 봇에게 이 권한을 주거나 `delete` 모드를 사용해 주세요.'
+  onlych_lock_no_threads: '`lock` 모드는 스레드에서 작동하지 않아요. `delete` 모드를 사용해 주세요.'
+  onlych_bot_perms_in: '봇은 {0}에서 채널 보기, 메시지 관리 권한이 필요해요.'
   nsfw_set_false: 이 채널에서 NSFW가 비활성화되었습니다.
   nsfw_set_true: 이 채널에서 NSFW가 활성화되었습니다.
   server_delmsgoncmd: 서버 설정
 
 pl-PL:
   channel_delmsgoncmd: Ustawienia specyficzne dla kanału
-  cmdonly_disable: 'Ten kanał nie jest już ograniczony do samych komend.'
-  cmdonly_enable: 'Ten kanał jest teraz ograniczony do samych komend. Bot usuwa wiadomości, które nie uruchamiają komendy.'
+  cmdonly_disable: Ten kanał nie jest już ograniczony do samych komend.
+  cmdonly_disable_in: 'Kanał {0} nie jest już ograniczony do samych komend.'
+  cmdonly_enable: Ten kanał jest teraz ograniczony do samych komend. Bot usuwa wiadomości, które nie uruchamiają komendy.
+  cmdonly_enable_in: 'Kanał {0} jest teraz ograniczony do samych komend. Bot usuwa wiadomości, które nie uruchamiają komendy.'
   delmsg_channel_inherit: Będę automatycznie usuwać wiadomości z pomyślnie wykonanymi komendami na tym kanale tylko wtedy, gdy ta funkcja jest włączona na serwerze.
   delmsg_channel_off: Nigdy nie będę automatycznie usuwać wiadomości z pomyślnie wykonanymi komendami na tym kanale.
   delmsg_channel_on: Zawsze będę automatycznie usuwać wiadomości z pomyślnie wykonanymi komendami na tym kanale, niezależnie od ustawień serwera.
   delmsg_off: Nie będę już automatycznie usuwać wiadomości z pomyślnie wykonanymi komendami na tym serwerze.
   delmsg_on: Będę automatycznie usuwać wiadomości z pomyślnie wykonanymi komendami na tym serwerze.
   imageonly_disable: Ten kanał nie jest już ograniczony do samych obrazów.
+  imageonly_disable_in: 'Kanał {0} nie jest już ograniczony do samych obrazów.'
   imageonly_enable: Ten kanał jest teraz ograniczony do samych obrazów.
+  imageonly_enable_in: 'Kanał {0} jest teraz ograniczony do samych obrazów.'
   linkonly_disable: Ten kanał nie jest już ograniczony do samych linków.
+  linkonly_disable_in: 'Kanał {0} nie jest już ograniczony do samych linków.'
   linkonly_enable: Ten kanał jest teraz ograniczony do samych linków.
-  onlych_mode_lock: 'Tryb: `lock`. Bot usuwa inne wiadomości i po 3 takich wiadomościach blokuje użytkownikowi pisanie tutaj.'
+  linkonly_enable_in: 'Kanał {0} jest teraz ograniczony do samych linków.'
+  onlych_mode_lock: 'Tryb: `lock`. Bot usuwa inne wiadomości i po 3 takich wiadomościach blokuje użytkownikowi pisanie na kanale.'
   onlych_mode_delete: 'Tryb: `delete`. Bot usuwa inne wiadomości.'
   onlych_lock_perms: Tryb `lock` wymaga uprawnień Zarządzanie kanałami i Zarządzanie uprawnieniami dla bota na tym kanale. Daj botowi te uprawnienia albo użyj trybu `delete`.
+  onlych_lock_perms_in: 'Tryb `lock` wymaga uprawnień Zarządzanie kanałami i Zarządzanie uprawnieniami dla bota na kanale {0}. Daj botowi te uprawnienia albo użyj trybu `delete`.'
+  onlych_lock_no_threads: Tryb `lock` nie działa w wątkach. Użyj trybu `delete`.
+  onlych_bot_perms_in: 'Bot potrzebuje uprawnień Wyświetlanie kanałów i Zarządzanie wiadomościami w {0}.'
   nsfw_set_false: NSFW zostało wyłączone na tym kanale.
   nsfw_set_true: NSFW zostało włączone na tym kanale.
   server_delmsgoncmd: Ustawienia serwera
 
 pt-BR:
   channel_delmsgoncmd: Configurações específicas do canal
-  cmdonly_disable: 'Este canal não é mais exclusivo para comandos.'
-  cmdonly_enable: 'Agora este canal é exclusivo para comandos. O bot apaga as mensagens que não executam nenhum comando.'
+  cmdonly_disable: Este canal não é mais exclusivo para comandos.
+  cmdonly_disable_in: '{0} não é mais exclusivo para comandos.'
+  cmdonly_enable: Agora este canal é exclusivo para comandos. O bot apaga as mensagens que não executam nenhum comando.
+  cmdonly_enable_in: 'Agora {0} é exclusivo para comandos. O bot apaga as mensagens que não executam nenhum comando.'
   delmsg_channel_inherit: Mensagens que executarem comandos com sucesso serão automaticamente excluídas somente se essa função estiver ativada no servidor.
   delmsg_channel_off: Mensagens que executarem comandos com sucesso nesse canal nunca serão automaticamente excluídas.
   delmsg_channel_on: Mensagens que executarem comandos com sucesso nesse canal serão automaticamente excluídas, independentemente da configuração no servidor.
   delmsg_off: Mensagens que executarem comandos com sucesso nesse servidor não serão mais automaticamente excluídas.
   delmsg_on: Mensagens que executarem comandos com sucesso nesse servidor serão automaticamente excluídas.
   imageonly_disable: Este canal não é mais exclusivo para imagens.
+  imageonly_disable_in: '{0} não é mais exclusivo para imagens.'
   imageonly_enable: Agora este canal é exclusivo para imagens.
+  imageonly_enable_in: 'Agora {0} é exclusivo para imagens.'
   linkonly_disable: Este canal nao e mais somente links.
+  linkonly_disable_in: '{0} não é mais somente para links.'
   linkonly_enable: Este canal agora e somente links.
-  onlych_mode_lock: 'Modo: `lock`. O bot apaga as outras mensagens e impede um membro de escrever aqui depois de 3 delas.'
+  linkonly_enable_in: 'Agora {0} é somente para links.'
+  onlych_mode_lock: 'Modo: `lock`. O bot apaga as outras mensagens e impede um membro de escrever no canal depois de 3 delas.'
   onlych_mode_delete: 'Modo: `delete`. O bot apaga as outras mensagens.'
   onlych_lock_perms: O modo `lock` precisa das permissões Gerenciar canais e Gerenciar permissões para o bot neste canal. Dê essas permissões ao bot ou use o modo `delete`.
+  onlych_lock_perms_in: 'O modo `lock` precisa das permissões Gerenciar canais e Gerenciar permissões para o bot em {0}. Dê essas permissões ao bot ou use o modo `delete`.'
+  onlych_lock_no_threads: O modo `lock` não funciona em uma thread. Use o modo `delete`.
+  onlych_bot_perms_in: 'O bot precisa das permissões Ver canais e Gerenciar mensagens em {0}.'
   nsfw_set_false: NSFW foi desativado neste canal.
   nsfw_set_true: NSFW foi habilitado neste canal.
   server_delmsgoncmd: Configuração do servidor
 
 ru-RU:
   channel_delmsgoncmd: Настройки для отдельных каналов
-  cmdonly_disable: 'Этот канал больше не предназначен только для команд.'
-  cmdonly_enable: 'Этот канал теперь только для команд. Бот удаляет сообщения, которые не запускают команду.'
+  cmdonly_disable: Этот канал больше не предназначен только для команд.
+  cmdonly_disable_in: 'Канал {0} больше не предназначен только для команд.'
+  cmdonly_enable: Этот канал теперь только для команд. Бот удаляет сообщения, которые не запускают команду.
+  cmdonly_enable_in: 'Канал {0} теперь только для команд. Бот удаляет сообщения, которые не запускают команду.'
   delmsg_channel_inherit: Я буду автоматически удалять сообщения команд на этом канале, только если это разрешено сервером.
   delmsg_channel_off: Я не буду больше автоматически удалять сообщения команд на этом канале.
   delmsg_channel_on: Я всегда буду автоматически удалять сообщения команд на этом канале не смотря на серверные настройки.
   delmsg_off: Больше я не буду автоматически удалать сообщения команд на этом сервере.
   delmsg_on: Теперь я буду автоматически удалять команды сообщений на этом сервере.
   imageonly_disable: Этот канал больше не предназначен только для изображений.
+  imageonly_disable_in: 'Канал {0} больше не предназначен только для изображений.'
   imageonly_enable: Этот канал теперь только для изображений.
+  imageonly_enable_in: 'Канал {0} теперь только для изображений.'
   linkonly_disable: Этот канал больше не только для ссылок.
+  linkonly_disable_in: 'Канал {0} больше не только для ссылок.'
   linkonly_enable: Теперь этот канал только для ссылок.
-  onlych_mode_lock: 'Режим: `lock`. Бот удаляет остальные сообщения и запрещает участнику писать здесь после 3 таких сообщений.'
+  linkonly_enable_in: 'Теперь канал {0} только для ссылок.'
+  onlych_mode_lock: 'Режим: `lock`. Бот удаляет остальные сообщения и запрещает участнику писать в канале после 3 таких сообщений.'
   onlych_mode_delete: 'Режим: `delete`. Бот удаляет остальные сообщения.'
   onlych_lock_perms: Режиму `lock` нужны разрешения Управление каналами и Управление разрешениями для бота в этом канале. Дайте боту эти разрешения или используйте режим `delete`.
+  onlych_lock_perms_in: 'Режиму `lock` нужны разрешения Управление каналами и Управление разрешениями для бота в канале {0}. Дайте боту эти разрешения или используйте режим `delete`.'
+  onlych_lock_no_threads: Режим `lock` не работает в ветках. Используйте режим `delete`.
+  onlych_bot_perms_in: 'Боту нужны разрешения Просмотр канала и Управление сообщениями в {0}.'
   nsfw_set_false: NSFW отключен на этом канале.
   nsfw_set_true: На этом канале включен NSFW.
   server_delmsgoncmd: Настройка сервера
 
 sr-Cyrl-RS:
   channel_delmsgoncmd: Подешавања за канал
-  cmdonly_disable: 'Овај канал више није само за команде.'
-  cmdonly_enable: 'Овај канал је сада само за команде. Бот брише поруке које не покрећу команду.'
+  cmdonly_disable: Овај канал више није само за команде.
+  cmdonly_disable_in: 'Канал {0} више није само за команде.'
+  cmdonly_enable: Овај канал је сада само за команде. Бот брише поруке које не покрећу команду.
+  cmdonly_enable_in: 'Канал {0} је сада само за команде. Бот брише поруке које не покрећу команду.'
   delmsg_channel_inherit: Аутоматски ћу брисати поруке које успешно изврше команде на овом каналу само ако је ова функција укључена на серверу.
   delmsg_channel_off: Никада нећу аутоматски брисати поруке које успешно изврше команде на овом каналу.
   delmsg_channel_on: Увек ћу аутоматски брисати поруке које успешно изврше команде на овом каналу, без обзира на подешавање сервера.
   delmsg_off: Више нећу аутоматски брисати поруке које успешно изврше команде на овом серверу.
   delmsg_on: Аутоматски ћу брисати поруке које успешно изврше команде на овом серверу.
   imageonly_disable: Овај канал више није само за слике.
+  imageonly_disable_in: 'Канал {0} више није само за слике.'
   imageonly_enable: Овај канал је сада само за слике.
+  imageonly_enable_in: 'Канал {0} је сада само за слике.'
   linkonly_disable: Овај канал више није само за линкове.
+  linkonly_disable_in: 'Канал {0} више није само за линкове.'
   linkonly_enable: Овај канал је сада само за линкове.
-  onlych_mode_lock: 'Режим: `lock`. Бот брише остале поруке и спречава члана да пише овде после 3 таквих порука.'
+  linkonly_enable_in: 'Канал {0} је сада само за линкове.'
+  onlych_mode_lock: 'Режим: `lock`. Бот брише остале поруке и спречава члана да пише на каналу после 3 такве поруке.'
   onlych_mode_delete: 'Режим: `delete`. Бот брише остале поруке.'
   onlych_lock_perms: Режим `lock` захтева дозволе Управљање каналима и Управљање дозволама за бота на овом каналу. Дајте боту ове дозволе или користите режим `delete`.
+  onlych_lock_perms_in: 'Режим `lock` захтева дозволе Управљање каналима и Управљање дозволама за бота на каналу {0}. Дајте боту ове дозволе или користите режим `delete`.'
+  onlych_lock_no_threads: Режим `lock` не ради у теми. Користите режим `delete`.
+  onlych_bot_perms_in: 'Боту су потребне дозволе Преглед канала и Управљање порукама у {0}.'
   nsfw_set_false: NSFW је искључен на овом каналу.
   nsfw_set_true: NSFW је укључен на овом каналу.
   server_delmsgoncmd: Подешавање сервера
 
 tr-TR:
   channel_delmsgoncmd: Kanala Özel Ayarlar
-  cmdonly_disable: 'Bu kanal artık yalnızca komut kanalı değil.'
-  cmdonly_enable: 'Bu kanal artık yalnızca komut kanalı. Bot komut çalıştırmayan mesajları siler.'
+  cmdonly_disable: Bu kanal artık yalnızca komut kanalı değil.
+  cmdonly_disable_in: '{0} artık yalnızca komut kanalı değil.'
+  cmdonly_enable: Bu kanal artık yalnızca komut kanalı. Bot komut çalıştırmayan mesajları siler.
+  cmdonly_enable_in: '{0} artık yalnızca komut kanalı. Bot komut çalıştırmayan mesajları siler.'
   delmsg_channel_inherit: Sunucuda bu özellik etkinse, bu kanalda başarıyla çalıştırılan komut mesajlarını otomatik sileceğim.
   delmsg_channel_off: Bu kanalda başarıyla çalıştırılan komut mesajlarını asla otomatik silmeyeceğim.
   delmsg_channel_on: Sunucu ayarından bağımsız olarak, bu kanalda başarıyla çalıştırılan komut mesajlarını her zaman otomatik sileceğim.
   delmsg_off: Bu sunucuda başarıyla çalıştırılan komut mesajlarını artık otomatik silmeyeceğim.
   delmsg_on: Bu sunucuda başarıyla çalıştırılan komut mesajlarını otomatik sileceğim.
   imageonly_disable: Bu kanal artık yalnızca resim kanalı değil.
+  imageonly_disable_in: '{0} artık yalnızca resim kanalı değil.'
   imageonly_enable: Bu kanal artık yalnızca resim kanalı.
+  imageonly_enable_in: '{0} artık yalnızca resim kanalı.'
   linkonly_disable: Bu kanal artık yalnızca link kanalı değil.
+  linkonly_disable_in: '{0} artık yalnızca link kanalı değil.'
   linkonly_enable: Bu kanal artık yalnızca link kanalı.
-  onlych_mode_lock: 'Mod: `lock`. Bot diğer mesajları siler ve 3 tanesinden sonra üyenin buraya yazmasını engeller.'
+  linkonly_enable_in: '{0} artık yalnızca link kanalı.'
+  onlych_mode_lock: 'Mod: `lock`. Bot diğer mesajları siler ve 3 tanesinden sonra üyenin kanala yazmasını engeller.'
   onlych_mode_delete: 'Mod: `delete`. Bot diğer mesajları siler.'
   onlych_lock_perms: '`lock` modu, botun bu kanalda Kanalları Yönet ve İzinleri Yönet izinlerine sahip olmasını gerektirir. Bota bu izinleri ver veya `delete` modunu kullan.'
+  onlych_lock_perms_in: '`lock` modu, botun {0} kanalında Kanalları Yönet ve İzinleri Yönet izinlerine sahip olmasını gerektirir. Bota bu izinleri ver veya `delete` modunu kullan.'
+  onlych_lock_no_threads: '`lock` modu alt başlıklarda çalışmaz. `delete` modunu kullan.'
+  onlych_bot_perms_in: 'Botun {0} kanalında Kanalı Görüntüle ve Mesajları Yönet izinlerine ihtiyacı var.'
   nsfw_set_false: Bu kanalda NSFW devre dışı bırakıldı.
   nsfw_set_true: Bu kanalda NSFW etkinleştirildi.
   server_delmsgoncmd: Sunucu Ayarı
 
 ts-TS:
   channel_delmsgoncmd: Channel-Specific Settings
-  cmdonly_disable: 'This channel is no longer command-only.'
-  cmdonly_enable: 'This channel is now command-only. I will delete messages which run no command. I-I''m just enforcing the rules.'
+  cmdonly_disable: This channel is no longer command-only.
+  cmdonly_disable_in: '{0} is no longer command-only.'
+  cmdonly_enable: This channel is now command-only. I will delete messages which run no command. I-I'm just enforcing the rules.
+  cmdonly_enable_in: '{0} is now command-only. I will delete messages which run no command. I-I''m just enforcing the rules.'
   delmsg_channel_inherit: I will auto-delete messages which successfully execute commands on this channel only if this feature is enabled on the server.
   delmsg_channel_off: I will never auto-delete messages which successfully execute commands on this channel. D-don't complain about it!
   delmsg_channel_on: I will always auto-delete messages which successfully execute commands on this channel, regardless of the server setting.
   delmsg_off: I will no longer auto-delete messages which successfully execute commands on this server.
   delmsg_on: I will auto-delete messages which successfully execute commands on this server. Hmph, keeping things tidy.
   imageonly_disable: This channel is no longer image-only.
+  imageonly_disable_in: '{0} is no longer image-only.'
   imageonly_enable: This channel is now image-only. I-I'm just enforcing the rules.
+  imageonly_enable_in: '{0} is now image-only. I-I''m just enforcing the rules.'
   linkonly_disable: This channel is no longer link-only.
+  linkonly_disable_in: '{0} is no longer link-only.'
   linkonly_enable: This channel is now link-only. Only links allowed.
-  onlych_mode_lock: 'Mode: `lock`. The bot deletes other messages, and stops a member from typing here after 3 such messages.'
+  linkonly_enable_in: '{0} is now link-only. Only links allowed.'
+  onlych_mode_lock: 'Mode: `lock`. The bot deletes other messages, and stops a member from typing in the channel after 3 such messages.'
   onlych_mode_delete: 'Mode: `delete`. The bot deletes other messages.'
   onlych_lock_perms: The `lock` mode needs Manage Channels and Manage Permissions for the bot in this channel. Give the bot these permissions, or use the `delete` mode.
+  onlych_lock_perms_in: 'The `lock` mode needs Manage Channels and Manage Permissions for the bot in {0}. Give the bot these permissions, or use the `delete` mode.'
+  onlych_lock_no_threads: The `lock` mode doesn't work in a thread. Use the `delete` mode, baka.
+  onlych_bot_perms_in: 'The bot needs View Channel and Manage Messages in {0}.'
   nsfw_set_false: NSFW has been disabled on this channel.
   nsfw_set_true: NSFW has been enabled on this channel. D-don't get any weird ideas!
   server_delmsgoncmd: Server Setting
 
 uk-UA:
   channel_delmsgoncmd: Налаштування для каналу
-  cmdonly_disable: 'Цей канал більше не обмежений лише командами.'
-  cmdonly_enable: 'Тепер у цьому каналі дозволено лише команди. Бот видаляє повідомлення, які не запускають команду.'
+  cmdonly_disable: Цей канал більше не обмежений лише командами.
+  cmdonly_disable_in: 'Канал {0} більше не обмежений лише командами.'
+  cmdonly_enable: Тепер у цьому каналі дозволено лише команди. Бот видаляє повідомлення, які не запускають команду.
+  cmdonly_enable_in: 'Тепер у каналі {0} дозволено лише команди. Бот видаляє повідомлення, які не запускають команду.'
   delmsg_channel_inherit: Я буду автоматично видаляти повідомлення з успішно виконаними командами в цьому каналі, тільки якщо ця функція увімкнена на сервері.
   delmsg_channel_off: Я ніколи не буду автоматично видаляти повідомлення з успішно виконаними командами в цьому каналі.
   delmsg_channel_on: Я завжди буду автоматично видаляти повідомлення з успішно виконаними командами в цьому каналі, незалежно від налаштувань сервера.
   delmsg_off: Я більше не буду автоматично видаляти повідомлення з успішно виконаними командами на цьому сервері.
   delmsg_on: Я буду автоматично видаляти повідомлення з успішно виконаними командами на цьому сервері.
   imageonly_disable: Цей канал більше не обмежений лише зображеннями.
+  imageonly_disable_in: 'Канал {0} більше не обмежений лише зображеннями.'
   imageonly_enable: Тепер у цьому каналі дозволено лише зображення.
+  imageonly_enable_in: 'Тепер у каналі {0} дозволено лише зображення.'
   linkonly_disable: Цей канал більше не обмежений лише посиланнями.
+  linkonly_disable_in: 'Канал {0} більше не обмежений лише посиланнями.'
   linkonly_enable: Тепер у цьому каналі дозволено лише посилання.
-  onlych_mode_lock: 'Режим: `lock`. Бот видаляє інші повідомлення та забороняє учаснику писати тут після 3 таких.'
+  linkonly_enable_in: 'Тепер у каналі {0} дозволено лише посилання.'
+  onlych_mode_lock: 'Режим: `lock`. Бот видаляє інші повідомлення та забороняє учаснику писати в каналі після 3 таких.'
   onlych_mode_delete: 'Режим: `delete`. Бот видаляє інші повідомлення.'
   onlych_lock_perms: Режим `lock` потребує від бота дозволів Керування каналами та Керування дозволами в цьому каналі. Дай боту ці дозволи або використай режим `delete`.
+  onlych_lock_perms_in: 'Режим `lock` потребує від бота дозволів Керування каналами та Керування дозволами в каналі {0}. Дай боту ці дозволи або використай режим `delete`.'
+  onlych_lock_no_threads: Режим `lock` не працює в гілках. Використай режим `delete`.
+  onlych_bot_perms_in: 'Боту потрібні дозволи Перегляд каналу та Керування повідомленнями в {0}.'
   nsfw_set_false: NSFW вимкнено для цього каналу.
   nsfw_set_true: NSFW увімкнено для цього каналу.
   server_delmsgoncmd: Налаштування сервера
 
 vi-VN:
   channel_delmsgoncmd: Cài đặt riêng cho kênh
-  cmdonly_disable: 'Kênh này không còn chỉ cho phép lệnh nữa.'
-  cmdonly_enable: 'Kênh này giờ chỉ cho phép lệnh. Bot xóa các tin nhắn không chạy lệnh nào.'
+  cmdonly_disable: Kênh này không còn chỉ cho phép lệnh nữa.
+  cmdonly_disable_in: '{0} không còn chỉ cho phép lệnh nữa.'
+  cmdonly_enable: Kênh này giờ chỉ cho phép lệnh. Bot xóa các tin nhắn không chạy lệnh nào.
+  cmdonly_enable_in: '{0} giờ chỉ cho phép lệnh. Bot xóa các tin nhắn không chạy lệnh nào.'
   delmsg_channel_inherit: Mình sẽ tự động xóa tin nhắn thực thi lệnh thành công trên kênh này chỉ khi tính năng này được bật trên server.
   delmsg_channel_off: Mình sẽ không bao giờ tự động xóa tin nhắn thực thi lệnh thành công trên kênh này.
   delmsg_channel_on: Mình sẽ luôn tự động xóa tin nhắn thực thi lệnh thành công trên kênh này, bất kể cài đặt server.
   delmsg_off: Mình sẽ không còn tự động xóa tin nhắn thực thi lệnh thành công trên server này nữa.
   delmsg_on: Mình sẽ tự động xóa tin nhắn thực thi lệnh thành công trên server này.
   imageonly_disable: Kênh này không còn chỉ cho phép hình ảnh nữa.
+  imageonly_disable_in: '{0} không còn chỉ cho phép hình ảnh nữa.'
   imageonly_enable: Kênh này giờ chỉ cho phép hình ảnh.
+  imageonly_enable_in: '{0} giờ chỉ cho phép hình ảnh.'
   linkonly_disable: Kênh này không còn chỉ cho phép liên kết nữa.
+  linkonly_disable_in: '{0} không còn chỉ cho phép liên kết nữa.'
   linkonly_enable: Kênh này giờ chỉ cho phép liên kết.
-  onlych_mode_lock: 'Chế độ: `lock`. Bot xóa các tin nhắn khác và chặn thành viên nhắn ở đây sau 3 tin nhắn như vậy.'
+  linkonly_enable_in: '{0} giờ chỉ cho phép liên kết.'
+  onlych_mode_lock: 'Chế độ: `lock`. Bot xóa các tin nhắn khác và chặn thành viên nhắn trong kênh sau 3 tin nhắn như vậy.'
   onlych_mode_delete: 'Chế độ: `delete`. Bot xóa các tin nhắn khác.'
   onlych_lock_perms: Chế độ `lock` cần bot có quyền Quản lý kênh và Quản lý quyền trong kênh này. Hãy cấp các quyền này cho bot, hoặc dùng chế độ `delete`.
+  onlych_lock_perms_in: 'Chế độ `lock` cần bot có quyền Quản lý kênh và Quản lý quyền trong {0}. Hãy cấp các quyền này cho bot, hoặc dùng chế độ `delete`.'
+  onlych_lock_no_threads: Chế độ `lock` không hoạt động trong luồng. Hãy dùng chế độ `delete`.
+  onlych_bot_perms_in: 'Bot cần quyền Xem kênh và Quản lý tin nhắn trong {0}.'
   nsfw_set_false: NSFW đã được tắt trên kênh này.
   nsfw_set_true: NSFW đã được bật trên kênh này.
   server_delmsgoncmd: Cài đặt Server
 
 zh-CN:
   channel_delmsgoncmd: 頻道特定設置
-  cmdonly_disable: '此频道不再是仅命令模式。'
-  cmdonly_enable: '此频道现在是仅命令模式。机器人会删除不执行命令的消息。'
+  cmdonly_disable: 此频道不再是仅命令模式。
+  cmdonly_disable_in: '{0} 不再是仅命令模式。'
+  cmdonly_enable: 此频道现在是仅命令模式。机器人会删除不执行命令的消息。
+  cmdonly_enable_in: '{0} 现在是仅命令模式。机器人会删除不执行命令的消息。'
   delmsg_channel_inherit: 我會自動刪除在此頻道已執行的指令，如果該功能有在此伺服器啟動的話。
   delmsg_channel_off: 在此頻道 我將不再自動刪除已執行的指令訊息
   delmsg_channel_on: 我將在此頻道刪除已執行的指令訊息(不論伺服器設定為何)
   delmsg_off: 機器人將不再會於本伺服器自動刪除已執行之指令訊息
   delmsg_on: 機器人會在本伺服器自動刪除已執行之指令訊息
   imageonly_disable: 此頻道不再是僅圖像。
+  imageonly_disable_in: '{0} 不再是仅图片模式。'
   imageonly_enable: 該頻道現在是純圖像的。
+  imageonly_enable_in: '{0} 现在是仅图片模式。'
   linkonly_disable: 此频道不再是仅链接模式。
+  linkonly_disable_in: '{0} 不再是仅链接模式。'
   linkonly_enable: 此频道现在是仅链接模式。
-  onlych_mode_lock: 模式：`lock`。机器人会删除其他消息，并在出现 3 条后禁止成员在此发言。
+  linkonly_enable_in: '{0} 现在是仅链接模式。'
+  onlych_mode_lock: 模式：`lock`。机器人会删除其他消息，并在出现 3 条后禁止成员在该频道发言。
   onlych_mode_delete: 模式：`delete`。机器人会删除其他消息。
   onlych_lock_perms: '`lock` 模式需要机器人在此频道拥有管理频道和管理权限。请给机器人这些权限，或改用 `delete` 模式。'
+  onlych_lock_perms_in: '`lock` 模式需要机器人在 {0} 拥有管理频道和管理权限。请给机器人这些权限，或改用 `delete` 模式。'
+  onlych_lock_no_threads: '`lock` 模式在子区中不起作用。请使用 `delete` 模式。'
+  onlych_bot_perms_in: '机器人需要在 {0} 拥有查看频道和管理消息权限。'
   nsfw_set_false: NSFW 已在此頻道上禁用。
   nsfw_set_true: NSFW 已在此頻道上啟用。
   server_delmsgoncmd: 伺服器設置

@@ -11,8 +11,8 @@ This page is for the owner of a self-hosted NadekoBot. To use the agent on a bot
 
 The agent needs an OpenAI-compatible chat API with tool calling (function calling). These providers work:
 
+- OpenRouter, the default, which can send a request to other models if one fails
 - OpenAI
-- OpenRouter, which can send a request to other models if one fails
 - A local server (vLLM, llama.cpp) with an OpenAI-compatible API and a model with tool calling
 
 A provider or model without tool calling returns an error for each request of the agent, and the agent does not answer.
@@ -26,19 +26,19 @@ A provider or model without tool calling returns an error for each request of th
     enabled: true
     # Without /v1/chat/completions at the end
     apiUrl: https://openrouter.ai/api
-    modelName: openai/gpt-5.4
+    modelName: deepseek/deepseek-v4.1-flash-1214
     ```
 
 3. Type `.configreload aiagent` in Discord, or restart the bot.
 
 The bot needs the **Message Content** intent (see [Create a Discord bot](../creds-guide.md#turn-on-the-privileged-intents)). Without it, only a mention at the start of a message and a reply to the agent with the ping on start the agent. The name trigger, sessions with the **End session** button and the channel memory then do not work.
 
-You can also change most settings in Discord with `.config aiagent <setting> <value>`. For example: `.config aiagent model openai/gpt-5.4`. Type `.config aiagent` to see all settings.
+You can also change most settings in Discord with `.config aiagent <setting> <value>`. For example: `.config aiagent model deepseek/deepseek-v4.1-flash-1214`. Type `.config aiagent` to see all settings.
 
 | Setting | Default | What it does |
 |---|---|---|
 | `enabled` | `false` | Turns the agent on or off |
-| `model` | `gpt-5.4` | The model name |
+| `model` | `deepseek/deepseek-v4.1-flash-1214` | The model name |
 | `reasoning` | `low` | The reasoning effort: `none`, `low`, `medium`, `high` or `xhigh` |
 | `maxtools` | `10` | The maximum number of tool calls in one request |
 | `maxtokens` | `16384` | The maximum number of tokens in one answer |
@@ -98,7 +98,7 @@ You can use these placeholders in the prompts:
 
 Most providers keep the start of a recent request in a cache (prompt caching). A token which the provider reads from its cache costs less, and the answer comes faster. The agent puts the parts which change least at the start of each request:
 
-1. The tools and the prompts (`SOUL.md`, `OPERATOR.md`)
+1. The tools, the prompts (`SOUL.md`, `OPERATOR.md`) and the names of all commands
 2. The server and its [skills](usage.md#skills)
 3. The channels which the member can see
 4. The recent channel messages
@@ -114,6 +114,5 @@ Each request of the agent writes one line to the log of the bot with `N prompt t
 ## Troubleshooting
 
 - **The agent does not answer.** Make sure that `enabled` is `true`, `aiApiKey` is set and the user is allowed. Look for errors from the provider in the bot's log.
-- **The log shows `AI embedding runtime (ONNX) failed to load`.** The agent is off until the next start. On Windows, install the Microsoft Visual C++ Redistributable (x64).
 - **The log shows `unknown parameter: tools`.** The model does not support tool calling. Pick a different model.
 - **A change in `SOUL.md` does not work.** The log shows `PromptLibrary: loaded SOUL` after the bot loads the file. If you do not see it, save the file again or restart the bot.

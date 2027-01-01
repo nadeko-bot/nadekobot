@@ -13,6 +13,8 @@ using Microsoft.Extensions.DependencyInjection;
 using NadekoBot.Common;
 using NadekoBot.Common.Yml;
 using NadekoBot.Hosted;
+using NadekoBot.Modules.Utility.AiAgent;
+using NadekoBot.Modules.Utility.AiAgent.Prompts;
 using NadekoBot.Tests.Waifu;
 using NUnit.Framework;
 
@@ -169,6 +171,35 @@ public sealed class ApiHostedTests
             PendingRestore.Apply(paths, dbPath);
 
             Assert.That(ReadTag(dbPath), Is.EqualTo("new"));
+        }
+
+        // The AI key stays, so it must not go to the provider of the archive. Without a key, the archive decides.
+        // With an unreadable live file the archive also decides, and the key goes. An unreadable archived file never applies.
+        foreach (var (key, broken, brokenArchive, url, model, calls) in new[]
+                 {
+                     ("sk-live", false, false, "https://api.deepseek.com", "deepseek-flash", 7),
+                     ("", false, false, "https://api.openai.com", "old-model", 7),
+                     ("sk-live", true, false, "https://api.openai.com", "old-model", 7),
+                     ("", false, true, "https://api.deepseek.com", "deepseek-flash", 3)
+                 })
+        {
+            var (paths, dbPath) = RestorePaths("ai" + key + broken + brokenArchive);
+            var aiPath = Path.Combine(paths.DataDir, "ai-agent.yml");
+            File.WriteAllBytes(dbPath, SqliteBytes("old"));
+            File.WriteAllText(paths.Creds, Yaml.Serializer.Serialize(new Creds { Token = "tok", AiApiKey = key }));
+            File.WriteAllText(aiPath, broken ? "" : Yaml.Serializer.Serialize(
+                new AiAgentConfig { ApiUrl = "https://api.deepseek.com", ModelName = "deepseek-flash", MaxToolCalls = 3 }));
+            var archived = brokenArchive ? "" : Yaml.Serializer.Serialize(
+                new AiAgentConfig { ApiUrl = "https://api.openai.com", ModelName = "old-model", MaxToolCalls = 7 }) + "systemPrompt: |-\n  My: own\n  prompt\n";
+            WriteArchive(paths, ("NadekoBot.db", SqliteBytes("new")), ("data/ai-agent.yml", Encoding.UTF8.GetBytes(archived)));
+            File.WriteAllText(paths.RestoreMarker, RestoreMarker.Request(BACKUP_NAME).ToString());
+
+            Assert.That(PendingRestore.Apply(paths, dbPath), Is.True);
+
+            var restored = Yaml.Deserializer.Deserialize<AiAgentConfig>(File.ReadAllText(aiPath));
+            Assert.That((restored.ApiUrl, restored.ModelName, restored.MaxToolCalls), Is.EqualTo((url, model, calls)));
+            Assert.That(OldSystemPrompt.Read(File.ReadAllText(aiPath)), Is.EqualTo(brokenArchive ? null : "My: own\nprompt"));
+            Assert.That(CredsFile.Read(paths.Creds)?.AiApiKey, Is.EqualTo(broken ? "" : key));
         }
 
         if (OperatingSystem.IsWindows())

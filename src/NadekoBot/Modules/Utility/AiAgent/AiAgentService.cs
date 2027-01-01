@@ -15,7 +15,6 @@ public sealed class AiAgentService(
     IAiAgentSession agentSession,
     IAiToolRegistry toolRegistry,
     AiAgentConfigService configService,
-    EmbeddingService embedder,
     CommandSearchService searchService,
     ConversationWindowTracker conversationTracker,
     AgentMessageTracker agentMessages,
@@ -79,7 +78,7 @@ public sealed class AiAgentService(
         => 3;
 
     private bool IsAiEnabled
-        => configService.Data.Enabled && !embedder.IsUnavailable;
+        => configService.Data.Enabled;
 
     public async Task OnReadyAsync()
     {
@@ -441,25 +440,25 @@ public sealed class AiAgentService(
                 _ = TypingInternalAsync(channel);
 
                 var searchText = question is null ? prompt : question.Request + "\n" + prompt;
+                var canRunCommands = allowedSet is null || allowedSet.Contains(Adapters.CommandsAiAdapter.TOOL_NAME);
                 var agentPrompt = await CreatePromptAsync(
-                    systemPromptBuilder.GetSystemPrompt(context),
+                    systemPromptBuilder.GetSystemPrompt(context, canRunCommands ? searchService.CommandNames : null),
                     context,
                     _skillCache.TryGetValue(guild.Id, out var skills) ? skills : [],
                     canReadHistory ? CreateHistoryFeed(channel, message.Id, message.Author.Id) : null,
                     DateTimeOffset.UtcNow,
                     AgentConversation.PromptFor(prompt, question),
-                    allowedSet is null || allowedSet.Contains(Adapters.CommandsAiAdapter.TOOL_NAME)
-                        ? AgentHitFormatter.Candidates(searchService, searchText)
-                        : null);
+                    canRunCommands ? AgentHitFormatter.Candidates(searchService, searchText) : null);
 
                 activity = TryCreateActivityInternal(guild, channel, message, config);
 
+                // The session reads the key now, so it needs the URL of now: both can change while the request waits.
                 var result = await agentSession.RunAsync(
                     agentPrompt,
                     context,
                     tools,
                     schemas,
-                    config,
+                    configService.Data,
                     activity,
                     cts.Token);
 

@@ -15,7 +15,7 @@ CREATE TABLE "LinkedAccount" (
 CREATE UNIQUE INDEX "IX_LinkedAccount_DiscordUserId" ON "LinkedAccount" ("DiscordUserId");
 
 INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-VALUES ('20261225005948_linked-accounts', '9.0.1');
+VALUES ('20270101075656_linked-accounts', '9.0.1');
 
 COMMIT;
 

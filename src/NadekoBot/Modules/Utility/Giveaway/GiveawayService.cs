@@ -1,4 +1,5 @@
 ﻿using LinqToDB;
+using LinqToDB.Data;
 using LinqToDB.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using NadekoBot.Common.ModuleBehaviors;
@@ -7,6 +8,7 @@ using NadekoBot.Modules.Utility.UserNotifications;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.Json;
 
 namespace NadekoBot.Modules.Utility;
 
@@ -16,6 +18,31 @@ public sealed class GiveawayService : INService, IReadyExecutor
 
     private const string NOTIFY_GIVEAWAY_WON = "giveaway.won";
     public const int MAX_WINNERS = 20;
+    public const int MAX_GIVEAWAYS_PER_SERVER = 5;
+
+    // CROSS JOIN keeps GiveawayModel outside, or SQLite can search it once for each member in the list
+    private const string JOIN_SQL =
+        """
+        INSERT INTO GiveawayUser (GiveawayId, UserId, Name)
+        SELECT g.Id, u.value ->> 'UserId', u.value ->> 'UserName'
+        FROM GiveawayModel g
+        CROSS JOIN json_each(@users) u
+        WHERE g.MessageId = @messageId
+        ON CONFLICT (GiveawayId, UserId) DO NOTHING;
+        """;
+
+    private const string LEAVE_SQL =
+        """
+        DELETE FROM GiveawayUser
+        WHERE GiveawayId IN (SELECT Id FROM GiveawayModel WHERE MessageId = @messageId)
+          AND UserId IN (SELECT value ->> 'UserId' FROM json_each(@users));
+        """;
+
+    // short, because .ga end and the end loop wait for it
+    private static readonly TimeSpan _flushLimit = TimeSpan.FromSeconds(10);
+
+    // how long a giveaway stays open after its end while its newest reactions can not be saved
+    private static readonly TimeSpan _saveGrace = TimeSpan.FromMinutes(5);
 
     private readonly DbService _db;
     private readonly ShardData _shardData;
@@ -38,6 +65,7 @@ public sealed class GiveawayService : INService, IReadyExecutor
     private volatile bool _loaded;
     private readonly Lock _giveawayLock = new();
     private readonly NadekoRandom _rng;
+    private readonly GiveawayReactionQueue _reactions;
 
     public GiveawayService(
         DbService db,
@@ -58,62 +86,98 @@ public sealed class GiveawayService : INService, IReadyExecutor
         _cache = cache;
         _userNotify = userNotify;
         _rng = new NadekoRandom();
-
+        _reactions = new(SaveReactionsAsync);
 
         _client.ReactionAdded += OnReactionAdded;
         _client.ReactionRemoved += OnReactionRemoved;
     }
 
-    private async Task OnReactionRemoved(
+    private Task OnReactionRemoved(
         Cacheable<IUserMessage, ulong> msg,
         Cacheable<IMessageChannel, ulong> arg2,
         SocketReaction r)
     {
         if (!r.User.IsSpecified)
-            return;
+            return Task.CompletedTask;
 
         var user = r.User.Value;
 
         if (user.IsBot || user.IsWebhook)
-            return;
+            return Task.CompletedTask;
 
-        if (r.Emote is Emoji e && e.Name == GiveawayEmoji && IsGiveawayMessage(msg.Id))
-        {
-            await LeaveGivawayAsync(msg.Id, user.Id);
-        }
+        if (r.Emote is Emoji e && e.Name == GiveawayEmoji)
+            QueueReaction(false, msg.Id, user.Id, user.Username);
+
+        return Task.CompletedTask;
     }
 
     // until the first load is done, every message may be a giveaway
     private bool IsGiveawayMessage(ulong messageId)
         => !_loaded || _giveawayMessages.ContainsKey(messageId);
 
-    private async Task OnReactionAdded(
+    private Task OnReactionAdded(
         Cacheable<IUserMessage, ulong> msg,
         Cacheable<IMessageChannel, ulong> ch,
         SocketReaction r)
     {
         if (!r.User.IsSpecified)
-            return;
+            return Task.CompletedTask;
 
         var user = r.User.Value;
 
         if (user.IsBot || user.IsWebhook)
-            return;
+            return Task.CompletedTask;
 
         var textChannel = ch.Value as ITextChannel;
 
         if (textChannel is null)
+            return Task.CompletedTask;
+
+
+        if (r.Emote is Emoji e && e.Name == GiveawayEmoji)
+            QueueReaction(true, msg.Id, user.Id, user.Username);
+
+        return Task.CompletedTask;
+    }
+
+    public void QueueReaction(bool joined, ulong messageId, ulong userId, string userName)
+    {
+        if (IsGiveawayMessage(messageId))
+            _reactions.Enqueue(new(joined, messageId, userId, userName));
+    }
+
+    public Task<bool> FlushReactionsAsync()
+        => _reactions.FlushAsync(_flushLimit);
+
+    private async Task SaveReactionsAsync(IReadOnlyCollection<GiveawayReaction> reactions)
+    {
+        var groups = reactions.Where(x => IsGiveawayMessage(x.MessageId))
+                              .GroupBy(x => (x.MessageId, x.Joined))
+                              .ToArray();
+
+        if (groups.Length == 0)
             return;
 
+        await using var ctx = _db.GetDbContext();
+        await using var tx = await ctx.Database.BeginTransactionAsync();
+        await using var lctx = ctx.CreateLinqToDBConnection();
 
-        if (r.Emote is Emoji e && e.Name == GiveawayEmoji && IsGiveawayMessage(msg.Id))
+        foreach (var group in groups)
         {
-            await JoinGivawayAsync(msg.Id, user.Id, user.Username);
+            var users = JsonSerializer.Serialize(group.Select(static x => new { x.UserId, x.UserName }));
+
+            await lctx.ExecuteAsync(group.Key.Joined ? JOIN_SQL : LEAVE_SQL,
+                new DataParameter("@messageId", (long)group.Key.MessageId, DataType.Int64),
+                new DataParameter("@users", users, DataType.NVarChar));
         }
+
+        await tx.CommitAsync();
     }
 
     public async Task OnReadyAsync()
     {
+        _reactions.Start();
+
         // load giveaways for this shard from the database
         GiveawayModel[] gas;
         await using (var ctx = _db.GetDbContext())
@@ -143,24 +207,48 @@ public sealed class GiveawayService : INService, IReadyExecutor
 
         while (await timer.WaitForNextTickAsync())
         {
-            IEnumerable<GiveawayModel> toEnd;
-            lock (_giveawayLock)
+            try
             {
-                toEnd = _giveawayCache.TakeWhile(
-                                          x => x.EndsAt <= DateTime.UtcNow.AddSeconds(15))
-                                      .ToArray();
+                await EndDueGiveawaysAsync();
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Error in the giveaway end loop");
+            }
+        }
+    }
+
+    private async Task EndDueGiveawaysAsync()
+    {
+        GiveawayModel[] toEnd;
+        lock (_giveawayLock)
+        {
+            toEnd = _giveawayCache.TakeWhile(
+                                      x => x.EndsAt <= DateTime.UtcNow.AddSeconds(15))
+                                  .ToArray();
+        }
+
+        if (toEnd.Length == 0)
+            return;
+
+        // the end deletes the giveaway, so reactions which are saved later would not count
+        var saved = await FlushReactionsAsync();
+
+        foreach (var ga in toEnd)
+        {
+            if (!saved && ga.EndsAt > DateTime.UtcNow - _saveGrace)
+            {
+                Log.Warning("Giveaway {Id} ends later, because its newest reactions are not saved yet", ga.Id);
+                continue;
             }
 
-            foreach (var ga in toEnd)
+            try
             {
-                try
-                {
-                    await EndGiveawayAsync(ga.GuildId, ga.Id);
-                }
-                catch
-                {
-                    Log.Warning("Failed to end the giveaway with id {Id}", ga.Id);
-                }
+                await EndGiveawayAsync(ga.GuildId, ga.Id);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Failed to end the giveaway with id {Id}", ga.Id);
             }
         }
     }
@@ -173,27 +261,30 @@ public sealed class GiveawayService : INService, IReadyExecutor
         string message,
         int winnerCount = 1)
     {
+        var endsAt = DateTime.UtcNow + duration;
+        winnerCount = Math.Clamp(winnerCount, 1, MAX_WINNERS);
+
+        // the count and the insert are one statement, so parallel commands cannot pass the limit
         await using var ctx = _db.GetDbContext();
+        await using var lctx = ctx.CreateLinqToDBContext();
+        var giveaways = lctx.GetTable<GiveawayModel>();
+        var inserted = await lctx.SelectQuery(() => 1)
+                                 .Where(_ => giveaways.Count(x => x.GuildId == guildId) < MAX_GIVEAWAYS_PER_SERVER)
+                                 .InsertWithOutputAsync(giveaways,
+                                     _ => new GiveawayModel
+                                     {
+                                         GuildId = guildId,
+                                         MessageId = messageId,
+                                         ChannelId = channelId,
+                                         Message = message,
+                                         EndsAt = endsAt,
+                                         WinnerCount = winnerCount,
+                                     });
 
-        // first check if there are more than 5 giveaways
-        var count = await ctx
-                          .GetTable<GiveawayModel>()
-                          .CountAsync(x => x.GuildId == guildId);
-
-        if (count >= 5)
+        if (inserted.Length == 0)
             return null;
 
-        var endsAt = DateTime.UtcNow + duration;
-        var ga = await ctx.GetTable<GiveawayModel>()
-                          .InsertWithOutputAsync(() => new GiveawayModel
-                          {
-                              GuildId = guildId,
-                              MessageId = messageId,
-                              ChannelId = channelId,
-                              Message = message,
-                              EndsAt = endsAt,
-                              WinnerCount = Math.Clamp(winnerCount, 1, MAX_WINNERS),
-                          });
+        var ga = inserted[0];
 
         lock (_giveawayLock)
         {
@@ -208,6 +299,9 @@ public sealed class GiveawayService : INService, IReadyExecutor
 
     public async Task<bool> EndGiveawayAsync(ulong guildId, int id)
     {
+        if (!await FlushReactionsAsync())
+            Log.Warning("Giveaway {Id} ends, but the newest reactions are not saved yet", id);
+
         await using var ctx = _db.GetDbContext();
 
         var giveaway = await ctx
@@ -329,52 +423,6 @@ public sealed class GiveawayService : INService, IReadyExecutor
                      .GetTable<GiveawayModel>()
                      .Where(x => x.GuildId == guildId)
                      .ToListAsync();
-    }
-
-    public async Task<bool> JoinGivawayAsync(ulong messageId, ulong userId, string userName)
-    {
-        await using var ctx = _db.GetDbContext();
-
-        var giveaway = await ctx
-                             .GetTable<GiveawayModel>()
-                             .Where(x => x.MessageId == messageId)
-                             .FirstOrDefaultAsyncLinqToDB();
-
-        if (giveaway is null)
-            return false;
-
-        // add the user to the database
-        await ctx.GetTable<GiveawayUser>()
-                 .InsertAsync(
-                     () => new GiveawayUser()
-                     {
-                         UserId = userId,
-                         GiveawayId = giveaway.Id,
-                         Name = userName,
-                     }
-                 );
-
-        return true;
-    }
-
-    public async Task<bool> LeaveGivawayAsync(ulong messageId, ulong userId)
-    {
-        await using var ctx = _db.GetDbContext();
-
-        var giveaway = await ctx
-                             .GetTable<GiveawayModel>()
-                             .Where(x => x.MessageId == messageId)
-                             .FirstOrDefaultAsyncLinqToDB();
-
-        if (giveaway is null)
-            return false;
-
-        await ctx
-              .GetTable<GiveawayUser>()
-              .Where(x => x.UserId == userId && x.GiveawayId == giveaway.Id)
-              .DeleteAsync();
-
-        return true;
     }
 
     public async Task OnGiveawayEnded(GiveawayModel ga, GiveawayUser[] winners, bool isReroll = false)

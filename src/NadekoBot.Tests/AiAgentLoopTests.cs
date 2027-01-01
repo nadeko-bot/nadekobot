@@ -333,13 +333,7 @@ public class AiAgentLoopTests
         var cmdHandler = Substitute.For<ICommandHandler>();
         cmdHandler.GetPrefix(Arg.Any<IGuild>()).Returns(".");
 
-        var creds = Substitute.For<IBotCreds>();
-        var search = new CommandSearchService(
-            new EmbeddingService(Substitute.For<IHttpClientFactory>()),
-            new ShardData(1, 0),
-            new CommandService(),
-            Substitute.For<IPubSub>());
-
+        var search = new CommandSearchService(new ShardData(1, 0), new CommandService());
         return [new CommandsAiAdapter_RunCommand_AiTool(new CommandsAiAdapter(cmdHandler, runner, search))];
     }
 

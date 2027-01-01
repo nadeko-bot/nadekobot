@@ -107,7 +107,11 @@ public sealed class ScheduleCommandService(
             {
                 await cmdHandler.TryRunCommand(guild,
                     channel,
-                    new DoAsUserMessage(message, user, scheduledCommand.Text) { BlocksOwnerCommands = true });
+                    new DoAsUserMessage(message, user, scheduledCommand.Text)
+                    {
+                        BlocksOwnerCommands = true,
+                        IsScheduled = true
+                    });
             }
             catch (Exception ex)
             {

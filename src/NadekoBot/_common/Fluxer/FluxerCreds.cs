@@ -98,6 +98,12 @@ public sealed class FluxerCreds(Creds creds, AccountLinks links) : IBotCreds
     public string BraveSearchApiKey
         => creds.BraveSearchApiKey;
 
+    public string DeepSeekApiKey
+        => creds.DeepSeekApiKey;
+
+    public string ExaApiKey
+        => creds.ExaApiKey;
+
     public string OmdbApiKey
         => creds.OmdbApiKey;
 }

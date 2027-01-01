@@ -54,13 +54,17 @@ public class Localization : ILocalization, IReadyExecutor, INService
 
     public void RemoveGuildCulture(ulong guildId)
     {
-        if (_guildCultureInfos.TryRemove(guildId, out _))
+        if (!_guildCultureInfos.ContainsKey(guildId))
+            return;
+
+        using (var uow = _db.GetDbContext())
         {
-            using var uow = _db.GetDbContext();
             var gc = uow.GuildConfigsForId(guildId, set => set);
             gc.Locale = null;
             uow.SaveChanges();
         }
+
+        _guildCultureInfos.TryRemove(guildId, out _);
     }
 
     public void SetDefaultCulture(CultureInfo ci)

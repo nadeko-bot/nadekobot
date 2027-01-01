@@ -37,6 +37,7 @@ ar:
   username: اسم المستخدم
   warn_cleared_by: 'تم المسح بواسطة {0}'
   warn_count: '{0} حالي، {1} إجمالي'
+  warn_expire_days_range: 'يجب أن يكون عدد الأيام بين {0} و{1}. استخدم 0 لإيقاف انتهاء الصلاحية.'
   warn_expire_reset: لن تنتهي صلاحية التحذيرات بعد الآن.
   warn_expire_set_clear: 'سيتم مسح التحذيرات بعد {0} يوم.'
   warn_expire_set_delete: 'سيتم حذف التحذيرات بعد {0} يوم.'
@@ -61,7 +62,6 @@ ar:
   warnlog_for: 'سجل التحذيرات للمستخدم {0}'
   warnpl_none: لا توجد عقوبات محددة.
   warns_dont_expire: التحذيرات ليس لها تاريخ انتهاء.
-  warns_expire_in: 'ستنتهي صلاحية التحذيرات خلال {0} يوم.'
   mod_hidden: المشرف
   hide_mod_on: لم يعد المستخدمون المعاقبون يرون أي مشرف عاقبهم أو مسح تحذيراتهم.
   hide_mod_off: يمكن للمستخدمين المعاقبين رؤية المشرف الذي عاقبهم أو مسح تحذيراتهم مرة أخرى.
@@ -105,6 +105,7 @@ de-DE:
   username: Benutzername
   warn_cleared_by: 'Gelöscht von {0}'
   warn_count: '{0} momentan, {1} insgesamt'
+  warn_expire_days_range: 'Die Anzahl der Tage muss zwischen {0} und {1} liegen. Nutze 0, um den Ablauf auszuschalten.'
   warn_expire_reset: Warnungen werden nicht mehr ablaufen.
   warn_expire_set_clear: 'Warnungen werden nach {0} Tagen entfernt.'
   warn_expire_set_delete: 'Warnungen werden nach {0} Tagen gelöscht.'
@@ -129,7 +130,6 @@ de-DE:
   warnlog_for: 'Warnungs-log für {0}'
   warnpl_none: Keine Bestrafungen definiert.
   warns_dont_expire: Warnung haben keinen Verfall eingestellt.
-  warns_expire_in: 'Warnungen verfallen in {0} Tagen.'
   mod_hidden: ein Moderator
   hide_mod_on: Bestrafte Benutzer sehen nicht mehr, welcher Moderator sie bestraft oder ihre Warnungen gelöscht hat.
   hide_mod_off: Bestrafte Benutzer sehen wieder, welcher Moderator sie bestraft oder ihre Warnungen gelöscht hat.
@@ -173,9 +173,10 @@ es-ES:
   username: Usuario
   warn_cleared_by: 'Reiniciados por {0}.'
   warn_count: 'Actual {0}, total {1}'
+  warn_expire_days_range: 'El número de días debe estar entre {0} y {1}. Usa 0 para desactivar la expiración.'
   warn_expire_reset: Las advertencias ya no expirarán.
-  warn_expire_set_clear: 'Las advertencias se reiniciarán cada {0} días.'
-  warn_expire_set_delete: 'Las advertencias se eliminarán cada {0} días.'
+  warn_expire_set_clear: 'Las advertencias se reiniciarán después de {0} días.'
+  warn_expire_set_delete: 'Las advertencias se eliminarán después de {0} días.'
   warn_punish_list: Lista de castigos activos
   warn_punish_rem: 'Tener {0} advertencias ya no ejecutará un castigo.'
   warn_punish_set: 'Aplicaré el castigo {0} a los usuarios con {1} advertencias.'
@@ -197,7 +198,6 @@ es-ES:
   warnlog_for: 'Registro de advertencias para {0}'
   warnpl_none: No hay castigos configurados.
   warns_dont_expire: Las advertencias no tienen expiración configurada.
-  warns_expire_in: 'Las advertencias expirarán en {0} días.'
   mod_hidden: un moderador
   hide_mod_on: Los usuarios castigados ya no ven qué moderador los castigó o les quitó las advertencias.
   hide_mod_off: Los usuarios castigados vuelven a ver qué moderador los castigó o les quitó las advertencias.
@@ -241,6 +241,7 @@ fr-FR:
   username: Nom d'utilisateur
   warn_cleared_by: 'Effacé par {0}'
   warn_count: '{0} actuel·s, {1} total'
+  warn_expire_days_range: 'Le nombre de jours doit être compris entre {0} et {1}. Utilisez 0 pour désactiver l''expiration.'
   warn_expire_reset: Les avertissements n'expireront plus.
   warn_expire_set_clear: 'Les avertissements seront annulés après {0} jours.'
   warn_expire_set_delete: 'Les avertissements seront supprimés après {0} jours.'
@@ -265,7 +266,6 @@ fr-FR:
   warnlog_for: 'Journal d''avertissement pour {0}'
   warnpl_none: Aucun châtiment réglé.
   warns_dont_expire: Les avertissements n'ont pas de date d'expiration définie.
-  warns_expire_in: 'Les avertissements expireront dans {0} jours.'
   mod_hidden: un modérateur
   hide_mod_on: Les utilisateurs sanctionnés ne voient plus quel modérateur les a sanctionnés ou a effacé leurs avertissements.
   hide_mod_off: Les utilisateurs sanctionnés voient à nouveau quel modérateur les a sanctionnés ou a effacé leurs avertissements.
@@ -309,6 +309,7 @@ id-ID:
   username: Nama Pengguna
   warn_cleared_by: 'dihapus oleh {0}'
   warn_count: '{0} saat ini, {1} total'
+  warn_expire_days_range: 'Jumlah hari harus antara {0} dan {1}. Gunakan 0 untuk menonaktifkan masa kedaluwarsa.'
   warn_expire_reset: Peringatan tidak akan kedaluwarsa lagi.
   warn_expire_set_clear: 'Peringatan akan dihapus setelah {0} hari.'
   warn_expire_set_delete: 'Peringatan akan dihapus permanen setelah {0} hari.'
@@ -333,7 +334,6 @@ id-ID:
   warnlog_for: 'Log peringatan untuk {0}'
   warnpl_none: Tidak ada hukuman yang diatur.
   warns_dont_expire: Peringatan tidak memiliki batas kedaluwarsa.
-  warns_expire_in: 'Peringatan akan kedaluwarsa dalam {0} hari.'
   mod_hidden: moderator
   hide_mod_on: User yang dihukum tidak lagi melihat moderator mana yang menghukum mereka atau menghapus peringatannya.
   hide_mod_off: User yang dihukum bisa melihat lagi moderator mana yang menghukum mereka atau menghapus peringatannya.
@@ -377,6 +377,7 @@ ja-JP:
   username: ユーザー名
   warn_cleared_by: '{0}でクリアされました'
   warn_count: '現在{0}、合計{1}'
+  warn_expire_days_range: '日数は{0}から{1}の間で指定してください。期限切れをオフにするには0を指定してください。'
   warn_expire_reset: 警告は期限切れにならなくなります。
   warn_expire_set_clear: '警告は{0}日後にクリアされます。'
   warn_expire_set_delete: '警告は{0}日後に削除されます。'
@@ -401,7 +402,6 @@ ja-JP:
   warnlog_for: '{0}の警告'
   warnpl_none: 罰は設定されていません。
   warns_dont_expire: 警告に期限は設定されていません。
-  warns_expire_in: '警告は{0}日後に期限切れになります。'
   mod_hidden: モデレータ
   hide_mod_on: 処罰されたユーザーは、どのモデレータが処罰したか、または警告をクリアしたかを見られなくなります。
   hide_mod_off: 処罰されたユーザーは、どのモデレータが処罰したか、または警告をクリアしたかを再び見られるようになります。
@@ -445,6 +445,7 @@ ko-KR:
   username: 유저 이름
   warn_cleared_by: '{0}에 의해 해제됨'
   warn_count: '현재 {0}개, 총 {1}개'
+  warn_expire_days_range: '일수는 {0}에서 {1} 사이여야 해요. 만료를 끄려면 0을 사용하세요.'
   warn_expire_reset: 경고가 더 이상 만료되지 않아요.
   warn_expire_set_clear: '경고가 {0}일 후 초기화돼요.'
   warn_expire_set_delete: '경고가 {0}일 후 삭제돼요.'
@@ -469,7 +470,6 @@ ko-KR:
   warnlog_for: '{0}의 경고 기록'
   warnpl_none: 설정된 처벌이 없어요.
   warns_dont_expire: 경고에 만료 기한이 설정되어 있지 않아요.
-  warns_expire_in: '경고가 {0}일 후 만료돼요.'
   mod_hidden: 관리자
   hide_mod_on: 처벌을 받은 유저는 어떤 관리자가 처벌했는지 또는 경고를 해제했는지 더 이상 볼 수 없어요.
   hide_mod_off: 처벌을 받은 유저가 어떤 관리자가 처벌했는지 또는 경고를 해제했는지 다시 볼 수 있어요.
@@ -513,6 +513,7 @@ pl-PL:
   username: Nazwa użytkownika
   warn_cleared_by: 'usunięte przez {0}'
   warn_count: '{0} aktualnych, {1} łącznie'
+  warn_expire_days_range: 'Liczba dni musi wynosić od {0} do {1}. Użyj 0, aby wyłączyć wygasanie.'
   warn_expire_reset: Ostrzeżenia nie będą już wygasać.
   warn_expire_set_clear: 'Ostrzeżenia zostaną wyczyszczone po {0} dniach.'
   warn_expire_set_delete: 'Ostrzeżenia zostaną usunięte po {0} dniach.'
@@ -537,7 +538,6 @@ pl-PL:
   warnlog_for: 'Historia ostrzeżeń dla {0}'
   warnpl_none: Brak ustawionych kar.
   warns_dont_expire: Ostrzeżenia nie mają ustawionego wygasania.
-  warns_expire_in: 'Ostrzeżenia wygasną za {0} dni.'
   mod_hidden: moderator
   hide_mod_on: Ukarani użytkownicy nie widzą już, który moderator ich ukarał lub usunął ich ostrzeżenia.
   hide_mod_off: Ukarani użytkownicy znów widzą, który moderator ich ukarał lub usunął ich ostrzeżenia.
@@ -581,6 +581,7 @@ pt-BR:
   username: Nome de usuário
   warn_cleared_by: 'removido pelo(a) {0}'
   warn_count: '{0} atual, {1} total'
+  warn_expire_days_range: 'O número de dias deve ficar entre {0} e {1}. Use 0 para desativar a expiração.'
   warn_expire_reset: Advertências não vão mais expirar.
   warn_expire_set_clear: 'Advertências serão limpas após {0} dias.'
   warn_expire_set_delete: 'Advertências serão deletadas após {0} dias.'
@@ -605,7 +606,6 @@ pt-BR:
   warnlog_for: 'Lista de advertências para {0}'
   warnpl_none: Nenhuma punição foi definida.
   warns_dont_expire: As advertências não possuem validade estabelecida.
-  warns_expire_in: 'Advertências expirarão em {0} dias.'
   mod_hidden: um moderador
   hide_mod_on: Usuários punidos não veem mais qual moderador os puniu ou removeu suas advertências.
   hide_mod_off: Usuários punidos voltam a ver qual moderador os puniu ou removeu suas advertências.
@@ -649,6 +649,7 @@ ru-RU:
   username: Логин
   warn_cleared_by: 'Предупреждения сняты {0}'
   warn_count: '{0} текущий, {1} всего'
+  warn_expire_days_range: 'Количество дней должно быть от {0} до {1}. Значение 0 отключает истечение предупреждений.'
   warn_expire_reset: Предупреждения больше не истекают.
   warn_expire_set_clear: 'Предупреждения будут очищены через {0} дн.'
   warn_expire_set_delete: 'Предупреждения будут удалены через {0} дн.'
@@ -673,7 +674,6 @@ ru-RU:
   warnlog_for: 'Список предупреждений для {0}'
   warnpl_none: Никаких наказаний не установлено.
   warns_dont_expire: Предупреждения не имеют срока действия.
-  warns_expire_in: 'Срок действия предупреждений истечет через {0} дн.'
   mod_hidden: модератор
   hide_mod_on: Наказанные пользователи больше не видят, какой модератор их наказал или снял их предупреждения.
   hide_mod_off: Наказанные пользователи снова видят, какой модератор их наказал или снял их предупреждения.
@@ -717,6 +717,7 @@ sr-Cyrl-RS:
   username: Корисничко име
   warn_cleared_by: 'обрисао {0}'
   warn_count: '{0} тренутно, {1} укупно'
+  warn_expire_days_range: 'Број дана мора бити између {0} и {1}. Вредност 0 искључује истицање упозорења.'
   warn_expire_reset: Упозорења више неће истицати.
   warn_expire_set_clear: 'Упозорења ће бити обрисана после {0} дана.'
   warn_expire_set_delete: 'Упозорења ће бити избрисана после {0} дана.'
@@ -741,7 +742,6 @@ sr-Cyrl-RS:
   warnlog_for: 'Лог упозорења за {0}'
   warnpl_none: Нема постављених казни.
   warns_dont_expire: Упозорења немају рок истека.
-  warns_expire_in: 'Упозорења ће истећи за {0} дана.'
   mod_hidden: модератор
   hide_mod_on: Кажњени корисници више не виде који модератор их је казнио или им обрисао упозорења.
   hide_mod_off: Кажњени корисници поново виде који модератор их је казнио или им обрисао упозорења.
@@ -785,6 +785,7 @@ tr-TR:
   username: Kullanıcı adı
   warn_cleared_by: '{0} tarafından temizlendi'
   warn_count: '{0} mevcut, {1} toplam'
+  warn_expire_days_range: 'Gün sayısı {0} ile {1} arasında olmalı. Uyarıların süresinin dolmasını kapatmak için 0 kullan.'
   warn_expire_reset: Uyarıların artık süresi dolmayacak.
   warn_expire_set_clear: 'Uyarılar {0} gün sonra temizlenecek.'
   warn_expire_set_delete: 'Uyarılar {0} gün sonra silinecek.'
@@ -809,7 +810,6 @@ tr-TR:
   warnlog_for: '{0} için uyarı kaydı'
   warnpl_none: Ayarlanmış ceza yok.
   warns_dont_expire: Uyarıların süre sınırı yok.
-  warns_expire_in: 'Uyarılar {0} gün içinde sona erecek.'
   mod_hidden: bir moderatör
   hide_mod_on: Cezalandırılan kullanıcılar artık onları hangi moderatörün cezalandırdığını veya uyarılarını kimin temizlediğini göremeyecek.
   hide_mod_off: Cezalandırılan kullanıcılar onları hangi moderatörün cezalandırdığını veya uyarılarını kimin temizlediğini tekrar görebilecek.
@@ -853,6 +853,7 @@ ts-TS:
   username: Username
   warn_cleared_by: 'cleared by {0}'
   warn_count: '{0} current, {1} total'
+  warn_expire_days_range: 'The number of days must be between {0} and {1}. Use 0 to turn expiry off.'
   warn_expire_reset: Warnings will no longer expire.
   warn_expire_set_clear: 'Warnings will be cleared after {0} days.'
   warn_expire_set_delete: 'Warnings will be deleted after {0} days. Hmph, I-I''m not being lenient.'
@@ -877,7 +878,6 @@ ts-TS:
   warnlog_for: 'Warnlog for {0}'
   warnpl_none: No punishments set.
   warns_dont_expire: Warnings have no expiry set.
-  warns_expire_in: 'Warnings will expire in {0} days.'
   mod_hidden: a moderator
   hide_mod_on: Punished users no longer see which moderator punished them or cleared their warnings. Took you long enough to ask.
   hide_mod_off: Punished users can see which moderator punished them or cleared their warnings again.
@@ -921,6 +921,7 @@ uk-UA:
   username: Ім'я користувача
   warn_cleared_by: 'знято {0}'
   warn_count: '{0} поточних, {1} всього'
+  warn_expire_days_range: 'Кількість днів має бути від {0} до {1}. Значення 0 вимикає закінчення терміну дії попереджень.'
   warn_expire_reset: Попередження більше не будуть закінчуватися.
   warn_expire_set_clear: 'Попередження будуть зняті через {0} днів.'
   warn_expire_set_delete: 'Попередження будуть видалені через {0} днів.'
@@ -945,7 +946,6 @@ uk-UA:
   warnlog_for: 'Журнал попереджень для {0}'
   warnpl_none: Покарання не встановлені.
   warns_dont_expire: Попередження не мають терміну дії.
-  warns_expire_in: 'Попередження закінчаться через {0} днів.'
   mod_hidden: модератор
   hide_mod_on: Покарані користувачі більше не бачать, який модератор покарав їх або зняв їхні попередження.
   hide_mod_off: Покарані користувачі знову бачать, який модератор покарав їх або зняв їхні попередження.
@@ -989,6 +989,7 @@ vi-VN:
   username: Tên người dùng
   warn_cleared_by: 'được xóa bởi {0}'
   warn_count: '{0} hiện tại, {1} tổng cộng'
+  warn_expire_days_range: 'Số ngày phải từ {0} đến {1}. Dùng 0 để tắt thời hạn của cảnh cáo.'
   warn_expire_reset: Cảnh cáo sẽ không còn hết hạn nữa.
   warn_expire_set_clear: 'Cảnh cáo sẽ được xóa sau {0} ngày.'
   warn_expire_set_delete: 'Cảnh cáo sẽ bị xóa hoàn toàn sau {0} ngày.'
@@ -1013,7 +1014,6 @@ vi-VN:
   warnlog_for: 'Nhật ký cảnh cáo của {0}'
   warnpl_none: Chưa đặt hình phạt nào.
   warns_dont_expire: Cảnh cáo chưa được đặt thời hạn hết hạn.
-  warns_expire_in: 'Cảnh cáo sẽ hết hạn sau {0} ngày.'
   mod_hidden: một người kiểm duyệt
   hide_mod_on: Người dùng bị xử phạt không còn thấy người kiểm duyệt nào đã xử phạt họ hoặc xóa cảnh cáo của họ.
   hide_mod_off: Người dùng bị xử phạt lại thấy được người kiểm duyệt nào đã xử phạt họ hoặc xóa cảnh cáo của họ.
@@ -1057,6 +1057,7 @@ zh-CN:
   username: 用戶名稱
   warn_cleared_by: '由 {0} 清除'
   warn_count: '{0} 當前，共 {1}'
+  warn_expire_days_range: '天数必须在 {0} 到 {1} 之间。使用 0 可关闭警告过期。'
   warn_expire_reset: 警告將不再過期。
   warn_expire_set_clear: '{0} 天後將清除警告。'
   warn_expire_set_delete: '{0} 天後將刪除警告。'
@@ -1081,7 +1082,6 @@ zh-CN:
   warnlog_for: '{0} 的警告日誌'
   warnpl_none: 沒有設置懲罰。
   warns_dont_expire: 警告將不會自動解除
-  warns_expire_in: '警告將在 {0} 天後解除'
   mod_hidden: 主持人
   hide_mod_on: 被处罚的用户不再能看到是哪个主持人处罚了他们或清除了他们的警告。
   hide_mod_off: 被处罚的用户又可以看见是哪个主持人处罚了他们或清除了他们的警告。

@@ -32,7 +32,8 @@ public static class CacheCheck
             "Nadeko",
             1,
             SystemPromptBuilder.CollectToolGuidance(tools),
-            null);
+            null,
+            services.Search.CommandNames);
 
         var (bot, channels) = CreateServerInternal();
         ImmutableArray<AiAgentGuildSkill> skills =

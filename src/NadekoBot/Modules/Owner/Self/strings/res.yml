@@ -3,6 +3,7 @@ activity_text_too_long: The activity text can have at most {0} characters.
 activity_use_setstream: Use {0} to show a stream.
 autocmd_add: The command {0} will execute every {1}s in this channel.
 autocmd_interval_range: "The interval must be between {0} seconds and {1} days."
+autocmd_stops_bot: You can't add {0}. It stops or restarts the bot.
 autocmdlist_none: No auto commands on this page.
 bot_status: Bot status changed to {0}
 bot_strings_reloaded: Bot strings have been reloaded.

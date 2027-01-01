@@ -24,7 +24,7 @@ public sealed class DiscoveryAiAdapter(
         int count = 5)
     {
         if (!commandSearch.IsReady)
-            return Task.FromResult("Error: Command search index is not ready yet. Try again in a moment.");
+            return Task.FromResult("Error: the command list is not ready yet. Try again in a moment.");
 
         if (string.IsNullOrWhiteSpace(query))
             throw ToolException.InvalidArgument("query is required.");
@@ -37,7 +37,7 @@ public sealed class DiscoveryAiAdapter(
 
         var sb = new StringBuilder();
         for (var i = 0; i < results.Length; i++)
-            AgentHitFormatter.AppendCommand(sb, i + 1, results[i].Command);
+            AgentHitFormatter.AppendCommand(sb, i + 1, results[i]);
 
         return Task.FromResult(sb.ToString().TrimEnd());
     }
@@ -53,9 +53,6 @@ public sealed class DiscoveryAiAdapter(
         [AiParam("Number of results to return (default 5, max 10)")]
         int count = 5)
     {
-        if (!dataToolSearch.IsReady)
-            return Task.FromResult("Error: Data tool search index is not ready yet. Try again in a moment.");
-
         if (string.IsNullOrWhiteSpace(query))
             throw ToolException.InvalidArgument("query is required.");
 
@@ -68,11 +65,9 @@ public sealed class DiscoveryAiAdapter(
         var sb = new StringBuilder();
         for (var i = 0; i < results.Length; i++)
         {
-            var entry = results[i].Entry;
-            sb.Append(i + 1).Append(". ").Append(entry.Name).Append(": ").Append(entry.Description).Append('\n');
-
-            if (toolRegistry.Value.GetTool(entry.Name) is { } tool)
-                AgentHitFormatter.AppendToolParams(sb, tool.ParameterSchema);
+            var tool = results[i];
+            sb.Append(i + 1).Append(". ").Append(tool.Name).Append(": ").Append(tool.Description).Append('\n');
+            AgentHitFormatter.AppendToolParams(sb, tool.ParameterSchema);
         }
 
         return Task.FromResult(sb.ToString().TrimEnd());

@@ -16,12 +16,12 @@ public sealed class SystemPromptBuilder(
     private const int MAX_LISTED_CHANNELS = 50;
 
     // Text is null when the prompts use per-turn tokens, and then each turn renders its own prompt.
-    private sealed record CachedPrompt(PromptSnapshot Snapshot, string BotName, ulong BotId, string? Text);
+    private sealed record CachedPrompt(PromptSnapshot Snapshot, string BotName, ulong BotId, string? CommandNames, string? Text);
 
     private CachedPrompt? _cached;
     private List<string>? _guidance;
 
-    public string GetSystemPrompt(AiToolContext context)
+    public string GetSystemPrompt(AiToolContext context, string? commandNames)
     {
         var self = client.CurrentUser;
         var botName = PromptSanitizer.Sanitize(self.GlobalName ?? self.Username);
@@ -32,13 +32,14 @@ public sealed class SystemPromptBuilder(
         if (cached is null
             || !ReferenceEquals(cached.Snapshot, snapshot)
             || cached.BotId != botId
+            || !string.Equals(cached.CommandNames, commandNames, StringComparison.Ordinal)
             || !string.Equals(cached.BotName, botName, StringComparison.Ordinal))
         {
             var text = HasTurnTokens(snapshot)
                 ? null
-                : Compose(snapshot, botName, botId, GetGuidance(), null);
+                : Compose(snapshot, botName, botId, GetGuidance(), null, commandNames);
 
-            cached = new(snapshot, botName, botId, text);
+            cached = new(snapshot, botName, botId, commandNames, text);
             Volatile.Write(ref _cached, cached);
         }
 
@@ -50,7 +51,7 @@ public sealed class SystemPromptBuilder(
             PromptSanitizer.Sanitize(context.SourceChannel.Name),
             PromptSanitizer.Sanitize(context.User.DisplayName));
 
-        return Compose(snapshot, botName, botId, GetGuidance(), turn);
+        return Compose(snapshot, botName, botId, GetGuidance(), turn, commandNames);
     }
 
     // Changes only with the server, its skills and the channels which the member sees, so it goes before the channel history.
@@ -128,7 +129,8 @@ public sealed class SystemPromptBuilder(
         string botName,
         ulong botId,
         IReadOnlyList<string> guidance,
-        TurnTokens? turn)
+        TurnTokens? turn,
+        string? commandNames = null)
     {
         var soul = ReplaceTokens(snapshot.Soul, botName, botId, turn);
         var operatorDoc = ReplaceTokens(snapshot.Operator, botName, botId, turn);
@@ -159,6 +161,14 @@ public sealed class SystemPromptBuilder(
                 if (i < guidance.Count - 1)
                     sb.AppendLine();
             }
+        }
+
+        // The same for every server, so the provider caches it with the rest of the prompt.
+        if (commandNames is not null)
+        {
+            sb.AppendLine();
+            sb.AppendLine("ALL COMMAND NAMES (search_commands shows the syntax):");
+            sb.AppendLine(commandNames);
         }
 
         return sb.ToString();

@@ -9,6 +9,10 @@ public partial class Administration
     {
         private const int MAX_TOPIC_LENGTH = 1024;
         private const int MAX_NAME_LENGTH = 100;
+        private const int MAX_CATEGORY_CHANNELS = 50;
+        private const string NO_CATEGORY = "none";
+
+        private static readonly ChannelTypeReader<ICategoryChannel> _categoryReader = new();
 
         [Cmd]
         [RequireContext(ContextType.Guild)]
@@ -129,6 +133,104 @@ public partial class Administration
             var newName = channel is ICategoryChannel ? Format.Bold(name) : MentionUtils.MentionChannel(channel.Id);
             await Response().Confirm(strs.chname_set(Format.Bold(oldName), newName)).SendAsync();
         }
+
+        [Cmd]
+        [RequireContext(ContextType.Guild)]
+        [UserPerm(GuildPerm.ManageChannels)]
+        [BotPerm(GuildPerm.ManageChannels)]
+        public async Task ChMove(IGuildChannel channel, [Leftover] string category)
+        {
+            // thread permissions come from the parent channel, so threads are refused before the permission check
+            if (channel is not INestedChannel nested || channel is IThreadChannel)
+            {
+                await Response().Error(strs.chmove_bad_channel).SendAsync();
+                return;
+            }
+
+            if (!await CanChangeAsync(channel, "chmove"))
+                return;
+
+            category = category.Trim();
+            if (category.Equals(NO_CATEGORY, StringComparison.OrdinalIgnoreCase))
+            {
+                await RemoveFromCategoryAsync(nested);
+                return;
+            }
+
+            var found = await _categoryReader.ReadAsync(ctx, category, null!);
+            if (!found.IsSuccess && category is ['"', .. var unquoted, '"'])
+                found = await _categoryReader.ReadAsync(ctx, unquoted, null!);
+
+            if (!found.IsSuccess)
+            {
+                await Response().Error(strs.chmove_category_not_found).SendAsync();
+                return;
+            }
+
+            // categories can share a name, and the member can possibly not see all of them
+            var user = (IGuildUser)ctx.User;
+            var target = found.Values
+                .OrderByDescending(x => user.GetPermissions((ICategoryChannel)x.Value).ViewChannel)
+                .ThenByDescending(x => x.Score)
+                .First();
+
+            await MoveToCategoryAsync(nested, (ICategoryChannel)target.Value);
+        }
+
+        private async Task RemoveFromCategoryAsync(INestedChannel channel)
+        {
+            var mention = MentionUtils.MentionChannel(channel.Id);
+            if (channel.CategoryId is not { } oldId)
+            {
+                await Response().Error(strs.chmove_no_category(mention)).SendAsync();
+                return;
+            }
+
+            var old = await channel.GetCategoryAsync(CacheMode.CacheOnly);
+            var oldName = old?.Name ?? oldId.ToString();
+
+            if (!await SetCategoryAsync(channel, null))
+                return;
+
+            await Response().Confirm(strs.chmove_removed(mention, Format.Bold(oldName))).SendAsync();
+        }
+
+        private async Task MoveToCategoryAsync(INestedChannel channel, ICategoryChannel target)
+        {
+            if (!await CanChangeAsync(target, "chmove"))
+                return;
+
+            var mention = MentionUtils.MentionChannel(channel.Id);
+            var targetName = Format.Bold(target.Name);
+            if (channel.CategoryId == target.Id)
+            {
+                await Response().Error(strs.chmove_already_there(mention, targetName)).SendAsync();
+                return;
+            }
+
+            var channels = await ctx.Guild.GetChannelsAsync(CacheMode.CacheOnly);
+            var count = channels.Count(x => x is INestedChannel n and not IThreadChannel && n.CategoryId == target.Id);
+            if (count >= MAX_CATEGORY_CHANNELS)
+            {
+                await Response().Error(strs.chmove_category_full(targetName, MAX_CATEGORY_CHANNELS)).SendAsync();
+                return;
+            }
+
+            if (!await SetCategoryAsync(channel, target.Id))
+                return;
+
+            await Response().Confirm(strs.chmove_set(mention, targetName)).SendAsync();
+        }
+
+        private Task<bool> SetCategoryAsync(INestedChannel channel, ulong? categoryId)
+            => TryModifyAsync(channel,
+                options => channel.ModifyAsync(c =>
+                    {
+                        c.CategoryId = categoryId;
+                        // Discord.Net sends flags 0 when they are not set, which turns off the required tags of a forum
+                        c.Flags = channel.Flags;
+                    },
+                    options));
 
         private string WithObsoleteNote(LocStr done, string newCommand)
             => GetText(done) + "\n" + GetText(strs.channel_cmd_obsolete(Format.Code(prefix + newCommand)));

@@ -29,6 +29,8 @@ public interface IBotCreds
     SeqConfig Seq { get; set; }
     string SteamApiKey { get; }
     string BraveSearchApiKey { get; }
+    string DeepSeekApiKey { get; }
+    string ExaApiKey { get; }
     string OmdbApiKey { get; }
 }
 

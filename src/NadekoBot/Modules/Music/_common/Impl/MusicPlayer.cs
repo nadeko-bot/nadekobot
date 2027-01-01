@@ -67,7 +67,13 @@ public sealed class MusicPlayer : IMusicPlayer
     private Task? _autoplay;
     private IQueuedTrackInfo? _autoplayFor;
 
+    // Orders the end of the queue, a new song, a skip and the end of an idle player.
+    private readonly Lock _stateLock = new();
+    private bool _queueEnded;
+    private bool _stoppedByMember;
+
     public bool AutoPlay { get; set; }
+    public bool ResumeOnEnqueue { get; set; }
 
     public MusicPlayer(
         IMusicQueue queue,
@@ -124,6 +130,7 @@ public sealed class MusicPlayer : IMusicPlayer
         try
         {
             var failedInRow = 0;
+            var played = false;
             while (!IsKilled)
             {
                 var track = _queue.GetCurrent(out var index);
@@ -131,6 +138,15 @@ public sealed class MusicPlayer : IMusicPlayer
                 if (track is null || IsStopped)
                 {
                     failedInRow = 0;
+
+                    // One place for each way to become idle: the end of the queue, a clear and a failure.
+                    if (played)
+                    {
+                        played = false;
+                        if (TryEndQueueInternal())
+                            _ = OnQueueStopped?.Invoke(this);
+                    }
+
                     await _wake.WaitAsync(IDLE_WAIT_MS);
                     continue;
                 }
@@ -157,6 +173,7 @@ public sealed class MusicPlayer : IMusicPlayer
                     continue;
                 }
 
+                played = true;
                 using var cts = new CancellationTokenSource();
                 OpusStreamSource? opus = null;
                 FfmpegTrackDataSource? ffmpeg = null;
@@ -762,15 +779,18 @@ public sealed class MusicPlayer : IMusicPlayer
 
         if (repeat == PlayerRepeatType.None)
         {
-            if (_queue.IsLast())
+            lock (_stateLock)
             {
+                if (!_queue.IsLast())
+                {
+                    _queue.Advance();
+                    return;
+                }
+
                 IsStopped = true;
-                OnQueueStopped?.Invoke(this);
+                _queueEnded = true;
                 return;
             }
-
-            _queue.Advance();
-            return;
         }
 
         _queue.Advance();
@@ -830,12 +850,46 @@ public sealed class MusicPlayer : IMusicPlayer
             return default;
 
         int index;
-        var queued = asNext
-            ? _queue.EnqueueNext(track, queuer, allowLocalNetwork, out index)
-            : _queue.Enqueue(track, queuer, allowLocalNetwork, out index);
+        IQueuedTrackInfo queued;
+        lock (_stateLock)
+        {
+            queued = asNext
+                ? _queue.EnqueueNext(track, queuer, allowLocalNetwork, out index)
+                : _queue.Enqueue(track, queuer, allowLocalNetwork, out index);
+            ResumeAfterEndInternal(index);
+        }
 
         WakeInternal();
         return (queued, index);
+    }
+
+    // False when songs wait after a failed one, because a member can still continue the queue.
+    private bool TryEndQueueInternal()
+    {
+        lock (_stateLock)
+        {
+            if (_stoppedByMember)
+                return false;
+
+            if (_queue.GetCurrent(out _) is not null && (Repeat != PlayerRepeatType.None || !_queue.IsLast()))
+                return false;
+
+            _queueEnded |= IsStopped;
+            return true;
+        }
+    }
+
+    // The caller holds the lock. The play loop is idle here, so it plays the track at the index without a skip.
+    private void ResumeAfterEndInternal(int index)
+    {
+        if (!_queueEnded || !ResumeOnEnqueue || !_queue.SetIndex(index))
+            return;
+
+        _queueEnded = false;
+        _stoppedByMember = false;
+        skipped = false;
+        IsPaused = false;
+        IsStopped = false;
     }
 
     public async Task EnqueueManyAsync(
@@ -880,20 +934,16 @@ public sealed class MusicPlayer : IMusicPlayer
         => _queue.Count >= MaxQueueSize;
 
     public void EnqueueTrack(ITrackInfo track, string queuer)
-    {
-        _queue.Enqueue(track, queuer, out _);
-        WakeInternal();
-    }
+        => EnqueueTrack(track, queuer, false);
 
     public void EnqueueTrack(ITrackInfo track, string queuer, bool allowLocalNetwork)
     {
-        _queue.Enqueue(track, queuer, allowLocalNetwork, out _);
-        WakeInternal();
-    }
+        lock (_stateLock)
+        {
+            _queue.Enqueue(track, queuer, allowLocalNetwork, out var index);
+            ResumeAfterEndInternal(index);
+        }
 
-    public void EnqueueTracks(IEnumerable<ITrackInfo> tracks, string queuer)
-    {
-        _queue.EnqueueMany(tracks, queuer);
         WakeInternal();
     }
 
@@ -904,7 +954,14 @@ public sealed class MusicPlayer : IMusicPlayer
         => _queue.Shuffle();
 
     public void Stop()
-        => IsStopped = true;
+    {
+        lock (_stateLock)
+        {
+            IsStopped = true;
+            _queueEnded = false;
+            _stoppedByMember = true;
+        }
+    }
 
     public void Clear()
     {
@@ -920,9 +977,15 @@ public sealed class MusicPlayer : IMusicPlayer
 
     public void Next()
     {
-        skipped = true;
-        IsStopped = false;
-        IsPaused = false;
+        lock (_stateLock)
+        {
+            skipped = true;
+            IsStopped = false;
+            IsPaused = false;
+            _queueEnded = false;
+            _stoppedByMember = false;
+        }
+
         WakeInternal();
     }
 
@@ -946,10 +1009,16 @@ public sealed class MusicPlayer : IMusicPlayer
 
     private void JumpInternal(int index)
     {
-        forceIndex = index;
-        skipped = true;
-        IsStopped = false;
-        IsPaused = false;
+        lock (_stateLock)
+        {
+            forceIndex = index;
+            skipped = true;
+            IsStopped = false;
+            IsPaused = false;
+            _queueEnded = false;
+            _stoppedByMember = false;
+        }
+
         WakeInternal();
     }
 
@@ -968,6 +1037,18 @@ public sealed class MusicPlayer : IMusicPlayer
         IsStopped = true;
         IsPaused = false;
         skipped = true;
+    }
+
+    public bool TryKillIdle()
+    {
+        lock (_stateLock)
+        {
+            if (IsKilled || (!IsStopped && _queue.GetCurrent(out _) is not null))
+                return false;
+
+            Kill();
+            return true;
+        }
     }
 
     public bool TryRemoveTrackAt(int index, out IQueuedTrackInfo? trackInfo)

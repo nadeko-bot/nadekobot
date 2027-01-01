@@ -10,7 +10,8 @@ public interface IBotActivityService
     Task<PresenceError> SetActivityAsync(ActivityType? type, string? text);
     Task<PresenceError> SetStreamAsync(string url, string name);
     Task<bool> ToggleRotatePlayingAsync();
-    Task AddPlaying(ActivityType statusType, string status);
+    Task<PresenceError> SetRotationAsync(bool enabled, IReadOnlyList<(ActivityType Type, string? Text)> statuses);
+    Task<PresenceError> AddPlaying(ActivityType statusType, string status);
     Task<string?> RemovePlayingAsync(int index);
     IReadOnlyList<RotatingPlayingStatus> GetRotatingStatuses();
 }

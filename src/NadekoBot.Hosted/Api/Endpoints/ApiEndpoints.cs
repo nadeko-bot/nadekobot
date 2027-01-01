@@ -50,6 +50,8 @@ public static class ApiEndpoints
         guild.MapWarnEndpoints();
         guild.MapXpEndpoints();
         guild.MapJoinRoleEndpoints();
+        guild.MapServerSettingsEndpoints();
+        guild.MapSelfRoleEndpoints();
         guild.MapHealthEndpoints();
         return guild;
     }
@@ -271,7 +273,8 @@ public static class ApiEndpoints
             role.Id.ToString(),
             role.Name,
             role.GetIconUrl(),
-            role.Color.RawValue.ToString(ROLE_COLOR_FORMAT));
+            role.Color.RawValue.ToString(ROLE_COLOR_FORMAT),
+            role.IsManaged);
 
     public static IResult GetConfigs(ConfigRegistry configs)
         => Results.Json(configs.Names, ApiJsonContext.Default.IReadOnlyListString);

@@ -64,6 +64,8 @@ public sealed class ApiContractTests
         "PUT /api/owners",
         "GET /api/presence",
         "PUT /api/presence",
+        "GET /api/presence/rotation",
+        "PUT /api/presence/rotation",
         "GET /api/music/search",
         "GET /api/music/playlists",
         "GET /api/music/playlists/{id:int}",
@@ -111,6 +113,10 @@ public sealed class ApiContractTests
         "DELETE /api/guilds/{guildId}/xp",
         "GET /api/guilds/{guildId}/join-roles",
         "PUT /api/guilds/{guildId}/join-roles",
+        "GET /api/guilds/{guildId}/settings",
+        "PUT /api/guilds/{guildId}/settings",
+        "GET /api/guilds/{guildId}/self-roles",
+        "PUT /api/guilds/{guildId}/self-roles",
         "GET /api/guilds/{guildId}/health",
         "GET /api/guilds/{guildId}/activity",
         "GET /api/guilds/{guildId}/music",
@@ -269,7 +275,7 @@ public sealed class ApiContractTests
         Assert.That(CredsFile.Read(path)!.Token, Is.EqualTo("abc.def"));
         Assert.That(File.ReadAllText(path + ".broken"), Is.EqualTo("token: ["));
 
-        var kept = new Creds { Token = "old" };
+        var kept = new Creds { Token = "old", OmdbApiKey = "omdb-key", DeepSeekApiKey = "deepseek-key", ExaApiKey = "exa-key" };
         kept.OwnerIds.Add(42);
         File.WriteAllText(path, Yaml.Serializer.Serialize(kept));
 
@@ -278,6 +284,8 @@ public sealed class ApiContractTests
 
         Assert.That(read.Token, Is.EqualTo("new"));
         Assert.That(read.OwnerIds, Is.EquivalentTo(new ulong[] { 42 }));
+        Assert.That((read.OmdbApiKey, read.DeepSeekApiKey, read.ExaApiKey), Is.EqualTo(("omdb-key", "deepseek-key", "exa-key")));
+        Assert.That(File.ReadAllText(path), Does.Contain("deepSeekApiKey: deepseek-key").And.Contain("exaApiKey: exa-key"));
         Assert.That(CredsFile.SqliteDbPath(read, _dir), Is.EqualTo(Path.Combine(_dir, "data", "NadekoBot.db")));
 
         read.Db.Type = "postgresql";
