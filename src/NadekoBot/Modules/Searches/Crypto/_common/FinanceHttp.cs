@@ -6,6 +6,7 @@ using System.Text.Json.Serialization.Metadata;
 namespace NadekoBot.Modules.Searches;
 
 // The client of the finance sites. The bot chooses the hosts. The text of a member goes only into a checked symbol or an escaped search value.
+// Some sites refuse a client by its connection and not by its headers, so an answer to curl does not show that the bot gets one.
 public static class FinanceHttp
 {
     public const string CLIENT_NAME = "finance";

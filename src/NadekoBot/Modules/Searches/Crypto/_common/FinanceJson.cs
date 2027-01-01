@@ -1,107 +1,175 @@
-using System.Buffers.Text;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace NadekoBot.Modules.Searches;
 
-public sealed class NasdaqEnvelope<T>
+// The daily prices of query1.finance.yahoo.com, the oldest day first.
+public sealed class YahooChartEnvelope
 {
-    [JsonPropertyName("data")]
-    public T? Data { get; set; }
-
-    [JsonPropertyName("status")]
-    public NasdaqStatus? Status { get; set; }
+    [JsonPropertyName("chart")]
+    public YahooChart? Chart { get; set; }
 }
 
-public sealed class NasdaqStatus
+public sealed class YahooChart
 {
-    // 400 when the symbol does not exist.
-    [JsonPropertyName("rCode")]
-    public int Code { get; set; }
+    [JsonPropertyName("result")]
+    public YahooChartResult[]? Result { get; set; }
 }
 
-public sealed class NasdaqIntradayChart
+public sealed class YahooChartResult
 {
-    [JsonPropertyName("company")]
-    public string? Company { get; set; }
+    [JsonPropertyName("meta")]
+    public YahooMeta? Meta { get; set; }
 
-    [JsonPropertyName("exchange")]
+    [JsonPropertyName("timestamp")]
+    public long?[]? Timestamps { get; set; }
+
+    [JsonPropertyName("indicators")]
+    public YahooIndicators? Indicators { get; set; }
+}
+
+public sealed class YahooMeta
+{
+    [JsonPropertyName("currency")]
+    public string? Currency { get; set; }
+
+    // EQUITY, ETF, MUTUALFUND, CRYPTOCURRENCY, ...
+    [JsonPropertyName("instrumentType")]
+    public string? InstrumentType { get; set; }
+
+    [JsonPropertyName("fullExchangeName")]
     public string? Exchange { get; set; }
 
-    // "Nov 13, 2026 11:49 AM ET"
-    [JsonPropertyName("timeAsOf")]
-    public string? TimeAsOf { get; set; }
+    [JsonPropertyName("longName")]
+    public string? LongName { get; set; }
 
-    [JsonPropertyName("lastSalePrice")]
-    [JsonConverter(typeof(NasdaqNumberConverter))]
-    public double LastSalePrice { get; set; } = double.NaN;
+    [JsonPropertyName("shortName")]
+    public string? ShortName { get; set; }
 
-    [JsonPropertyName("previousClose")]
-    [JsonConverter(typeof(NasdaqNumberConverter))]
-    public double PreviousClose { get; set; } = double.NaN;
+    [JsonPropertyName("gmtoffset")]
+    public long? GmtOffset { get; set; }
 
-    [JsonPropertyName("percentageChange")]
-    [JsonConverter(typeof(NasdaqNumberConverter))]
-    public double PercentageChange { get; set; } = double.NaN;
+    [JsonPropertyName("regularMarketTime")]
+    public long? Time { get; set; }
+
+    [JsonPropertyName("regularMarketPrice")]
+    public double? Price { get; set; }
+
+    [JsonPropertyName("regularMarketChangePercent")]
+    public double? ChangePercent { get; set; }
+
+    [JsonPropertyName("regularMarketVolume")]
+    public double? Volume { get; set; }
+
+    [JsonPropertyName("regularMarketDayLow")]
+    public double? DayLow { get; set; }
+
+    [JsonPropertyName("regularMarketDayHigh")]
+    public double? DayHigh { get; set; }
+
+    [JsonPropertyName("fiftyTwoWeekLow")]
+    public double? YearLow { get; set; }
+
+    [JsonPropertyName("fiftyTwoWeekHigh")]
+    public double? YearHigh { get; set; }
+}
+
+public sealed class YahooIndicators
+{
+    [JsonPropertyName("quote")]
+    public YahooCandles[]? Quote { get; set; }
+}
+
+// A day without trades has null in each list.
+public sealed class YahooCandles
+{
+    [JsonPropertyName("open")]
+    public double?[]? Open { get; set; }
+
+    [JsonPropertyName("high")]
+    public double?[]? High { get; set; }
+
+    [JsonPropertyName("low")]
+    public double?[]? Low { get; set; }
+
+    [JsonPropertyName("close")]
+    public double?[]? Close { get; set; }
 
     [JsonPropertyName("volume")]
-    [JsonConverter(typeof(NasdaqNumberConverter))]
-    public double Volume { get; set; } = double.NaN;
-
-    [JsonPropertyName("chart")]
-    public NasdaqIntradayPoint[]? Chart { get; set; }
+    public double?[]? Volume { get; set; }
 }
 
-// X is the time of the minute in milliseconds, with the New York wall clock written as if it were UTC.
-public struct NasdaqIntradayPoint
+public sealed class YahooSearch
 {
-    [JsonPropertyName("x")]
-    public long X { get; set; }
-
-    [JsonPropertyName("y")]
-    [JsonConverter(typeof(NasdaqNumberConverter))]
-    public double Y { get; set; }
+    [JsonPropertyName("quotes")]
+    public YahooSearchItem?[]? Quotes { get; set; }
 }
 
-// The daily prices, the newest day first.
-public sealed class NasdaqHistory
+public sealed class YahooSearchItem
 {
-    [JsonPropertyName("tradesTable")]
-    public NasdaqTradesTable? TradesTable { get; set; }
+    [JsonPropertyName("symbol")]
+    public string? Symbol { get; set; }
+
+    // EQUITY, ETF, FUTURE, INDEX, ...
+    [JsonPropertyName("quoteType")]
+    public string? QuoteType { get; set; }
+
+    [JsonPropertyName("longname")]
+    public string? LongName { get; set; }
+
+    [JsonPropertyName("shortname")]
+    public string? ShortName { get; set; }
 }
 
-public sealed class NasdaqTradesTable
+// The daily prices of charting.nasdaq.com, the oldest day first. A symbol without data gives {}.
+public sealed class NasdaqDailyChart
 {
-    [JsonPropertyName("rows")]
-    public NasdaqHistoryRow[]? Rows { get; set; }
+    [JsonPropertyName("companyName")]
+    public string? Company { get; set; }
+
+    [JsonPropertyName("marketData")]
+    public NasdaqDay[]? Days { get; set; }
+
+    [JsonPropertyName("latestIntradayData")]
+    public NasdaqDay? Latest { get; set; }
 }
 
-public struct NasdaqHistoryRow
+public struct NasdaqDay
 {
-    [JsonPropertyName("date")]
-    [JsonConverter(typeof(NasdaqDateConverter))]
-    public DateOnly Date { get; set; }
+    // "2026-12-31 16:00:00", the New York wall clock.
+    [JsonPropertyName("Date")]
+    [JsonConverter(typeof(NasdaqMinuteTimeConverter))]
+    public long Time { get; set; }
 
-    [JsonPropertyName("open")]
+    [JsonPropertyName("Open")]
     [JsonConverter(typeof(NasdaqNumberConverter))]
     public double Open { get; set; }
 
-    [JsonPropertyName("high")]
+    [JsonPropertyName("High")]
     [JsonConverter(typeof(NasdaqNumberConverter))]
     public double High { get; set; }
 
-    [JsonPropertyName("low")]
+    [JsonPropertyName("Low")]
     [JsonConverter(typeof(NasdaqNumberConverter))]
     public double Low { get; set; }
 
-    [JsonPropertyName("close")]
+    [JsonPropertyName("Close")]
     [JsonConverter(typeof(NasdaqNumberConverter))]
     public double Close { get; set; }
 
-    [JsonPropertyName("volume")]
+    [JsonPropertyName("Volume")]
     [JsonConverter(typeof(NasdaqNumberConverter))]
     public double Volume { get; set; }
+
+    // Only the latest session has the change.
+    [JsonPropertyName("Change")]
+    [JsonConverter(typeof(NasdaqNumberConverter))]
+    public double Change { get; set; }
+
+    [JsonPropertyName("PctChange")]
+    [JsonConverter(typeof(NasdaqNumberConverter))]
+    public double ChangePercent { get; set; }
 }
 
 // The minute prices of the last sessions from charting.nasdaq.com, the oldest first. A symbol without data gives {}.
@@ -125,99 +193,6 @@ public struct NasdaqMinute
     [JsonPropertyName("Volume")]
     [JsonConverter(typeof(NasdaqNumberConverter))]
     public double Volume { get; set; }
-}
-
-public sealed class NasdaqInfo
-{
-    [JsonPropertyName("companyName")]
-    public string? CompanyName { get; set; }
-
-    [JsonPropertyName("exchange")]
-    public string? Exchange { get; set; }
-
-    [JsonPropertyName("primaryData")]
-    public NasdaqPrimaryData? PrimaryData { get; set; }
-}
-
-public sealed class NasdaqPrimaryData
-{
-    [JsonPropertyName("lastSalePrice")]
-    [JsonConverter(typeof(NasdaqNumberConverter))]
-    public double LastSalePrice { get; set; } = double.NaN;
-
-    [JsonPropertyName("netChange")]
-    [JsonConverter(typeof(NasdaqNumberConverter))]
-    public double NetChange { get; set; } = double.NaN;
-
-    [JsonPropertyName("percentageChange")]
-    [JsonConverter(typeof(NasdaqNumberConverter))]
-    public double PercentageChange { get; set; } = double.NaN;
-
-    [JsonPropertyName("volume")]
-    [JsonConverter(typeof(NasdaqNumberConverter))]
-    public double Volume { get; set; } = double.NaN;
-
-    // "Nov 13, 2026 12:59 PM ET"
-    [JsonPropertyName("lastTradeTimestamp")]
-    public string? LastTradeTimestamp { get; set; }
-}
-
-public sealed class NasdaqSummary
-{
-    [JsonPropertyName("summaryData")]
-    public NasdaqSummaryData? SummaryData { get; set; }
-}
-
-public sealed class NasdaqSummaryData
-{
-    [JsonPropertyName("Exchange")]
-    public NasdaqTextField Exchange { get; set; }
-
-    [JsonPropertyName("MarketCap")]
-    public NasdaqNumberField MarketCap { get; set; }
-
-    [JsonPropertyName("TodayHighLow")]
-    public NasdaqRangeField TodayHighLow { get; set; }
-
-    // Nasdaq writes the key with this typo.
-    [JsonPropertyName("FiftTwoWeekHighLow")]
-    public NasdaqRangeField FiftTwoWeekHighLow { get; set; }
-
-    [JsonPropertyName("FiftyTwoWeekHighLow")]
-    public NasdaqRangeField FiftyTwoWeekHighLow { get; set; }
-}
-
-public struct NasdaqTextField
-{
-    [JsonPropertyName("value")]
-    public string? Value { get; set; }
-}
-
-public struct NasdaqNumberField
-{
-    [JsonPropertyName("value")]
-    [JsonConverter(typeof(NasdaqNumberConverter))]
-    public double Value { get; set; }
-}
-
-public struct NasdaqRangeField
-{
-    [JsonPropertyName("value")]
-    [JsonConverter(typeof(NasdaqRangeConverter))]
-    public PriceRange Value { get; set; }
-}
-
-public sealed class NasdaqSearchItem
-{
-    [JsonPropertyName("symbol")]
-    public string? Symbol { get; set; }
-
-    [JsonPropertyName("name")]
-    public string? Name { get; set; }
-
-    // STOCKS, ETF, MUTUALFUNDS, ...
-    [JsonPropertyName("asset")]
-    public string? Asset { get; set; }
 }
 
 public sealed class CmcHistoryEnvelope
@@ -266,116 +241,28 @@ public readonly record struct PriceRange(double Low, double High)
         => Low > 0 && High >= Low && double.IsFinite(High) ? this : null;
 }
 
-// Reads a JSON number or text such as "$1,234.56", "+0.73%" or "N/A". Text which is not a number gives NaN.
+// Gives 0 for a value which is not a number.
 public sealed class NasdaqNumberConverter : JsonConverter<double>
 {
-    public const int MAX_LENGTH = 64;
-
     public override double Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        switch (reader.TokenType)
-        {
-            case JsonTokenType.Number:
-                return reader.TryGetDouble(out var number) ? number : double.NaN;
-            case JsonTokenType.String:
-                Span<byte> text = stackalloc byte[MAX_LENGTH];
-                return NasdaqText.TryCopy(ref reader, text, out var length) ? NasdaqText.ParseNumber(text[..length]) : double.NaN;
-            case JsonTokenType.StartObject or JsonTokenType.StartArray:
-                reader.Skip();
-                return double.NaN;
-            default:
-                return double.NaN;
-        }
+        if (reader.TokenType == JsonTokenType.Number)
+            return reader.TryGetDouble(out var number) && double.IsFinite(number) ? number : 0;
+
+        if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
+            reader.Skip();
+
+        return 0;
     }
 
     public override void Write(Utf8JsonWriter writer, double value, JsonSerializerOptions options)
-    {
-        if (double.IsFinite(value))
-            writer.WriteNumberValue(value);
-        else
-            writer.WriteNullValue();
-    }
-}
-
-// Reads "$170/$158.39", the high and the low of a range.
-public sealed class NasdaqRangeConverter : JsonConverter<PriceRange>
-{
-    public override PriceRange Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-    {
-        if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
-        {
-            reader.Skip();
-            return default;
-        }
-
-        Span<byte> text = stackalloc byte[NasdaqNumberConverter.MAX_LENGTH];
-        if (reader.TokenType != JsonTokenType.String || !NasdaqText.TryCopy(ref reader, text, out var length))
-            return default;
-
-        var value = text[..length];
-        var slash = value.IndexOf((byte)'/');
-        if (slash < 0)
-            return default;
-
-        var first = NasdaqText.ParseNumber(value[..slash]);
-        var second = NasdaqText.ParseNumber(value[(slash + 1)..]);
-        if (!(first > 0 && second > 0))
-            return default;
-
-        return new(Math.Min(first, second), Math.Max(first, second));
-    }
-
-    public override void Write(Utf8JsonWriter writer, PriceRange value, JsonSerializerOptions options)
-        => writer.WriteStringValue(string.Create(CultureInfo.InvariantCulture, $"{value.High}/{value.Low}"));
-}
-
-// Reads "11/12/2026" (month, day, year). Other text gives default.
-public sealed class NasdaqDateConverter : JsonConverter<DateOnly>
-{
-    public override DateOnly Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-    {
-        if (reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
-        {
-            reader.Skip();
-            return default;
-        }
-
-        Span<byte> text = stackalloc byte[NasdaqNumberConverter.MAX_LENGTH];
-        if (reader.TokenType != JsonTokenType.String || !NasdaqText.TryCopy(ref reader, text, out var length))
-            return default;
-
-        var value = text[..length];
-        if (!TryReadPart(ref value, out var month)
-            || !TryReadPart(ref value, out var day)
-            || !Utf8Parser.TryParse(value, out int year, out var consumed)
-            || consumed != value.Length
-            || month is < 1 or > 12
-            || year is < 1 or > 9999
-            || day < 1
-            || day > DateTime.DaysInMonth(year, month))
-            return default;
-
-        return new(year, month, day);
-    }
-
-    private static bool TryReadPart(ref Span<byte> text, out int part)
-    {
-        if (!Utf8Parser.TryParse(text, out part, out var consumed)
-            || consumed >= text.Length
-            || text[consumed] != (byte)'/')
-            return false;
-
-        text = text[(consumed + 1)..];
-        return true;
-    }
-
-    public override void Write(Utf8JsonWriter writer, DateOnly value, JsonSerializerOptions options)
-        => writer.WriteStringValue(value.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture));
+        => writer.WriteNumberValue(value);
 }
 
 // Reads "2026-11-20 09:30:00" as the unix time in seconds of that clock in UTC. Other text gives 0.
 public sealed class NasdaqMinuteTimeConverter : JsonConverter<long>
 {
+    private const int MAX_LENGTH = 64;
     private const string FORMAT = "yyyy-MM-dd HH:mm:ss";
 
     public override long Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
@@ -387,10 +274,10 @@ public sealed class NasdaqMinuteTimeConverter : JsonConverter<long>
         }
 
         if (reader.TokenType != JsonTokenType.String
-            || (reader.HasValueSequence ? reader.ValueSequence.Length : reader.ValueSpan.Length) > NasdaqNumberConverter.MAX_LENGTH)
+            || (reader.HasValueSequence ? reader.ValueSequence.Length : reader.ValueSpan.Length) > MAX_LENGTH)
             return 0;
 
-        Span<char> text = stackalloc char[NasdaqNumberConverter.MAX_LENGTH];
+        Span<char> text = stackalloc char[MAX_LENGTH];
         var length = reader.CopyString(text);
         return DateTime.TryParseExact(text[..length],
             FORMAT,
@@ -405,48 +292,9 @@ public sealed class NasdaqMinuteTimeConverter : JsonConverter<long>
         => writer.WriteStringValue(DateTimeOffset.FromUnixTimeSeconds(value).ToString(FORMAT, CultureInfo.InvariantCulture));
 }
 
-public static class NasdaqText
-{
-    public static bool TryCopy(ref Utf8JsonReader reader, scoped Span<byte> buffer, out int length)
-    {
-        length = 0;
-        var raw = reader.HasValueSequence ? reader.ValueSequence.Length : reader.ValueSpan.Length;
-        if (raw > buffer.Length)
-            return false;
-
-        length = reader.CopyString(buffer);
-        return true;
-    }
-
-    public static double ParseNumber(ReadOnlySpan<byte> text)
-    {
-        Span<byte> digits = stackalloc byte[NasdaqNumberConverter.MAX_LENGTH];
-        var count = 0;
-        foreach (var b in text)
-        {
-            if (b is (byte)'$' or (byte)',' or (byte)'%' or (byte)'+' or (byte)' ')
-                continue;
-
-            if (count == digits.Length)
-                return double.NaN;
-
-            digits[count++] = b;
-        }
-
-        return count > 0
-               && Utf8Parser.TryParse(digits[..count], out double value, out var consumed)
-               && consumed == count
-               && double.IsFinite(value)
-            ? value
-            : double.NaN;
-    }
-}
-
-[JsonSerializable(typeof(NasdaqEnvelope<NasdaqIntradayChart>))]
-[JsonSerializable(typeof(NasdaqEnvelope<NasdaqHistory>))]
-[JsonSerializable(typeof(NasdaqEnvelope<NasdaqInfo>))]
-[JsonSerializable(typeof(NasdaqEnvelope<NasdaqSummary>))]
-[JsonSerializable(typeof(NasdaqEnvelope<NasdaqSearchItem[]>))]
+[JsonSerializable(typeof(YahooChartEnvelope))]
+[JsonSerializable(typeof(YahooSearch))]
+[JsonSerializable(typeof(NasdaqDailyChart))]
 [JsonSerializable(typeof(NasdaqMinuteChart))]
 [JsonSerializable(typeof(CmcHistoryEnvelope))]
 public sealed partial class FinanceJsonContext : JsonSerializerContext

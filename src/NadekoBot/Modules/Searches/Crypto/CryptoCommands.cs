@@ -83,9 +83,6 @@ public partial class Searches
             if (quote.Volume is { } volume)
                 eb.AddField(GetText(strs.volume), ChartFormat.ShortString(volume, Culture), true);
 
-            if (quote.MarketCap is { } marketCap)
-                eb.AddField(GetText(strs.market_cap), "$" + ChartFormat.ShortString(marketCap, Culture), true);
-
             if (quote.DayRange is { } day)
                 eb.AddField(GetText(strs.day_range), FormatRange(day, format), true);
 

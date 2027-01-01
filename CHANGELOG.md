@@ -10,8 +10,13 @@
     - patrons keep their perks for the paid year
     - patrons get flowers each month
 
+### Changed
+
+- `.stock` does not show the market cap.
+
 ### Fixed
 
+- `.stock` shows the stock data again.
 - The bot ignores other bots when `bot.yml` has no `ignoreOtherBots` line
 - A Patreon refund no longer reduces the flowers that other patrons get when they upgrade
 - A full Patreon refund ends the patron perks

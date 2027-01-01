@@ -22,10 +22,11 @@ using NUnit.Framework;
 
 namespace NadekoBot.Tests.Searches;
 
-// The answers in testdata/nasdaq were recorded from api.nasdaq.com on 13.11.2026 at 18:10 UTC, while the market was open.
+// The answers in testdata/stocks were recorded on 01.01.2027, a market holiday, so the last session is 31.12.2026.
+// Only nasdaq-ant-intraday.json is older.
 public class StockDataTests
 {
-    private static readonly string _dir = Path.Combine(TestContext.CurrentContext.TestDirectory, "testdata", "nasdaq");
+    private static readonly string _dir = Path.Combine(TestContext.CurrentContext.TestDirectory, "testdata", "stocks");
 
     // CoinGecko leaves out fields and sends null for some coins.
     private const string COINGECKO_COINS = """
@@ -37,178 +38,142 @@ public class StockDataTests
         ]
         """;
 
-    private const string QQQ_SEARCH = """{"data":[{"symbol":"QQQ","name":"Invesco QQQ Trust, Series 1","asset":"ETF"}],"status":{"rCode":200}}""";
-
-    private const string ANT_NO_MINUTES = """
-        {"data":{"company":"Anthropic, PBC Class A Common Stock","lastSalePrice":"$88.91","previousClose":"$97.17","chart":[]},"status":{"rCode":200}}
+    // ANT started to trade on 19.11.2026. The daily prices of its first two days.
+    private const string ANT_DAILY = """
+        {"chart":{"result":[{"meta":{"currency":"USD","instrumentType":"EQUITY","longName":"Anthropic, PBC","gmtoffset":-18000,
+         "regularMarketTime":1795208400,"regularMarketPrice":88.91},"timestamp":[1795098600,1795185000],
+         "indicators":{"quote":[{"open":[111.5,89.86],"high":[115.1,92.56],"low":[92.72,83.05],"close":[97.17,88.91],"volume":[857312300,400460300]}]}}]}}
         """;
+
+    // A stock on a foreign exchange, without a price in dollars.
+    private const string FOREIGN = """{"chart":{"result":[{"meta":{"currency":"CAD","instrumentType":"EQUITY","regularMarketPrice":30.5}}]}}""";
 
     // CoinMarketCap lists the coins from 00:00 UTC on 18.11.2026, and LATE_COIN from 23:30 UTC on 19.11.2026.
     private const int LATE_COIN = 98;
     private static readonly long _coinListed = new DateTimeOffset(2026, 11, 18, 0, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds();
     private static readonly long _lateCoinListed = new DateTimeOffset(2026, 11, 19, 23, 30, 0, TimeSpan.Zero).ToUnixTimeSeconds();
 
-    private sealed class FakeNasdaqHandler : HttpMessageHandler
+    private sealed class FakeSiteHandler : HttpMessageHandler
     {
         public int Calls;
         public bool Fail;
+        public bool FailYahoo;
         public bool FailSessions;
-        public bool NoMinutes;
-        public string? SessionsReferer;
+        public string? NasdaqReferer;
         public readonly ConcurrentQueue<string> Requests = new();
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Interlocked.Increment(ref Calls);
-            Requests.Enqueue(request.RequestUri!.PathAndQuery);
-            if (Fail)
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError));
+            var uri = request.RequestUri!;
+            Requests.Enqueue(uri.PathAndQuery);
+            if (Fail || (FailYahoo && uri.Host == "query1.finance.yahoo.com"))
+                return Answer("", HttpStatusCode.TooManyRequests);
 
-            if (request.RequestUri.AbsolutePath == "/api/v3/coins/markets")
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(COINGECKO_COINS) });
+            if (uri.Host == "charting.nasdaq.com")
+                NasdaqReferer = request.Headers.Referrer?.ToString();
 
-            if (request.RequestUri.AbsolutePath == "/data-api/v3/cryptocurrency/historical")
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(CoinHistory(request.RequestUri.Query)) });
-
-            if (request.RequestUri.Host == "charting.nasdaq.com")
+            return uri.AbsolutePath switch
             {
-                SessionsReferer = request.Headers.Referrer?.ToString();
-                if (FailSessions)
-                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Forbidden));
-
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
-                {
-                    Content = new StringContent(request.RequestUri.Query.Contains("symbol=ANT&", StringComparison.Ordinal)
-                        ? File.ReadAllText(Path.Combine(_dir, "ant-intraday.json"))
-                        : "{}")
-                });
-            }
-
-            if (NoMinutes && request.RequestUri.AbsolutePath == "/api/quote/ANT/chart")
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(ANT_NO_MINUTES) });
-
-            if (request.RequestUri.PathAndQuery == "/api/autocomplete/slookup/10?search=QQQ")
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(QQQ_SEARCH) });
-
-            // QQQ is an ETF with the answers of NVDA.
-            var etf = request.RequestUri.Query.Contains("assetclass=etf", StringComparison.Ordinal);
-            var file = request.RequestUri.AbsolutePath switch
-            {
-                "/api/quote/QQQ/historical" when etf => "nvda-historical.json",
-                "/api/quote/QQQ/chart" when etf => "nvda-chart.json",
-                "/api/quote/QQQ/summary" when etf => "nvda-summary.json",
-                "/api/quote/NVDA/historical" => "nvda-historical.json",
-                "/api/quote/NVDA/chart" => "nvda-chart.json",
-                "/api/quote/NVDA/summary" => "nvda-summary.json",
-                "/api/quote/BRK.B/historical" => "brkb-historical.json",
-                "/api/quote/BRK.B/chart" => "brkb-chart.json",
-                "/api/quote/BRK.B/summary" => "brkb-summary.json",
-                "/api/quote/BRK.B/info" => "brkb-info.json",
-                "/api/quote/ANT/historical" => "ant-historical.json",
-                "/api/quote/ANT/chart" => "ant-chart.json",
-                "/api/autocomplete/slookup/10" => "search-berkshire.json",
-                _ => "unknown-chart.json"
+                "/api/v3/coins/markets" => Answer(COINGECKO_COINS),
+                "/data-api/v3/cryptocurrency/historical" => Answer(CoinHistory(uri.Query)),
+                "/v8/finance/chart/NVDA" => Recorded("yahoo-nvda.json"),
+                "/v8/finance/chart/BRK-B" => Recorded("yahoo-brkb.json"),
+                "/v8/finance/chart/ANT" => Answer(ANT_DAILY),
+                "/v8/finance/chart/SHOP" => Answer(FOREIGN),
+                "/v1/finance/search" => Recorded("yahoo-search-berkshire.json"),
+                "/data/charting/historical" when uri.Query.Contains("symbol=NVDA&", StringComparison.Ordinal) => Recorded("nasdaq-nvda-historical.json"),
+                "/data/charting/intraday" when FailSessions => Answer("", HttpStatusCode.Forbidden),
+                "/data/charting/intraday" when uri.Query.Contains("symbol=ANT&", StringComparison.Ordinal) => Recorded("nasdaq-ant-intraday.json"),
+                "/data/charting/historical" or "/data/charting/intraday" => Answer("{}"),
+                _ => Answer(File.ReadAllText(Path.Combine(_dir, "yahoo-unknown.json")), HttpStatusCode.NotFound)
             };
-
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new StringContent(File.ReadAllText(Path.Combine(_dir, file)))
-            });
         }
+
+        private static Task<HttpResponseMessage> Recorded(string file)
+            => Answer(File.ReadAllText(Path.Combine(_dir, file)));
+
+        private static Task<HttpResponseMessage> Answer(string text, HttpStatusCode code = HttpStatusCode.OK)
+            => Task.FromResult(new HttpResponseMessage(code) { Content = new StringContent(text) });
     }
 
     [Test]
-    public async Task QuotesSearchAndCoins_ReadTheSiteAnswers_AddTodaysCandle_AndCacheTheResult()
+    public async Task QuotesSearchAndCoins_ReadTheSiteAnswers_UseTheSecondSite_AndCacheTheResult()
     {
-        using var handler = new FakeNasdaqHandler();
+        using var handler = new FakeSiteHandler();
         var factory = Substitute.For<IHttpClientFactory>();
         factory.CreateClient(Arg.Any<string>()).Returns(_ => new HttpClient(handler, false));
-        var time = new FakeTimeProvider(new DateTimeOffset(2026, 11, 13, 18, 10, 0, TimeSpan.Zero));
+        var time = new FakeTimeProvider(new DateTimeOffset(2027, 1, 1, 18, 10, 0, TimeSpan.Zero));
         var svc = new StockDataService(factory, new MemoryBotCache(), new CandleChart(), time);
 
-        // The summary has no AverageVolume, the field which made .stock fail.
-        Assert.That(File.ReadAllText(Path.Combine(_dir, "nvda-summary.json")), Does.Not.Contain("AverageVolume"));
         var nvda = (await svc.GetQuoteAsync(" nvda ")).AsT0;
+        Assert.That(handler.Calls, Is.EqualTo(1));
         Assert.That(nvda.Symbol, Is.EqualTo("NVDA"));
         Assert.That(nvda.Name, Is.EqualTo("NVIDIA Corporation"));
-        Assert.That(nvda.Exchange, Is.EqualTo("NASDAQ-GS"));
-        Assert.That(nvda.Price, Is.EqualTo(160.995));
-        Assert.That(nvda.Change, Is.EqualTo(160.995 - 166.19).Within(1e-9));
-        Assert.That(nvda.ChangePercent, Is.EqualTo((160.995 - 166.19) / 166.19 * 100).Within(1e-9));
-        Assert.That(nvda.Volume, Is.EqualTo(252_963_495));
-        Assert.That(nvda.MarketCap, Is.EqualTo(3_877_328_500_000));
-        Assert.That(nvda.DayRange, Is.EqualTo(new PriceRange(158.39, 170)));
-        Assert.That(nvda.YearRange, Is.EqualTo(new PriceRange(148.8, 243.37)));
-        Assert.That(nvda.Time, Is.EqualTo(new DateTimeOffset(2026, 11, 13, 18, 10, 0, TimeSpan.Zero)));
+        Assert.That(nvda.Exchange, Is.EqualTo("NasdaqGS"));
+        Assert.That(nvda.Price, Is.EqualTo(134.85));
 
-        // 65 trading days, oldest first, then today: open at 9:30 ET, high and low of the day range, close at the price.
-        Assert.That(nvda.Candles, Has.Length.EqualTo(66));
-        Assert.That(nvda.Candles[0].Time, Is.EqualTo(new DateTimeOffset(2026, 8, 13, 0, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds()));
-        Assert.That(nvda.Candles[^2], Is.EqualTo(new Candle(
-            new DateTimeOffset(2026, 11, 12, 0, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds(), 151.005, 167.14, 148.80, 166.19, 747_707_600)));
-        Assert.That(nvda.Candles[^1], Is.EqualTo(new Candle(
-            new DateTimeOffset(2026, 11, 13, 0, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds(), 167.215, 170, 158.39, 160.995, 252_963_495)));
+        // Nasdaq showed -1.82 and -1.33% for the same session.
+        Assert.That(nvda.Change, Is.EqualTo(-1.82).Within(1e-9));
+        Assert.That(nvda.ChangePercent, Is.EqualTo(-1.33).Within(0.005));
+        Assert.That(nvda.Volume, Is.EqualTo(139_787_428));
+        Assert.That(nvda.DayRange, Is.EqualTo(new PriceRange(133.91, 136.64)));
+        Assert.That(nvda.YearRange, Is.EqualTo(new PriceRange(118.25, 243.37)));
+        Assert.That(nvda.Time, Is.EqualTo(new DateTimeOffset(2026, 12, 31, 21, 0, 0, TimeSpan.Zero)));
+        Assert.That(nvda.Candles, Has.Length.EqualTo(64));
+        Assert.That(nvda.Candles[0].Time, Is.EqualTo(WallClock(2026, 10, 1, 0, 0)));
+        Assert.That(nvda.Candles[^1], Is.EqualTo(new Candle(WallClock(2026, 12, 31, 0, 0), 135.45, 136.64, 133.91, 134.85, 140_789_800)));
         Assert.That(svc.GetChart(nvda)?.AsSpan(1, 3).ToArray(), Is.EqualTo("PNG"u8.ToArray()));
 
-        var calls = handler.Calls;
         Assert.That((await svc.GetQuoteAsync("NVDA")).AsT0, Is.SameAs(nvda));
-        Assert.That(handler.Calls, Is.EqualTo(calls));
+        Assert.That(handler.Calls, Is.EqualTo(1));
 
-        // Nasdaq has no intraday chart for BRK.B, so the price comes from its info and the chart ends with the last full day.
+        // Yahoo takes the class of a share after a dash, and both forms are one symbol.
         var brk = (await svc.GetQuoteAsync("brk.b")).AsT0;
-        Assert.That(brk.Name, Is.EqualTo("Berkshire Hathaway Inc."));
-        Assert.That(brk.Price, Is.EqualTo(593.095));
-        Assert.That(brk.Change, Is.EqualTo(3.265));
-        Assert.That(brk.ChangePercent, Is.EqualTo(0.55));
-        Assert.That(brk.Time, Is.EqualTo(new DateTimeOffset(2026, 11, 13, 18, 11, 0, TimeSpan.Zero)));
-        Assert.That(brk.Candles, Has.Length.EqualTo(65));
-        Assert.That(brk.Candles[^1].Close, Is.EqualTo(589.83));
+        Assert.That(brk.Symbol, Is.EqualTo("BRK.B"));
+        Assert.That(brk.Price, Is.EqualTo(587.01));
+        Assert.That(brk.Change, Is.EqualTo(587.01 - 591.36).Within(1e-9));
+        Assert.That((await svc.GetQuoteAsync("BRK-B")).AsT0, Is.SameAs(brk));
+        Assert.That(handler.Calls, Is.EqualTo(2));
 
-        // A new symbol: the search runs with the stock requests. It names QQQ as an ETF, so the bot then asks for the ETF data.
-        calls = handler.Calls;
-        Assert.That((await svc.GetQuoteAsync("QQQ")).AsT0.Price, Is.EqualTo(160.995));
-        Assert.That(handler.Requests, Has.Some.EqualTo("/api/autocomplete/slookup/10?search=QQQ")
-            .And.Some.EqualTo("/api/quote/QQQ/chart?assetclass=etf"));
-        Assert.That(handler.Calls, Is.EqualTo(calls + 7));
-
-        // A symbol of known class costs one round: here the search named QQQ as an ETF before the lookup.
-        var known = new StockDataService(factory, new MemoryBotCache(), new CandleChart(), time);
-        await known.SearchAsync("QQQ");
-        calls = handler.Calls;
-        Assert.That((await known.GetQuoteAsync("QQQ")).IsT0);
-        Assert.That(handler.Calls, Is.EqualTo(calls + 3));
-
-        // The search does not name ZZZQ, so the bot does not ask for ETF data.
-        calls = handler.Calls;
+        // An unknown symbol does not go to the second site, and it does not pause the lookups of the others.
         Assert.That((await svc.GetQuoteAsync("ZZZQ")).AsT1, Is.EqualTo(StockError.NotFound));
-        Assert.That(handler.Requests, Has.Some.EqualTo("/api/autocomplete/slookup/10?search=ZZZQ")
-            .And.None.EqualTo("/api/quote/ZZZQ/chart?assetclass=etf"));
-        Assert.That(handler.Calls, Is.EqualTo(calls + 4));
-        calls = handler.Calls;
         Assert.That((await svc.GetQuoteAsync("zzzq")).AsT1, Is.EqualTo(StockError.NotFound));
-        Assert.That(handler.Calls, Is.EqualTo(calls));
+        Assert.That(handler.Calls, Is.EqualTo(3));
+        Assert.That((await svc.GetQuoteAsync("SHOP")).AsT1, Is.EqualTo(StockError.NotFound), "the embed shows all prices in dollars");
+        Assert.That(handler.Calls, Is.EqualTo(4));
         Assert.That((await svc.GetQuoteAsync("<script>")).AsT1, Is.EqualTo(StockError.NotFound));
-        Assert.That(handler.Calls, Is.EqualTo(calls), "text which is not a symbol sends no request");
-        Assert.That(handler.Requests, Has.None.Contains("/data/charting/"), "a stock with 20 or more daily candles keeps the daily chart");
+        Assert.That(handler.Calls, Is.EqualTo(4), "text which is not a symbol sends no request");
 
-        // The search skips the mutual fund which Nasdaq lists first.
         var match = (await svc.SearchAsync(" Berkshire ")).AsT0;
-        Assert.That(match, Is.EqualTo(new StockMatch("BRK.A", "Berkshire Hathaway Inc.")));
-        Assert.That(handler.Requests, Has.Some.EqualTo("/api/autocomplete/slookup/10?search=Berkshire"));
-        calls = handler.Calls;
+        Assert.That(match, Is.EqualTo(new StockMatch("BRK.B", "Berkshire Hathaway Inc.")));
+        Assert.That(handler.Requests, Has.Some.EqualTo("/v1/finance/search?q=Berkshire&quotesCount=10&newsCount=0"));
         Assert.That((await svc.SearchAsync("berkshire")).AsT0, Is.EqualTo(match));
-        Assert.That(handler.Calls, Is.EqualTo(calls));
+        Assert.That(handler.Calls, Is.EqualTo(5));
 
-        // A failed request pauses the lookups for 30 s.
-        handler.Fail = true;
-        Assert.That((await svc.GetQuoteAsync("AMD")).AsT1, Is.EqualTo(StockError.Unavailable));
-        handler.Fail = false;
-        calls = handler.Calls;
-        Assert.That((await svc.GetQuoteAsync("TSLA")).AsT1, Is.EqualTo(StockError.Unavailable));
+        // Yahoo refuses the bot: the quote comes from Nasdaq, with the same numbers and without the exchange.
+        handler.FailYahoo = true;
+        svc = new StockDataService(factory, new MemoryBotCache(), new CandleChart(), time);
+        var second = (await svc.GetQuoteAsync("NVDA")).AsT0;
+        Assert.That(handler.NasdaqReferer, Is.EqualTo("https://charting.nasdaq.com/dynamic/chart.html"));
+        Assert.That(second.Exchange, Is.Null);
+        Assert.That(second.Price, Is.EqualTo(134.85));
+        Assert.That(second.Change, Is.EqualTo(-1.82).Within(1e-4));
+        Assert.That(second.ChangePercent, Is.EqualTo(-1.33).Within(0.005));
+        Assert.That(second.DayRange, Is.EqualTo(nvda.DayRange));
+        Assert.That(second.YearRange, Is.EqualTo(nvda.YearRange));
+        Assert.That(second.Time, Is.EqualTo(nvda.Time));
+        Assert.That(second.Candles, Has.Length.EqualTo(64));
+        Assert.That(second.Candles[^1], Is.EqualTo(nvda.Candles[^1] with { Volume = 141_320_400 }));
+        Assert.That((await svc.GetQuoteAsync("BRK.B")).AsT1, Is.EqualTo(StockError.Unavailable), "Nasdaq has no class shares");
+
+        // The failure pauses Yahoo for 30 s.
+        handler.FailYahoo = false;
+        var calls = handler.Calls;
+        Assert.That((await svc.GetQuoteAsync("BRK.B")).AsT1, Is.EqualTo(StockError.Unavailable));
         Assert.That(handler.Calls, Is.EqualTo(calls));
         time.Advance(TimeSpan.FromSeconds(31));
-        Assert.That((await svc.GetQuoteAsync("TSLA")).AsT1, Is.EqualTo(StockError.NotFound));
-        Assert.That(handler.Calls, Is.GreaterThan(calls));
+        Assert.That((await svc.GetQuoteAsync("BRK.B")).IsT0);
 
         // .coins shows a coin with missing values, and skips a coin without a name.
         var crypto = new CryptoService(new MemoryBotCache(), factory, Substitute.For<IBotCreds>(), new CandleChart(), time);
@@ -230,13 +195,11 @@ public class StockDataTests
         Assert.That(handler.Calls, Is.EqualTo(calls));
     }
 
-    // ANT started to trade at 11:48 on 19.11.2026. ant-historical.json and ant-intraday.json (charting.nasdaq.com) were
-    // recorded on 21.11.2026. The plain chart answer failed for ANT that day, so ant-chart.json has the points of its
-    // charttype=rs answer.
+    // ANT started to trade at 11:48 on 19.11.2026. nasdaq-ant-intraday.json was recorded on 21.11.2026.
     [Test]
     public async Task YoungStocksAndCoins_GetTheLargestShorterFrameWith40Candles()
     {
-        using var handler = new FakeNasdaqHandler();
+        using var handler = new FakeSiteHandler();
         var factory = Substitute.For<IHttpClientFactory>();
         factory.CreateClient(Arg.Any<string>()).Returns(_ => new HttpClient(handler, false));
         var time = new FakeTimeProvider(new DateTimeOffset(2026, 11, 21, 15, 0, 0, TimeSpan.Zero));
@@ -245,7 +208,7 @@ public class StockDataTests
         // The 15:45 candle has the 16:00 minute, and it closes at the close of the day (97.17 and 88.91).
         var svc = new StockDataService(factory, new MemoryBotCache(), new CandleChart(), time);
         var ant = (await svc.GetQuoteAsync("ANT")).AsT0;
-        Assert.That(handler.SessionsReferer, Is.EqualTo("https://charting.nasdaq.com/dynamic/chart.html"));
+        Assert.That(handler.NasdaqReferer, Is.EqualTo("https://charting.nasdaq.com/dynamic/chart.html"));
         Assert.That(ant.Frame, Is.EqualTo(ChartFrame.M15));
         Assert.That(ant.Candles, Has.Length.EqualTo(43));
         Assert.That(ant.Candles[0], Is.EqualTo(new Candle(WallClock(2026, 11, 19, 11, 45), 110, 113.760002, 105.190002, 105.190002, 277_265_664)));
@@ -253,17 +216,8 @@ public class StockDataTests
         Assert.That(ant.Candles[^1], Is.EqualTo(new Candle(WallClock(2026, 11, 20, 15, 45), 86.410004, 89.300003, 86.410004, 88.91, 22_701_440)));
         Assert.That(svc.GetChart(ant)?.AsSpan(1, 3).ToArray(), Is.EqualTo("PNG"u8.ToArray()));
 
-        // Without the sessions, the 391 minutes of 20.11 give 13 candles of 30m, 26 of 15m and 78 of 5m, without volume.
+        // Without the minute prices, the chart stays daily.
         handler.FailSessions = true;
-        svc = new StockDataService(factory, new MemoryBotCache(), new CandleChart(), time);
-        ant = (await svc.GetQuoteAsync("ANT")).AsT0;
-        Assert.That(ant.Frame, Is.EqualTo(ChartFrame.M5));
-        Assert.That(ant.Candles, Has.Length.EqualTo(78));
-        Assert.That(ant.Candles[0], Is.EqualTo(new Candle(WallClock(2026, 11, 20, 9, 30), 88.175, 89.03, 87.6228, 87.6228, 0)));
-        Assert.That(ant.Candles[^1].Close, Is.EqualTo(88.91), "the 16:00 minute has 88.75, the close of the day is 88.91");
-
-        // Without any minute prices, the chart stays daily.
-        handler.NoMinutes = true;
         svc = new StockDataService(factory, new MemoryBotCache(), new CandleChart(), time);
         ant = (await svc.GetQuoteAsync("ANT")).AsT0;
         Assert.That(ant.Frame, Is.EqualTo(ChartFrame.Day));

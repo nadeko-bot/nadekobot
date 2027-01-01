@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using NadekoBot.Modules.Searches.Charts;
@@ -20,7 +21,6 @@ public sealed record StockQuote(
     double Change,
     double ChangePercent,
     double? Volume,
-    double? MarketCap,
     PriceRange? DayRange,
     PriceRange? YearRange,
     DateTimeOffset? Time,
@@ -29,7 +29,7 @@ public sealed record StockQuote(
 
 public sealed record StockMatch(string Symbol, string Name);
 
-// Stock and ETF quotes and chart candles from the Nasdaq sites.
+// Stock and ETF quotes and chart candles from Yahoo, or from the charting site of Nasdaq when Yahoo fails.
 public sealed class StockDataService(
     IHttpClientFactory httpFactory,
     IBotCache cache,
@@ -43,50 +43,43 @@ public sealed class StockDataService(
     private const int MAX_ROOT_LENGTH = 5;
     private const int CHART_MONTHS = 3;
     private const int MAX_LOOKUPS = 20;
-    private const int MAX_DAILY_ROWS = 100;
 
     // A stock with fewer daily candles gets a chart of its last sessions with the largest frame which gives 40 candles.
     private const int MIN_DAILY_CANDLES = 20;
     private const int MIN_FRAME_CANDLES = 40;
     private const int CHART_CACHE_SIZE = 32;
-    private const int NOT_FOUND = 400;
-    private const long MS_PER_SECOND = 1_000;
-    private const long MS_PER_MINUTE = 60_000;
-    private const long MS_PER_DAY = 86_400_000;
     private const int SECONDS_PER_MINUTE = 60;
     private const int SECONDS_PER_DAY = 86_400;
     private const int MINUTES_PER_DAY = 24 * 60;
     private const int SESSION_OPEN = (9 * 60) + 30;
     private const int SESSION_CLOSE = 16 * 60;
-    private const string API = "https://api.nasdaq.com/api/";
-    private const string SESSIONS_API = "https://charting.nasdaq.com/data/charting/intraday?symbol=";
-    private const string SESSIONS_QUERY = "&mostRecent=5&includeLatestIntradayData=1";
-    private const string STOCKS = "stocks";
-    private const string ETF = "etf";
+    private const double MAX_PRICE = 1e12;
+    private const string YAHOO = "Yahoo";
+    private const string YAHOO_API = "https://query1.finance.yahoo.com/";
+    private const string NASDAQ = "Nasdaq";
+    private const string NASDAQ_API = "https://charting.nasdaq.com/data/charting/";
+    private const string EQUITY = "EQUITY";
+    private const string ETF = "ETF";
+    private const string USD = "USD";
     private const string SEARCH_KEY_PREFIX = "stock:search:";
 
-    private static readonly int _unixEpochDay = DateOnly.FromDateTime(DateTime.UnixEpoch).DayNumber;
     private static readonly TimeSpan _quoteExpiry = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan _closedExpiry = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan _missingExpiry = TimeSpan.FromMinutes(10);
-    private static readonly TimeSpan _classExpiry = TimeSpan.FromDays(7);
     private static readonly TimeSpan _gateWindow = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan _gatePause = TimeSpan.FromSeconds(30);
 
-    // Nasdaq data changes from 4:00 to 20:00 New York time on weekdays.
+    // The quotes change only from 4:00 to 20:00 New York time on weekdays.
     private static readonly TimeSpan _dataStart = TimeSpan.FromHours(4);
     private static readonly TimeSpan _dataEnd = TimeSpan.FromHours(20);
 
-    // A quote without daily candles, without its summary or without the sessions of a young stock, so the missing part comes back soon after a failure.
+    // A quote from the second site, without daily candles or without the sessions of a young stock, so the full one comes back soon after a failure.
     private static readonly TimeSpan _partialExpiry = TimeSpan.FromMinutes(1);
 
     // The charting site answers 403 without this referer.
-    private static readonly Uri _sessionsReferer = new("https://charting.nasdaq.com/dynamic/chart.html");
+    private static readonly Uri _nasdaqReferer = new("https://charting.nasdaq.com/dynamic/chart.html");
 
     private static readonly ChartFrame[] _stockFrames = [ChartFrame.M30, ChartFrame.M15, ChartFrame.M5, ChartFrame.M1];
-
-    private static readonly string[] _nameSuffixes =
-        [" Common Stock", " Common Shares", " Ordinary Shares", " American Depositary Shares", " Depositary Shares"];
 
     private static readonly TimeZoneInfo? _newYork =
         TimeZoneInfo.TryFindSystemTimeZoneById("America/New_York", out var zone) ? zone : null;
@@ -99,7 +92,8 @@ public sealed class StockDataService(
     // The search has its own gate, so a failed search does not stop the quotes.
     private readonly LookupGate _searchGate = new(MAX_LOOKUPS, _gateWindow, _gatePause, timeProvider ?? TimeProvider.System);
 
-    // The sessions of young stocks come from another site, so a failure there does not stop the quotes.
+    // Nasdaq has two gates, so a failure of the sessions of a young stock does not stop the second source of the quotes.
+    private readonly LookupGate _nasdaqGate = new(MAX_LOOKUPS, _gateWindow, _gatePause, timeProvider ?? TimeProvider.System);
     private readonly LookupGate _sessionsGate = new(MAX_LOOKUPS, _gateWindow, _gatePause, timeProvider ?? TimeProvider.System);
 
     private readonly ChartCache _charts = new(CHART_CACHE_SIZE, _closedExpiry, timeProvider ?? TimeProvider.System);
@@ -112,9 +106,6 @@ public sealed class StockDataService(
     }
 
     private readonly record struct Fetched<T>(FetchStatus Status, T? Data);
-
-    // Time is the New York wall clock written as UTC, in seconds.
-    private readonly record struct MinutePrice(long Time, double Price, double Volume);
 
     public static bool IsSymbol(ReadOnlySpan<char> text)
     {
@@ -136,11 +127,11 @@ public sealed class StockDataService(
 
     public async Task<OneOf<StockQuote, StockError>> GetQuoteAsync(string text)
     {
-        var trimmed = text.AsSpan().Trim();
+        var trimmed = text.Trim();
         if (!IsSymbol(trimmed))
             return StockError.NotFound;
 
-        var symbol = InCapitals(trimmed.Length == text.Length ? text : trimmed.ToString());
+        var symbol = Normalize(trimmed);
         if ((await cache.GetAsync(QuoteKey(symbol))).TryPickT0(out var cached, out _))
             return cached;
 
@@ -165,51 +156,30 @@ public sealed class StockDataService(
             static (state, _) => state.self.SearchInternalAsync(state.query, state.key));
     }
 
-    // Also keeps the asset class of the match, and of the item which has the text as its symbol.
     private async Task<OneOf<StockMatch, StockError>> SearchInternalAsync(string query, TypedKey<StockMatch> key)
     {
         try
         {
             charts.WarmUp();
-            if (!TryEnterInternal(_searchGate))
-                return StockError.Unavailable;
-
-            var found = await GetNasdaqInternalAsync($"{API}autocomplete/slookup/10?search={Uri.EscapeDataString(query)}",
-                FinanceJsonContext.Default.NasdaqEnvelopeNasdaqSearchItemArray,
+            var found = await GetInternalAsync(YAHOO,
+                $"{YAHOO_API}v1/finance/search?q={Uri.EscapeDataString(query)}&quotesCount=10&newsCount=0",
+                FinanceJsonContext.Default.YahooSearch,
                 _searchGate);
 
-            if (found.Status == FetchStatus.Failed)
+            if (found.Status != FetchStatus.Ok)
                 return StockError.Unavailable;
 
             var match = new StockMatch("", "");
-            var matchEtf = false;
-            string? exact = null;
-            var exactEtf = false;
-            foreach (var item in found.Data ?? [])
+            foreach (var item in found.Data?.Quotes ?? [])
             {
-                if (item.Symbol is not { } symbol || !IsSymbol(symbol) || !TryReadClass(item.Asset, out var etf))
+                // Yahoo writes the class of a US share after a dash. A dot starts the code of a foreign exchange (AAPL.TO).
+                if (item?.Symbol is not { } symbol || symbol.Contains('.') || !IsSymbol(symbol) || !IsStockOrEtf(item.QuoteType))
                     continue;
 
-                symbol = InCapitals(symbol);
-                if (match.Symbol.Length == 0)
-                {
-                    match = new(symbol, CleanName(item.Name ?? symbol));
-                    matchEtf = etf;
-                }
-
-                if (string.Equals(symbol, query, StringComparison.OrdinalIgnoreCase))
-                {
-                    exact = symbol;
-                    exactEtf = etf;
-                    break;
-                }
+                symbol = Normalize(symbol);
+                match = new(symbol, item.LongName ?? item.ShortName ?? symbol);
+                break;
             }
-
-            if (match.Symbol.Length > 0)
-                await cache.AddAsync(EtfKey(match.Symbol), matchEtf, _classExpiry);
-
-            if (exact is not null && !string.Equals(exact, match.Symbol, StringComparison.Ordinal))
-                await cache.AddAsync(EtfKey(exact), exactEtf, _classExpiry);
 
             await cache.AddAsync(key, match, _missingExpiry);
             return match.Symbol.Length > 0 ? match : StockError.NotFound;
@@ -252,89 +222,31 @@ public sealed class StockDataService(
         try
         {
             charts.WarmUp();
-            if (!TryEnterInternal(_gate))
-                return StockError.Unavailable;
+            var result = await LoadYahooInternalAsync(symbol);
+            var second = result.TryPickT1(out var error, out _) && error == StockError.Unavailable;
+            if (second)
+                result = await LoadNasdaqInternalAsync(symbol);
 
-            var known = (await cache.GetAsync(EtfKey(symbol))).TryPickT0(out var memo, out _);
-            var etf = known && memo;
-
-            // The class of a new symbol is unknown, so the search, which knows it, runs during the stock requests.
-            var search = known ? null : SearchSucceededInternalAsync(symbol);
-            var set = await LoadSetInternalAsync(symbol, etf);
-            if (!set.Found && set.Missing && await TryOtherClassInternalAsync(symbol, search))
+            if (result.TryPickT1(out error, out var quote))
             {
-                etf = !etf;
-                set = await LoadSetInternalAsync(symbol, etf);
+                // Nasdaq does not have all symbols, so only the answer of Yahoo is final.
+                if (error == StockError.NotFound && !second)
+                    await cache.AddAsync(MissingKey(symbol), true, _missingExpiry);
+
+                return error;
             }
 
-            if (!set.Found)
-            {
-                if (!set.Missing)
-                    return StockError.Unavailable;
-
-                await cache.AddAsync(MissingKey(symbol), true, _missingExpiry);
-                return StockError.NotFound;
-            }
-
-            if (!known || memo != etf)
-                await cache.AddAsync(EtfKey(symbol), etf, _classExpiry);
-
-            var assetClass = etf ? ETF : STOCKS;
-
-            // Nasdaq has no intraday chart for some class shares (BRK.B), but it has their info.
-            var live = set.Intraday.Data is { } intraday ? LiveQuote.From(intraday) : null;
-            live ??= LiveQuote.From((await GetNasdaqInternalAsync($"{API}quote/{symbol}/info?assetclass={assetClass}",
-                FinanceJsonContext.Default.NasdaqEnvelopeNasdaqInfo,
-                _gate)).Data);
-
-            if (live is not { } now)
-                return StockError.Unavailable;
-
-            PriceRange? dayRange = null;
-            PriceRange? yearRange = null;
-            double? marketCap = null;
-            var summary = set.Summary.Data?.SummaryData;
-            if (summary is not null)
-            {
-                dayRange = summary.TodayHighLow.Value.OrNull();
-                yearRange = summary.FiftTwoWeekHighLow.Value.OrNull() ?? summary.FiftyTwoWeekHighLow.Value.OrNull();
-                if (summary.MarketCap.Value > 0)
-                    marketCap = summary.MarketCap.Value;
-            }
-
-            var daily = set.Daily.Data?.TradesTable?.Rows is { Length: > 0 } rows
-                ? BuildCandlesInternal(rows, now.Points, now.Price, now.Volume, dayRange)
-                : [];
-
-            var frame = ChartFrame.Day;
-            var candles = daily;
-            var sessionsLoaded = true;
-            if (daily.Length < MIN_DAILY_CANDLES)
+            var complete = !second && quote.Candles.Length > 0;
+            if (quote.Candles.Length < MIN_DAILY_CANDLES)
             {
                 var sessions = await GetSessionMinutesInternalAsync(symbol);
-                sessionsLoaded = sessions is not null;
-                (frame, candles) = PickFrameInternal(daily, CollectMinutesInternal(sessions, now.Points), now.Points, now.Price);
+                complete &= sessions is not null;
+                var (frame, candles) = PickFrameInternal(quote.Candles, KeepSessionMinutesInternal(sessions));
+                quote = quote with { Frame = frame, Candles = candles };
             }
 
-            var quote = new StockQuote(symbol,
-                CleanName(now.Name ?? symbol),
-                now.Exchange ?? summary?.Exchange.Value,
-                now.Price,
-                now.Change,
-                now.Percent,
-                now.Volume > 0 ? now.Volume : null,
-                marketCap,
-                dayRange,
-                yearRange,
-                ParseNewYorkTime(now.Time),
-                candles,
-                frame);
-
             GetChart(quote);
-
-            var complete = daily.Length > 0 && sessionsLoaded && set.Summary.Status == FetchStatus.Ok;
             await cache.AddAsync(QuoteKey(symbol), quote, complete ? QuoteExpiryInternal() : _partialExpiry);
-
             return quote;
         }
         catch (Exception ex)
@@ -344,80 +256,166 @@ public sealed class StockDataService(
         }
     }
 
-    private readonly record struct QuoteSet(
-        Fetched<NasdaqHistory> Daily,
-        Fetched<NasdaqIntradayChart> Intraday,
-        Fetched<NasdaqSummary> Summary)
+    private async Task<OneOf<StockQuote, StockError>> LoadYahooInternalAsync(string symbol)
     {
-        public bool Found
-            => Daily.Status == FetchStatus.Ok || Intraday.Status == FetchStatus.Ok;
+        var found = await GetInternalAsync(YAHOO,
+            $"{YAHOO_API}v8/finance/chart/{symbol.Replace('.', '-')}?range={CHART_MONTHS}mo&interval=1d",
+            FinanceJsonContext.Default.YahooChartEnvelope,
+            _gate);
 
-        public bool Missing
-            => Daily.Status == FetchStatus.Missing || Intraday.Status == FetchStatus.Missing;
+        if (found.Status == FetchStatus.Missing)
+            return StockError.NotFound;
+
+        if (found.Data?.Chart?.Result is not [{ Meta: { } meta } data, ..])
+            return StockError.Unavailable;
+
+        // The bot shows all prices in dollars.
+        if (!IsStockOrEtf(meta.InstrumentType) || !string.Equals(meta.Currency, USD, StringComparison.Ordinal))
+            return StockError.NotFound;
+
+        var price = Clean(meta.Price);
+        if (!(price > 0))
+            return StockError.Unavailable;
+
+        var candles = BuildYahooCandlesInternal(data, meta.GmtOffset ?? 0);
+        var previous = PreviousCloseInternal(candles, meta, price);
+        return new StockQuote(symbol,
+            meta.LongName ?? meta.ShortName ?? symbol,
+            meta.Exchange,
+            price,
+            previous > 0 ? price - previous : 0,
+            previous > 0 ? (price - previous) / previous * 100 : 0,
+            meta.Volume > 0 ? meta.Volume : null,
+            new PriceRange(Clean(meta.DayLow), Clean(meta.DayHigh)).OrNull(),
+            new PriceRange(Clean(meta.YearLow), Clean(meta.YearHigh)).OrNull(),
+            meta.Time is { } time ? DateTimeOffset.FromUnixTimeSeconds(time) : null,
+            candles);
     }
 
-    private readonly record struct LiveQuote(
-        string? Name,
-        string? Exchange,
-        double Price,
-        double Change,
-        double Percent,
-        double Volume,
-        string? Time,
-        NasdaqIntradayPoint[]? Points)
+    private static Candle[] BuildYahooCandlesInternal(YahooChartResult data, long gmtOffset)
     {
-        public static LiveQuote? From(NasdaqIntradayChart chart)
-        {
-            var price = chart.LastSalePrice;
-            if (!(price > 0))
-                return null;
+        if (data.Timestamps is not { } times || data.Indicators?.Quote is not [{ } rows, ..])
+            return [];
 
-            var previous = chart.PreviousClose;
-            var change = previous > 0 ? price - previous : 0;
-            var percent = previous > 0 ? change / previous * 100 : Finite(chart.PercentageChange);
-            return new(chart.Company, chart.Exchange, price, change, percent, Finite(chart.Volume), chart.TimeAsOf, chart.Chart);
+        var candles = new List<Candle>(times.Length);
+        for (var i = 0; i < times.Length; i++)
+        {
+            AddCandleInternal(candles,
+                (times[i] ?? 0) + gmtOffset,
+                At(rows.Open, i),
+                At(rows.High, i),
+                At(rows.Low, i),
+                At(rows.Close, i),
+                At(rows.Volume, i));
         }
 
-        public static LiveQuote? From(NasdaqInfo? info)
-        {
-            if (info?.PrimaryData is not { LastSalePrice: > 0 } data)
-                return null;
+        return candles.ToArray();
 
-            return new(info.CompanyName,
-                info.Exchange,
-                data.LastSalePrice,
-                Finite(data.NetChange),
-                Finite(data.PercentageChange),
-                Finite(data.Volume),
-                data.LastTradeTimestamp,
-                null);
-        }
-
-        private static double Finite(double value)
-            => double.IsFinite(value) ? value : 0;
+        static double At(double?[]? values, int i)
+            => i < values?.Length ? values[i] ?? 0 : 0;
     }
 
-    // After "symbol not exists": a known class can be out of date, and a new symbol is an ETF when the search names it so or failed.
-    private async Task<bool> TryOtherClassInternalAsync(string symbol, Task<bool>? search)
+    // The close of the day before the price. chartPreviousClose of Yahoo is the close before the whole range.
+    private static double PreviousCloseInternal(Candle[] candles, YahooMeta meta, double price)
     {
-        if (search is null || !await search)
-            return true;
+        var day = meta.Time is { } time ? (time + (meta.GmtOffset ?? 0)) / SECONDS_PER_DAY
+            : candles.Length > 0 ? candles[^1].Time / SECONDS_PER_DAY
+            : 0;
 
-        return (await cache.GetAsync(EtfKey(symbol))).TryPickT0(out var etf, out _) && etf;
+        for (var i = candles.Length - 1; i >= 0; i--)
+        {
+            if (candles[i].Time / SECONDS_PER_DAY < day)
+                return candles[i].Close;
+        }
+
+        // A stock has no earlier candle on its first day.
+        return meta.ChangePercent is { } percent and > -100 ? price / (1 + (percent / 100)) : 0;
     }
 
-    private async Task<bool> SearchSucceededInternalAsync(string symbol)
+    // Nasdaq gives no exchange, and it has no class shares (BRK.B).
+    private async Task<OneOf<StockQuote, StockError>> LoadNasdaqInternalAsync(string symbol)
     {
-        try
+        if (symbol.Contains('.'))
+            return StockError.Unavailable;
+
+        var today = DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime);
+        var found = await GetInternalAsync(NASDAQ,
+            string.Create(CultureInfo.InvariantCulture,
+                $"{NASDAQ_API}historical?symbol={symbol}&date={today.AddYears(-1):yyyy-MM-dd}~{today:yyyy-MM-dd}&includeLatestIntradayData=1"),
+            FinanceJsonContext.Default.NasdaqDailyChart,
+            _nasdaqGate,
+            _nasdaqReferer);
+
+        if (found.Data is not { } data)
+            return StockError.Unavailable;
+
+        if (data.Latest is not { } latest)
+            return StockError.NotFound;
+
+        var price = Clean(latest.Close);
+        if (!(price > 0))
+            return StockError.Unavailable;
+
+        var year = new List<Candle>((data.Days?.Length ?? 0) + 1);
+        foreach (ref readonly var day in data.Days.AsSpan())
+            AddCandleInternal(year, day.Time, day.Open, day.High, day.Low, day.Close, day.Volume);
+
+        // The daily data gets the session of today only after its end.
+        AddCandleInternal(year, latest.Time, latest.Open, latest.High, latest.Low, latest.Close, latest.Volume);
+
+        double low = double.MaxValue, high = 0;
+        foreach (var candle in year)
         {
-            return !(await SearchAsync(symbol)).TryPickT1(out var error, out _) || error != StockError.Unavailable;
+            low = Math.Min(low, candle.Low);
+            high = Math.Max(high, candle.High);
         }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Unable to search the stocks for {Query}", symbol);
-            return false;
-        }
+
+        var chartStart = new DateTimeOffset(today.AddMonths(-CHART_MONTHS), TimeOnly.MinValue, TimeSpan.Zero).ToUnixTimeSeconds();
+        var first = year.FindIndex(x => x.Time >= chartStart);
+        return new StockQuote(symbol,
+            data.Company ?? symbol,
+            null,
+            price,
+            Clean(latest.Change),
+            Clean(latest.ChangePercent),
+            latest.Volume > 0 ? latest.Volume : null,
+            new PriceRange(Clean(latest.Low), Clean(latest.High)).OrNull(),
+            new PriceRange(low, high).OrNull(),
+            FromNewYorkInternal(latest.Time),
+            first < 0 ? [] : year[first..].ToArray());
     }
+
+    // Time is the New York wall clock written as UTC, in seconds. The rows come with the oldest day first.
+    private static void AddCandleInternal(
+        List<Candle> candles,
+        long time,
+        double open,
+        double high,
+        double low,
+        double close,
+        double volume)
+    {
+        open = Clean(open);
+        high = Clean(high);
+        low = Clean(low);
+        close = Clean(close);
+        var start = time - (time % SECONDS_PER_DAY);
+        if (start <= 0
+            || !(open > 0 && high > 0 && low > 0 && close > 0)
+            || (candles.Count > 0 && start <= candles[^1].Time))
+            return;
+
+        candles.Add(new(start,
+            open,
+            Math.Max(high, Math.Max(open, close)),
+            Math.Min(low, Math.Min(open, close)),
+            close,
+            volume > 0 ? volume : 0));
+    }
+
+    // The candles of Yahoo and the latest session of Nasdaq have 32-bit prices (134.85000610351562). Gives 0 for a bad value.
+    private static double Clean(double? value)
+        => value is { } number && Math.Abs(number) < MAX_PRICE ? Math.Round(number, Math.Abs(number) >= 1 ? 4 : 8) : 0;
 
     private TimeSpan QuoteExpiryInternal()
     {
@@ -435,180 +433,32 @@ public sealed class StockDataService(
         return untilStart < _quoteExpiry ? _quoteExpiry : untilStart > _closedExpiry ? _closedExpiry : untilStart;
     }
 
-    // The three requests go out together, so a stock costs one round trip.
-    private async Task<QuoteSet> LoadSetInternalAsync(string symbol, bool etf)
-    {
-        var assetClass = etf ? ETF : STOCKS;
-        var today = DateOnly.FromDateTime(_time.GetUtcNow().UtcDateTime);
-        var daily = GetNasdaqInternalAsync(
-            string.Create(CultureInfo.InvariantCulture,
-                $"{API}quote/{symbol}/historical?assetclass={assetClass}&fromdate={today.AddMonths(-CHART_MONTHS):yyyy-MM-dd}&todate={today:yyyy-MM-dd}&limit={MAX_DAILY_ROWS}"),
-            FinanceJsonContext.Default.NasdaqEnvelopeNasdaqHistory,
-            _gate);
-        var intraday = GetNasdaqInternalAsync($"{API}quote/{symbol}/chart?assetclass={assetClass}",
-            FinanceJsonContext.Default.NasdaqEnvelopeNasdaqIntradayChart,
-            _gate);
-        var summary = GetNasdaqInternalAsync($"{API}quote/{symbol}/summary?assetclass={assetClass}",
-            FinanceJsonContext.Default.NasdaqEnvelopeNasdaqSummary,
-            _gate);
-
-        return new(await daily, await intraday, await summary);
-    }
-
-    // The daily candles, then a candle for the session of today when the daily data does not have it yet.
-    private static Candle[] BuildCandlesInternal(
-        NasdaqHistoryRow[] rows,
-        NasdaqIntradayPoint[]? intraday,
-        double price,
-        double volume,
-        PriceRange? dayRange)
-    {
-        var candles = new Candle[rows.Length + 1];
-        var count = 0;
-        var lastDay = long.MinValue;
-        var descending = rows.Length > 1 && rows[0].Date > rows[^1].Date;
-        for (var n = 0; n < rows.Length; n++)
-        {
-            ref readonly var row = ref rows[descending ? rows.Length - 1 - n : n];
-            long day = row.Date.DayNumber - _unixEpochDay;
-            if (row.Date == default
-                || !(row.Open > 0 && row.High > 0 && row.Low > 0 && row.Close > 0)
-                || day <= lastDay)
-                continue;
-
-            candles[count++] = new(day * SECONDS_PER_DAY,
-                row.Open,
-                Math.Max(row.High, Math.Max(row.Open, row.Close)),
-                Math.Min(row.Low, Math.Min(row.Open, row.Close)),
-                row.Close,
-                row.Volume > 0 ? row.Volume : 0);
-            lastDay = day;
-        }
-        if (TryBuildSessionCandleInternal(intraday ?? [], price, volume, dayRange, out var session)
-            && session.Time / SECONDS_PER_DAY > lastDay)
-            candles[count++] = session;
-
-        return count == candles.Length ? candles : candles[..count];
-    }
-
-    // Open is the first minute at or after 9:30, close the last minute up to 16:00 (or the last sale while the session runs).
-    private static bool TryBuildSessionCandleInternal(
-        ReadOnlySpan<NasdaqIntradayPoint> points,
-        double price,
-        double volume,
-        PriceRange? dayRange,
-        out Candle candle)
-    {
-        candle = default;
-        double open = 0, close = 0, high = 0, low = double.MaxValue;
-        var day = -1L;
-        var lastMinute = -1;
-        foreach (ref readonly var point in points)
-        {
-            if (!(point.Y > 0))
-                continue;
-
-            var minute = (int)(point.X / MS_PER_MINUTE % MINUTES_PER_DAY);
-            lastMinute = minute;
-            if (minute is < SESSION_OPEN or > SESSION_CLOSE)
-                continue;
-
-            if (day < 0)
-            {
-                day = point.X / MS_PER_DAY;
-                open = point.Y;
-            }
-
-            close = point.Y;
-            high = Math.Max(high, point.Y);
-            low = Math.Min(low, point.Y);
-        }
-
-        if (day < 0)
-            return false;
-
-        if (lastMinute <= SESSION_CLOSE && price > 0)
-            close = price;
-
-        if (dayRange is { } range)
-        {
-            high = range.High;
-            low = range.Low;
-        }
-
-        candle = new(day * SECONDS_PER_DAY,
-            open,
-            Math.Max(high, Math.Max(open, close)),
-            Math.Min(low, Math.Min(open, close)),
-            close,
-            volume);
-        return true;
-    }
-
     // Null when the request fails.
     private async Task<NasdaqMinute[]?> GetSessionMinutesInternalAsync(string symbol)
     {
-        if (!TryEnterInternal(_sessionsGate))
-            return null;
+        var found = await GetInternalAsync(NASDAQ,
+            $"{NASDAQ_API}intraday?symbol={symbol}&mostRecent=5&includeLatestIntradayData=1",
+            FinanceJsonContext.Default.NasdaqMinuteChart,
+            _sessionsGate,
+            _nasdaqReferer);
 
-        var url = SESSIONS_API + symbol + SESSIONS_QUERY;
-        try
-        {
-            var chart = await FinanceHttp.GetJsonAsync(httpFactory,
-                url,
-                FinanceJsonContext.Default.NasdaqMinuteChart,
-                _sessionsReferer);
-
-            return chart?.MarketData ?? [];
-        }
-        catch (JsonException ex)
-        {
-            SiteAnswer.LogUnreadable("Nasdaq", ex);
-            _sessionsGate.Pause();
-            return null;
-        }
-        catch (Exception ex)
-        {
-            Log.Warning("Nasdaq request {Url} failed: {ErrorMessage}", url, ex.Message);
-            _sessionsGate.Pause();
-            return null;
-        }
+        return found.Data is { } data ? data.MarketData ?? [] : null;
     }
 
-    // The minutes of the latest session have no volume.
-    private static MinutePrice[] CollectMinutesInternal(NasdaqMinute[]? sessions, NasdaqIntradayPoint[]? latest)
+    private static NasdaqMinute[] KeepSessionMinutesInternal(NasdaqMinute[]? sessions)
     {
-        var minutes = new MinutePrice[(sessions?.Length ?? 0) + (latest?.Length ?? 0)];
-        var count = 0;
-        var lastTime = long.MinValue;
-        foreach (ref readonly var minute in (sessions ?? []).AsSpan())
+        var minutes = new List<NasdaqMinute>(sessions?.Length ?? 0);
+        foreach (ref readonly var minute in sessions.AsSpan())
         {
-            if (!(minute.Value > 0) || !IsSessionMinute(minute.Time) || minute.Time <= lastTime)
-                continue;
-
-            minutes[count++] = new(minute.Time, minute.Value, minute.Volume > 0 ? minute.Volume : 0);
-            lastTime = minute.Time;
+            if (minute.Value > 0 && IsSessionMinute(minute.Time) && (minutes.Count == 0 || minute.Time > minutes[^1].Time))
+                minutes.Add(minute);
         }
 
-        foreach (ref readonly var point in (latest ?? []).AsSpan())
-        {
-            var time = point.X / MS_PER_SECOND;
-            if (!(point.Y > 0) || !IsSessionMinute(time) || time <= lastTime)
-                continue;
-
-            minutes[count++] = new(time, point.Y, 0);
-            lastTime = time;
-        }
-
-        return count == minutes.Length ? minutes : minutes[..count];
+        return minutes.ToArray();
     }
 
     // The largest frame with at least 40 candles, else the series with the most candles.
-    private static (ChartFrame Frame, Candle[] Candles) PickFrameInternal(
-        Candle[] daily,
-        ReadOnlySpan<MinutePrice> minutes,
-        NasdaqIntradayPoint[]? latest,
-        double price)
+    private static (ChartFrame Frame, Candle[] Candles) PickFrameInternal(Candle[] daily, ReadOnlySpan<NasdaqMinute> minutes)
     {
         var best = ChartFrame.Day;
         var bestCount = daily.Length;
@@ -629,10 +479,6 @@ public sealed class StockDataService(
 
         var candles = BuildFrameCandlesInternal(minutes, best.Seconds(), bestCount);
         CloseSessionsInternal(candles, daily);
-        ref var last = ref candles[^1];
-        if (price > 0 && IsSessionRunningInternal(latest, last.Time))
-            last = last with { High = Math.Max(last.High, price), Low = Math.Min(last.Low, price), Close = price };
-
         return (best, candles);
     }
 
@@ -661,7 +507,7 @@ public sealed class StockDataService(
         }
     }
 
-    private static int CountCandlesInternal(ReadOnlySpan<MinutePrice> minutes, int seconds)
+    private static int CountCandlesInternal(ReadOnlySpan<NasdaqMinute> minutes, int seconds)
     {
         var count = 0;
         var bucket = long.MinValue;
@@ -678,7 +524,7 @@ public sealed class StockDataService(
         return count;
     }
 
-    private static Candle[] BuildFrameCandlesInternal(ReadOnlySpan<MinutePrice> minutes, int seconds, int count)
+    private static Candle[] BuildFrameCandlesInternal(ReadOnlySpan<NasdaqMinute> minutes, int seconds, int count)
     {
         var candles = new Candle[count];
         var n = -1;
@@ -688,7 +534,7 @@ public sealed class StockDataService(
             var start = BucketOf(minute.Time, seconds);
             if (start != bucket)
             {
-                candles[++n] = new(start, minute.Price, minute.Price, minute.Price, minute.Price, minute.Volume);
+                candles[++n] = new(start, minute.Value, minute.Value, minute.Value, minute.Value, Math.Max(minute.Volume, 0));
                 bucket = start;
                 continue;
             }
@@ -696,10 +542,10 @@ public sealed class StockDataService(
             ref var candle = ref candles[n];
             candle = candle with
             {
-                High = Math.Max(candle.High, minute.Price),
-                Low = Math.Min(candle.Low, minute.Price),
-                Close = minute.Price,
-                Volume = candle.Volume + minute.Volume
+                High = Math.Max(candle.High, minute.Value),
+                Low = Math.Min(candle.Low, minute.Value),
+                Close = minute.Value,
+                Volume = candle.Volume + Math.Max(minute.Volume, 0)
             };
         }
 
@@ -721,96 +567,62 @@ public sealed class StockDataService(
         return time > 0 && minute is >= SESSION_OPEN and <= SESSION_CLOSE;
     }
 
-    // The session runs while the last minute price of the latest session is in the regular session of the day of the candle.
-    private static bool IsSessionRunningInternal(NasdaqIntradayPoint[]? points, long candleTime)
-    {
-        for (var i = (points?.Length ?? 0) - 1; i >= 0; i--)
-        {
-            ref readonly var point = ref points![i];
-            if (!(point.Y > 0))
-                continue;
-
-            var time = point.X / MS_PER_SECOND;
-            return IsSessionMinute(time) && time / SECONDS_PER_DAY == candleTime / SECONDS_PER_DAY;
-        }
-
-        return false;
-    }
-
-    private async Task<Fetched<T>> GetNasdaqInternalAsync<T>(string url, JsonTypeInfo<NasdaqEnvelope<T>> info, LookupGate gate)
+    private async Task<Fetched<T>> GetInternalAsync<T>(
+        string site,
+        string url,
+        JsonTypeInfo<T> info,
+        LookupGate gate,
+        Uri? referer = null)
         where T : class
     {
+        if (!gate.TryEnter())
+        {
+            Log.Warning("Stock lookups at {Site} are paused or over their limit", site);
+            return new(FetchStatus.Failed, null);
+        }
+
         try
         {
-            var envelope = await FinanceHttp.GetJsonAsync(httpFactory, url, info);
-            if (envelope?.Data is { } data)
+            var data = await FinanceHttp.GetJsonAsync(httpFactory, url, info, referer);
+            if (data is not null)
                 return new(FetchStatus.Ok, data);
 
-            return new(envelope?.Status?.Code == NOT_FOUND ? FetchStatus.Missing : FetchStatus.Failed, null);
+            gate.Pause();
+            return new(FetchStatus.Failed, null);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            // The quotes of Yahoo answer 404 for an unknown symbol, so this is no reason to pause the lookups.
+            return new(FetchStatus.Missing, null);
         }
         catch (JsonException ex)
         {
-            SiteAnswer.LogUnreadable("Nasdaq", ex);
+            SiteAnswer.LogUnreadable(site, ex);
             gate.Pause();
             return new(FetchStatus.Failed, null);
         }
         catch (Exception ex)
         {
-            Log.Warning("Nasdaq request {Url} failed: {ErrorMessage}", url, ex.Message);
+            Log.Warning("{Site} request {Url} failed: {ErrorMessage}", site, url, ex.Message);
             gate.Pause();
             return new(FetchStatus.Failed, null);
         }
     }
 
-    private static bool TryEnterInternal(LookupGate gate)
+    // Symbols are keys in capitals, with a dot before the class of a share (BRK.B).
+    private static string Normalize(string symbol)
+        => symbol.ToUpperInvariant().Replace('-', '.');
+
+    private static bool IsStockOrEtf(string? type)
+        => string.Equals(type, EQUITY, StringComparison.OrdinalIgnoreCase)
+           || string.Equals(type, ETF, StringComparison.OrdinalIgnoreCase);
+
+    private static DateTimeOffset? FromNewYorkInternal(long wallClock)
     {
-        if (gate.TryEnter())
-            return true;
-
-        Log.Warning("Stock lookups are paused or over their limit");
-        return false;
-    }
-
-    // Symbols are keys in capitals. A symbol without small letters stays the same string.
-    private static string InCapitals(string symbol)
-        => symbol.AsSpan().ContainsAnyInRange('a', 'z')
-            ? string.Create(symbol.Length, symbol, static (dst, src) => src.AsSpan().ToUpperInvariant(dst))
-            : symbol;
-
-    // The bot reads quotes only of stocks and ETFs.
-    private static bool TryReadClass(string? asset, out bool etf)
-    {
-        etf = string.Equals(asset, ETF, StringComparison.OrdinalIgnoreCase);
-        return etf || string.Equals(asset, STOCKS, StringComparison.OrdinalIgnoreCase);
-    }
-
-    public static string CleanName(string name)
-    {
-        foreach (var suffix in _nameSuffixes)
-        {
-            if (name.EndsWith(suffix, StringComparison.Ordinal))
-                return name[..^suffix.Length].TrimEnd();
-        }
-
-        return name;
-    }
-
-    public static DateTimeOffset? ParseNewYorkTime(string? text)
-    {
-        if (_newYork is null || text is null)
+        if (_newYork is null || wallClock <= 0)
             return null;
 
-        var span = text.AsSpan().Trim();
-        if (span.EndsWith(" ET", StringComparison.Ordinal))
-            span = span[..^3];
-
-        if (!DateTime.TryParseExact(span,
-                "MMM d, yyyy h:mm tt",
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.None,
-                out var local))
-            return null;
-
+        var local = new DateTime(1970, 1, 1).AddSeconds(wallClock);
         return new DateTimeOffset(local, _newYork.GetUtcOffset(local));
     }
 
@@ -819,9 +631,6 @@ public sealed class StockDataService(
 
     private static TypedKey<bool> MissingKey(string symbol)
         => new($"stock:missing:{symbol}");
-
-    private static TypedKey<bool> EtfKey(string symbol)
-        => new($"stock:etf:{symbol}");
 
     private static TypedKey<StockMatch> SearchKey(string query)
         => new(string.Create(SEARCH_KEY_PREFIX.Length + query.Length,
