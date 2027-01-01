@@ -220,6 +220,10 @@ public sealed class GiveawayService : INService, IReadyExecutor
 
     private async Task EndDueGiveawaysAsync()
     {
+        // The end deletes the giveaway before the bot posts the winners, so one which ends while Fluxer is offline would be lost.
+        if (_creds.IsFluxer())
+            await _client.WaitUntilOnlineAsync();
+
         GiveawayModel[] toEnd;
         lock (_giveawayLock)
         {

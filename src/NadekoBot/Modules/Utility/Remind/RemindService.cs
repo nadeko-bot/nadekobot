@@ -162,6 +162,10 @@ public class RemindService : INService, IReadyExecutor, IRemindService
                 continue;
             }
 
+            // The delete comes before the send, so a reminder which is due while Fluxer is offline would be lost.
+            if (_creds.IsFluxer())
+                await _client.WaitUntilOnlineAsync();
+
             var cutoff = now + _dueWindow;
             await using (var uow = _db.GetDbContext())
             {

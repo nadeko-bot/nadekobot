@@ -29,7 +29,7 @@ public class PlatformClients(DiscordSocketClient? discord, Bot? bot = null) : IN
         => _fluxer = client;
 
     /// <summary>True when the owner set up both platforms, also while one of them is off.</summary>
-    public bool ExpectsBoth
+    public virtual bool ExpectsBoth
         => bot?.HasOtherSide == true;
 
     public virtual bool HasBoth
@@ -42,13 +42,27 @@ public class PlatformClients(DiscordSocketClient? discord, Bot? bot = null) : IN
     public ulong GetOtherBotId(ulong botId)
         => GetBot(FluxerIdMap.IsFluxer(botId) ? BotPlatform.Discord : BotPlatform.Fluxer)?.Id ?? 0;
 
-    /// <summary>The user from the cache or a request, or null when nobody has this id or that platform is off.</summary>
-    public async Task<IUser?> GetUserAsync(ulong id)
+    /// <summary>Ends when the bot is online on Fluxer. Without an end when it stays off there.</summary>
+    public virtual async Task WaitForFluxerAsync()
     {
-        if ((FluxerIdMap.IsFluxer(id) ? Fluxer : Discord) is not { } client)
+        while (_fluxer is null)
+            await Task.Delay(FluxerClient.OnlineCheckInterval);
+
+        await _fluxer.WaitUntilOnlineAsync();
+    }
+
+    /// <summary>The user from the cache or a request, or null when nobody has this id or that platform is off.</summary>
+    public virtual async Task<IUser?> GetUserAsync(ulong id)
+    {
+        if (!FluxerIdMap.IsFluxer(id))
+            return Discord is { } discord ? discord.GetUser(id) ?? (IUser?)await discord.Rest.GetUserAsync(id) : null;
+
+        // A command on Discord can ask for this user, and must not fail or wait because Fluxer is offline.
+        if (Fluxer is not { } fluxer)
             return null;
 
-        return client.GetUser(id) ?? (IUser?)await client.Rest.GetUserAsync(id);
+        return fluxer.GetUser(id)
+               ?? (fluxer.ConnectionState == ConnectionState.Connected ? await fluxer.GetMissingFluxerUserAsync(id) : null);
     }
 
     public IUser? GetCachedUser(ulong id)

@@ -19,17 +19,23 @@ public sealed class UserNotifyService(
 {
     private const int MAX_FAILURES = 3;
 
-    private static readonly QueueDropWarning _notifyDropWarning = new("user notification");
+    private readonly Channel<NotifyMessage> _queue = CreateQueue("user notification");
 
-    private readonly Channel<NotifyMessage> _queue =
-        Channel.CreateBounded<NotifyMessage>(new BoundedChannelOptions(300)
-            {
-                FullMode = BoundedChannelFullMode.DropOldest
-            },
-            static _ => _notifyDropWarning.Dropped());
+    // With both platforms, a slow or offline Fluxer must not hold up the notices for Discord.
+    private readonly Channel<NotifyMessage> _fluxerQueue = CreateQueue("Fluxer user notification");
 
     private FrozenDictionary<string, UserNotifyEventInfo>? _events;
     private UserNotifyEventInfo[]? _allEvents;
+
+    private static Channel<NotifyMessage> CreateQueue(string name)
+    {
+        var dropWarning = new QueueDropWarning(name);
+        return Channel.CreateBounded<NotifyMessage>(new BoundedChannelOptions(300)
+            {
+                FullMode = BoundedChannelFullMode.DropOldest
+            },
+            _ => dropWarning.Dropped());
+    }
 
     private static TypedKey<int> FailKey(ulong userId)
         => new($"unotify:fail:{userId}");
@@ -58,16 +64,22 @@ public sealed class UserNotifyService(
 
     public Task OnReadyAsync()
     {
-        _ = Task.Run(SendLoopAsync);
+        _ = Task.Run(() => SendLoopAsync(_queue));
+        if (clients.ExpectsBoth)
+            _ = Task.Run(() => SendLoopAsync(_fluxerQueue));
+
         return Task.CompletedTask;
     }
 
-    private async Task SendLoopAsync()
+    private async Task SendLoopAsync(Channel<NotifyMessage> queue)
     {
-        await foreach (var msg in _queue.Reader.ReadAllAsync())
+        await foreach (var msg in queue.Reader.ReadAllAsync())
         {
             try
             {
+                if (FluxerIdMap.IsFluxer(msg.UserId))
+                    await clients.WaitForFluxerAsync();
+
                 await DeliverInternalAsync(msg);
             }
             catch (Exception ex)
@@ -187,7 +199,8 @@ public sealed class UserNotifyService(
         if (await IsBlockedAsync(userId, key))
             return;
 
-        _queue.Writer.TryWrite(new(userId, key, embed));
+        var queue = clients.ExpectsBoth && FluxerIdMap.IsFluxer(userId) ? _fluxerQueue : _queue;
+        queue.Writer.TryWrite(new(userId, key, embed));
     }
 
     public async Task<bool> ToggleAsync(ulong userId, string key)

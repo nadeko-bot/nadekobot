@@ -8,6 +8,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace NadekoBot.Modules.Owner.Services;
 
+/// <param name="Server">The id or the name of the server.</param>
+/// <param name="IsFluxer">True when the owner typed the command on Fluxer.</param>
+public readonly record struct GuildLeaveRequest(string Server, bool IsFluxer);
+
 public sealed class SelfService : IExecNoCommand, IReadyExecutor, IMemberLinkExecutor, INService
 {
     private readonly CommandHandler _cmdHandler;
@@ -28,7 +32,8 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, IMemberLinkExe
     private readonly CommandService _cmds;
 
     //keys
-    private readonly TypedKey<string> _guildLeaveKey;
+    private readonly TypedKey<GuildLeaveRequest> _guildLeaveKey;
+    private readonly TypedKey<int> _autoCommandRemovedKey = new("autocommand.removed");
 
     public SelfService(
         DiscordSocketClient client,
@@ -53,19 +58,34 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, IMemberLinkExe
         _guildLeaveKey = new("guild.leave");
 
         _pubSub.Sub(_guildLeaveKey,
-            async input =>
+            async request =>
             {
-                var guildStr = input.ToString().Trim().ToUpperInvariant();
+                var guildStr = request.Server.Trim().ToUpperInvariant();
                 if (string.IsNullOrWhiteSpace(guildStr))
                     return;
 
+                // Each platform can have a server with this name. Only an id tells which one the owner means.
+                var matchesName = request.IsFluxer == _creds.IsFluxer();
                 var server = _client.Guilds.FirstOrDefault(g => g.Id.ToString() == guildStr
-                                                                || g.Name.Trim().ToUpperInvariant() == guildStr);
+                                                                || (matchesName && g.Name.Trim().ToUpperInvariant() == guildStr));
                 if (server is null)
                     return;
 
                 Log.Information("Owner requested server leave: {Name} [{GuildId}]", server.Name, server.Id);
                 await server.LeaveAsync();
+            });
+
+        // The list shows the commands of all servers, so the timer can run on the other platform or on another shard.
+        _pubSub.Sub(_autoCommandRemovedKey,
+            id =>
+            {
+                foreach (var autos in autoCommands.Values)
+                {
+                    if (autos.TryRemove(id, out var timer))
+                        timer.Change(Timeout.Infinite, Timeout.Infinite);
+                }
+
+                return default;
             });
     }
 
@@ -250,7 +270,7 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, IMemberLinkExe
     }
 
     public Task LeaveGuild(string guildStr)
-        => _pubSub.Pub(_guildLeaveKey, guildStr);
+        => _pubSub.Pub(_guildLeaveKey, new(guildStr, _creds.IsFluxer()));
 
     // forwards dms
 #nullable enable
@@ -338,6 +358,7 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, IMemberLinkExe
             }
 
             uow.SaveChanges();
+            _ = _pubSub.Pub(_autoCommandRemovedKey, cmd.Id);
             return true;
         }
 

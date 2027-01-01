@@ -35,7 +35,7 @@ public static class FluxerUsers
         {
             return await client.Rest.GetUserAsync(id);
         }
-        catch (Exception ex) when (ex is HttpException or TimeoutException)
+        catch (Exception ex) when (ex is HttpException or HttpRequestException or TimeoutException)
         {
             Log.Warning("Could not get the Fluxer user {UserId}: {Error}", id, ex.Message);
             return null;

@@ -42,7 +42,7 @@ public sealed class FluxerSide(FluxerInstance instance, AccountLinks links, DbSe
         clients.AddFluxer(client);
         svcs.RegisterInstance(clients, IfAlreadyRegistered.Replace);
         svcs.RegisterInstance(Main.Services.GetRequiredService<IBotCache>(), IfAlreadyRegistered.Replace);
-        svcs.RegisterInstance(Main.Services.GetRequiredService<IPubSub>(), IfAlreadyRegistered.Replace);
+        svcs.RegisterInstance<IPubSub>(new FluxerPubSub(Main.Services.GetRequiredService<IPubSub>()), IfAlreadyRegistered.Replace);
     }
 
     // Modules need the services, but without these types nothing starts a service and it sees no message.

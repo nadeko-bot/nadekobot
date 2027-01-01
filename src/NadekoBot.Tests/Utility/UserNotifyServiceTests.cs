@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Discord.WebSocket;
+using Discord;
 using Nadeko.Common;
 using NadekoBot.Common;
+using NadekoBot.Common.Fluxer;
 using NadekoBot.Extensions;
 using NadekoBot.Modules.Utility.UserNotifications;
 using NadekoBot.Services;
@@ -18,6 +20,7 @@ public class UserNotifyServiceTests
     private const ulong USER_ID = 42;
 
     private TestDbService _db = null!;
+    private PlatformClients _clients = null!;
     private UserNotifyService _svc = null!;
 
     private sealed class FakeRegistrar : IUserNotifyEventRegistrar
@@ -30,10 +33,11 @@ public class UserNotifyServiceTests
     public void Setup()
     {
         _db = new TestDbService();
+        _clients = Substitute.ForPartsOf<PlatformClients>(null, null);
         _svc = new UserNotifyService(_db,
-            new PlatformClients(null),
+            _clients,
             Substitute.For<IMessageSenderService>(),
-            Substitute.For<IBotCache>(),
+            new MemoryBotCache(),
             Substitute.For<IBotStrings>(),
             null!,
             [new FakeRegistrar()]);
@@ -61,5 +65,27 @@ public class UserNotifyServiceTests
         await _svc.DisableAllAsync(USER_ID);
         Assert.That((await _svc.GetBlockedAsync(USER_ID)).OrderBy(x => x), Is.EqualTo(new[] { "a", "b", "c" }));
         Assert.That(await _svc.IsBlockedAsync(USER_ID + 1, "a"), Is.False);
+
+        // A Fluxer server which never answers does not hold up the notices for Discord.
+        const ulong FLUXER_USER_ID = FluxerIdMap.PREFIX + 7;
+        var discordNotice = new TaskCompletionSource();
+        var fluxerNotice = new TaskCompletionSource();
+        _clients.ExpectsBoth.Returns(true);
+        _clients.WaitForFluxerAsync().Returns(Task.CompletedTask);
+        _clients.GetUserAsync(FLUXER_USER_ID).Returns(_ =>
+        {
+            fluxerNotice.TrySetResult();
+            return new TaskCompletionSource<IUser>().Task;
+        });
+        _clients.GetUserAsync(USER_ID + 1).Returns(_ =>
+        {
+            discordNotice.TrySetResult();
+            return Task.FromResult<IUser>(null!);
+        });
+        await _svc.OnReadyAsync();
+        await _svc.NotifyAsync(FLUXER_USER_ID, "a", new());
+        await fluxerNotice.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await _svc.NotifyAsync(USER_ID + 1, "a", new());
+        await discordNotice.Task.WaitAsync(TimeSpan.FromSeconds(10));
     }
 }

@@ -67,8 +67,12 @@ public sealed class NotifyService : IReadyExecutor, INotifySubscriber, INService
     private async Task SubscribeToEvent<T>()
         where T : struct, INotifyModel<T>
     {
-        await _pubSub.Sub(new TypedKey<T>(T.KeyName), async (model) => await OnEvent(model));
+        await _pubSub.Sub(OnThisPlatform<T>(new(T.KeyName)), async (model) => await OnEvent(model));
     }
+
+    // Not every event names a server, and a linked member has the same id on both platforms.
+    private TypedKey<T> OnThisPlatform<T>(TypedKey<T> key)
+        => _creds.IsFluxer() ? new(key.Key + ".fluxer") : key;
 
     public async Task NotifyAsync<T>(T data, bool isShardLocal = false)
         where T : struct, INotifyModel<T>
@@ -81,7 +85,7 @@ public sealed class NotifyService : IReadyExecutor, INotifySubscriber, INService
                 return;
             }
 
-            await _pubSub.Pub(data.GetTypedKey(), data);
+            await _pubSub.Pub(OnThisPlatform(data.GetTypedKey()), data);
         }
         catch (Exception ex)
         {
@@ -119,10 +123,6 @@ public sealed class NotifyService : IReadyExecutor, INotifySubscriber, INService
 
             return;
         }
-
-        // Both platforms get the event of a member without a server, and only one of them knows the member.
-        if (model.TryGetUserId(out var userId) && !_creds.Owns(userId))
-            return;
 
         // todo optimize this
         foreach (var key in subs.Keys)
@@ -358,7 +358,7 @@ public sealed class NotifyService : IReadyExecutor, INotifySubscriber, INService
 
         _models[T.NotifyType] = data;
 
-        _pubSub.Sub<T>(new(T.KeyName), async (data) => await OnEvent(data));
+        _pubSub.Sub(OnThisPlatform<T>(new(T.KeyName)), async (data) => await OnEvent(data));
     }
 
     public NotifyModelData GetRegisteredModel(NotifyType nType)

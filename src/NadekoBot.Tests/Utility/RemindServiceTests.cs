@@ -1,5 +1,9 @@
+using Discord.WebSocket;
+using LinqToDB;
+using LinqToDB.EntityFrameworkCore;
 using Nadeko.Common;
 using NadekoBot.Common;
+using NadekoBot.Common.Fluxer;
 using NSubstitute;
 using System;
 using System.Threading.Tasks;
@@ -59,6 +63,20 @@ public class RemindServiceTests
                 Assert.That(await AddAsync(user, 0), Is.True);
 
             Assert.That(await AddAsync(user, 0), Is.False);
+        }
+
+        // A due reminder stays in the database while Fluxer is offline. Discord deletes it before it sends it.
+        foreach (var (totalShards, guildId, kept) in new[] { (1, 1UL << 22, 0), (FluxerCreds.FLUXER_SHARDS, FluxerIdMap.PREFIX + 1, 1) })
+        {
+            await using var ctx = _db.GetDbContext();
+            await ctx.GetTable<Reminder>().DeleteAsync();
+            await _svc.AddReminderAsync(USER_ID, 1, guildId, false, DateTime.UtcNow.AddMinutes(-1), "due", ReminderType.Timely);
+
+            var creds = Substitute.For<IBotCreds>();
+            creds.TotalShards.Returns(totalShards);
+            await new RemindService(new DiscordSocketClient(), _db, creds, null!, Substitute.For<IPubSub>()).OnReadyAsync();
+            await Task.Delay(500);
+            Assert.That(await ctx.GetTable<Reminder>().CountAsyncLinqToDB(), Is.EqualTo(kept));
         }
     }
 
