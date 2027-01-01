@@ -27,6 +27,7 @@ public sealed class PatronageService
     private readonly IBotCache _cache;
     private readonly IBotCredsProvider _creds;
     private readonly IMessageSenderService _sender;
+    private readonly TimeProvider _time;
 
     public PatronageService(
         PatronageConfig pConf,
@@ -35,7 +36,8 @@ public sealed class PatronageService
         ISubscriptionHandler subsHandler,
         IBotCache cache,
         IBotCredsProvider creds,
-        IMessageSenderService sender)
+        IMessageSenderService sender,
+        TimeProvider? timeProvider = null)
     {
         _pConf = pConf;
         _db = db;
@@ -44,6 +46,7 @@ public sealed class PatronageService
         _sender = sender;
         _cache = cache;
         _creds = creds;
+        _time = timeProvider ?? TimeProvider.System;
     }
 
     public Task OnReadyAsync()
@@ -76,7 +79,7 @@ public sealed class PatronageService
         }
     }
 
-    private async Task ProcesssPatronsAsync(IReadOnlyCollection<ISubscriberData> subscribersEnum)
+    public async Task ProcesssPatronsAsync(IReadOnlyCollection<ISubscriberData> subscribersEnum)
     {
         // process only users who have discord accounts connected
         var subscribers = subscribersEnum.Where(x => x.UserId != 0).ToArray();
@@ -84,17 +87,23 @@ public sealed class PatronageService
         if (subscribers.Length == 0)
             return;
 
-        var todayDate = DateTime.UtcNow.Date;
+        var todayDate = _time.GetUtcNow().UtcDateTime.Date;
         await using var ctx = _db.GetDbContext();
 
         // handle paid users
-        foreach (var subscriber in subscribers.Where(x => x.ChargeStatus == SubscriptionChargeStatus.Paid))
+        foreach (var subscriber in subscribers.Where(x => x.ChargeStatus == SubscriptionChargeStatus.Paid && x.Cents > 0))
         {
             if (subscriber.LastCharge is null)
                 continue;
 
             var lastChargeUtc = subscriber.LastCharge.Value.ToUniversalTime();
-            var dateInOneMonth = lastChargeUtc.Date.AddMonths(1);
+            var validThru = subscriber.PaidThru ?? lastChargeUtc.Date.AddMonths(1);
+
+            // a monthly payment extends benefits which are still active by one month.
+            // a longer term has a known end, so it only moves the end forward
+            var (extendFrom, extendBy) = subscriber.PaidThru is null
+                ? (todayDate, 1)
+                : (validThru, 0);
             try
             {
                 var dbPatron = await ctx.GetTable<PatronUser>()
@@ -111,7 +120,7 @@ public sealed class PatronageService
                             UserId = subscriber.UserId,
                             AmountCents = subscriber.Cents,
                             LastCharge = lastChargeUtc,
-                            ValidThru = dateInOneMonth,
+                            ValidThru = validThru,
                         });
 
                     // await tran.CommitAsync();
@@ -122,12 +131,10 @@ public sealed class PatronageService
                 }
                 else
                 {
-                    if (dbPatron.LastCharge.Month < lastChargeUtc.Month
-                        || dbPatron.LastCharge.Year < lastChargeUtc.Year)
+                    if ((dbPatron.LastCharge.Year, dbPatron.LastCharge.Month)
+                            .CompareTo((lastChargeUtc.Year, lastChargeUtc.Month)) < 0)
                     {
                         // user is charged again for this month
-                        // if his sub would end in teh future, extend it by one month.
-                        // if it's not, just add 1 month to the last charge date
                         await ctx.GetTable<PatronUser>()
                             .Where(x => x.UniquePlatformUserId
                                         == subscriber.UniquePlatformUserId)
@@ -136,26 +143,34 @@ public sealed class PatronageService
                                 UserId = subscriber.UserId,
                                 AmountCents = subscriber.Cents,
                                 LastCharge = lastChargeUtc,
-                                ValidThru = old.ValidThru >= todayDate
-                                    // ? Sql.DateAdd(Sql.DateParts.Month, 1, old.ValidThru).Value
-                                    ? old.ValidThru.AddMonths(1)
-                                    : dateInOneMonth,
+                                ValidThru = old.ValidThru >= extendFrom
+                                    ? old.ValidThru.AddMonths(extendBy)
+                                    : validThru,
                             });
 
 
                         dbPatron.UserId = subscriber.UserId;
                         dbPatron.AmountCents = subscriber.Cents;
                         dbPatron.LastCharge = lastChargeUtc;
-                        dbPatron.ValidThru = dbPatron.ValidThru >= todayDate
-                            ? dbPatron.ValidThru.AddMonths(1)
-                            : dateInOneMonth;
+                        dbPatron.ValidThru = dbPatron.ValidThru >= extendFrom
+                            ? dbPatron.ValidThru.AddMonths(extendBy)
+                            : validThru;
 
                         await OnNewPatronPayment(PatronUserToPatron(dbPatron));
+                        continue;
                     }
-                    else if (dbPatron.AmountCents != subscriber.Cents // if user changed the amount 
-                             || dbPatron.UserId != subscriber.UserId) // if user updated user id)
+
+                    // the user switched to a longer term, or paid again after a refund in the same month
+                    var isValidThruBehind = subscriber.PaidThru is null
+                        ? dbPatron.ValidThru < todayDate && dbPatron.LastCharge < lastChargeUtc
+                        : dbPatron.ValidThru < validThru;
+
+                    if (dbPatron.AmountCents != subscriber.Cents // if user changed the amount 
+                        || dbPatron.UserId != subscriber.UserId // if user updated user id
+                        || isValidThruBehind)
                     {
                         var cents = subscriber.Cents;
+                        var newValidThru = isValidThruBehind ? validThru : dbPatron.ValidThru;
                         // the user updated the pledge or changed the connected discord account
                         await ctx.GetTable<PatronUser>()
                             .Where(x => x.UniquePlatformUserId == subscriber.UniquePlatformUserId)
@@ -164,12 +179,14 @@ public sealed class PatronageService
                                 UserId = subscriber.UserId,
                                 AmountCents = cents,
                                 LastCharge = lastChargeUtc,
-                                ValidThru = old.ValidThru,
+                                ValidThru = newValidThru,
                             });
 
                         var newPatron = dbPatron.Clone();
                         newPatron.AmountCents = cents;
                         newPatron.UserId = subscriber.UserId;
+                        newPatron.LastCharge = lastChargeUtc;
+                        newPatron.ValidThru = newValidThru;
 
                         // idk what's going on but UpdateWithOutputAsync doesn't work properly here
                         // nor does firstordefault after update. I'm not seeing something obvious
@@ -193,7 +210,7 @@ public sealed class PatronageService
             // if the subscription is refunded, Disable user's valid thru 
             var changedCount = await ctx.GetTable<PatronUser>()
                 .Where(x => x.UniquePlatformUserId == patron.UniquePlatformUserId
-                            && x.ValidThru != expiredDate)
+                            && x.ValidThru >= todayDate)
                 .UpdateAsync(old => new()
                 {
                     ValidThru = expiredDate
@@ -207,6 +224,20 @@ public sealed class PatronageService
                 .FirstAsync();
 
             await OnPatronRefunded(PatronUserToPatron(updated));
+        }
+
+        // a partial refund ends a longer term early
+        foreach (var subscriber in subscribers.Where(x => x.PaidThru is not null
+                                                          && x.Cents == 0
+                                                          && x.ChargeStatus != SubscriptionChargeStatus.Refunded))
+        {
+            await ctx.GetTable<PatronUser>()
+                .Where(x => x.UniquePlatformUserId == subscriber.UniquePlatformUserId
+                            && x.ValidThru > todayDate)
+                .UpdateAsync(_ => new()
+                {
+                    ValidThru = todayDate
+                });
         }
     }
 

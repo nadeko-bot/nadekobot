@@ -2,9 +2,12 @@ namespace NadekoBot.Modules.Patronage;
 
 public sealed class PatreonSubscriptionHandler(
     IBotCredsProvider credsProvider,
-    IHttpClientFactory httpFactory)
+    IHttpClientFactory httpFactory,
+    TimeProvider? timeProvider = null)
     : ISubscriptionHandler, INService
 {
+    private readonly TimeProvider _time = timeProvider ?? TimeProvider.System;
+
     private readonly PatreonClient _patreonClient = new(
         credsProvider.GetCreds().Patreon.ClientId,
         credsProvider.GetCreds().Patreon.ClientSecret,
@@ -36,7 +39,7 @@ public sealed class PatreonSubscriptionHandler(
             c.Patreon.RefreshToken = patreonCreds.RefreshToken;
         });
 
-        IAsyncEnumerable<IEnumerable<ISubscriberData>> data;
+        IAsyncEnumerable<IReadOnlyCollection<PatreonMemberData>> data;
         try
         {
             var maybeUserData = await _patreonClient.GetMembersAsync(botCreds.Patreon.CampaignId);
@@ -45,7 +48,7 @@ public sealed class PatreonSubscriptionHandler(
                 static err =>
                 {
                     Log.Warning("Error while getting patreon members: {ErrorMessage}", err.Value);
-                    return AsyncEnumerable.Empty<IReadOnlyCollection<ISubscriberData>>();
+                    return AsyncEnumerable.Empty<IReadOnlyCollection<PatreonMemberData>>();
                 });
         }
         catch (Exception ex)
@@ -57,17 +60,30 @@ public sealed class PatreonSubscriptionHandler(
             yield break;
         }
 
-        var now = DateTime.UtcNow;
-        var firstOfThisMonth = new DateOnly(now.Year, now.Month, 1);
+        var now = _time.GetUtcNow().UtcDateTime;
         await foreach (var batch in data)
         {
-            var toReturn = batch.Where(x => x.Cents > 0
-                                            && x.LastCharge is { } lc
-                                            && lc.ToUniversalTime().ToDateOnly() >= firstOfThisMonth)
+            var toReturn = batch.Where(x => IsRelevant(x, now))
+                                .Select(x => x.ToMonthly(now))
+                                .Where(x => x.ChargeStatus == SubscriptionChargeStatus.Refunded
+                                            || (x.PaidThru is null ? x.Cents > 0 : x.PaidThru > now))
                                 .ToArray();
 
             if (toReturn.Length > 0)
                 yield return toReturn;
         }
+    }
+
+    private static bool IsRelevant(PatreonMemberData member, DateTime now)
+    {
+        if (member.LastCharge?.ToUniversalTime() is not { } lastCharge)
+            return false;
+
+        // a refund can come long after the charge, and it takes the entitled amount away
+        if (member.ChargeStatus == SubscriptionChargeStatus.Refunded)
+            return lastCharge >= now.AddYears(-1);
+
+        return member.PledgeCadence > 1
+               || lastCharge.ToDateOnly() >= new DateOnly(now.Year, now.Month, 1);
     }
 }

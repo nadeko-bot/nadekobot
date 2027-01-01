@@ -25,6 +25,14 @@ public sealed class Attributes
 
     [JsonPropertyName("patron_status")]
     public string PatronStatus { get; set; }
+
+    // the docs say string, the api sends a number
+    [JsonPropertyName("pledge_cadence")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
+    public int? PledgeCadence { get; set; }
+
+    [JsonPropertyName("next_charge_date")]
+    public DateTime? NextChargeDate { get; set; }
 }
 
 public sealed class Data
@@ -36,26 +44,11 @@ public sealed class Data
     public string Type { get; set; }
 }
 
-public sealed class Address
+public sealed class CurrentlyEntitledTiers
 {
     [JsonPropertyName("data")]
-    public Data Data { get; set; }
+    public List<Data> Data { get; set; }
 }
-
-// public sealed class CurrentlyEntitledTiers
-// {
-//     [JsonPropertyName("data")]
-//     public List<Datum> Data { get; set; }
-// }
-
-// public sealed class Relationships
-// {
-//     [JsonPropertyName("address")]
-//     public Address Address { get; set; }
-//
-//     // [JsonPropertyName("currently_entitled_tiers")]
-//     // public CurrentlyEntitledTiers CurrentlyEntitledTiers { get; set; }
-// }
 
 public sealed class PatreonMembersResponse
 {
@@ -63,7 +56,7 @@ public sealed class PatreonMembersResponse
     public List<PatreonMember> Data { get; set; }
 
     [JsonPropertyName("included")]
-    public List<PatreonUser> Included { get; set; }
+    public List<PatreonIncluded> Included { get; set; }
 
     [JsonPropertyName("links")]
     public PatreonLinks Links { get; set; }
@@ -75,20 +68,26 @@ public sealed class PatreonLinks
     public string Next { get; set; }
 }
 
-public sealed class PatreonUser
+// a user or a tier
+public sealed class PatreonIncluded
 {
     [JsonPropertyName("attributes")]
-    public PatreonUserAttributes Attributes { get; set; }
+    public PatreonIncludedAttributes Attributes { get; set; }
 
     [JsonPropertyName("id")]
     public string Id { get; set; }
-    // public string Type { get; set; }
+
+    [JsonPropertyName("type")]
+    public string Type { get; set; }
 }
 
-public sealed class PatreonUserAttributes
+public sealed class PatreonIncludedAttributes
 {
     [JsonPropertyName("social_connections")]
     public PatreonSocials SocialConnections { get; set; }
+
+    [JsonPropertyName("amount_cents")]
+    public int? AmountCents { get; set; }
 }
 
 public sealed class PatreonSocials
@@ -119,6 +118,9 @@ public sealed class Relationships
 {
     [JsonPropertyName("user")]
     public PatreonRelationshipUser User { get; set; }
+
+    [JsonPropertyName("currently_entitled_tiers")]
+    public CurrentlyEntitledTiers CurrentlyEntitledTiers { get; set; }
 }
 
 public sealed class PatreonRelationshipUser

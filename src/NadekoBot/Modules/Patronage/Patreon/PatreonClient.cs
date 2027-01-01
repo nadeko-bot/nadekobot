@@ -101,9 +101,10 @@ public sealed class PatreonClient(
     {
         var page =
             $"https://www.patreon.com/api/oauth2/v2/campaigns/{campaignId}/members"
-            + "?fields%5Bmember%5D=full_name,currently_entitled_amount_cents,last_charge_date,last_charge_status"
+            + "?fields%5Bmember%5D=full_name,currently_entitled_amount_cents,last_charge_date,last_charge_status,pledge_cadence,next_charge_date"
             + "&fields%5Buser%5D=social_connections"
-            + "&include=user"
+            + "&fields%5Btier%5D=amount_cents"
+            + "&include=user,currently_entitled_tiers"
             + "&sort=-last_charge_date";
         PatreonMembersResponse? data;
 
@@ -130,11 +131,16 @@ public sealed class PatreonClient(
             if (data is null)
                 break;
 
+            var tierPrices = data.Included
+                                 .Where(static x => x.Type == "tier")
+                                 .DistinctBy(static x => x.Id)
+                                 .ToDictionary(static x => x.Id, static x => x.Attributes?.AmountCents ?? 0);
+
             var userData = data.Data
-                               .Join(data.Included,
+                               .Join(data.Included.Where(static x => x.Type == "user"),
                                    static m => m.Relationships.User.Data.Id,
                                    static u => u.Id,
-                                   static (m, u) => new PatreonMemberData()
+                                   (m, u) => new PatreonMemberData()
                                    {
                                        PatreonUserId = m.Relationships.User.Data.Id,
                                        UserId = ulong.TryParse(
@@ -144,7 +150,13 @@ public sealed class PatreonClient(
                                            : 0,
                                        EntitledToCents = m.Attributes.CurrentlyEntitledAmountCents,
                                        LastChargeDate = m.Attributes.LastChargeDate,
-                                       LastChargeStatus = m.Attributes.LastChargeStatus
+                                       LastChargeStatus = m.Attributes.LastChargeStatus,
+                                       PledgeCadence = m.Attributes.PledgeCadence ?? 1,
+                                       NextChargeDate = m.Attributes.NextChargeDate,
+                                       TierCents = m.Relationships.CurrentlyEntitledTiers?.Data?
+                                           .Select(t => tierPrices.GetValueOrDefault(t.Id))
+                                           .DefaultIfEmpty()
+                                           .Max() ?? 0
                                    })
                                .ToArray();
 

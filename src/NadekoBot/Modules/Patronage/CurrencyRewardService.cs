@@ -185,6 +185,7 @@ public sealed class CurrencyRewardService : INService, IReadyExecutor
     {
         await using var ctx = _db.GetDbContext();
         _ = await ctx.GetTable<RewardedUser>()
+                     .Where(x => x.PlatformUserId == patron.UniquePlatformUserId)
                      .UpdateAsync(old => new()
                      {
                          AmountRewardedThisMonth = old.AmountRewardedThisMonth * 2

@@ -4,9 +4,18 @@
 
 ## [7.15.1] - TBD
 
+### Added
+
+- The bot supports annual Patreon memberships
+    - patrons keep their perks for the paid year
+    - patrons get flowers each month
+
 ### Fixed
 
 - The bot ignores other bots when `bot.yml` has no `ignoreOtherBots` line
+- A Patreon refund no longer reduces the flowers that other patrons get when they upgrade
+- A full Patreon refund ends the patron perks
+- A patron who pays again after a refund gets the perks back immediately
 
 ## [7.15.0] - 31.12.2026
 
