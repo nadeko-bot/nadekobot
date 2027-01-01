@@ -22,7 +22,7 @@ This page is for the owner of a self-hosted bot.
 3. Create an application and type a name for the bot.
 4. If the application has no bot, add one.
 5. Click **Regenerate** next to the bot token and copy the token.
-6. If your servers require two-factor authentication for moderators, turn it on for your own Fluxer account. Without it, Fluxer does not let the bot ban, kick or change roles there.
+6. If your servers require two-factor authentication for moderators, turn it on for your own Fluxer account. Without it, Fluxer does not let the bot ban, kick, mute, change roles or delete messages there.
 
 !!! warning "Keep the token secret"
     The token is the password of your bot. A person with the token can control the bot. If someone sees your token, click **Regenerate** again and put the new token in `creds.yml`.
@@ -69,7 +69,7 @@ Put the address of your Fluxer server in `url`. The address must start with `htt
 
 Do not change `url` later. The database keeps the IDs of that server, and the same IDs belong to other people on another server. If the address changes, the bot does not start on Fluxer.
 
-The bot does not download pictures of members from private addresses. If your Fluxer server has a private address, `.xp` does not show avatars.
+The bot does not download pictures of members from private addresses. If your Fluxer server has a private address, `.xp` does not show avatars and `.say` cannot send files.
 
 ## Link a Discord account and a Fluxer account
 
@@ -105,11 +105,16 @@ These features work only on Discord:
 | Music | Fluxer is changing its voice system |
 | `.blackjack` and button roles | They need buttons |
 | Stream role, game voice channels, `.whosplaying`, `.setstream` | Fluxer has no activity status for games and streams |
+| `.log userpresence` | Fluxer does not tell bots who is online |
 | Boost messages and `.emojiroles` | Fluxer does not have these features |
 | `.vote`, `.donate` and patron commands | They need a Discord account |
 | `.serverexport` | The file is for NadeKloud, which runs only on Discord |
 
-The bot hides these commands from `.commands` and `.help` on Fluxer.
+The bot hides the commands that do not work from `.commands` and `.help` on Fluxer.
+
+`.raffle` also picks members who are offline.
+
+The bot can have its own bio and banner in a server only if the Fluxer site allows it. If not, `.setbio` and `.setbanner` show an error.
 
 The invite filter blocks the invites of both platforms in a Fluxer server. In a Discord server, it blocks only Discord invites.
 
@@ -126,3 +131,7 @@ The invite filter blocks the invites of both platforms in a Fluxer server. In a 
 - The bot runs on Fluxer with one connection. A bot that NadekoBot.Coordinator starts does not run on Fluxer.
 - Fluxer lets a bot send 20 messages in 10 seconds in one channel. The bot waits up to 10 seconds for a free place. After that, the message fails.
 - In a busy channel, the bot can send a list without arrows.
+- After a start, the bot loads the member lists of servers with up to 10,000 members, the smallest servers first. The limit for all servers together is 100,000 members.
+- In a larger server, the bot knows only the members who were active since the start. Use a mention or an ID there, not a name.
+- The member lists need about 1.5 MB of memory for each 1,000 members.
+- Fluxer takes role changes and deletes one after the other. After a big wave of joins or spam, the bot can need some minutes.

@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Discord.Net;
 using Discord.Net.Rest;
+using Microsoft.Extensions.Time.Testing;
 using NadekoBot.Common.Fluxer;
 using NUnit.Framework;
 
@@ -217,7 +218,8 @@ public sealed class FluxerTranslatorTests
         Assert.That(bucket.TryRetire(20), Is.True);
         Assert.That(bucket.TryEnter(isCommand: false, 1), Is.Null);
 
-        var events = new FluxerEvents(json);
+        var time = new FakeTimeProvider();
+        var events = new FluxerEvents(json, time);
 
         // Fluxer acts as one more shard of the bot, and must not see the number.
         const string identify = """{"op":2,"d":{"token":"t","shard":[1,2],"intents":1,"properties":{}}}""";
@@ -267,6 +269,59 @@ public sealed class FluxerTranslatorTests
         Assert.That((int?)msg["poll"]!["answers"]![0]!["answer_id"], Is.EqualTo(1));
         Assert.That(msg["poll"]!["results"]!["answer_counts"]!.AsArray(), Is.Empty);
         Assert.That((bool?)msg["mention_everyone"], Is.True);
+
+        // The bot counts a removed reaction only when it knows the member.
+        var removed = Receive("MESSAGE_REACTION_REMOVE",
+            """{"message_id":"9","channel_id":"1","guild_id":"8","user_id":"6","member":{"user":{"id":"6","username":"n"}}}""");
+        Assert.That(removed.Select(static x => (string?)x["t"]), Is.EqualTo(new[] { "GUILD_MEMBERS_CHUNK", "MESSAGE_REACTION_REMOVE" }));
+        Assert.That((string?)removed[0]["d"]!["members"]![0]!["user"]!["id"], Is.EqualTo((FluxerIdMap.PREFIX + 6).ToString()));
+
+        void AddServer(int id, int members)
+            => Receive("GUILD_CREATE", $$"""{"id":"{{id}}","member_count":{{members}}}""");
+
+        // All requests of the next minute. Without an answer, the same one comes again only after that.
+        string[] Requests()
+        {
+            var ids = new List<string>();
+            for (var second = 0; second < 55; second++)
+            {
+                time.Advance(TimeSpan.FromSeconds(1));
+                if (events.TakeMemberRequest() is { } request)
+                    ids.Add((string)JsonNode.Parse(request)!["d"]!["guild_id"]!);
+            }
+
+            return ids.ToArray();
+        }
+
+        // The small servers come first. Too large are server 20 alone, and server 12 together with the others.
+        Receive("READY", """{"user":{"id":"5"},"guilds":[]}""");
+        for (var id = 12; id > 1; id--)
+            AddServer(id, 9_980 + id);
+        AddServer(1, 3);
+        AddServer(20, 10_001);
+        Assert.That(Requests(), Is.EqualTo(Enumerable.Range(1, 11).Select(static x => $"{x}")));
+        Assert.That(events.MemberLists.IsKept(FluxerIdMap.PREFIX + 11), Is.True);
+        Assert.That(events.MemberLists.IsKept(FluxerIdMap.PREFIX + 12), Is.False);
+
+        // The bot can still ask for a large server, and a server has one open request.
+        string Ask(int id)
+            => events.ToFluxer($$$"""{"op":8,"d":{"guild_id":["{{{FluxerIdMap.PREFIX + (ulong)id}}}"],"query":"","limit":0}}""", out _);
+
+        Receive("READY", """{"user":{"id":"5"},"guilds":[]}""");
+        AddServer(1, 3);
+        AddServer(20, 10_001);
+        Assert.That((string?)JsonNode.Parse(Ask(20))!["d"]!["guild_id"], Is.EqualTo("20"));
+        Assert.That(Requests(), Is.EqualTo(new[] { "1" }));
+        Assert.That((Ask(1), Ask(20)), Is.EqualTo(("", "")));
+
+        // A refused request and one of a lost connection come again, and a list which is complete does not.
+        Receive("GUILD_MEMBERS_CHUNK", """{"guild_id":"1","members":[],"chunk_index":0,"chunk_count":1}""");
+        Receive("RATE_LIMITED", """{"opcode":8,"retry_after":20,"meta":{"guild_id":"20"}}""");
+        Assert.That(Requests(), Is.EqualTo(new[] { "20" }));
+        events.MemberLists.Pause();
+        Assert.That(Requests(), Is.Empty);
+        Receive("RESUMED", "{}");
+        Assert.That(Requests(), Is.EqualTo(new[] { "20" }));
     }
 
     // The deletes of a filter wait in a long line. A command waits for one of them at most, and its own line is short.

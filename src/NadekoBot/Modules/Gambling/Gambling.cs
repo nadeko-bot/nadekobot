@@ -365,7 +365,8 @@ public partial class Gambling : GamblingModule<GamblingService>
     {
         role ??= ctx.Guild.EveryoneRole;
 
-        var members = (await role.GetMembersAsync()).Where(u => u.Status != UserStatus.Offline);
+        // Fluxer does not tell the bot who is online.
+        var members = (await role.GetMembersAsync()).Where(u => u.Status != UserStatus.Offline || FluxerIdMap.IsFluxer(u.GuildId));
         var membersArray = members as IUser[] ?? members.ToArray();
         if (membersArray.Length == 0)
         {

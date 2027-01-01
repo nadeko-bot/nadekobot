@@ -13,6 +13,7 @@ public static class FluxerClient
         var json = new FluxerJson(ids);
         FluxerLinks.Use(instance, links);
         var events = new FluxerEvents(json);
+        FluxerMemberLists.Use(events.MemberLists);
         var rest = DefaultRestClientProvider.Create();
 
         // Discord.Net always passes the address of Discord, and the token must not go there.

@@ -18,6 +18,9 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
     private const int MIN_FRESH_SESSION_DELAY_MS = 30_000;
     private const int MAX_FRESH_SESSION_DELAY_MS = 180_000;
 
+    // Each new session loads the members of all servers again, and a linked member does not need it at once.
+    private const int MIN_FRESH_SESSION_GAP_MS = 600_000;
+
     // Fluxer drops more than 12 member requests in 10 seconds and says nothing about it.
     private const int MEMBER_REQUEST_GAP_MS = 1_000;
 
@@ -28,9 +31,9 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
     private ClientWebSocket? _socket;
     private Task _receiving = Task.CompletedTask;
     private volatile bool _closing;
-    private int _memberRetries;
     private long _nextMemberRequest;
     private int _freshSessionPlanned;
+    private long _nextFreshSession;
 
 #pragma warning disable CS0067 // Fluxer sends text only
     public event Func<byte[], int, int, Task>? BinaryMessage;
@@ -56,8 +59,10 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
             _cancel = CancellationTokenSource.CreateLinkedTokenSource(_parent);
             _socket = new();
             _socket.Options.KeepAliveInterval = TimeSpan.Zero;
+            events.MemberLists.Pause();
             await _socket.ConnectAsync(new Uri(gateway + "?v=1&encoding=json"), _cancel.Token);
             _receiving = ReceiveAsync(_socket, _cancel.Token);
+            _ = RequestMembersAsync(_cancel.Token);
         }
         finally
         {
@@ -81,7 +86,12 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
     public async Task SendAsync(byte[] data, int index, int count, bool isText)
     {
         var text = events.ToFluxer(Encoding.UTF8.GetString(data, index, count), out var isMemberRequest);
-        var token = _cancel?.Token ?? CancellationToken.None;
+        if (text.Length > 0)
+            await SendTextAsync(text, isMemberRequest, _cancel?.Token ?? CancellationToken.None);
+    }
+
+    private async Task SendTextAsync(string text, bool isMemberRequest, CancellationToken token)
+    {
         if (isMemberRequest)
             await WaitForMemberRequestAsync(token);
 
@@ -120,7 +130,12 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
     {
         try
         {
-            await Task.Delay(Random.Shared.Next(MIN_FRESH_SESSION_DELAY_MS, MAX_FRESH_SESSION_DELAY_MS));
+            var delay = Random.Shared.Next(MIN_FRESH_SESSION_DELAY_MS, MAX_FRESH_SESSION_DELAY_MS);
+            await Task.Delay((int)Math.Max(delay, _nextFreshSession - Environment.TickCount64));
+
+            // With many servers, the lists need longer than the gap.
+            var gap = Math.Max(MIN_FRESH_SESSION_GAP_MS, events.MemberLists.ServerCount * 2L * MEMBER_REQUEST_GAP_MS);
+            _nextFreshSession = Environment.TickCount64 + gap;
             Volatile.Write(ref _freshSessionPlanned, 0);
             events.ForgetSession();
 
@@ -198,9 +213,6 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
                     if (TextMessage is { } handler)
                         await handler(frame);
                 }
-
-                foreach (var (request, wait) in events.TakeMemberRetries())
-                    _ = RequestMembersLaterAsync(request, wait, cancel);
             }
         }
         catch (OperationCanceledException) when (cancel.IsCancellationRequested)
@@ -221,23 +233,24 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
         }
     }
 
-    private async Task RequestMembersLaterAsync(string request, TimeSpan wait, CancellationToken cancel)
+    private async Task RequestMembersAsync(CancellationToken cancel)
     {
-        // Many servers can be refused at once, and Fluxer takes only some commands in each second.
-        var place = Interlocked.Increment(ref _memberRetries);
         try
         {
-            await Task.Delay(wait + TimeSpan.FromMilliseconds(500 * place), cancel);
-            var data = Encoding.UTF8.GetBytes(request);
-            await SendAsync(data, 0, data.Length, true);
+            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(MEMBER_REQUEST_GAP_MS));
+            while (await timer.WaitForNextTickAsync(cancel))
+            {
+                if (events.TakeMemberRequest() is { } request)
+                    await SendTextAsync(request, true, cancel);
+            }
         }
         catch (Exception ex) when (ex is OperationCanceledException or WebSocketException or ObjectDisposedException)
         {
             // A new connection asks for the members again.
         }
-        finally
+        catch (Exception ex)
         {
-            Interlocked.Decrement(ref _memberRetries);
+            Log.Warning(ex, "Could not ask Fluxer for the member lists");
         }
     }
 

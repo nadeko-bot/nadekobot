@@ -41,7 +41,7 @@ public sealed partial class MembersAiAdapter(AgentLimiter limiter, IntentState i
             member.Nickname,
             member.GetCreationDate(),
             member.JoinedAt,
-            member.Status.ToString(),
+            FluxerIdMap.IsFluxer(member.GuildId) ? "Unknown" : member.Status.ToString(),
             activity,
             roles,
             avatarUrl,

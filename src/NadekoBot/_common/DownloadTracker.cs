@@ -237,6 +237,9 @@ public sealed class DownloadTracker(IntentState intents, DiscordSocketClient cli
     // Keeps the bot, members in voice and members who are online, as the cache held them before the download.
     private void PurgeGuildInternal(ulong guildId)
     {
+        if (FluxerMemberLists.StaysInCache(guildId))
+            return;
+
         var botId = client.CurrentUser?.Id ?? 0;
         client.GetGuild(guildId)?.PurgeUserCache(u => u.Id != botId
                                                      && u.VoiceChannel is null

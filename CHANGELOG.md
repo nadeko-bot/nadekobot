@@ -18,6 +18,13 @@
     - `.notify all disable` turns all of them off
 - `.starboard` changes a setting by its name, for example `.starboard threshold 5`
 
+### Fixed
+
+- Timed mutes end on time for members who were quiet since the bot started
+    - after a temporary error, the bot tries again 5 minutes later
+- `.unmute`, `.chatunmute` and `.voiceunmute` show an error when the member stays muted
+- `.acrm` stops the auto command at once, also on a bot with more than one shard
+
 ## [7.15.0] - 31.12.2026
 
 ### Added
