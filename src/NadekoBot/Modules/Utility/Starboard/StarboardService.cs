@@ -53,7 +53,8 @@ public sealed class StarboardService(
 
         var configs = await uow.GetTable<StarboardConfig>()
                                .Where(Queries.GuildOnShard<StarboardConfig>(x => x.GuildId,
-                                   shardData))
+                                   shardData.TotalShards,
+                                   shardData.ShardId))
                                .ToListAsyncLinqToDB();
 
         var dict = new ConcurrentDictionary<ulong, StarboardSettings>();
@@ -64,7 +65,8 @@ public sealed class StarboardService(
 
         var ignored = await uow.GetTable<StarboardIgnoredChannel>()
                                .Where(Queries.GuildOnShard<StarboardIgnoredChannel>(x => x.GuildId,
-                                   shardData))
+                                   shardData.TotalShards,
+                                   shardData.ShardId))
                                .ToListAsyncLinqToDB();
 
         var ignoredDict = new ConcurrentDictionary<ulong, FrozenSet<ulong>>();

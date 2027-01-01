@@ -49,9 +49,11 @@ public class LinkFixerTests
     private static async Task AssertHidesEmbedsAsync()
     {
         using var db = new TestDbService();
+        var creds = Substitute.For<IBotCreds>();
+        creds.TotalShards.Returns(1);
         var time = new FakeTimeProvider();
         LinkFixerService Create()
-            => new(db, new ShardData(1, 0), time);
+            => new(db, new ShardData(Substitute.For<DiscordSocketClient>(), creds), time);
 
         var svc = Create();
         Assert.That(await FixAsync(svc, Message()), Is.Null, "off by default");

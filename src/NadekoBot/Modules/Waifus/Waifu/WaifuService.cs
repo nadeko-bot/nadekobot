@@ -88,8 +88,8 @@ public sealed class WaifuService(
     DbService db,
     IBotCache cache,
     ICurrencyService cs,
+    DiscordSocketClient client,
     PlatformClients clients,
-    ShardData shardData,
     WaifuConfigService configService,
     IPatronageService ps,
     IBotStrings bs,
@@ -142,7 +142,7 @@ public sealed class WaifuService(
     /// </summary>
     public Task OnReadyAsync()
     {
-        if (!shardData.RunsBotJobs)
+        if (client.ShardId != 0)
             return Task.CompletedTask;
 
         _ = Task.Run(DecayLoopAsync);

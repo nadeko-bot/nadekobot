@@ -7,9 +7,6 @@ public class ReactionEvent : ICurrencyEvent
 {
     private const int MIN_ACCOUNT_AGE_DAYS = 5;
 
-    // A custom emoji of Discord does not work on Fluxer.
-    private const string DEFAULT_EMOJI = "🌸";
-
     public event Func<ulong, Task> OnEnded;
     public bool Stopped { get; private set; }
     private readonly DiscordSocketClient _client;
@@ -26,7 +23,6 @@ public class ReactionEvent : ICurrencyEvent
 
     private readonly Lock _stopLock = new();
     private readonly IMessageSenderService _sender;
-    private readonly AccountLinks _links;
 
     public ReactionEvent(
         DiscordSocketClient client,
@@ -36,7 +32,6 @@ public class ReactionEvent : ICurrencyEvent
         EventOptions opt,
         GamblingConfig config,
         IMessageSenderService sender,
-        AccountLinks links,
         Func<CurrencyEvent.Type, EventOptions, long, EmbedBuilder> embedFunc)
     {
         _client = client;
@@ -46,13 +41,20 @@ public class ReactionEvent : ICurrencyEvent
         _opts = opt;
         _config = config;
         _sender = sender;
-        _links = links;
         _payout = new(cs, opt.Amount, opt.PotSize, new("event", "reaction"));
     }
 
     public async Task StartEvent()
     {
-        emote = GetEmote(_config.Currency.Sign, _guild.Id);
+        if (Emote.TryParse(_config.Currency.Sign, out var parsedEmote))
+            emote = parsedEmote;
+        else
+            emote = new Emoji(_config.Currency.Sign);
+
+        // A custom emoji of Discord is not on Fluxer.
+        if (_client.IsFluxer() && emote is Emote custom && !FluxerIdMap.IsFluxer(custom.Id))
+            emote = new Emoji("🌸");
+
         msg = await _sender.Response(_channel).Embed(GetEmbed(_opts.PotSize)).SendAsync();
         await msg.AddReactionAsync(emote);
         _client.MessageDeleted += OnMessageDeleted;
@@ -62,14 +64,6 @@ public class ReactionEvent : ICurrencyEvent
             StopEvent,
             _cts.Token));
     }
-
-    // A custom emoji of Discord is not on Fluxer.
-    public static IEmote GetEmote(string sign, ulong guildId)
-        => !Emote.TryParse(sign, out var parsed)
-            ? new Emoji(sign)
-            : FluxerIdMap.IsFluxer(guildId) && !FluxerIdMap.IsFluxer(parsed.Id)
-                ? new Emoji(DEFAULT_EMOJI)
-                : parsed;
 
     private EmbedBuilder GetEmbed(long pot)
         => _embedFunc(CurrencyEvent.Type.Reaction, _opts, pot);
@@ -122,7 +116,7 @@ public class ReactionEvent : ICurrencyEvent
             || emote.Name.WithoutEmojiStyle() != r.Emote.Name.WithoutEmojiStyle()
             || (r.User.IsSpecified ? r.User.Value : null) is not IGuildUser gu // no unknown users, as they could be bots, or alts
             || gu.IsBot
-            || (DateTime.UtcNow - _links.GetCreationDate(gu)).TotalDays <= MIN_ACCOUNT_AGE_DAYS)
+            || (DateTime.UtcNow - gu.GetCreationDate()).TotalDays <= MIN_ACCOUNT_AGE_DAYS)
             return Task.CompletedTask;
 
         _payout.TryClaim(r.UserId);

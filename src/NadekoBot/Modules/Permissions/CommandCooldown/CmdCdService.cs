@@ -69,7 +69,7 @@ public sealed class CmdCdService : IExecPreCommand, IReadyExecutor, INService
         {
             _settings = await uow.GetTable<CommandCooldown>()
                                  .Where(
-                                     Queries.GuildOnShard<CommandCooldown>(x => x.GuildId, _shardData))
+                                     Queries.GuildOnShard<CommandCooldown>(x => x.GuildId, _shardData.TotalShards, _shardData.ShardId))
                                  .ToListAsyncLinqToDB()
                                  .Pipe(cmdcds => cmdcds
                                                      .GroupBy(x => x.GuildId)

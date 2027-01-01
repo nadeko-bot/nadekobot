@@ -105,7 +105,6 @@ public static class HostedProgram
         musicService.DeleteStaleTempFiles();
         logs?.AddSecret(musicService.Current?.Key);
         logs?.AddSecrets(creds.Token, settings.ApiKey);
-        logs?.AddSecret(creds.Fluxer?.Token);
         logs?.AddSecret(creds.OmdbApiKey);
         logs?.AddSecret(creds.AiApiKey?.Trim());
         logs?.AddSecret(creds.DeepSeekApiKey?.Trim());

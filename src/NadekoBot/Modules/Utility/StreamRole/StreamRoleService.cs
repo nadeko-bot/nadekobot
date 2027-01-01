@@ -94,7 +94,7 @@ public class StreamRoleService : IReadyExecutor, INService
     {
         await using var uow = _db.GetDbContext();
         return await uow.GetTable<StreamRoleSettings>()
-            .Where(Queries.GuildOnShard<StreamRoleSettings>(x => x.GuildId, _shardData))
+            .Where(Queries.GuildOnShard<StreamRoleSettings>(x => x.GuildId, _shardData.TotalShards, _shardData.ShardId))
             .Where(x => x.Enabled)
             .LoadWith(x => x.Whitelist)
             .LoadWith(x => x.Blacklist)

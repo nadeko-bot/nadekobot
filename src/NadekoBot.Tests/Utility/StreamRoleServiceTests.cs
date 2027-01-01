@@ -36,7 +36,10 @@ public class StreamRoleServiceTests
 
         // the client of the test is shard 0 of 2
         var client = Substitute.For<DiscordSocketClient>();
-        _svc = new StreamRoleService(client, _db, new ShardData(2, 0));
+        var creds = Substitute.For<IBotCreds>();
+        creds.TotalShards.Returns(2);
+
+        _svc = new StreamRoleService(client, _db, new ShardData(client, creds));
         _guild = Substitute.For<IGuild>();
         _guild.Id.Returns(GUILD);
     }

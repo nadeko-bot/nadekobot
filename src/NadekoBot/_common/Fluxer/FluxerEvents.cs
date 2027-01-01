@@ -162,6 +162,9 @@ public sealed class FluxerEvents(FluxerJson json)
                 }
 
                 data.Remove("intents");
+
+                // One connection serves all Fluxer servers. The shard number is only for the bot itself.
+                data.Remove("shard");
                 if (data["presence"] is JsonObject presence)
                     FixPresence(presence);
                 break;

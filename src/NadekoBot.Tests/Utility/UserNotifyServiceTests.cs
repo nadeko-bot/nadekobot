@@ -31,7 +31,7 @@ public class UserNotifyServiceTests
     {
         _db = new TestDbService();
         _svc = new UserNotifyService(_db,
-            new PlatformClients(),
+            new PlatformClients(null),
             Substitute.For<IMessageSenderService>(),
             Substitute.For<IBotCache>(),
             Substitute.For<IBotStrings>(),

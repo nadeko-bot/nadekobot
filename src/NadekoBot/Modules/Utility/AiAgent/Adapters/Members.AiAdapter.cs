@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace NadekoBot.Modules.Utility.AiAgent.Adapters;
 
-public sealed partial class MembersAiAdapter(AgentLimiter limiter, IntentState intents, AccountLinks links) : IAiToolGroup, INService
+public sealed partial class MembersAiAdapter(AgentLimiter limiter, IntentState intents) : IAiToolGroup, INService
 {
     private const int MEMBER_SEARCH_LIMIT = 100;
 
@@ -39,7 +39,7 @@ public sealed partial class MembersAiAdapter(AgentLimiter limiter, IntentState i
             member.Username,
             member.DisplayName,
             member.Nickname,
-            links.GetCreationDate(member),
+            member.GetCreationDate(),
             member.JoinedAt,
             member.Status.ToString(),
             activity,

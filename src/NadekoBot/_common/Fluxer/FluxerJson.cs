@@ -125,7 +125,7 @@ public sealed class FluxerJson(FluxerIdMap ids)
                             if (TryReadId(leaf, out var id))
                                 obj[key] = Text(ids.ToFluxer(id));
                         }
-                        else if ((_texts.Contains(key) || key is "icon_url" or "avatar_url") && leaf.TryGetValue<string>(out var text))
+                        else if ((_texts.Contains(key) || key is "icon_url" or "avatar_url" or "filename") && leaf.TryGetValue<string>(out var text))
                         {
                             var mapped = ids.TextToFluxer(text);
                             if (!ReferenceEquals(mapped, text))

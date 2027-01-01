@@ -121,7 +121,8 @@ public sealed class NadekoExpressionsService : IExecOnMessage, IReadyExecutor, I
                                   .AsNoTracking()
                                   .Where(x => x.GuildId != null)
                                   .Where(Queries.GuildOnShard<NadekoExpression>(x => x.GuildId!.Value,
-                                      _shardData))
+                                      _shardData.TotalShards,
+                                      _shardData.ShardId))
                                   .ToListAsyncLinqToDB();
 
         newguildExpressions = guildItems.GroupBy(k => k.GuildId!.Value)

@@ -29,7 +29,6 @@ public class ProtectionService : IReadyExecutor, INService
     private readonly INotifySubscriber _notifySub;
     private readonly ShardData _shardData;
     private readonly IntentState _intents;
-    private readonly AccountLinks _links;
 
     private readonly Channel<PunishQueueItem> _punishUserQueue =
         Channel.CreateUnbounded<PunishQueueItem>(new()
@@ -45,10 +44,8 @@ public class ProtectionService : IReadyExecutor, INService
         UserPunishService punishService,
         INotifySubscriber notifySub,
         ShardData shardData,
-        IntentState intents,
-        AccountLinks links)
+        IntentState intents)
     {
-        _links = links;
         _intents = intents;
         _client = client;
         _mute = mute;
@@ -118,10 +115,9 @@ public class ProtectionService : IReadyExecutor, INService
         {
             if (maybeAlts is { } alts)
             {
-                var createdAt = _links.GetCreationDate(user);
-                if (createdAt != default)
+                if (user.CreatedAt != default)
                 {
-                    var diff = DateTime.UtcNow - createdAt.UtcDateTime;
+                    var diff = DateTime.UtcNow - user.GetCreationDate().UtcDateTime;
                     if (diff < alts.MinAge)
                     {
                         alts.Increment();
@@ -560,7 +556,7 @@ public class ProtectionService : IReadyExecutor, INService
             _antiAltGuilds[config.GuildId] = new(config);
 
         var raidConfigs = await uow.GetTable<AntiRaidSetting>()
-            .Where(Queries.GuildOnShard<AntiRaidSetting>(x => x.GuildId, _shardData))
+            .Where(Queries.GuildOnShard<AntiRaidSetting>(x => x.GuildId, _shardData.TotalShards, _shardData.ShardId))
             .ToListAsyncLinqToDB();
 
         foreach (var config in raidConfigs)

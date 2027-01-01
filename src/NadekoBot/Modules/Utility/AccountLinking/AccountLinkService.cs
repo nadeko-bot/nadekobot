@@ -54,6 +54,7 @@ public sealed partial class AccountLinkService : INService, IReadyExecutor, IExe
     private readonly IPubSub _pubSub;
     private readonly AccountLinks _links;
     private readonly ShardData _shardData;
+    private readonly PlatformClients _clients;
     private readonly BotConfigService _config;
     private readonly IServiceProvider _services;
     private readonly TimeProvider _time;
@@ -68,6 +69,7 @@ public sealed partial class AccountLinkService : INService, IReadyExecutor, IExe
         IPubSub pubSub,
         AccountLinks links,
         ShardData shardData,
+        PlatformClients clients,
         BotConfigService config,
         IServiceProvider services,
         TimeProvider? timeProvider = null)
@@ -77,6 +79,7 @@ public sealed partial class AccountLinkService : INService, IReadyExecutor, IExe
         _pubSub = pubSub;
         _links = links;
         _shardData = shardData;
+        _clients = clients;
         _config = config;
         _services = services;
         _time = timeProvider ?? TimeProvider.System;
@@ -124,7 +127,7 @@ public sealed partial class AccountLinkService : INService, IReadyExecutor, IExe
     // The command does not run in each channel, but everybody there can read the code.
     public async ValueTask<bool> ExecOnMessageAsync(IGuild? guild, IUserMessage msg)
     {
-        if (guild is null)
+        if (guild is null || !_clients.HasBoth)
             return false;
 
         foreach (Match match in PostedCodeRegex().Matches(msg.Content))

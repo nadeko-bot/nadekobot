@@ -78,6 +78,12 @@ public sealed class FluxerTranslatorTests
         Assert.That(FluxerLinks.GetAvatarUrl(LINKED_DISCORD, null), Is.Null);
         Assert.That(FluxerLinks.GetAvatarUrl(message, null), Is.EqualTo($"https://static.test/avatars/{MESSAGE % 6}.png"));
 
+        // The name of an uploaded file is the same in the body and in the part with the file.
+        var body = JsonNode.Parse($$$"""{"attachments":[{"id":0,"filename":"{{{server}}}_{{{LINKED_DISCORD}}}_xp.png"}],"embeds":[{"image":{"url":"attachment://{{{server}}}_{{{LINKED_DISCORD}}}_xp.png"}}]}""")!;
+        new FluxerJson(ids).ToFluxer(body);
+        Assert.That((string?)body["attachments"]![0]!["filename"], Is.EqualTo($"{SERVER}_{LINKED_FLUXER}_xp.png"));
+        Assert.That((string?)body["embeds"]![0]!["image"]!["url"], Is.EqualTo($"attachment://{SERVER}_{LINKED_FLUXER}_xp.png"));
+
         Assert.That(FluxerLinks.GetInviteUrl(server, "abc"), Is.EqualTo("https://chat.test/join/abc"));
         Assert.That(FluxerLinks.GetInviteUrl(5, "abc"), Is.EqualTo("https://discord.gg/abc"));
         foreach (var invite in new[] { "discord.gg/abc", "FLUXER.gg/abc", "https://web.fluxer.app/invite/abc", "chat.test/join/abc", "chat.test/invite/abc" })
@@ -145,16 +151,26 @@ public sealed class FluxerTranslatorTests
             new Dictionary<string, object>
             {
                 ["payload_json"] = $$$"""{"message_reference":{"message_id":"{{{message}}}","fail_if_not_exists":false}}""",
-                ["files[0]"] = new MemoryStream([1])
+                ["files[0]"] = CreateFilePart($"{guild}_xp.png")
             },
             CancellationToken.None);
         Assert.That(sent.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That(server.Requests[1], Does.EndWith(" {}"));
+        Assert.That(server.FileNames, Is.EqualTo(new[] { $"{SERVER}_xp.png", $"{SERVER}_xp.png" }));
 
         server.Answer = _ => (400, """{"code":"TWO_FACTOR_REQUIRED","message":"x"}""");
         Assert.That((await Send("PATCH", $"channels/{channel}", "{}")).StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
 
         var events = new FluxerEvents(json);
+
+        // Fluxer acts as one more shard of the bot, and must not see the number.
+        const string identify = """{"op":2,"d":{"token":"t","shard":[1,2],"intents":1,"properties":{}}}""";
+        var sentIdentify = events.ToFluxer(identify, out _);
+        Assert.That(JsonNode.Parse(sentIdentify)!["d"]!["shard"], Is.Null);
+        Assert.That((string?)JsonNode.Parse(sentIdentify)!["d"]!["token"], Is.EqualTo("t"));
+        events.ForgetSession();
+        Assert.That(events.ToFluxer("""{"op":6,"d":{"token":"t","session_id":"s","seq":1}}""", out _), Is.EqualTo(sentIdentify));
+
         JsonNode[] Receive(string type, string data)
             => events.ToBot($$"""{"op":0,"s":1,"t":"{{type}}","d":{{data}}}""").Select(static x => JsonNode.Parse(x)!).ToArray();
 
@@ -197,8 +213,16 @@ public sealed class FluxerTranslatorTests
         Assert.That((bool?)msg["mention_everyone"], Is.True);
     }
 
+    // Discord.Net keeps the type of a file part to itself.
+    private static object CreateFilePart(string name)
+        => Activator.CreateInstance(typeof(DefaultRestClientProvider).Assembly.GetType("Discord.Net.Rest.MultipartFile", true)!,
+            new MemoryStream([1]),
+            name,
+            null)!;
+
     private sealed class FakeServer : IRestClient
     {
+        public List<string> FileNames { get; } = [];
         public List<string> Requests { get; } = [];
         public Func<string, (int Status, string Body)> Answer { get; set; } = static _ => (200, "{}");
 
@@ -217,7 +241,10 @@ public sealed class FluxerTranslatorTests
         public Task<RestResponse> SendAsync(string method, string endpoint, IReadOnlyDictionary<string, object> multipartParams,
             CancellationToken cancelToken, bool headerOnly = false, string? reason = null,
             IEnumerable<KeyValuePair<string, IEnumerable<string>>>? requestHeaders = null)
-            => Respond($"{method} {endpoint} {multipartParams["payload_json"]}", endpoint);
+        {
+            FileNames.AddRange(multipartParams.Values.Select(static x => x.GetType().GetProperty("Filename")?.GetValue(x) as string).OfType<string>());
+            return Respond($"{method} {endpoint} {multipartParams["payload_json"]}", endpoint);
+        }
 
         private Task<RestResponse> Respond(string request, string endpoint)
         {

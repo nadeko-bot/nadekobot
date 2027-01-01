@@ -27,7 +27,9 @@ public class CmdCooldownTests
     public void Setup()
     {
         _db = new TestDbService();
-        _svc = new CmdCdService(_db, new ShardData(1, 0));
+        var creds = Substitute.For<IBotCreds>();
+        creds.TotalShards.Returns(1);
+        _svc = new CmdCdService(_db, new ShardData(Substitute.For<DiscordSocketClient>(), creds));
 
         _guild = Substitute.For<IGuild>();
         _guild.Id.Returns(GUILD_ID);

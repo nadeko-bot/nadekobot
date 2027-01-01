@@ -1,4 +1,3 @@
-using System.Collections.Frozen;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace NadekoBot.Common;
@@ -19,14 +18,6 @@ public sealed class DiscordOnlyAttribute : PreconditionAttribute
         => Task.FromResult(services.GetRequiredService<ShardData>().IsFluxer
             ? PreconditionResult.FromError(REASON)
             : PreconditionResult.FromSuccess());
-
-    /// <summary>The names of the commands which have no form without the marker.</summary>
-    public static FrozenSet<string> GetNames(CommandService commands)
-        => commands.Commands
-            .GroupBy(static x => x.Aliases[0], StringComparer.OrdinalIgnoreCase)
-            .Where(static x => x.All(IsMarked))
-            .Select(static x => x.Key)
-            .ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     // Discord.Net checks the marker of each parent module too.
     public static bool IsMarked(CommandInfo cmd)

@@ -1,8 +1,11 @@
 namespace NadekoBot.Common.Fluxer;
 
-/// <summary>The settings of creds.yml as the Fluxer side sees them: its own token and owners, one shard, and all the rest shared.</summary>
-public sealed class FluxerCreds(Creds creds, AccountLinks links) : IBotCreds
+/// <summary>The settings of creds.yml as the Fluxer side sees them: its own token and owners, and all the rest shared.</summary>
+public sealed class FluxerCreds(Creds creds, AccountLinks links, bool sharesCache) : IBotCreds
 {
+    /// <summary>Takes the place of the number of shards on the Fluxer side, where one connection serves all servers.</summary>
+    public const int FLUXER_SHARDS = -1;
+
     public string Token
         => creds.Fluxer.Token;
 
@@ -14,7 +17,7 @@ public sealed class FluxerCreds(Creds creds, AccountLinks links) : IBotCreds
     }
 
     public int TotalShards
-        => 1;
+        => FLUXER_SHARDS;
 
     // Fluxer has no intents and sends every event.
     public bool UsePrivilegedIntents
@@ -80,9 +83,10 @@ public sealed class FluxerCreds(Creds creds, AccountLinks links) : IBotCreds
         set => creds.TwitchClientSecret = value;
     }
 
+    // The cache of the Discord side replaces the own one (see FluxerSide), so a connection to Redis would be for nothing.
     public BotCacheImplemenation BotCache
     {
-        get => creds.BotCache;
+        get => sharesCache ? BotCacheImplemenation.Memory : creds.BotCache;
         set => creds.BotCache = value;
     }
 
@@ -108,9 +112,19 @@ public sealed class FluxerCreds(Creds creds, AccountLinks links) : IBotCreds
         => creds.OmdbApiKey;
 }
 
-public sealed class FluxerCredsProvider(BotCredsProvider inner, AccountLinks links) : IBotCredsProvider
+public static class PlatformCredsExtensions
 {
-    private readonly FluxerCreds _creds = new(inner.AllCreds, links);
+    public static bool IsFluxer(this IBotCreds creds)
+        => creds.TotalShards == FluxerCreds.FLUXER_SHARDS;
+
+    /// <summary>True when the server, channel or user is on the platform of these settings.</summary>
+    public static bool Owns(this IBotCreds creds, ulong id)
+        => FluxerIdMap.IsFluxer(id) == creds.IsFluxer();
+}
+
+public sealed class FluxerCredsProvider(BotCredsProvider inner, AccountLinks links, bool sharesCache) : IBotCredsProvider
+{
+    private readonly FluxerCreds _creds = new(inner.AllCreds, links, sharesCache);
 
     public void Reload()
         => inner.Reload();
@@ -120,10 +134,17 @@ public sealed class FluxerCredsProvider(BotCredsProvider inner, AccountLinks lin
 
     // The owner writes the ids as Fluxer shows them, so the file holds them without the prefix.
     public void ModifyCredsFile(Action<IBotCreds> func)
-        => inner.ModifyFile(file =>
+    {
+        inner.ModifyCredsFile(creds =>
         {
-            file.Fluxer.OwnerIds = file.Fluxer.OwnerIds.Select(FluxerIdMap.WithPrefix).ToList();
-            func(new FluxerCreds(file, links));
+            var file = (Creds)creds;
+            file.Fluxer ??= new();
+            file.Fluxer.OwnerIds = (file.Fluxer.OwnerIds ?? []).Select(FluxerIdMap.WithPrefix).ToList();
+            func(new FluxerCreds(file, links, sharesCache));
             file.Fluxer.OwnerIds = file.Fluxer.OwnerIds.Select(FluxerIdMap.WithoutPrefix).ToList();
         });
+
+        // The bot finds the owner at the first start, and the owner commands work at once.
+        inner.Reload();
+    }
 }

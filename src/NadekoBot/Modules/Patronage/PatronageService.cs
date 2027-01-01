@@ -22,8 +22,7 @@ public sealed class PatronageService
 
     private readonly PatronageConfig _pConf;
     private readonly DbService _db;
-    private readonly PlatformClients _clients;
-    private readonly ShardData _shardData;
+    private readonly DiscordSocketClient _client;
     private readonly ISubscriptionHandler _subsHandler;
 
     private readonly IBotCache _cache;
@@ -33,17 +32,15 @@ public sealed class PatronageService
     public PatronageService(
         PatronageConfig pConf,
         DbService db,
-        PlatformClients clients,
-        ShardData shardData,
+        DiscordSocketClient client,
         ISubscriptionHandler subsHandler,
         IBotCache cache,
         IBotCredsProvider creds,
         IMessageSenderService sender)
     {
-        _shardData = shardData;
         _pConf = pConf;
         _db = db;
-        _clients = clients;
+        _client = client;
         _subsHandler = subsHandler;
         _sender = sender;
         _cache = cache;
@@ -52,7 +49,7 @@ public sealed class PatronageService
 
     public Task OnReadyAsync()
     {
-        if (!_shardData.RunsBotJobs)
+        if (_client.ShardId != 0)
             return Task.CompletedTask;
 
         return Task.WhenAll(LoadSubscribersLoopAsync());
@@ -415,7 +412,7 @@ public sealed class PatronageService
     {
         try
         {
-            var user = await _clients.GetUserAsync(patron.UserId);
+            var user = (IUser)_client.GetUser(patron.UserId) ?? await _client.Rest.GetUserAsync(patron.UserId);
             if (user is null)
                 return;
 

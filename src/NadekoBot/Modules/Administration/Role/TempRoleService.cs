@@ -76,7 +76,8 @@ public sealed class TempRoleService(
                 {
                     nextAt = await ctx.GetTable<TempRole>()
                                       .Where(Queries.GuildOnShard<TempRole>(x => x.GuildId,
-                                          shardData))
+                                          shardData.TotalShards,
+                                          shardData.ShardId))
                                       .OrderBy(x => x.ExpiresAt)
                                       .Select(x => (DateTime?)x.ExpiresAt)
                                       .FirstOrDefaultAsyncLinqToDB();
@@ -100,7 +101,8 @@ public sealed class TempRoleService(
                 {
                     expired = await ctx.GetTable<TempRole>()
                                        .Where(Queries.GuildOnShard<TempRole>(x => x.GuildId,
-                                           shardData))
+                                           shardData.TotalShards,
+                                           shardData.ShardId))
                                        .Where(x => x.ExpiresAt <= now)
                                        .ToArrayAsyncLinqToDB();
                 }

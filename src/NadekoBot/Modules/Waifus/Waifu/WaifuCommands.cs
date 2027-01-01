@@ -557,13 +557,6 @@ public partial class Waifus
                 targetName,
                 CurrencyHelper.N(amount, Culture, currSign))));
 
-        if (!HasButtons)
-        {
-            if (await PromptUserConfirmAsync(confirmEmbed))
-                await BuyManagerInternalAsync(amount, targetUserId, targetName);
-            return;
-        }
-
         var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         var confirmBtn = _inter.Create(ctx.User.Id,
@@ -577,7 +570,10 @@ public partial class Waifus
                 await smc.DeferAsync();
             });
 
-        await Response().Embed(confirmEmbed).Interaction(confirmBtn).SendAsync();
+        if (HasButtons)
+            await Response().Embed(confirmEmbed).Interaction(confirmBtn).SendAsync();
+        else
+            tcs.TrySetResult(await PromptUserConfirmAsync(confirmEmbed));
 
         var confirmed = await Task.WhenAny(tcs.Task, Task.Delay(60_000)) == tcs.Task
                         && tcs.Task.Result;
@@ -585,11 +581,6 @@ public partial class Waifus
         if (!confirmed)
             return;
 
-        await BuyManagerInternalAsync(amount, targetUserId, targetName);
-    }
-
-    private async Task BuyManagerInternalAsync(long amount, ulong targetUserId, string targetName)
-    {
         var res = await svc.BuyManagerAsync(ctx.User.Id, targetUserId, amount);
 
         await res.Match(

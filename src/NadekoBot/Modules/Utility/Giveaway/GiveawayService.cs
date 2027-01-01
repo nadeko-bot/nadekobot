@@ -45,7 +45,7 @@ public sealed class GiveawayService : INService, IReadyExecutor
     private static readonly TimeSpan _saveGrace = TimeSpan.FromMinutes(5);
 
     private readonly DbService _db;
-    private readonly ShardData _shardData;
+    private readonly IBotCreds _creds;
     private readonly DiscordSocketClient _client;
     private readonly IMessageSenderService _sender;
     private readonly IBotStrings _strings;
@@ -69,7 +69,7 @@ public sealed class GiveawayService : INService, IReadyExecutor
 
     public GiveawayService(
         DbService db,
-        ShardData shardData,
+        IBotCreds creds,
         DiscordSocketClient client,
         IMessageSenderService sender,
         IBotStrings strings,
@@ -78,7 +78,7 @@ public sealed class GiveawayService : INService, IReadyExecutor
         UserNotifyService? userNotify = null)
     {
         _db = db;
-        _shardData = shardData;
+        _creds = creds;
         _client = client;
         _sender = sender;
         _strings = strings;
@@ -184,7 +184,7 @@ public sealed class GiveawayService : INService, IReadyExecutor
         {
             gas = await ctx
                         .GetTable<GiveawayModel>()
-                        .Where(Queries.GuildOnShard<GiveawayModel>(x => x.GuildId, _shardData))
+                        .Where(Queries.GuildOnShard<GiveawayModel>(x => x.GuildId, _creds.TotalShards, _client.ShardId))
                         .ToArrayAsync();
         }
 

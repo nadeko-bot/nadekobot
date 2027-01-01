@@ -9,31 +9,26 @@ public static class BotHost
 
     public static async Task RunAsync(int shardId, int? totalShards)
     {
-        var credsProvider = Bot.CreateCredsProvider(shardId, totalShards, supportsFluxer: !Bot.IsCoordinated);
-        var creds = credsProvider.AllCreds;
-        var hasDiscord = !string.IsNullOrWhiteSpace(creds.Token);
-        var hasFluxer = !string.IsNullOrWhiteSpace(creds.Fluxer.Token);
+        // One connection serves all Fluxer servers, so only the first process opens it.
+        var credsProvider = shardId == 0 ? Bot.CreateSharedCredsProvider(totalShards) : null;
+        var hasFluxer = !string.IsNullOrWhiteSpace(credsProvider?.AllCreds.Fluxer.Token);
+        if (hasFluxer && !Bot.CanUseFluxer)
+            Log.Warning("The bot does not run on Fluxer when the coordinator starts it");
 
-        if (hasFluxer && Bot.IsCoordinated)
+        if (credsProvider is null || !hasFluxer || !Bot.CanUseFluxer)
         {
-            if (shardId == 0)
-                Log.Warning("The bot does not run on Fluxer when the coordinator starts it");
-            hasFluxer = false;
+            await (await Bot.CreateAsync(shardId, totalShards)).RunAndBlockAsync();
+            return;
         }
 
-        // One connection serves all Fluxer servers, so only the first process opens it.
-        hasFluxer &= shardId == 0;
-
-        if (!hasDiscord)
+        if (string.IsNullOrWhiteSpace(credsProvider.AllCreds.Token))
         {
             await RunFluxerAsync(credsProvider, null);
             return;
         }
 
-        var discord = await Bot.CreateAsync(shardId, credsProvider, exitsOnFailure: !hasFluxer);
-        if (hasFluxer)
-            _ = Task.Run(() => RunFluxerAsync(credsProvider, discord));
-
+        var discord = await Bot.CreateDiscordSideAsync(credsProvider);
+        _ = Task.Run(() => RunFluxerAsync(credsProvider, discord));
         await discord.RunAndBlockAsync();
     }
 
@@ -49,6 +44,10 @@ public static class BotHost
 
                 return;
             }
+
+            // The database must be ready, and both sides write the same config files when they load.
+            if (discord is not null)
+                await discord.ServicesLoaded;
 
             await Bot.CreateFluxer(credsProvider, instance, discord).RunAndBlockAsync();
         }

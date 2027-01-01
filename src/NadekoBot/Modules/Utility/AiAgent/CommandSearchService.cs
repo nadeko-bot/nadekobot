@@ -6,7 +6,7 @@ using NadekoBot.Modules.Help;
 namespace NadekoBot.Modules.Utility.AiAgent;
 
 // Reads the list at the first use, so a bot without the agent pays nothing for the search.
-public sealed class CommandSearchService(ShardData shardData, CommandService commandService) : INService
+public sealed class CommandSearchService(HiddenCommands? hidden = null) : INService
 {
     private const string COMMAND_LIST_PATH = "data/commandlist.json";
     private const int MAX_EDIT_NAME_LENGTH = 32;
@@ -49,12 +49,10 @@ public sealed class CommandSearchService(ShardData shardData, CommandService com
             try
             {
                 var commands = ParseCommandList(File.ReadAllBytes(COMMAND_LIST_PATH));
-                if (shardData.IsFluxer)
-                {
-                    // Both platforms read the same file.
-                    var unavailable = DiscordOnlyAttribute.GetNames(commandService);
-                    commands = Array.FindAll(commands, x => !unavailable.Contains(x.Aliases[0]));
-                }
+
+                // Both platforms read the same file.
+                if (hidden?.GetNames() is { Count: > 0 } names)
+                    commands = Array.FindAll(commands, x => !names.Contains(x.Aliases[0]));
 
                 if (commands.Length == 0)
                 {

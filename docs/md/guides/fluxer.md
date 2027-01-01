@@ -57,7 +57,7 @@ For `.emojiadd` and `.stickeradd`, also give the role of the bot the permission 
 
 With Docker, you can put the token in the environment variable `bot_fluxer__token` and leave `creds.yml` as it is.
 
-The log lines of the Fluxer side have the label `#fluxer`. The bot is ready when the log shows `#fluxer | Shard 0 ready`.
+The log lines of the Fluxer side have the label `#fluxer`. The bot is ready when the log shows `#fluxer | Shard 1 ready`. If the bot runs only on Fluxer, the log shows `Shard 0 ready`.
 
 On the first start, the bot adds the owner of the Fluxer application to `fluxer.ownerIds`. The two owner lists are separate. An owner on Discord is not an owner on Fluxer, also after the accounts are linked.
 

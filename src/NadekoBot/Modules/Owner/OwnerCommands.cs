@@ -49,25 +49,23 @@ public partial class Owner(VoteRewardService vrs, IPatronageService ps) : Nadeko
         await Response().Embed(eb).SendAsync();
     }
 
-    // One for each platform, by the id of the bot.
-    private static readonly ConcurrentDictionary<ulong, CancellationTokenSource> _massPings = new();
+    private static CancellationTokenSource? _cts = null;
 
     [Cmd]
     public async Task MassPing()
     {
-        var botId = ctx.Client.CurrentUser.Id;
-        if (_massPings.TryGetValue(botId, out var running))
-            await running.CancelAsync();
-
-        var cts = new CancellationTokenSource();
-        _massPings[botId] = cts;
+        if (_cts is { } t)
+        {
+            await t.CancelAsync();
+        }
+        _cts = new();
 
         try
         {
             var users = await ctx.Guild.GetUsersAsync().Pipe(u => u.Where(x => !x.IsBot).ToArray());
 
             var currentIndex = 0;
-            while (!cts.IsCancellationRequested)
+            while (!_cts.IsCancellationRequested)
             {
                 try
                 {
@@ -87,7 +85,7 @@ public partial class Owner(VoteRewardService vrs, IPatronageService ps) : Nadeko
         }
         finally
         {
-            _massPings.TryRemove(KeyValuePair.Create(botId, cts));
+            _cts = null;
         }
     }
 }

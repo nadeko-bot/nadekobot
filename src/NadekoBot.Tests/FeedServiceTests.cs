@@ -8,7 +8,6 @@ using LinqToDB;
 using LinqToDB.EntityFrameworkCore;
 using Microsoft.Extensions.Time.Testing;
 using NadekoBot.Common;
-using NadekoBot.Common.Fluxer;
 using NadekoBot.Db.Models;
 using NadekoBot.Modules.Searches.Services;
 using NadekoBot.Tests.Waifu;
@@ -503,7 +502,7 @@ VI. Gigue 15:19</media:description>
     }
 
     private static FeedsService CreateMessageService()
-        => new(null!, null!, null!, null!, null!, null!, null!, new ReplacementService(new ReplacementPatternStore(new AccountLinks())));
+        => new(null!, null!, null!, null!, null!, null!, null!, new ReplacementService(new ReplacementPatternStore()));
 
     [Test]
     public async Task FeedMessage_FillsPlaceholdersOnce_CannotPing_AndFitsDiscord()

@@ -17,17 +17,19 @@ public class SelfAssignedRolesService : INService, IReadyExecutor
     public const int MAX_GROUP_NAME_LENGTH = 100;
 
     private readonly DbService _db;
-    private readonly ShardData _shardData;
+    private readonly DiscordSocketClient _client;
+    private readonly IBotCreds _creds;
 
     private ConcurrentHashSet<ulong> _sarAds = new();
 
     // a command and the hosted api can change the same server, so the row and _sarAds change in one step
     private readonly SemaphoreSlim _autoDeleteLock = new(1, 1);
 
-    public SelfAssignedRolesService(DbService db, ShardData shardData)
+    public SelfAssignedRolesService(DbService db, DiscordSocketClient client, IBotCreds creds)
     {
         _db = db;
-        _shardData = shardData;
+        _client = client;
+        _creds = creds;
     }
 
     public async Task AddAsync(ulong guildId, ulong roleId, int groupNumber)
@@ -299,7 +301,7 @@ public class SelfAssignedRolesService : INService, IReadyExecutor
         {
             await using var uow = _db.GetDbContext();
             var guilds = await uow.GetTable<SarAutoDelete>()
-                                  .Where(Queries.GuildOnShard<SarAutoDelete>(x => x.GuildId, _shardData))
+                                  .Where(Queries.GuildOnShard<SarAutoDelete>(x => x.GuildId, _creds.TotalShards, _client.ShardId))
                                   .Where(x => x.IsEnabled)
                                   .Select(x => x.GuildId)
                                   .ToListAsyncLinqToDB();

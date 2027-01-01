@@ -5,7 +5,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Discord;
 using NadekoBot.Common;
-using NadekoBot.Common.Fluxer;
 using NadekoBot.Extensions;
 using NadekoBot.Modules.Utility.AiAgent;
 using NadekoBot.Modules.Utility.AiAgent.Adapters;
@@ -145,7 +144,7 @@ public sealed class AiMessagingToolTests
 
         guild.SearchUsersAsync("bob", 100, Arg.Any<CacheMode>(), Arg.Any<RequestOptions>()).Returns(new[] { bob });
 
-        var members = new MembersAiAdapter(new AgentLimiter(), IntentState.All, new AccountLinks());
+        var members = new MembersAiAdapter(new AgentLimiter(), IntentState.All);
         var info = await members.GetUserInfo(member, "bob");
         Assert.That(info.Id, Is.EqualTo(70UL));
         Assert.That(info.Username, Is.EqualTo("bob"));
@@ -172,7 +171,7 @@ public sealed class AiMessagingToolTests
 
         // Without the Server Members intent, a name lookup searches nothing.
         guild.ClearReceivedCalls();
-        var noMembers = new MembersAiAdapter(new AgentLimiter(), new IntentState(true, false, true), new AccountLinks());
+        var noMembers = new MembersAiAdapter(new AgentLimiter(), new IntentState(true, false, true));
         Assert.That((await noMembers.GetUserInfo(member, "bob")).Error, Is.Not.Null);
         _ = guild.DidNotReceive().SearchUsersAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<CacheMode>(), Arg.Any<RequestOptions>());
     }

@@ -150,13 +150,13 @@ public sealed class NotificationApiTests
         => new(_db,
             _client,
             Substitute.For<IMessageSenderService>(),
-            new ShardData(2, 1),
+            new ShardData(_client, Substitute.For<IBotCreds>()),
             _config,
             _factory,
             _music,
             Substitute.For<IReplacementService>());
 
-    private StreamNotificationService CreateStreams()
+    private StreamNotificationService CreateStreams(IBotCreds? creds = null)
         => new(_db,
             _client,
             Substitute.For<IBotStrings>(),
@@ -165,7 +165,7 @@ public sealed class NotificationApiTests
             Substitute.For<IPubSub>(),
             Substitute.For<IMessageSenderService>(),
             _config,
-            new ShardData(2, 1),
+            new ShardData(_client, creds ?? Substitute.For<IBotCreds>()),
             Substitute.For<IReplacementService>(),
             _music,
             // Managed, so no test starts yt-dlp.
@@ -368,7 +368,9 @@ public sealed class NotificationApiTests
             }
         }
 
-        var streams = CreateStreams();
+        var creds = Substitute.For<IBotCreds>();
+        creds.TotalShards.Returns(2);
+        var streams = CreateStreams(creds);
 
         Assert.DoesNotThrowAsync(() => streams.OnReadyAsync());
         Assert.That((await streams.GetStreamsAsync(firstGuild)).Count + (await streams.GetStreamsAsync(secondGuild)).Count, Is.EqualTo(2));

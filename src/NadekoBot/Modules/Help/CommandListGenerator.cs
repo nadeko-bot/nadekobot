@@ -13,12 +13,13 @@ public sealed partial class CommandListGenerator(
     IMedusaLoaderService medusae,
     IBotStrings strings,
     ShardData shardData,
-    IPatronageService patronage
+    IPatronageService patronage,
+    HiddenCommands hidden
 ) : INService, IReadyExecutor
 {
     public async Task OnReadyAsync()
     {
-        if (!shardData.RunsBotJobs)
+        if (shardData.ShardId != 0)
             return;
 
         await Task.Delay(5_000);
@@ -54,7 +55,7 @@ public sealed partial class CommandListGenerator(
     {
         // order commands by top level module name
         // and make a dictionary of <ModuleName, Array<JsonCommandData>>
-        var cmdData = cmds.Commands.GroupBy(x => x.Module.GetTopLevelModule().Name)
+        var cmdData = cmds.Commands.Where(x => !hidden.IsHidden(x)).GroupBy(x => x.Module.GetTopLevelModule().Name)
             .OrderBy(x => x.Key)
             .ToDictionary(x => x.Key,
                 x => x.DistinctBy(c => c.Aliases.First())

@@ -117,6 +117,19 @@ public sealed partial class FluxerRestClient
     private static Stream? FileOf(object part)
         => part as Stream ?? part.GetType().GetProperty("Stream")?.GetValue(part) as Stream;
 
+    // The body of the message names the files too, and the translator changes the ids there in the same way.
+    private object WithFluxerFileName(object part)
+    {
+        var type = part.GetType();
+        if (type.GetProperty("Filename")?.GetValue(part) is not string name)
+            return part;
+
+        var translated = ids.TextToFluxer(name);
+        return translated == name
+            ? part
+            : Activator.CreateInstance(type, FileOf(part), translated, type.GetProperty("ContentType")?.GetValue(part))!;
+    }
+
     private static void FixChange(string path, JsonObject change)
     {
         if (OneGuildRegex().IsMatch(path))

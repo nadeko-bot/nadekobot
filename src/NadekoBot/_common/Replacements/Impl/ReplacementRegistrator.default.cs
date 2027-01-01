@@ -61,7 +61,7 @@ public sealed partial class ReplacementPatternStore
         Register("%channel.topic%", static (IMessageChannel ch) => (ch as ITextChannel)?.Topic ?? "-");
     }
 
-    private void WithUsers(AccountLinks links)
+    private void WithUsers()
     {
         Register("%user%", static (IUser user) => user.Mention);
         Register("%user.mention%", static (IUser user) => user.Mention);
@@ -72,9 +72,9 @@ public sealed partial class ReplacementPatternStore
             static (IUser user) => (user is IGuildUser gu ? gu.DisplayName : user.Username).SanitizeAllMentions());
         Register("%user.discrim%", static (IUser user) => user.Discriminator);
         Register("%user.avatar%", static (IUser user) => user.RealAvatarUrl().ToString());
-        Register("%user.id%", (IUser user) => links.GetShownId(user).ToString());
-        Register("%user.created_time%", (IUser user) => links.GetCreationDate(user).ToString("HH:mm"));
-        Register("%user.created_date%", (IUser user) => links.GetCreationDate(user).ToString("dd.MM.yyyy"));
+        Register("%user.id%", static (IUser user) => FluxerLinks.GetShownId(user).ToString());
+        Register("%user.created_time%", static (IUser user) => user.GetCreationDate().ToString("HH:mm"));
+        Register("%user.created_date%", static (IUser user) => user.GetCreationDate().ToString("dd.MM.yyyy"));
         Register("%user.joined_time%", static (IGuildUser user) => user.JoinedAt?.ToString("HH:mm") ?? "??:??");
         Register("%user.joined_date%",
             static (IGuildUser user) => user.JoinedAt?.ToString("dd.MM.yyyy") ?? "??.??.????");
@@ -93,13 +93,13 @@ public sealed partial class ReplacementPatternStore
             static (IUser[] users)
                 => string.Join(" ", users.Select(user => user.RealAvatarUrl().ToString())));
         Register("%user.id%",
-            (IUser[] users) => string.Join(" ", users.Select(user => links.GetShownId(user).ToString())));
+            static (IUser[] users) => string.Join(" ", users.Select(user => FluxerLinks.GetShownId(user).ToString())));
         Register("%user.created_time%",
-            (IUser[] users)
-                => string.Join(" ", users.Select(user => links.GetCreationDate(user).ToString("HH:mm"))));
+            static (IUser[] users)
+                => string.Join(" ", users.Select(user => user.GetCreationDate().ToString("HH:mm"))));
         Register("%user.created_date%",
-            (IUser[] users)
-                => string.Join(" ", users.Select(user => links.GetCreationDate(user).ToString("dd.MM.yyyy"))));
+            static (IUser[] users)
+                => string.Join(" ", users.Select(user => user.GetCreationDate().ToString("dd.MM.yyyy"))));
         Register("%user.joined_time%",
             static (IUser[] users) => string.Join(" ",
                 users.Select(user => (user as IGuildUser)?.JoinedAt?.ToString("HH:mm") ?? "-")));

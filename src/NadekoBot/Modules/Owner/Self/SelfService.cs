@@ -14,8 +14,6 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, IMemberLinkExe
     private readonly DbService _db;
     private readonly IBotStrings _strings;
     private readonly DiscordSocketClient _client;
-    private readonly ShardData _shardData;
-    private readonly PlatformClients _clients;
 
     private readonly IBotCreds _creds;
 
@@ -34,8 +32,6 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, IMemberLinkExe
 
     public SelfService(
         DiscordSocketClient client,
-        ShardData shardData,
-        PlatformClients clients,
         CommandHandler cmdHandler,
         DbService db,
         IBotStrings strings,
@@ -45,8 +41,6 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, IMemberLinkExe
         IMessageSenderService sender,
         CommandService cmds)
     {
-        _shardData = shardData;
-        _clients = clients;
         _cmds = cmds;
         _cmdHandler = cmdHandler;
         _db = db;
@@ -109,7 +103,8 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, IMemberLinkExe
             }
         }
 
-        if (_client.ShardId != 0)
+        // Each platform has its own owners and private messages.
+        if (_client.ShardId != 0 && !_creds.IsFluxer())
             return;
 
         await LoadOwnerChannels();
@@ -145,7 +140,7 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, IMemberLinkExe
     }
 
     private bool IsOnThisShard(ulong guildId)
-        => _shardData.OwnsGuild(guildId);
+        => Queries.IsOnShard(guildId, _creds.TotalShards, _client.ShardId);
 
     private static void LogStopCommand(AutoCommand cmd, string stopCommand)
         => Log.Warning("Skipping startup or auto command {Id} in server {GuildId}: {Command} stops or restarts the bot",
@@ -221,21 +216,17 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, IMemberLinkExe
     {
         var channels = await _creds.OwnerIds.Select(async id =>
             {
+                var user = _client.GetUser(id) ?? await _client.GetMissingFluxerUserAsync(id);
+                if (user is null)
+                    return null;
+
                 try
                 {
-                    // Fluxer does not send the members at startup, so the owner may not be in the cache.
-                    // A linked owner has a Discord id, and that side can be off.
-                    var user = _shardData.IsFluxer
-                        ? await _clients.GetUserAsync(id) ?? await _client.Rest.GetUserAsync(id)
-                        : _client.GetUser(id);
-                    if (user is null)
-                        return null;
-
                     return await user.CreateDMChannelAsync();
                 }
                 catch (Exception)
                 {
-                    Log.Error("Unable to DM Owner {UserId} - please remove that id from the owner list", id);
+                    Log.Error("Unable to DM Owner {UserId} - please remove that id from the owner list", user.Id);
                     return null;
                 }
             })
@@ -281,7 +272,7 @@ public sealed class SelfService : IExecNoCommand, IReadyExecutor, IMemberLinkExe
                           + string.Join("\n", msg.Attachments.Select(a => a.ProxyUrl));
             }
 
-            if (bs.ForwardToChannel is ulong cid && _shardData.Owns(cid))
+            if (bs.ForwardToChannel is ulong cid && _creds.Owns(cid))
             {
                 try
                 {

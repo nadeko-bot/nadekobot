@@ -9,7 +9,6 @@ using StackExchange.Redis;
 using System.Net;
 using System.Reflection;
 using NadekoBot.Common.ModuleBehaviors;
-using NadekoBot.Modules.Utility.AiAgent;
 
 namespace NadekoBot.Extensions;
 
@@ -75,18 +74,9 @@ public static class ServiceCollectionExtensions
         return svcs;
     }
 
-    // The second side of one program uses the cache and the messages of the first one.
-    public static IContainer AddCache(this IContainer cont, IBotCreds creds, IContainer? main = null)
+    public static IContainer AddCache(this IContainer cont, IBotCreds creds)
     {
-        if (main is not null)
-        {
-            if (creds.BotCache == BotCacheImplemenation.Redis)
-                cont.AddSingleton<ConnectionMultiplexer>(main.GetRequiredService<ConnectionMultiplexer>());
-
-            cont.AddSingleton<IBotCache>(main.GetRequiredService<IBotCache>());
-            cont.AddSingleton<IPubSub>(main.GetRequiredService<IPubSub>());
-        }
-        else if (creds.BotCache == BotCacheImplemenation.Redis)
+        if (creds.BotCache == BotCacheImplemenation.Redis)
         {
             var conf = ConfigurationOptions.Parse(creds.RedisOptions);
             cont.AddSingleton<ConnectionMultiplexer>(ConnectionMultiplexer.Connect(conf));
@@ -194,7 +184,7 @@ public static class ServiceCollectionExtensions
         return svcs;
     }
 
-    public static IContainer AddLifetimeServices(this IContainer svcs, Assembly a, bool isFluxer = false)
+    public static IContainer AddLifetimeServices(this IContainer svcs, Assembly a)
     {
         Type[] types =
         [
@@ -214,26 +204,11 @@ public static class ServiceCollectionExtensions
 #endif
                      ))
         {
-            var isOff = isFluxer && IsDiscordOnlyInternal(svc);
-            if (isOff && svc.IsAssignableTo(typeof(IAiTool)))
-                continue;
-
-            // Modules need the service, but without these types nothing starts it and it sees no message.
             svcs.RegisterMany([svc],
-                getServiceTypes: type => type.GetImplementedTypes(ReflectionTools.AsImplementedType.SourceType)
-                    .Where(x => !isOff || !x.IsAssignableTo(typeof(IBehavior)) || x == type)
-                    .ToArray(),
+                getServiceTypes: type => type.GetImplementedTypes(ReflectionTools.AsImplementedType.SourceType),
                 getImplFactory: type => ReflectionFactory.Of(type, Reuse.Singleton));
         }
 
         return svcs;
     }
-
-    // The generated class of an AI tool has no attributes. It takes the adapter, which has them.
-    private static bool IsDiscordOnlyInternal(Type type)
-        => type.HasAttribute<DiscordOnlyAttribute>()
-           || (type.IsAssignableTo(typeof(IAiTool))
-               && type.GetConstructors()
-                   .SelectMany(static x => x.GetParameters())
-                   .Any(static x => x.ParameterType.HasAttribute<DiscordOnlyAttribute>()));
 }

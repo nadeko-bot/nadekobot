@@ -34,6 +34,10 @@ public static partial class FluxerLinks
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
             new(new Uri(instance.WebApp).Authority, links));
 
+    /// <summary>The id which the member has on the platform of the server, as the platform writes it.</summary>
+    public static ulong GetShownId(IUser user)
+        => _server?.Links.GetShownId(user) ?? user.Id;
+
     /// <summary>The text of a file from a member. The translator does not see what is in a file.</summary>
     public static string ReadFile(string text, ulong placeId)
         => FluxerIdMap.IsFluxer(placeId) && _server is { } server ? server.Ids.TextToBot(text) : text;

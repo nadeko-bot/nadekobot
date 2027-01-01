@@ -35,7 +35,7 @@ public class GiveawayWinnersTests
         _cache = new MemoryCache(new MemoryCacheOptions());
 
         _svc = new GiveawayService(_db,
-            new ShardData(1, 0),
+            Substitute.For<IBotCreds>(),
             Substitute.For<DiscordSocketClient>(),
             Substitute.For<IMessageSenderService>(),
             Substitute.For<IBotStrings>(),

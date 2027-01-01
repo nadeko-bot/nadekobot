@@ -311,8 +311,10 @@ public sealed class ApiHealthActivityTests
             Assert.That(await ctx.GetTable<GuildConfig>().CountAsyncLinqToDB(), Is.Zero);
 
         var client = Substitute.For<DiscordSocketClient>();
-        var aar = new AutoAssignRoleService(client, _db, new ShardData(1, 0));
-        var sticky = new StickyRolesService(client, new ShardData(1, 0), _db);
+        var creds = Substitute.For<IBotCreds>();
+        creds.TotalShards.Returns(1);
+        var aar = new AutoAssignRoleService(client, _db, new ShardData(client, creds));
+        var sticky = new StickyRolesService(client, creds, _db);
 
         await aar.SetAarRolesAsync(GUILD, parsed);
         await sticky.ToggleStickyRoles(GUILD, true);
@@ -331,7 +333,9 @@ public sealed class ApiHealthActivityTests
     public async Task ServerSettings_ReadWithoutAWriteRefuseBadValuesAndRemoveThePrefix()
     {
         var client = Substitute.For<DiscordSocketClient>();
-        var shard = new ShardData(1, 0);
+        var creds = Substitute.For<IBotCreds>();
+        creds.TotalShards.Returns(1);
+        var shard = new ShardData(client, creds);
         var bss = Owner.BotPresenceTests.CreateConfig();
         var timezones = new GuildTimezoneService(_db, Substitute.For<IReplacementPatternStore>(), shard, client, bss);
         var localization = new Localization(bss, _db, shard);
@@ -452,7 +456,9 @@ public sealed class ApiHealthActivityTests
         Assert.That(SelfRoleEndpoints.Check(guild, new(true, []), new HashSet<ulong>(), false, out _), Is.SameAs(ApiErrors.MissingPermissions));
         Assert.That(SelfRoleEndpoints.Check(guild, new(true, []), new HashSet<ulong>(), true, out _), Is.Null);
 
-        var sar = new SelfAssignedRolesService(_db, new ShardData(1, 0));
+        var creds = Substitute.For<IBotCreds>();
+        creds.TotalShards.Returns(1);
+        var sar = new SelfAssignedRolesService(_db, Substitute.For<DiscordSocketClient>(), creds);
         await sar.AddAsync(OTHER_GUILD, ROLE_A, 1);
         await sar.AddAsync(GUILD, TOO_HIGH, 7);
 

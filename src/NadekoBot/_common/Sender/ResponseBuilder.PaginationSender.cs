@@ -54,29 +54,23 @@ public partial class ResponseBuilder
             currentPage = paginationBuilder.InitialPage;
         }
 
-        private async Task<Embed> BuildPageAsync(int? lastPage)
-        {
-            var items = (await _paginationBuilder.ItemsFunc(currentPage)).ToArray();
-            var embed = await _paginationBuilder.PageFunc(items, currentPage);
-            if (_paginationBuilder.AddPaginatedFooter)
-                embed.AddPaginatedFooter(currentPage, lastPage);
-
-            return embed.Build();
-        }
-
         public async Task SendAsync(bool ephemeral = false)
         {
             var lastPage = (_paginationBuilder.Elems - 1)
                            / _paginationBuilder.ItemsPerPage;
 
-            var embed = await BuildPageAsync(lastPage);
+            var items = (await _paginationBuilder.ItemsFunc(currentPage)).ToArray();
+            var embed = await _paginationBuilder.PageFunc(items, currentPage);
+
+            if (_paginationBuilder.AddPaginatedFooter)
+                embed.AddPaginatedFooter(currentPage, lastPage);
 
             NadekoInteractionBase? maybeInter = null;
 
             var model = await _builder.BuildAsync(ephemeral);
             if (FluxerIdMap.IsFluxer(model.TargetChannel.Id))
             {
-                await SendWithReactionsAsync(model, embed, lastPage);
+                await SendWithReactionsAsync(model, embed.Build(), lastPage);
                 return;
             }
 
@@ -147,7 +141,10 @@ public partial class ResponseBuilder
 
                         currentPage = page;
 
-                        var toSend = await BuildPageAsync(lastPage);
+                        var pageItems = (await _paginationBuilder.ItemsFunc(currentPage)).ToArray();
+                        var toSend = await _paginationBuilder.PageFunc(pageItems, currentPage);
+                        if (_paginationBuilder.AddPaginatedFooter)
+                            toSend.AddPaginatedFooter(currentPage, lastPage);
 
                         left?.SetCompleted();
                         right?.SetCompleted();
@@ -162,7 +159,7 @@ public partial class ResponseBuilder
 
                         await smc.ModifyOriginalResponseAsync(x =>
                         {
-                            x.Embed = toSend;
+                            x.Embed = toSend.Build();
                             x.Components = cb.Build();
                         });
 
@@ -192,7 +189,7 @@ public partial class ResponseBuilder
 
             var msg = await model.TargetChannel
                                  .SendMessageAsync(model.Text,
-                                     embed: embed,
+                                     embed: embed.Build(),
                                      components: cb.Build(),
                                      allowedMentions: model.SanitizeMentions,
                                      messageReference: model.MessageReference);

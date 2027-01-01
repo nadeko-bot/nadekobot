@@ -1,5 +1,6 @@
 using Nadeko.Common;
 using NadekoBot.Common;
+using NSubstitute;
 using System;
 using System.Threading.Tasks;
 using NadekoBot.Db.Models;
@@ -21,7 +22,7 @@ public class RemindServiceTests
     public void Setup()
     {
         _db = new TestDbService();
-        _svc = new RemindService(null!, _db, new ShardData(1, 0), null!, new EventPubSub());
+        _svc = new RemindService(null!, _db, Substitute.For<IBotCreds>(), null!, Substitute.For<IPubSub>());
     }
 
     [TearDown]

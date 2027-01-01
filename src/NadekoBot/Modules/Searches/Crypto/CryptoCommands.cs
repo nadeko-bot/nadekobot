@@ -105,7 +105,7 @@ public partial class Searches
                 return;
             }
 
-            const string fileName = "stock-chart.png";
+            var fileName = $"{quote.Symbol}-chart.png";
             eb.WithImageUrl($"attachment://{fileName}");
             await using var image = new MemoryStream(chart, false);
             await Response().Embed(eb).File(image, fileName).SendAsync();

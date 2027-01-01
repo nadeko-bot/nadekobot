@@ -19,7 +19,8 @@ public sealed class GameVoiceChannelService(DiscordSocketClient client, DbServic
         {
             var ids = await uow.GetTable<GuildConfig>()
                                .Where(Queries.GuildOnShard<GuildConfig>(x => x.GuildId,
-                                   shardData))
+                                   shardData.TotalShards,
+                                   shardData.ShardId))
                                .Where(gc => gc.GameVoiceChannel != null)
                                .Select(gc => gc.GameVoiceChannel!.Value)
                                .ToListAsyncLinqToDB();

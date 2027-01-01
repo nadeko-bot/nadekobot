@@ -9,7 +9,6 @@ using LinqToDB;
 using LinqToDB.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using NadekoBot.Common;
-using NadekoBot.Common.Fluxer;
 using NadekoBot.Db.Models;
 using NadekoBot.Modules.Administration;
 using NadekoBot.Modules.Administration.Services;
@@ -61,15 +60,16 @@ public sealed class NoMessageContentTests
     private async Task<bool> SpamPunishesAsync(IntentState intents)
     {
         var client = Substitute.For<DiscordSocketClient>();
+        var creds = Substitute.For<IBotCreds>();
+        creds.TotalShards.Returns(1);
 
         var svc = new ProtectionService(client,
             null!,
             _db,
             null!,
             Substitute.For<INotifySubscriber>(),
-            new ShardData(1, 0),
-            intents,
-            new AccountLinks());
+            new ShardData(client, creds),
+            intents);
 
         var punished = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         svc.OnAntiProtectionTriggered += (_, type, _) =>

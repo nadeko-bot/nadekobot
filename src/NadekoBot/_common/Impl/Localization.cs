@@ -93,7 +93,8 @@ public class Localization : ILocalization, IReadyExecutor, INService
 
         var cultureInfoNames = await uow.GuildConfigs
                                         .Where(Queries.GuildOnShard<GuildConfig>(x => x.GuildId,
-                                            _shardData))
+                                            _shardData.TotalShards,
+                                            _shardData.ShardId))
                                         .ToListAsyncLinqToDB();
 
         _guildCultureInfos = cultureInfoNames

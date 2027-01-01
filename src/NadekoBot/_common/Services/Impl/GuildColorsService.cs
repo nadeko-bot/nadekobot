@@ -11,13 +11,13 @@ public sealed class GuildColorsService : IReadyExecutor, IGuildColorsService, IN
     private readonly DbService _db;
     private readonly ConcurrentDictionary<ulong, Colors> _colors = new();
     private readonly DiscordSocketClient _client;
-    private readonly ShardData _shardData;
+    private readonly IBotCreds _creds;
 
-    public GuildColorsService(DbService db, DiscordSocketClient client, ShardData shardData)
+    public GuildColorsService(DbService db, DiscordSocketClient client, IBotCreds creds)
     {
         _db = db;
         _client = client;
-        _shardData = shardData;
+        _creds = creds;
     }
 
     public Colors? GetColors(ulong guildId)
@@ -117,7 +117,8 @@ public sealed class GuildColorsService : IReadyExecutor, IGuildColorsService, IN
         await using var ctx = _db.GetDbContext();
         var guildColors = await ctx.GetTable<GuildColors>()
                                    .Where(Queries.GuildOnShard<GuildColors>(x => x.GuildId,
-                                       _shardData))
+                                       _creds.TotalShards,
+                                       _client.ShardId))
                                    .ToListAsync();
 
         foreach (var color in guildColors)

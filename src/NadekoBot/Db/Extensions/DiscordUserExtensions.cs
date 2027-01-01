@@ -78,11 +78,12 @@ public static class DiscordUserExtensions
 
     public static Task<List<DiscordUser>> GetTopRichest(
         this DbSet<DiscordUser> users,
-        IReadOnlyList<ulong> botIds,
+        ulong botId,
         int page = 0,
-        int perPage = 9)
+        int perPage = 9,
+        ulong otherBotId = 0)
         => users.AsQueryable()
-                .Where(c => c.CurrencyAmount > 0 && !botIds.Contains(c.UserId))
+                .Where(c => c.CurrencyAmount > 0 && botId != c.UserId && otherBotId != c.UserId)
                 .OrderByDescending(c => c.CurrencyAmount)
                 .Skip(page * perPage)
                 .Take(perPage)

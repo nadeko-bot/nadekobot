@@ -12,8 +12,8 @@ public sealed class StreamOnlineMessageDeleterService : INService, IReadyExecuto
     private readonly StreamNotificationService _notifService;
     private readonly DbService _db;
     private readonly DiscordSocketClient _client;
-    private readonly ShardData _shardData;
     private readonly IPubSub _pubSub;
+    private readonly ShardData _shardData;
 
     public StreamOnlineMessageDeleterService(
         StreamNotificationService notifService,
@@ -33,8 +33,8 @@ public sealed class StreamOnlineMessageDeleterService : INService, IReadyExecuto
     {
         _notifService.OnlineMessagesSent += OnOnlineMessagesSent;
 
-        // The first shard of each platform deletes the messages of that platform.
-        if (_client.ShardId == 0)
+        // Each platform deletes its own messages.
+        if (_client.ShardId == 0 || _shardData.IsFluxer)
             await _pubSub.Sub(_notifService.StreamsOfflineKey, OnStreamsOffline);
     }
 
@@ -60,7 +60,7 @@ public sealed class StreamOnlineMessageDeleterService : INService, IReadyExecuto
 
     private async ValueTask OnStreamsOffline(List<StreamData> streamDatas)
     {
-        if (_client.ShardId != 0)
+        if (_client.ShardId != 0 && !_shardData.IsFluxer)
             return;
 
         var pairs = await GetMessagesToDelete(streamDatas);
@@ -93,7 +93,7 @@ public sealed class StreamOnlineMessageDeleterService : INService, IReadyExecuto
             // older rows hold the name in lower case
             var name = key.Name.ToLowerInvariant();
             var toDelete = await ctx.GetTable<StreamOnlineMessage>()
-                                    .Where(Queries.OnPlatform<StreamOnlineMessage>(x => x.ChannelId, _shardData))
+                                    .Where(Queries.OnPlatform<StreamOnlineMessage>(x => x.ChannelId, _shardData.IsFluxer))
                                     .Where(x => (x.Type == key.Type && x.Name.ToLower() == name)
                                                 || Sql.DateDiff(Sql.DateParts.Day, x.DateAdded, DateTime.UtcNow) > 1)
                                     .DeleteWithOutputAsync();

@@ -550,7 +550,8 @@ public partial class Utility : NadekoModule
             .AddField(GetText(strs.author), _stats.Author, true)
             .AddField(GetText(strs.botid), _client.CurrentUser.Id.ToString(), true)
             .AddField(GetText(strs.shard),
-                $"#{_client.ShardId} / {_creds.TotalShards}",
+                // Fluxer is one more shard after the ones of Discord.
+                $"#{_client.ShardId} / {Math.Max(_client.ShardId + 1, _creds.TotalShards)}",
                 true)
             .AddField(GetText(strs.commands_ran), _stats.CommandsRan.ToString(), true)
             .AddField(GetText(strs.messages),

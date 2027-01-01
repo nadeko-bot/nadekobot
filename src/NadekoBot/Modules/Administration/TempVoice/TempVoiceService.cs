@@ -75,12 +75,14 @@ public sealed class TempVoiceService(
         {
             hubs = await uow.GetTable<TempVoiceHub>()
                             .Where(Queries.GuildOnShard<TempVoiceHub>(x => x.GuildId,
-                                shardData))
+                                shardData.TotalShards,
+                                shardData.ShardId))
                             .ToListAsyncLinqToDB();
 
             temps = await uow.GetTable<TempVoiceChannel>()
                              .Where(Queries.GuildOnShard<TempVoiceChannel>(x => x.GuildId,
-                                 shardData))
+                                 shardData.TotalShards,
+                                 shardData.ShardId))
                              .ToListAsyncLinqToDB();
         }
 

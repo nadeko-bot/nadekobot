@@ -8,7 +8,7 @@ namespace NadekoBot.Common.Fluxer;
 /// The members with an account on both platforms, in memory. The translator reads it for each id,
 /// so the bot sees a linked member with the Discord id on both sides.
 /// </summary>
-public sealed class AccountLinks
+public sealed class AccountLinks : INService
 {
     private readonly ConcurrentDictionary<ulong, ulong> _toDiscord = [];
     private readonly ConcurrentDictionary<ulong, ulong> _toFluxer = [];

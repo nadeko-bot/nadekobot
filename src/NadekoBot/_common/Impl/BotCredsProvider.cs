@@ -1,6 +1,7 @@
 #nullable disable
 using Microsoft.Extensions.Configuration;
 using NadekoBot.Common.Yml;
+using System.Runtime.CompilerServices;
 
 namespace NadekoBot.Services;
 
@@ -21,9 +22,6 @@ public sealed class BotCredsProvider : IBotCredsProvider
 
 
     private readonly Lock _reloadLock = new();
-
-    // Two sides of one program can change the file at the same time.
-    private readonly Lock _fileLock = new();
 
     public Creds AllCreds
         => _creds;
@@ -136,21 +134,17 @@ public sealed class BotCredsProvider : IBotCredsProvider
         }
     }
 
+    // Two sides of one program can change the file at the same time.
+    [MethodImpl(MethodImplOptions.Synchronized)]
     public void ModifyCredsFile(Action<IBotCreds> func)
-        => ModifyFile(func);
-
-    public void ModifyFile(Action<Creds> func)
     {
-        lock (_fileLock)
-        {
-            var creds = Yaml.Deserializer.Deserialize<Creds>(File.ReadAllText(CREDS_FILE_NAME));
-            creds.Fluxer ??= new();
-            creds.Fluxer.OwnerIds ??= new List<ulong>();
+        var ymlData = File.ReadAllText(CREDS_FILE_NAME);
+        var creds = Yaml.Deserializer.Deserialize<Creds>(ymlData);
 
-            func(creds);
+        func(creds);
 
-            File.WriteAllText(CREDS_FILE_NAME, Yaml.Serializer.Serialize(creds));
-        }
+        ymlData = Yaml.Serializer.Serialize(creds);
+        File.WriteAllText(CREDS_FILE_NAME, ymlData);
     }
 
     public static void MigrateCredentials()

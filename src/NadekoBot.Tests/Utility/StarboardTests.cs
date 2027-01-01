@@ -29,10 +29,12 @@ public class StarboardTests
         _db = new TestDbService();
 
         var client = Substitute.For<DiscordSocketClient>();
+        var creds = Substitute.For<IBotCreds>();
+        creds.TotalShards.Returns(1);
 
         _svc = new StarboardService(_db,
             client,
-            new ShardData(1, 0),
+            new ShardData(client, creds),
             Substitute.For<IMessageSenderService>(),
             Substitute.For<IBotStrings>(),
             IntentState.All);

@@ -60,7 +60,7 @@ public sealed class SavedGameRestoreService(
             SavedGame[] games;
             try
             {
-                games = await store.LoadAsync(shardData);
+                games = await store.LoadAsync(shardData.TotalShards, shardData.ShardId);
             }
             catch (Exception ex) when (attempt < LOAD_ATTEMPTS)
             {

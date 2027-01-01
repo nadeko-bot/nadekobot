@@ -1,41 +1,56 @@
 namespace NadekoBot.Common;
 
-/// <summary>The logged in clients of both sides, for a member who is on the other platform.</summary>
-public sealed class PlatformClients
+public enum BotPlatform
 {
-    private volatile DiscordSocketClient? _discord;
+    Discord,
+    Fluxer
+}
+
+/// <summary>The clients of both sides, for a member who is on the other platform. Without a Fluxer side it has only the one of Discord.</summary>
+public class PlatformClients(DiscordSocketClient? discord, Bot? bot = null) : INService
+{
     private volatile DiscordSocketClient? _fluxer;
 
-    public void Set(BotPlatform platform, DiscordSocketClient client)
+    // Before the login and after a failed one, a client has no user and cannot send a request.
+    private DiscordSocketClient? Discord
+        => discord?.CurrentUser is null ? null : discord;
+
+    private DiscordSocketClient? Fluxer
+        => _fluxer?.CurrentUser is null ? null : _fluxer;
+
+    public static PlatformClients OnlyFluxer(DiscordSocketClient client)
     {
-        if (platform == BotPlatform.Fluxer)
-            _fluxer = client;
-        else
-            _discord = client;
+        var clients = new PlatformClients(null);
+        clients.AddFluxer(client);
+        return clients;
     }
 
-    public bool HasBoth
-        => _discord?.CurrentUser is not null && _fluxer?.CurrentUser is not null;
+    public void AddFluxer(DiscordSocketClient client)
+        => _fluxer = client;
+
+    /// <summary>True when the owner set up both platforms, also while one of them is off.</summary>
+    public bool ExpectsBoth
+        => bot?.HasOtherSide == true;
+
+    public virtual bool HasBoth
+        => Fluxer is not null && Discord is not null;
 
     public IUser? GetBot(BotPlatform platform)
-        => (platform == BotPlatform.Fluxer ? _fluxer : _discord)?.CurrentUser;
+        => (platform == BotPlatform.Fluxer ? Fluxer : Discord)?.CurrentUser;
 
-    /// <summary>The accounts of the bot itself. They keep the fees, so decay and leaderboards skip them.</summary>
-    public IReadOnlyList<ulong> BotIds
-        => new[] { _discord, _fluxer }
-           .Select(static x => x?.CurrentUser?.Id ?? 0)
-           .Where(static x => x != 0)
-           .ToArray();
+    /// <summary>The account of the bot on the other platform, or 0. Both accounts keep fees, so decay and leaderboards skip them.</summary>
+    public ulong GetOtherBotId(ulong botId)
+        => GetBot(FluxerIdMap.IsFluxer(botId) ? BotPlatform.Discord : BotPlatform.Fluxer)?.Id ?? 0;
 
     /// <summary>The user from the cache or a request, or null when nobody has this id or that platform is off.</summary>
     public async Task<IUser?> GetUserAsync(ulong id)
     {
-        if ((FluxerIdMap.IsFluxer(id) ? _fluxer : _discord) is not { } client)
+        if ((FluxerIdMap.IsFluxer(id) ? Fluxer : Discord) is not { } client)
             return null;
 
         return client.GetUser(id) ?? (IUser?)await client.Rest.GetUserAsync(id);
     }
 
     public IUser? GetCachedUser(ulong id)
-        => (FluxerIdMap.IsFluxer(id) ? _fluxer : _discord)?.GetUser(id);
+        => (FluxerIdMap.IsFluxer(id) ? Fluxer : Discord)?.GetUser(id);
 }

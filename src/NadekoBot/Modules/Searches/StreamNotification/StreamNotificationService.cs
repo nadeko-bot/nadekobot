@@ -81,9 +81,9 @@ public sealed class StreamNotificationService : INService, IReadyExecutor
         _pubSub.Sub(StreamsOfflineKey, HandleStreamsOffline);
         _pubSub.Sub(StreamsOnlineKey, HandleStreamsOnline);
 
-        if (_shardData.RunsBotJobs)
+        if (client.ShardId == 0)
         {
-            // only one shard will run the tracker,
+            // only shard 0 will run the tracker,
             // and then publish updates with redis to other shards 
             _streamTracker.OnStreamsOffline += OnStreamsOffline;
             _streamTracker.OnStreamsOnline += OnStreamsOnline;
@@ -110,7 +110,8 @@ public sealed class StreamNotificationService : INService, IReadyExecutor
 
         var deleteOnOffline = await uow.GetTable<GuildConfig>()
                                        .Where(Queries.GuildOnShard<GuildConfig>(gc => gc.GuildId,
-                                           _shardData))
+                                           _shardData.TotalShards,
+                                           _shardData.ShardId))
                                        .Where(gc => gc.DeleteStreamOnlineMessage)
                                        .Select(x => x.GuildId)
                                        .ToListAsyncLinqToDB()
@@ -121,7 +122,8 @@ public sealed class StreamNotificationService : INService, IReadyExecutor
 
         var followedStreams = await uow.GetTable<FollowedStream>()
                                        .Where(Queries.GuildOnShard<FollowedStream>(x => x.GuildId,
-                                           _shardData))
+                                           _shardData.TotalShards,
+                                           _shardData.ShardId))
                                        .ToListAsyncLinqToDB();
 
         // grouped by the key itself, so names which differ only in letter case land in one entry
@@ -131,8 +133,8 @@ public sealed class StreamNotificationService : INService, IReadyExecutor
                                                                .ToDictionary(static y => y.Key,
                                                                    static y => y.AsEnumerable().ToHashSet()));
 
-        // one shard will keep track of when there are no more guilds which track a stream
-        if (_shardData.RunsBotJobs)
+        // shard 0 will keep track of when there are no more guilds which track a stream
+        if (_client.ShardId == 0)
         {
             var allFollowedStreams = uow.Set<FollowedStream>().AsQueryable().ToList();
 
@@ -149,7 +151,7 @@ public sealed class StreamNotificationService : INService, IReadyExecutor
     {
         await InitStateAsync();
         
-        if (!_shardData.RunsBotJobs)
+        if (_client.ShardId != 0)
             return;
 
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(30));

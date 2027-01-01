@@ -1075,7 +1075,9 @@ public partial class Gambling : GamblingModule<GamblingService>
             else
             {
                 await using var uow = _db.GetDbContext();
-                return await uow.Set<DiscordUser>().GetTopRichest(_clients.BotIds, curPage);
+                return await uow.Set<DiscordUser>().GetTopRichest(_client.CurrentUser.Id,
+                    curPage,
+                    otherBotId: _clients.GetOtherBotId(_client.CurrentUser.Id));
             }
         }
 

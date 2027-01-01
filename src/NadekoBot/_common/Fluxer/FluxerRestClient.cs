@@ -82,6 +82,12 @@ public sealed partial class FluxerRestClient(IRestClient inner, FluxerIdMap ids,
         if (parts.GetValueOrDefault(BODY_PART) is string body)
             (parts[BODY_PART], withoutReply) = TranslateBody(method, path, body);
 
+        foreach (var (key, part) in multipartParams)
+        {
+            if (part is not string)
+                parts[key] = WithFluxerFileName(part);
+        }
+
         // Discord.Net starts each file again from its first byte, when the file can do that.
         var canResend = parts.Values.All(static x => x is string || FileOf(x) is { CanSeek: true });
         var response = await LimitAsync(method, path, headerOnly, cancelToken, canResend,

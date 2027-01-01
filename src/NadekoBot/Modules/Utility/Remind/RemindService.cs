@@ -36,7 +36,7 @@ public class RemindService : INService, IReadyExecutor, IRemindService
 
     private readonly DiscordSocketClient _client;
     private readonly DbService _db;
-    private readonly ShardData _shardData;
+    private readonly IBotCreds _creds;
     private readonly IMessageSenderService _sender;
     private readonly IPubSub _pubSub;
     private readonly TypedKey<bool> _addedKey = new("remind.added");
@@ -46,15 +46,15 @@ public class RemindService : INService, IReadyExecutor, IRemindService
     public RemindService(
         DiscordSocketClient client,
         DbService db,
-        ShardData shardData,
+        IBotCreds creds,
         IMessageSenderService sender,
         IPubSub pubSub)
     {
+        _pubSub = pubSub;
         _client = client;
         _db = db;
-        _shardData = shardData;
+        _creds = creds;
         _sender = sender;
-        _pubSub = pubSub;
     }
 
     private static readonly TimeSpan _loopRetryDelay = TimeSpan.FromSeconds(5);
@@ -141,7 +141,8 @@ public class RemindService : INService, IReadyExecutor, IRemindService
             {
                 earliest = await uow.GetTable<Reminder>()
                     .Where(Queries.GuildOnShard<Reminder>(x => x.GuildId,
-                        _shardData))
+                        _creds.TotalShards,
+                        _client.ShardId))
                     .OrderBy(x => x.When)
                     .Select(x => (DateTime?)x.When)
                     .FirstOrDefaultAsyncLinqToDB();
@@ -166,7 +167,8 @@ public class RemindService : INService, IReadyExecutor, IRemindService
             {
                 return await uow.GetTable<Reminder>()
                     .Where(Queries.GuildOnShard<Reminder>(x => x.GuildId,
-                        _shardData))
+                        _creds.TotalShards,
+                        _client.ShardId))
                     .Where(x => x.When <= cutoff)
                     .DeleteWithOutputAsync();
             }
@@ -426,7 +428,7 @@ public class RemindService : INService, IReadyExecutor, IRemindService
     {
         // A reminder from a DM has no server. The prefix alone gives it to the Fluxer side.
         var isDm = guildId is null or 0;
-        var gid = isDm ? (FluxerIdMap.IsFluxer(targetId) ? FluxerIdMap.PREFIX : 0) : guildId!.Value;
+        var gid = isDm && FluxerIdMap.IsFluxer(targetId) ? FluxerIdMap.PREFIX : guildId ?? 0;
         var now = DateTime.UtcNow;
         int inserted;
         await using (var ctx = _db.GetDbContext())
@@ -479,7 +481,7 @@ public class RemindService : INService, IReadyExecutor, IRemindService
         _tcs?.TrySetResult(true);
 
         // A linked member can write on one platform and get the DM on the other one.
-        if (!_shardData.OwnsGuild(gid))
+        if (!_creds.Owns(gid))
             await _pubSub.Pub(_addedKey, true);
 
         return true;

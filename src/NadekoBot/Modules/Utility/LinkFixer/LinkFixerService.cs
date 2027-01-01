@@ -33,7 +33,7 @@ public partial class LinkFixerService(DbService db, ShardData shardData, TimePro
     {
         await using var uow = db.GetDbContext();
         var linkFixes = await uow.GetTable<LinkFix>()
-            .Where(Queries.GuildOnShard<LinkFix>(x => x.GuildId, shardData))
+            .Where(Queries.GuildOnShard<LinkFix>(x => x.GuildId, shardData.TotalShards, shardData.ShardId))
             .ToListAsyncLinqToDB();
 
         foreach (var fix in linkFixes)
@@ -51,7 +51,9 @@ public partial class LinkFixerService(DbService db, ShardData shardData, TimePro
         try
         {
             var guildIds = await uow.GetTable<LinkFixHiddenEmbedGuild>()
-                .Where(Queries.GuildOnShard<LinkFixHiddenEmbedGuild>(x => x.GuildId, shardData))
+                .Where(Queries.GuildOnShard<LinkFixHiddenEmbedGuild>(x => x.GuildId,
+                    shardData.TotalShards,
+                    shardData.ShardId))
                 .Select(x => x.GuildId)
                 .ToListAsyncLinqToDB();
 

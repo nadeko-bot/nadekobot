@@ -1,5 +1,5 @@
-using NadekoBot.Common;
 using System.Linq;
+using NadekoBot.Common;
 using System.Threading.Tasks;
 using Discord.WebSocket;
 using Nadeko.Common;
@@ -33,7 +33,7 @@ public class BankServiceTests
         var quests = new QuestService(_db,
             Substitute.For<IBotCache>(),
             Substitute.For<IMessageSenderService>(),
-            new PlatformClients());
+            new PlatformClients(null));
 
         _svc = new BankService(_db, Substitute.For<ITxTracker>(), quests);
     }

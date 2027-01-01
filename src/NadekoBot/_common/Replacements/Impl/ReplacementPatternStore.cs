@@ -51,12 +51,12 @@ public sealed partial class ReplacementPatternStore : IReplacementPatternStore, 
         _regexRepCache.Clear();
     }
 
-    public ReplacementPatternStore(AccountLinks links)
+    public ReplacementPatternStore()
     {
         WithClient();
         WithChannel();
         WithServer();
-        WithUsers(links);
+        WithUsers();
         WithDefault();
         WithRegex();
     }

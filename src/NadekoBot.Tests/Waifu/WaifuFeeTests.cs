@@ -1,6 +1,6 @@
 #nullable enable
-using NadekoBot.Common;
 using System;
+using NadekoBot.Common;
 using System.Threading.Tasks;
 using Discord.WebSocket;
 using LinqToDB;
@@ -30,7 +30,7 @@ public class WaifuFeeTests
         var cache = Substitute.For<IBotCache>();
         var time = new FakeTimeProvider(new(2025, 1, 7, 0, 0, 0, TimeSpan.Zero));
         var client = Substitute.For<DiscordSocketClient>();
-        _svc = new WaifuService(_db, cache, cs, new PlatformClients(), new ShardData(1, 0), WaifuTestHelper.CreateConfigService(), WaifuTestHelper.CreatePatronageService(), null!, null!, null!, time);
+        _svc = new WaifuService(_db, cache, cs, client, new PlatformClients(null), WaifuTestHelper.CreateConfigService(), WaifuTestHelper.CreatePatronageService(), null!, null!, null!, time);
     }
 
     [TearDown]

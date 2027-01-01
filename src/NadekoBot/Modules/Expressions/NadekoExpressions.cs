@@ -634,7 +634,7 @@ public sealed class NadekoExpressions(IBotCreds creds, IHttpClientFactory client
         var serialized = _service.ExportExpressions(ctx.Guild?.Id);
         await using var stream = await FluxerLinks.WriteFile(serialized, ctx.Channel.Id).ToStream();
         await ctx.User.SendFileAsync(stream,
-            $"exprs-export_{DateTime.UtcNow:yyyy-MM-dd-HH-mm-ss}_{(ctx.Guild is { } guild ? FluxerIdMap.WithoutPrefix(guild.Id).ToString() : "global")}.yml");
+            $"exprs-export_{DateTime.UtcNow:yyyy-MM-dd-HH-mm-ss}_{(ctx.Guild?.Id.ToString() ?? "global")}.yml");
     }
 
     [Cmd]

@@ -1,24 +1,24 @@
 ﻿#nullable disable
 using System.Net;
+using System.Runtime.CompilerServices;
 
 namespace NadekoBot.Common;
 
-public static class LoginErrorHandler
+public class LoginErrorHandler
 {
-    public static void Handle(Exception ex, BotPlatform platform)
-    {
-        if (ex is not HttpException http)
-        {
-            Log.Fatal(ex, "A fatal error has occurred while attempting to connect to {Platform}", platform);
-            return;
-        }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void Handle(Exception ex)
+        => Log.Fatal(ex, "A fatal error has occurred while attempting to connect to Discord");
 
-        switch (http.HttpCode)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void Handle(HttpException ex)
+    {
+        switch (ex.HttpCode)
         {
             case HttpStatusCode.Unauthorized:
-                Log.Error("Your {Platform} bot token is wrong.\n"
-                          + "You can find the bot token in the settings of your application.\n"
-                          + "Fix your token in the credentials file and restart the bot", platform);
+                Log.Error("Your bot token is wrong.\n"
+                          + "You can find the bot token under the Bot tab in the developer page.\n"
+                          + "Fix your token in the credentials file and restart the bot");
                 break;
 
             case HttpStatusCode.BadRequest:
@@ -34,16 +34,16 @@ public static class LoginErrorHandler
 
             case HttpStatusCode.ServiceUnavailable:
             case HttpStatusCode.InternalServerError:
-                Log.Error("{Platform} is having internal issues. Please, try again later", platform);
+                Log.Error("Discord is having internal issues. Please, try again later");
                 break;
 
             case HttpStatusCode.TooManyRequests:
-                Log.Error("Your bot has been ratelimited by {Platform}. Please, try again later.\n"
-                          + "Global ratelimits usually last for an hour", platform);
+                Log.Error("Your bot has been ratelimited by Discord. Please, try again later.\n"
+                          + "Global ratelimits usually last for an hour");
                 break;
 
             default:
-                Log.Warning("An error occurred while attempting to connect to {Platform}", platform);
+                Log.Warning("An error occurred while attempting to connect to Discord");
                 break;
         }
 

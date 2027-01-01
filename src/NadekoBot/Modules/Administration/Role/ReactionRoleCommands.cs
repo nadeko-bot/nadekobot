@@ -196,6 +196,14 @@ public partial class Administration
                 return;
             }
 
+            if (entries.Count > 1 && !HasButtons)
+            {
+                if (await PickEntryInternalAsync(strs.rero_select_to_delete, entries.ToArray()) is not { } picked)
+                    return;
+
+                entries = [picked];
+            }
+
             if (entries.Count == 1)
             {
                 await ReRoRemoveEntryInternalAsync(messageId, entries.First());
@@ -203,13 +211,6 @@ public partial class Administration
             }
 
             var items = entries.ToArray();
-            if (!HasButtons)
-            {
-                if (await PickEntryInternalAsync(strs.rero_select_to_delete, items) is { } picked)
-                    await ReRoRemoveEntryInternalAsync(messageId, picked);
-                return;
-            }
-
             await Response()
                   .Paginated()
                   .Items(items)
@@ -413,28 +414,25 @@ public partial class Administration
                 return;
             }
 
+            if (entries.Count > 1 && !HasButtons)
+            {
+                if (await PickEntryInternalAsync(strs.rero_select_to_edit, entries.ToArray()) is not { } picked)
+                    return;
+
+                entries = [picked];
+            }
+
             if (entries.Count == 1)
             {
-                await ChangeEmoteInternalAsync(entries.First());
+                var error = await ReRoEmoteInternalAsync(msg, entries.First(), newEmoteStr, newEmote);
+                if (error is { } err)
+                    await Response().Error(err).SendAsync();
+                else
+                    await ctx.OkAsync();
                 return;
             }
 
             var items = entries.ToArray();
-            if (!HasButtons)
-            {
-                if (await PickEntryInternalAsync(strs.rero_select_to_edit, items) is { } picked)
-                    await ChangeEmoteInternalAsync(picked);
-                return;
-            }
-
-            async Task ChangeEmoteInternalAsync(ReactionRoleV2 entry)
-            {
-                if (await ReRoEmoteInternalAsync(msg, entry, newEmoteStr, newEmote) is { } err)
-                    await Response().Error(err).SendAsync();
-                else
-                    await ctx.OkAsync();
-            }
-
             await Response()
                   .Paginated()
                   .Items(items)

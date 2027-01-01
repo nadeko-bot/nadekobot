@@ -15,7 +15,7 @@ public sealed class BlacklistService : IExecOnMessage, IReadyExecutor, IMemberLi
     private readonly DbService _db;
     private readonly IPubSub _pubSub;
     private readonly IBotCreds _creds;
-    private readonly ShardData _shardData;
+    private readonly DiscordSocketClient _client;
 
     private FrozenSet<ulong> blacklistedGuilds = new HashSet<ulong>().ToFrozenSet();
     private FrozenSet<ulong> blacklistedUsers = new HashSet<ulong>().ToFrozenSet();
@@ -27,12 +27,12 @@ public sealed class BlacklistService : IExecOnMessage, IReadyExecutor, IMemberLi
         DbService db,
         IPubSub pubSub,
         IBotCreds creds,
-        ShardData shardData)
+        DiscordSocketClient client)
     {
-        _shardData = shardData;
         _db = db;
         _pubSub = pubSub;
         _creds = creds;
+        _client = client;
 
         _pubSub.Sub(_blPubKey, async _ => await Reload(false));
     }
@@ -108,11 +108,10 @@ public sealed class BlacklistService : IExecOnMessage, IReadyExecutor, IMemberLi
 
     public async Task Reload(bool publish = true)
     {
+        // One connection serves all Fluxer servers.
+        var totalShards = _creds.IsFluxer() ? 1UL : (ulong)_creds.TotalShards;
+        var shardId = _creds.IsFluxer() ? 0UL : (ulong)_client.ShardId;
         await using var uow = _db.GetDbContext();
-        var totalShards = (ulong)_shardData.TotalShards;
-        var shardId = (ulong)_shardData.ShardId;
-
-        // The servers of the other platform can be in the list too. Their ids never match here.
         var items = await uow.GetTable<BlacklistEntry>()
                              .Where(x => x.Type != BlacklistType.Server
                                          || x.ItemId / 4194304 % totalShards == shardId)

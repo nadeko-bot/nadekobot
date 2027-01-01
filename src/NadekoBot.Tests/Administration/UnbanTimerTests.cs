@@ -28,8 +28,10 @@ public class UnbanTimerTests
     public void Setup()
     {
         _db = new TestDbService();
+        var creds = Substitute.For<IBotCreds>();
+        creds.TotalShards.Returns(1);
         var client = Substitute.For<DiscordSocketClient>();
-        _svc = new MuteService(client, _db, Substitute.For<IMessageSenderService>(), new ShardData(1, 0));
+        _svc = new MuteService(client, _db, Substitute.For<IMessageSenderService>(), new ShardData(client, creds));
     }
 
     [TearDown]

@@ -18,7 +18,6 @@ public class GamblingService : INService, IReadyExecutor
     public ConcurrentDictionary<ulong, Connect4Game> Connect4Games { get; } = new();
     private readonly DbService _db;
     private readonly DiscordSocketClient _client;
-    private readonly ShardData _shardData;
     private readonly PlatformClients _clients;
     private readonly IBotCache _cache;
     private readonly GamblingConfigService _gcs;
@@ -37,7 +36,6 @@ public class GamblingService : INService, IReadyExecutor
     public GamblingService(
         DbService db,
         DiscordSocketClient client,
-        ShardData shardData,
         PlatformClients clients,
         IBotCache cache,
         GamblingConfigService gcs,
@@ -45,11 +43,10 @@ public class GamblingService : INService, IReadyExecutor
         QuestService quests,
         IBotStrings strings)
     {
-        _shardData = shardData;
-        _clients = clients;
         _strings = strings;
         _db = db;
         _client = client;
+        _clients = clients;
         _cache = cache;
         _gcs = gcs;
         _ps = ps;
@@ -60,7 +57,7 @@ public class GamblingService : INService, IReadyExecutor
 
     public async Task OnReadyAsync()
     {
-        if (_shardData.RunsBotJobs)
+        if (_client.ShardId == 0)
         {
             try
             {
@@ -84,7 +81,7 @@ public class GamblingService : INService, IReadyExecutor
 
     private async Task TransactionClearLoopAsync()
     {
-        if (!_shardData.RunsBotJobs)
+        if (_client.ShardId != 0)
             return;
 
         using var timer = new PeriodicTimer(TimeSpan.FromHours(1));
@@ -115,7 +112,7 @@ public class GamblingService : INService, IReadyExecutor
 
     private async Task CurrencyDecayLoopAsync()
     {
-        if (!_shardData.RunsBotJobs)
+        if (_client.ShardId != 0)
             return;
 
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(5));
@@ -153,9 +150,11 @@ public class GamblingService : INService, IReadyExecutor
                     maxDecay = int.MaxValue;
 
                 var decay = (double)config.Decay.Percent;
-                var botIds = _clients.BotIds;
+                var otherBotId = _clients.GetOtherBotId(_client.CurrentUser.Id);
                 await uow.Set<DiscordUser>()
-                    .Where(x => x.CurrencyAmount > config.Decay.MinThreshold && !botIds.Contains(x.UserId))
+                    .Where(x => x.CurrencyAmount > config.Decay.MinThreshold
+                                && x.UserId != _client.CurrentUser.Id
+                                && x.UserId != otherBotId)
                     .UpdateAsync(old => new()
                     {
                         CurrencyAmount =
@@ -205,7 +204,7 @@ public class GamblingService : INService, IReadyExecutor
         var gcsData = _gcs.Data;
         var boostGuilds = gcsData.BoostBonus.GuildIds ?? [];
         var guildUsers = await boostGuilds
-            .Where(_shardData.Owns)
+            .Where(gid => FluxerIdMap.IsFluxer(gid) == _client.IsFluxer())
             .Select(async gid =>
             {
                 try

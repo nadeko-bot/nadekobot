@@ -22,6 +22,26 @@ public static class FluxerUsers
         }
     }
 
+    public static bool IsFluxer(this IDiscordClient client)
+        => FluxerIdMap.IsFluxer(client.CurrentUser.Id);
+
+    /// <summary>Fluxer does not send the members at startup, so a user can be missing in the cache. Returns null on Discord.</summary>
+    public static async Task<IUser?> GetMissingFluxerUserAsync(this DiscordSocketClient client, ulong id)
+    {
+        if (!client.IsFluxer())
+            return null;
+
+        try
+        {
+            return await client.Rest.GetUserAsync(id);
+        }
+        catch (Exception ex) when (ex is HttpException or TimeoutException)
+        {
+            Log.Warning("Could not get the Fluxer user {UserId}: {Error}", id, ex.Message);
+            return null;
+        }
+    }
+
     /// <summary>Fluxer reports a channel that the bot must not see as missing. Discord refuses it.</summary>
     public static bool IsHiddenFluxerChannel(this HttpException ex, IChannel channel)
         => FluxerIdMap.IsFluxer(channel.Id) && ex.DiscordCode == DiscordErrorCode.UnknownChannel;

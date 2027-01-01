@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Discord;
+using Discord.WebSocket;
 using LinqToDB;
 using LinqToDB.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,11 +38,16 @@ public sealed class AccountLinkTests
         using var db = new TestDbService();
         var links = new AccountLinks();
         var cache = new MemoryBotCache();
+        var clients = Substitute.ForPartsOf<PlatformClients>(null, null);
+        clients.HasBoth.Returns(true);
+        var creds = Substitute.For<IBotCreds>();
+        creds.TotalShards.Returns(1);
         var svc = new AccountLinkService(db,
             cache,
             new EventPubSub(),
             links,
-            new ShardData(1, 0),
+            new ShardData(Substitute.For<DiscordSocketClient>(), creds),
+            clients,
             new BotConfigService(new YamlSeria(), new EventPubSub(), new BotPolicy(false)),
             new ServiceCollection().BuildServiceProvider());
 
@@ -87,6 +93,12 @@ public sealed class AccountLinkTests
         var postedCode = posted.Content.Split(' ')[2].ToLowerInvariant();
         Assert.That(await svc.ExecOnMessageAsync(Substitute.For<IGuild>(), posted), Is.False);
         Assert.That(await svc.CancelCodeAsync(postedCode), Is.False);
+
+        // On one platform nobody can use a code, so the bot does not read the messages for it.
+        posted.Content.Returns($".link {await svc.CreateCodeAsync(OTHER, "other")}");
+        clients.HasBoth.Returns(false);
+        Assert.That(await svc.ExecOnMessageAsync(Substitute.For<IGuild>(), posted), Is.False);
+        Assert.That(await svc.CancelCodeAsync(posted.Content.Split(' ')[1]), Is.True);
 
         // A wrong code, a code of the same platform, and a member who guesses.
         var code = await svc.CreateCodeAsync(FLUXER, "flux");

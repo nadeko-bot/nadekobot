@@ -17,7 +17,6 @@ public sealed class CheckForUpdatesService(
     IBotCredsProvider bcp,
     IHttpClientFactory httpFactory,
     DiscordSocketClient client,
-    ShardData shardData,
     IMessageSenderService sender,
     BotPolicy policy)
     : INService, IReadyExecutor
@@ -27,7 +26,7 @@ public sealed class CheckForUpdatesService(
     public async Task OnReadyAsync()
     {
         // The host of a managed bot installs releases itself.
-        if (!shardData.RunsBotJobs || policy.Managed)
+        if (client.ShardId != 0 || policy.Managed)
             return;
 
         using var timer = new PeriodicTimer(TimeSpan.FromHours(1));

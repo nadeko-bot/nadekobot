@@ -115,6 +115,16 @@ public partial class ResponseBuilder
             }
         }
 
+        private async Task<Embed> BuildPageAsync(int? lastPage)
+        {
+            var items = (await _paginationBuilder.ItemsFunc(currentPage)).ToArray();
+            var embed = await _paginationBuilder.PageFunc(items, currentPage);
+            if (_paginationBuilder.AddPaginatedFooter)
+                embed.AddPaginatedFooter(currentPage, lastPage);
+
+            return embed.Build();
+        }
+
         private async Task TurnPagesAsync(IUserMessage msg, ChannelReader<int> clicks, int? lastPage)
         {
             var sent = Stopwatch.GetTimestamp();

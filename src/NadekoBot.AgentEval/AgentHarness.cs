@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using Discord.Commands;
 using Discord.WebSocket;
 using NadekoBot.Modules.Utility.AiAgent.Adapters;
 
@@ -70,7 +69,7 @@ public sealed class EvalServices
         var creds = Substitute.For<IBotCredsProvider>();
         creds.GetCreds().Returns(botCreds);
 
-        var search = new CommandSearchService(new ShardData(1, 0), new CommandService());
+        var search = new CommandSearchService();
         if (!search.IsReady)
             throw new InvalidOperationException("The command index did not build.");
 

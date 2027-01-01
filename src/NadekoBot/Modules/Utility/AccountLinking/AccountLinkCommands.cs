@@ -6,6 +6,7 @@ namespace NadekoBot.Modules.Utility;
 public partial class Utility
 {
     [Group]
+    [BothPlatforms]
     public sealed class AccountLinkCommands(PlatformClients clients, ShardData shardData) : NadekoModule<AccountLinkService>
     {
         [Cmd]
@@ -44,7 +45,7 @@ public partial class Utility
             code = code.Trim().ToLowerInvariant();
 
             // Everybody in the channel can read it, and the first one who uses it gets the data of its owner.
-            if (ctx.Guild is not null)
+            if (ctx.Guild is not null && clients.HasBoth)
             {
                 await _service.CancelCodeAsync(code);
                 await Response().Error(strs.link_code_public).SendAsync();
