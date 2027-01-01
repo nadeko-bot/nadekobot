@@ -25,6 +25,12 @@
 - `.unmute`, `.chatunmute` and `.voiceunmute` show an error when the member stays muted
 - `.acrm` stops the auto command at once, also on a bot with more than one shard
 
+## [7.15.1] - TBD
+
+### Fixed
+
+- The bot ignores other bots when `bot.yml` has no `ignoreOtherBots` line
+
 ## [7.15.0] - 31.12.2026
 
 ### Added

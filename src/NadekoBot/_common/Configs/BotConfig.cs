@@ -53,11 +53,11 @@ public sealed class BotConfig
     
     [Comment("""
              Should the bot ignore messages from other bots?
-             Settings this to false might get your bot banned if it gets into a spam loop with another bot.
-             This will only affect command executions, other features will still block bots from access.
+             If this is false, other bots can trigger commands, expressions and some other features.
+             Two bots which answer each other can start a spam loop, and Discord might ban your bot for it.
              Default true
              """)]
-    public bool IgnoreOtherBots { get; set; }
+    public bool IgnoreOtherBots { get; set; } = true;
 
     [Comment("""
         When a user DMs the bot with a message which is not a command
