@@ -1338,7 +1338,7 @@
 <p>These settings are only in <code>data/ai-agent.yml</code>:</p>
 <ul>
 <li><code>models</code>: a list of models for providers like OpenRouter. When the first model fails, the provider tries the next one.</li>
-<li><code>nameTriggerEnabled</code>: the agent starts when a message starts with the name of the bot. Default <code>true</code>.</li>
+<li><code>nameTriggerEnabled</code>: the agent starts when a message starts with the name of the bot and a comma. Default <code>true</code>.</li>
 <li><code>followUpWindowSeconds</code>: the seconds after an answer in which a member can continue without a mention. The answer shows an <strong>End session</strong> button in this time. Default <code>120</code>. <code>0</code> turns sessions off.</li>
 <li><code>allowedTools</code>: the tools which the agent can use. Empty means all tools.</li>
 <li><code>customHeaders</code>: extra HTTP headers for each request to the provider.</li>
