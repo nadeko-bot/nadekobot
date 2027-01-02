@@ -33,6 +33,7 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
     private volatile bool _closing;
     private long _nextMemberRequest;
     private int _freshSessionPlanned;
+    private volatile bool _isRestarting;
     private long _nextFreshSession;
 
 #pragma warning disable CS0067 // Fluxer sends text only
@@ -57,6 +58,7 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
             await CloseAsync(1000);
             _closing = false;
             _cancel = CancellationTokenSource.CreateLinkedTokenSource(_parent);
+            _isRestarting = false;
             _socket = new();
             _socket.Options.KeepAliveInterval = TimeSpan.Zero;
             events.MemberLists.Pause();
@@ -140,6 +142,7 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
             events.ForgetSession();
 
             // The receive loop sees the closed socket and tells Discord.Net, which then connects again.
+            _isRestarting = true;
             _socket?.Abort();
         }
         catch (Exception ex)
@@ -221,7 +224,8 @@ public sealed class FluxerSocket(string gateway, FluxerEvents events) : IWebSock
         }
         catch (Exception ex)
         {
-            error = ex;
+            // Discord.Net logs this one, and the trace of a planned restart looks like a fault.
+            error = _isRestarting ? new WebSocketException("New session, because a member linked two accounts") : ex;
         }
         finally
         {
