@@ -13,6 +13,7 @@
 ### Changed
 
 - `.stock` does not show the market cap.
+- The bot's name starts the AI agent only with a comma after it, such as `Nadeko, hi`
 
 ### Fixed
 

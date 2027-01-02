@@ -16,9 +16,9 @@ The bot owner turns on the AI agent and chooses who can use it. If the agent doe
 | Mention the bot at the start of your message | `@Nadeko what is my balance?` |
 | Use the `.agent` / `.ai` command | `.agent show the top 5 xp members` |
 | Reply to an answer or a question of the agent, with the reply ping on | `and Bob?` |
-| Start your message with the name of the bot | `Nadeko, warn @Bob for spam` |
+| Start your message with the name of the bot and a comma | `Nadeko, warn @Bob for spam` |
 
-The name of the bot is its nickname in the server, its display name or its username, in any letter case. The name must be at the start of your message. A space follows the name, or a sign such as `,` `:` `!` `?` and then a space. "Nadeko, roll a die" starts the agent. "hey Nadeko, roll a die", "Nadeko's music" and "I asked Nadeko" do not start it.
+The name of the bot is its nickname in the server, its display name or its username, in any letter case. The name must be at the start of your message, with a comma directly after it. "Nadeko, roll a die" starts the agent. "Nadeko roll a die", "hey Nadeko, roll a die" and "Nadeko is down" do not start it.
 
 ## Sessions
 

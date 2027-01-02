@@ -55,7 +55,7 @@ On the OpenAI API, GPT-5.4 and later models use tools only with the reasoning ef
 These settings are only in `data/ai-agent.yml`:
 
 - `models`: a list of models for providers like OpenRouter. When the first model fails, the provider tries the next one.
-- `nameTriggerEnabled`: the agent starts when a message starts with the name of the bot. Default `true`.
+- `nameTriggerEnabled`: the agent starts when a message starts with the name of the bot and a comma. Default `true`.
 - `followUpWindowSeconds`: the seconds after an answer in which a member can continue without a mention. The answer shows an **End session** button in this time. Default `120`. `0` turns sessions off.
 - `allowedTools`: the tools which the agent can use. Empty means all tools.
 - `customHeaders`: extra HTTP headers for each request to the provider.

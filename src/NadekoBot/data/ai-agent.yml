@@ -26,7 +26,7 @@ allowedTools: []
 channelMessageMemory: 20
 # Minutes of inactivity before channel memory expires and stops observing. Default 30
 memoryIdleExpiryMinutes: 30
-# Start the agent when a message starts with the bot's name. Default true
+# Start the agent when a message starts with the bot's name and a comma. Default true
 nameTriggerEnabled: true
 # Seconds after an agent answer in which the user's messages go to the agent without a mention. The newest answer has an End session button. 0 turns sessions off. Default 120
 followUpWindowSeconds: 120

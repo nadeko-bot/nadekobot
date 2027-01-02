@@ -44,6 +44,9 @@ public sealed class AiAgentService(
 
     private static readonly Emoji _busyEmoji = new("\u231B");
 
+    // ASCII, fullwidth, ideographic and Arabic.
+    private static readonly SearchValues<char> _commas = SearchValues.Create(",\uFF0C\u3001\u060C");
+
     // Each round of the clip of a long answer cuts a 16th more.
     private const int CLIP_STEPS = 16;
 
@@ -275,58 +278,33 @@ public sealed class AiAgentService(
 
         if (config.NameTriggerEnabled
             && guild is SocketGuild sg
-            && AfterBotName(msg.Content, sg.CurrentUser?.Nickname, sg.CurrentUser?.DisplayName, client.CurrentUser.Username)
+            && AfterBotName(msg.Content, sg.CurrentUser?.Nickname, client.CurrentUser.GlobalName, client.CurrentUser.Username)
                 is { } named
             && CanAnswerInInternal(guild, channel)
             && await IsAllowedAsync(msg.Author, guild))
             await TryRunAgentAsync(guild, channel, msg, named);
     }
 
-    // The name starts the agent only at the start of a message, like a mention, so a talk about the bot does not.
+    // The comma tells "Nadeko, roll a die" from a talk about the bot, such as "Nadeko is down".
     public static string? AfterBotName(ReadOnlySpan<char> content, string? nickname, string? displayName, string? username)
+        => AfterNameInternal(content, nickname)
+           ?? AfterNameInternal(content, displayName)
+           ?? AfterNameInternal(content, username);
+
+    private static string? AfterNameInternal(ReadOnlySpan<char> content, string? name)
     {
         content = content.TrimStart();
-        var length = 0;
-        MatchNameInternal(content, nickname, ref length);
-        MatchNameInternal(content, displayName, ref length);
-        MatchNameInternal(content, username, ref length);
-        if (length == 0)
+        var trimmed = name.AsSpan().Trim();
+        if (trimmed.IsEmpty || !content.StartsWith(trimmed, StringComparison.OrdinalIgnoreCase))
             return null;
 
-        var rest = content[length..];
-        rest = rest[RequestStartInternal(rest)..].Trim();
+        var rest = content[trimmed.Length..];
+        if (rest.IsEmpty || !_commas.Contains(rest[0]))
+            return null;
+
+        rest = rest[1..].Trim();
         return rest.IsEmpty ? null : new string(rest);
     }
-
-    // The longest name wins, so "Nadeko Bot, hi" does not leave "Bot, hi" after the nickname "Nadeko".
-    private static void MatchNameInternal(ReadOnlySpan<char> content, string? name, ref int length)
-    {
-        var trimmed = name.AsSpan().Trim();
-        if (trimmed.Length <= length
-            || !content.StartsWith(trimmed, StringComparison.OrdinalIgnoreCase)
-            || RequestStartInternal(content[trimmed.Length..]) < 0)
-            return;
-
-        length = trimmed.Length;
-    }
-
-    // -1 when the name goes on ("Nadeko's", "nadeko.bot"). An ASCII sign needs a space after it, a wide sign such as "、" does not.
-    private static int RequestStartInternal(ReadOnlySpan<char> afterName)
-    {
-        var i = 0;
-        var wide = false;
-        while (i < afterName.Length && IsNameSignInternal(afterName[i]))
-        {
-            wide |= afterName[i] > '\u007F';
-            i++;
-        }
-
-        return i == afterName.Length || wide || char.IsWhiteSpace(afterName[i]) ? i : -1;
-    }
-
-    private static bool IsNameSignInternal(char c)
-        => c is ',' or ':' or ';' or '!' or '?' or '.'
-           || (c > '\u007F' && char.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.OtherPunctuation);
 
     public async Task<bool> TryRunAgentAsync(
         IGuild guild,

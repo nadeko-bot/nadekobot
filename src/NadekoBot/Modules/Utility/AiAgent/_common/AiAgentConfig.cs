@@ -51,7 +51,7 @@ public sealed class AiAgentConfig
     [Comment("Minutes of inactivity before channel memory expires and stops observing. Default 30")]
     public int MemoryIdleExpiryMinutes { get; set; } = 30;
 
-    [Comment("Start the agent when a message starts with the bot's name. Default true")]
+    [Comment("Start the agent when a message starts with the bot's name and a comma. Default true")]
     public bool NameTriggerEnabled { get; set; } = true;
 
     [Comment("Seconds after an agent answer in which the user's messages go to the agent without a mention. The newest answer has an End session button. 0 turns sessions off. Default 120")]

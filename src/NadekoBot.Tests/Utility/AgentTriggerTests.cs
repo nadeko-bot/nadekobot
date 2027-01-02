@@ -51,7 +51,7 @@ public class AgentTriggerTests
     }
 
     [Test]
-    public void Session_ButtonMovesToTheNewestAnswerAndGoesWhenTheSessionEnds_NameCountsOnlyAtTheStart()
+    public void Session_ButtonMovesToTheNewestAnswerAndGoesWhenTheSessionEnds_NameNeedsAComma()
     {
         var time = new FakeTimeProvider();
         var sessions = new ConversationWindowTracker(time);
@@ -95,18 +95,21 @@ public class AgentTriggerTests
         {
             Assert.That(AiAgentService.AfterBotName("Nadeko, what is my balance?", "Nadeko", null, "NadekoBot"),
                 Is.EqualTo("what is my balance?"));
-            Assert.That(AiAgentService.AfterBotName("  nadeko: .roll d20", "Nadeko", null, "NadekoBot"), Is.EqualTo(".roll d20"));
-            Assert.That(AiAgentService.AfterBotName("Nadeko Bot! hi", "Nadeko", "Nadeko Bot", null), Is.EqualTo("hi"));
-            Assert.That(AiAgentService.AfterBotName("NadekoBot hi", "Nadeko", null, "NadekoBot"), Is.EqualTo("hi"));
+            Assert.That(AiAgentService.AfterBotName("  nadeko,.roll d20", "Nadeko", null, "NadekoBot"), Is.EqualTo(".roll d20"));
+            Assert.That(AiAgentService.AfterBotName("Nadeko Bot, hi", "Nadeko", "Nadeko Bot", null), Is.EqualTo("hi"));
+            Assert.That(AiAgentService.AfterBotName("NadekoBot, hi", "Nadeko", null, "NadekoBot"), Is.EqualTo("hi"));
             Assert.That(AiAgentService.AfterBotName("ナデコ、天気は？", null, "ナデコ", "NadekoBot"), Is.EqualTo("天気は？"));
-            Assert.That(AiAgentService.AfterBotName("Nadeko's music lags", "Nadeko", null, null), Is.Null);
-            Assert.That(AiAgentService.AfterBotName("Nadeko-chan hi", "Nadeko", null, null), Is.Null);
-            Assert.That(AiAgentService.AfterBotName("Nadekos are cute", "Nadeko", null, null), Is.Null);
-            Assert.That(AiAgentService.AfterBotName("I asked Nadeko", "Nadeko", null, null), Is.Null);
-            Assert.That(AiAgentService.AfterBotName("Nadeko!", "Nadeko", null, null), Is.Null);
-            Assert.That(AiAgentService.AfterBotName("Nadeko... roll a die", "Nadeko", null, null), Is.EqualTo("roll a die"));
-            Assert.That(AiAgentService.AfterBotName("nadeko.bot/commands is down", "Nadeko", null, null), Is.Null);
-            Assert.That(AiAgentService.AfterBotName("Nadeko/s hi", "Nadeko", null, null), Is.Null);
+            Assert.That(AiAgentService.AfterBotName("娜迪子，你好", "娜迪子", null, null), Is.EqualTo("你好"));
+            Assert.That(AiAgentService.AfterBotName("ناديكو، مرحبا", "ناديكو", null, null), Is.EqualTo("مرحبا"));
+            Assert.That(AiAgentService.AfterBotName("nadeko is coming to", "Nadeko", null, "NadekoBot"), Is.Null);
+            Assert.That(AiAgentService.AfterBotName("Nadeko roll a die", "Nadeko", null, null), Is.Null);
+            Assert.That(AiAgentService.AfterBotName("Nadeko: hi", "Nadeko", null, null), Is.Null);
+            Assert.That(AiAgentService.AfterBotName("Nadeko! hi", "Nadeko", null, null), Is.Null);
+            Assert.That(AiAgentService.AfterBotName("Nadeko... hi", "Nadeko", null, null), Is.Null);
+            Assert.That(AiAgentService.AfterBotName("Nadeko's music, please", "Nadeko", null, null), Is.Null);
+            Assert.That(AiAgentService.AfterBotName("I asked Nadeko, she said no", "Nadeko", null, null), Is.Null);
+            Assert.That(AiAgentService.AfterBotName("Nadeko, ", "Nadeko", null, null), Is.Null);
+            Assert.That(AiAgentService.AfterBotName(", hi", " ", null, null), Is.Null);
         });
     }
 
